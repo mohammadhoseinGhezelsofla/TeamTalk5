@@ -920,6 +920,9 @@
     <item id="2312">IP-address bans can be a subnet, e.g. 192.168.0.0/24</item>
     <item id="2313">User can send private text messages</item>
     <item id="2314">User can send channel text messages</item>
+    <item id="2315">&amp;Ban Type</item>
+    <item id="2316">Ban &amp;Time</item>
+    <item id="2317">&amp;IP-address</item>
     <item id="32791">What is my &amp;IP-address?</item>
     <item id="32798">&amp;Op\tCtrl+O</item>
     <item id="32801">Vie&amp;w Channel Messages\tF10</item>

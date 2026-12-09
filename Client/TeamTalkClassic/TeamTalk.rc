@@ -2785,6 +2785,9 @@ BEGIN
     IDS_KICKBANSELFCONFIRM  "Are you sure you want to kick and ban yourself?"
     IDS_BANCREATOR          "Creator: %s"
     IDS_BANIPADDRSUBNET     "IP-address or subnet, e.g. 192.168.0.0/16"
+    IDS_SORTBANTYPE         "&Ban Type"
+    IDS_SORTBANTIME         "Ban &Time"
+    IDS_SORTIPADDRESS       "&IP-address"
 END
 
 #endif    // Neutral resources

@@ -1416,6 +1416,7 @@ void CTeamTalkDlg::OnCommandProc(const TTMessage& msg)
     {
         CBannedDlg dlg;
         dlg.m_vecBanned = m_bannedusers;
+        dlg.m_szSort = m_xmlSettings.GetListSort("bannedusers", "", dlg.m_bSortAscending);
         if (ite->second == CMD_COMPLETE_LIST_CHANNELBANS)
         {
             TTCHAR szChannelPath[TT_STRLEN] = _T("");
@@ -1427,6 +1428,7 @@ void CTeamTalkDlg::OnCommandProc(const TTMessage& msg)
             for(size_t i=0;i<dlg.m_vecUnBanned.size();i++)
                 TT_DoUnBanUserEx(ttInst, &dlg.m_vecUnBanned[i]);
         }
+        m_xmlSettings.SetListSort("bannedusers", dlg.m_szSort, dlg.m_bSortAscending);
         m_bannedusers.clear();
         break;
     }

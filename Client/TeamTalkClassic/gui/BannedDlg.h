@@ -41,6 +41,9 @@ public:
     std::vector<BannedUser> m_vecUnBanned;
     // non-empty if bans are for a channel
     CString m_szChannelPath;
+    // sorting of banned list ("" = server order)
+    std::string m_szSort;
+    bool m_bSortAscending = true;
 
     // Dialog Data
     enum { IDD = IDD_DIALOG_BANNEDDLG };
@@ -52,6 +55,7 @@ protected:
 
     void Update();
     CString GetBanText(const BannedUser& ban, BOOL bBanType);
+    std::vector<size_t> GetSelection(CListBox& wndList);
 
     CResizer m_resizer;
 public:
@@ -68,4 +72,5 @@ public:
     CEdit m_wndNewBan;
     afx_msg void OnBnClickedButtonNewban();
     afx_msg void OnLbnSelchangeListBanned();
+    afx_msg void OnContextMenu(CWnd* pWnd, CPoint point);
 };

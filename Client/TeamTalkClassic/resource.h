@@ -1268,6 +1268,9 @@
 #define IDC_STATIC_NEWBANSUBNET         2312
 #define IDC_CHECK_TEXTMSGUSER           2313
 #define IDC_CHECK_TEXTMSGCHANNEL        2314
+#define IDS_SORTBANTYPE                 2315
+#define IDS_SORTBANTIME                 2316
+#define IDS_SORTIPADDRESS               2317
 
 // Next default values for new objects
 // 

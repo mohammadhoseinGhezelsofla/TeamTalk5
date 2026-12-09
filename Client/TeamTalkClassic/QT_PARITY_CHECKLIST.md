@@ -287,7 +287,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `9d2d6b199 37cb37c93` — Classic OnlineUsersDlg/UserAccountsDlg use list controls; enable header drag reorder (LVS_EX_HEADERDRAGDROP).
 - [ ] **Q095** `chosen` [M] Ability to hide some elements of main window  
   Qt: `?` — Hide main-window elements option; Classic has fixed layout with splitter, add show/hide options in WindowPage.
-- [ ] **Q094** `chosen` [S] Ability to sort Ban List  
+- [x] **Q094** `chosen` [S] Ability to sort Ban List  
   Qt: `0893aa72b` — Sort in Classic BannedDlg (gui/BannedDlg.cpp); no sorting present.
 - [ ] **Q093** `chosen` [S] Ability to copy all User Info to clipboard in "User Info" dialog  
   Qt: `4d0cc7513` — Classic has Speak User Info; add copy-all-to-clipboard to UserInfoDlg.
