@@ -204,8 +204,6 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `b895e8724,dc072b7b0,2197f28ea` — ChannelDlg.cpp has no time-out fields; add voice/mediafile TOT edits mapped to Channel.nTimeOutTimerVoiceMSec/MediaFileMSec.
 - [x] **Q156** `chosen` [S] Selected communication sound device is now default in Windows  
   Qt: `6c0ea2aab` — Qt chooses Windows default communication device; Classic uses TT_GetDefaultSoundDevices (Helper.cpp:511-525) - verify/choose communication device. Unsure.
-- [ ] **Q155** `auto` [S] Initial support for inclusive writing in some status and events  
-  Qt: `65e6b4f50` — Inclusive wording for admin/operator in status strings; mostly string changes in TeamTalkDlg.cpp/lng files; low priority.
 - [x] **Q154** `chosen` [M] Official and unofficial servers can automatically provide certificates in .tt files and published servers  
   Qt: `4ab95021a` — Parse CA/client cert/key from .tt files (ClientXML.cpp host entry read) and published servers; depends on Q151.
 - [x] **Q153** `chosen` [M] Generate .tt files with Certificate Authority (CA) certificate, client certificate and private key  
@@ -359,7 +357,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `370f48e49 a09c9e0f7 86bdae164` — Classic stores a single global StatusMessage (ClientXML Get/SetStatusMessage); add per-host status message in HostEntry/HostManagerDlg and apply on login
 - [ ] **Q040** `chosen` [S] **(partial)** Status message shown in "Preferences" dialog  
   Qt: `370f48e49` — Classic has status message via Me > Change status (F6, ChangeStatusDlg) but not shown in Preferences General page; add edit field to GeneralPage
-- [ ] **Q038** `auto` [S] Ctrl+Shift+R to generate tt:// URL for current channel  
+- [x] **Q038** `auto` [S] Ctrl+Shift+R to generate tt:// URL for current channel  
   Qt: `5b6a8ed19` — Classic has no tt:// URL generation for current channel (only parses tt:// in OnTeamTalkLink); add menu item/accelerator that builds URL from host + TT_GetChannelPath/password and copies to clipboard
 - [ ] **Q037** `auto` [S] Ctrl+Alt+Shift+C to copy all chat list history  
   Qt: `de97c925d` — Classic has no copy-all-history command; add context menu item/accelerator in ChatRichEditCtrl to copy full chat text
@@ -402,6 +400,8 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `a9cfcaeeb 744be30cf 076ad5ead 7df95b72f e68329c25 b0ec096ef` — Classic uses list controls for some dialogs but tree controls in Preferences and others; table-style columns are not consistent.
 
 ## Not to port (verify once)
+
+- Q155 inclusive writing: Qt only adds gendered translation variants; English strings unchanged, nothing to port.
 
 | ID | Ver | Item | Status | Qt commits | Note |
 |---|---|---|---|---|---|
