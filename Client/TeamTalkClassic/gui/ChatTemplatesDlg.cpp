@@ -249,6 +249,39 @@ CString GetChatTimeStamp(const CTime& tm)
     return FormatDateTime(tm, szFormat);
 }
 
+CString FormatCompileDateTime(LPCTSTR szDate, LPCTSTR szTime)
+{
+    CString szRaw = CString(szDate) + _T(" ") + szTime;
+    if (!IsLocalFormatEnabled())
+        return szRaw;
+
+    // __DATE__ is "Mmm dd yyyy", __TIME__ is "hh:mm:ss"
+    const LPCTSTR szMonths = _T("JanFebMarAprMayJunJulAugSepOctNovDec");
+    TCHAR szMonth[4] = {};
+    int nDay = 0, nYear = 0, nHour = 0, nMinute = 0, nSecond = 0;
+    if (_stscanf_s(szRaw, _T("%3s %d %d %d:%d:%d"), szMonth, unsigned(_countof(szMonth)), &nDay, &nYear, &nHour, &nMinute, &nSecond) != 6)
+        return szRaw;
+    LPCTSTR szFound = _tcsstr(szMonths, szMonth);
+    if (!szFound || (szFound - szMonths) % 3)
+        return szRaw;
+    int nMonth = int(szFound - szMonths) / 3 + 1;
+    CTime tm(nYear, nMonth, nDay, nHour, nMinute, nSecond);
+
+    CString szFormat;
+    if (g_pClientXML)
+        szFormat = STR_UTF8(g_pClientXML->GetTimestampFormat());
+    if (szFormat.GetLength())
+        return FormatDateTime(tm, szFormat);
+
+    SYSTEMTIME st = {};
+    tm.GetAsSystemTime(st);
+    TCHAR szLocalDate[128] = {}, szLocalTime[128] = {};
+    if (!::GetDateFormatEx(LOCALE_NAME_USER_DEFAULT, DATE_SHORTDATE, &st, NULL, szLocalDate, _countof(szLocalDate), NULL) ||
+        !::GetTimeFormatEx(LOCALE_NAME_USER_DEFAULT, 0, &st, NULL, szLocalTime, _countof(szLocalTime)))
+        return szRaw;
+    return CString(szLocalDate) + _T(" ") + szLocalTime;
+}
+
 timestampvars_t GetTimestampFormatVariables()
 {
     return {

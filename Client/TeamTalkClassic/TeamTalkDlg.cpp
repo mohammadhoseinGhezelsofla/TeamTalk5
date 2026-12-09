@@ -5477,7 +5477,7 @@ void CTeamTalkDlg::OnChannelsViewchannelmessages()
 void CTeamTalkDlg::OnHelpAbout()
 {
     CAboutBox dlg;
-    dlg.m_szCompiled = LoadText(IDS_COMPILEDON, _T("Compiled on ")) + _T( __DATE__ ) _T(" ") _T( __TIME__ ) _T(".\r\n");
+    dlg.m_szCompiled = LoadText(IDS_COMPILEDON, _T("Compiled on ")) + FormatCompileDateTime(_T(__DATE__), _T(__TIME__)) + _T(".\r\n");
 #if defined(UNICODE)
     dlg.m_szCompiled += LoadText(IDS_UNICODEENABLED, _T("Unicode -> UTF-8 conversion enabled.\r\n"));
 #else

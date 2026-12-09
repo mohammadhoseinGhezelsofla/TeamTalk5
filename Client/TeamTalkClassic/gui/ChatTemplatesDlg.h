@@ -57,6 +57,8 @@ CString FormatChatTemplate(ChatTemplate tpl, const chattemplatevars_t& vars);
 CString FormatDateTime(const CTime& tm, const CString& szFormat);
 // value of {date} (uses timestamp format setting)
 CString GetChatTimeStamp(const CTime& tm);
+// __DATE__ and __TIME__ in user's format
+CString FormatCompileDateTime(LPCTSTR szDate, LPCTSTR szTime);
 // format token -> description
 typedef std::vector< std::pair<CString, CString> > timestampvars_t;
 timestampvars_t GetTimestampFormatVariables();

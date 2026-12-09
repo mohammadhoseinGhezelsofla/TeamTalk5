@@ -253,7 +253,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 - [x] **Q114** `chosen` [S] Locale date time in "Banned Users" dialog  
   Qt: `?` — BannedDlg shows ban time raw (szBanTime); convert to locale date format.
-- [ ] **Q113** `chosen` [S] Locale date time now also use in "About" dialog  
+- [x] **Q113** `chosen` [S] Locale date time now also use in "About" dialog  
   Qt: `5a8df1b87 3435ee753` — AboutBox compile date/time use fixed format; use locale format.
 - [ ] **Q112** `chosen` [S] Locale file size now also use in "File Transfer" dialog  
   Qt: `975a8191f` — FileTransferDlg uses raw KBytes; use locale formatted size (see Q054).
