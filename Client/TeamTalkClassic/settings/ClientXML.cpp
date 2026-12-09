@@ -1421,6 +1421,16 @@ namespace teamtalk {
         return GetValueBool(true, "window/show-tree-icons", bDefault);
     }
 
+    void ClientXML::SetShowChannelTopic(bool bEnable)
+    {
+        SetValueBool("window/show-channel-topic", bEnable);
+    }
+
+    bool ClientXML::GetShowChannelTopic(bool bDefault)
+    {
+        return GetValueBool(true, "window/show-channel-topic", bDefault);
+    }
+
     /***********************************/
     /*********** <client> **************/
     /***********************************/

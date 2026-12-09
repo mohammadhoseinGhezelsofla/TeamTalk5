@@ -923,6 +923,15 @@ void CSessionTreeCtrl::ShowIcons(BOOL bShow)
     SetImageList(bShow ? &m_ImageList : NULL, TVSIL_NORMAL);
 }
 
+void CSessionTreeCtrl::ShowChannelTopic(BOOL bShow)
+{
+    BOOL bRefresh = m_bShowChannelTopic != bShow;
+    m_bShowChannelTopic = bShow;
+
+    if (bRefresh)
+        UpdateAll();
+}
+
 void CSessionTreeCtrl::SetSortOrder(SortOrder order)
 {
     m_sortOrder = order;
@@ -1124,15 +1133,12 @@ CString CSessionTreeCtrl::GetChannelText(int nChannelID) const
     }
     if (m_bShowEmojis && (ite->second.uChannelType & CHANNEL_HIDDEN) != CHANNEL_DEFAULT)
         szText += _T(" - \U0001f47b");
+    CString szSuffix;
     if (m_bShowEmojis && ite->second.bPassword)
-    {
-        CString szPwd = _T(" - \U0001f512");
-        return LimitText(szText) + szPwd;
-    }
-    else
-    {
-        return LimitText(szText);
-    }
+        szSuffix = _T(" - \U0001f512");
+    if (m_bShowChannelTopic && _tcslen(ite->second.szTopic))
+        szSuffix += _T(": ") + CString(ite->second.szTopic);
+    return LimitText(szText) + szSuffix;
 }
 
 void CSessionTreeCtrl::OnTvnBegindrag(NMHDR *pNMHDR, LRESULT *pResult)

@@ -174,6 +174,8 @@ public:
     void ShowSubChannelUserCount(BOOL bShow);
     // show/hide user and channel icons
     void ShowIcons(BOOL bShow);
+    // append topic to channel name
+    void ShowChannelTopic(BOOL bShow);
     void SetSortOrder(SortOrder order);
     SortOrder GetSortOrder() const { return m_sortOrder; }
     void ShowEmojis(BOOL bShow);
@@ -203,6 +205,7 @@ protected:
     BOOL m_bShowUserCount;
     BOOL m_bShowSubChannelUserCount = FALSE;
     BOOL m_bShowIcons = TRUE;
+    BOOL m_bShowChannelTopic = FALSE;
     BOOL m_bShowEmojis = TRUE;
     BOOL m_bAutoExpand = FALSE;
     SortOrder m_sortOrder = SORT_TREE_ASCENDING;
