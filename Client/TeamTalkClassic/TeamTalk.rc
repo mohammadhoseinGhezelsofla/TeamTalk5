@@ -2776,6 +2776,7 @@ BEGIN
     IDS_ONLINEUSERSCOPYFMT  "Nickname: %s, Status message: %s, Username: %s, Channel: %s, IP address: %s, Version: %s, ID: %d"
     IDS_KICKSELFCONFIRM     "Are you sure you want to kick yourself?"
     IDS_KICKBANSELFCONFIRM  "Are you sure you want to kick and ban yourself?"
+    IDS_BANCREATOR          "Creator: %s"
 END
 
 #endif    // Neutral resources

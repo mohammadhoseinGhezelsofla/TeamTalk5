@@ -156,16 +156,11 @@ BOOL CBannedDlg::OnInitDialog()
     // EXCEPTION: OCX Property Pages should return FALSE
 }
 
-void CBannedDlg::Update()
+CString CBannedDlg::GetBanText(const BannedUser& ban, BOOL bBanType)
 {
-    m_wndBanned.ResetContent();
-    m_wndUnbanned.ResetContent();
-
     CString szUser;
-
-    for(size_t i=0;i<m_vecBanned.size();i++)
+    if (bBanType)
     {
-        BannedUser& ban = m_vecBanned[i];
         CString bantype;
         if(ban.uBanTypes & BANTYPE_USERNAME)
             bantype += LoadText(IDS_UNBAN, _T("User"));
@@ -173,18 +168,35 @@ void CBannedDlg::Update()
             bantype += (bantype.GetLength()? _T(", ") + LoadText(IDS_IPADDRBAN, _T("IP")) : LoadText(IDS_IPADDRBAN, _T("IP")));
         if (ban.uBanTypes & BANTYPE_CHANNEL)
             bantype += (bantype.GetLength()? _T(", ") + LoadText(IDS_CHANNELBAN, _T("Channel")) : LoadText(IDS_CHANNELBAN, _T("Channel")));
-        szUser.Format(_T("%s (%s): %s, %s, %s"), ban.szNickname, ban.szUsername, bantype, 
+        szUser.Format(_T("%s (%s): %s, %s, %s"), ban.szNickname, ban.szUsername, LPCTSTR(bantype),
             ban.szIPAddress, ban.szBanTime);
-        m_wndBanned.AddString(szUser);
+    }
+    else
+    {
+        szUser.Format(_T("%s, %s, %s, %s"), ban.szNickname, ban.szUsername,
+            ban.szIPAddress, ban.szBanTime);
     }
 
-    for(size_t i=0;i<m_vecUnBanned.size();i++)
+    // user who created the ban
+    if (_tcslen(ban.szOwner))
     {
-        BannedUser& ban = m_vecUnBanned[i];
-        szUser.Format(_T("%s, %s, %s, %s"), ban.szNickname, ban.szUsername, 
-            ban.szIPAddress, ban.szBanTime);
-        m_wndUnbanned.AddString(szUser);
+        CString szOwner;
+        szOwner.Format(LoadText(IDS_BANCREATOR, _T("Creator: %s")), ban.szOwner);
+        szUser += _T(", ") + szOwner;
     }
+    return szUser;
+}
+
+void CBannedDlg::Update()
+{
+    m_wndBanned.ResetContent();
+    m_wndUnbanned.ResetContent();
+
+    for(size_t i=0;i<m_vecBanned.size();i++)
+        m_wndBanned.AddString(GetBanText(m_vecBanned[i], TRUE));
+
+    for(size_t i=0;i<m_vecUnBanned.size();i++)
+        m_wndUnbanned.AddString(GetBanText(m_vecUnBanned[i], FALSE));
 }
 
 BEGIN_MESSAGE_MAP(CBannedDlg, CDialog)

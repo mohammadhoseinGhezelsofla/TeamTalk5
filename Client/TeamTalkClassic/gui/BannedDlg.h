@@ -51,6 +51,7 @@ protected:
     DECLARE_MESSAGE_MAP()
 
     void Update();
+    CString GetBanText(const BannedUser& ban, BOOL bBanType);
 
     CResizer m_resizer;
 public:
