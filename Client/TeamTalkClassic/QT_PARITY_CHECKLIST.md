@@ -183,7 +183,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `?` — FilesTab.cpp AddFile shows only '%u KB'; format as KB/MB/GB.
 - [ ] **Q173** `chosen` [S] Option to choose if Text-to-Speech events should be sent using Speech, Braille, or both Speech and Braille (only on Windows with Tolk)  
   Qt: `99f9428f8` — Classic uses Prism backend (Helper.cpp AddTextToSpeechMessage); add Speech/Braille/both setting if Prism exposes braille output. Unsure of Prism capability.
-- [ ] **Q172** `auto` [S] Text-to-Speech event for voice transmission toggled also emited when using global hotkey  
+- [x] **Q172** `auto` [S] Text-to-Speech event for voice transmission toggled also emited when using global hotkey  
   Qt: `1aac5c85c` — Emit AddTextToSpeechMessage when voice activation toggled via global hotkey (TeamTalkDlg.cpp ~2396-2405); sound events exist but no TTS.
 - [x] **Q171** `auto` [S] Text-to-Speech event when disconnect from server now includes server name  
   Qt: `9056f85ab` — Disconnect TTS text (TeamTalkDlg.cpp ~1019 IDS_CONLOST) lacks server name; add if desired.

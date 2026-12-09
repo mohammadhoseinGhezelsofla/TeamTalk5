@@ -2592,7 +2592,15 @@ void CTeamTalkDlg::OnHotKey(const TTMessage& msg)
         break;
     case HOTKEY_VOICEACT_ID :
         if(msg.bActive)
-            EnableVoiceActivation(!(TT_GetFlags(ttInst) & CLIENT_SNDINPUT_VOICEACTIVATED));
+        {
+            BOOL bEnable = !(TT_GetFlags(ttInst) & CLIENT_SNDINPUT_VOICEACTIVATED);
+            EnableVoiceActivation(bEnable);
+            if (m_xmlSettings.GetEventTTSEvents() & TTS_TOGGLE_VOICETRANSMISSION)
+            {
+                AddTextToSpeechMessage(bEnable ? LoadText(IDS_VOICEACTENABLED, _T("Voice activation enabled")) :
+                                       LoadText(IDS_VOICEACTDISABLED, _T("Voice activation disabled")));
+            }
+        }
         break;
     case HOTKEY_VOLUME_PLUS :
         if(msg.bActive)
