@@ -187,7 +187,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `1aac5c85c` — Emit AddTextToSpeechMessage when voice activation toggled via global hotkey (TeamTalkDlg.cpp ~2396-2405); sound events exist but no TTS.
 - [x] **Q171** `auto` [S] Text-to-Speech event when disconnect from server now includes server name  
   Qt: `9056f85ab` — Disconnect TTS text (TeamTalkDlg.cpp ~1019 IDS_CONLOST) lacks server name; add if desired.
-- [ ] **Q170** `auto` [S] Text-to-Speech event on video transmission and desktop sharing toggled  
+- [x] **Q170** `auto` [S] Text-to-Speech event on video transmission and desktop sharing toggled  
   Qt: `8ee11613a,5e9fec3ef` — No TTS flags for video/desktop transmit toggle in TeamTalkBase.h TTS enum; add flags, TextToSpeechPage entries and AddTextToSpeechMessage calls.
 - [ ] **Q169** `chosen` [M] Filter servers by name or number of users in "Server List Dialog"  
   Qt: `908628127,575c69797` — HostManagerDlg has no filter; add filter edit/combo for name and user count (needs list of servers incl. user counts).

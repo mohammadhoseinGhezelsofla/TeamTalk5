@@ -2789,6 +2789,12 @@ BEGIN
     IDS_PTTDISABLED         "Push-To-Talk disabled"
     IDS_VOICEACTENABLED     "Voice activation enabled"
     IDS_VOICEACTDISABLED    "Voice activation disabled"
+    IDS_PROPPAGE_TOGGLEVIDEOTX "Video transmission toggled"
+    IDS_PROPPAGE_TOGGLEDESKTOPTX "Desktop sharing toggled"
+    IDS_VIDEOTXENABLED      "Video transmission enabled"
+    IDS_VIDEOTXDISABLED     "Video transmission disabled"
+    IDS_DESKTOPTXENABLED    "Desktop sharing enabled"
+    IDS_DESKTOPTXDISABLED   "Desktop sharing disabled"
 END
 
 #endif    // Neutral resources

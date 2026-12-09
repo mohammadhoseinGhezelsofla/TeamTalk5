@@ -7681,6 +7681,8 @@ void CTeamTalkDlg::OnMeEnablevideotransmission()
         m_nStatusMode &= ~STATUSMODE_VIDEOTX;
         TT_DoChangeStatus(ttInst, m_nStatusMode, m_szAwayMessage);
         m_xmlSettings.SetVideoCaptureEnabled(false);
+        if (m_xmlSettings.GetEventTTSEvents() & TTS_TOGGLE_VIDEOTRANSMISSION)
+            AddTextToSpeechMessage(LoadText(IDS_VIDEOTXDISABLED, _T("Video transmission disabled")));
         return;
     }
 
@@ -7762,6 +7764,8 @@ void CTeamTalkDlg::OnMeEnablevideotransmission()
 
     m_xmlSettings.SetVideoCaptureEnabled(true);
     TransmitOn(STREAMTYPE_VIDEOCAPTURE);
+    if (m_xmlSettings.GetEventTTSEvents() & TTS_TOGGLE_VIDEOTRANSMISSION)
+        AddTextToSpeechMessage(LoadText(IDS_VIDEOTXENABLED, _T("Video transmission enabled")));
 }
 
 void CTeamTalkDlg::OnUpdateMeEnabledesktopsharing(CCmdUI *pCmdUI)
@@ -7779,6 +7783,8 @@ void CTeamTalkDlg::OnMeEnabledesktopsharing()
 
         m_nStatusMode &= ~STATUSMODE_DESKTOP;
         TT_DoChangeStatus(ttInst, m_nStatusMode, m_szAwayMessage);
+        if (m_xmlSettings.GetEventTTSEvents() & TTS_TOGGLE_DESKTOPTRANSMISSION)
+            AddTextToSpeechMessage(LoadText(IDS_DESKTOPTXDISABLED, _T("Desktop sharing disabled")));
         return;
     }
 
@@ -7828,6 +7834,8 @@ void CTeamTalkDlg::OnMeEnabledesktopsharing()
     m_nStatusMode |= STATUSMODE_DESKTOP;
     TT_DoChangeStatus(ttInst, m_nStatusMode, m_szAwayMessage);
     TransmitOn(STREAMTYPE_DESKTOP);
+    if (m_xmlSettings.GetEventTTSEvents() & TTS_TOGGLE_DESKTOPTRANSMISSION)
+        AddTextToSpeechMessage(LoadText(IDS_DESKTOPTXENABLED, _T("Desktop sharing enabled")));
 }
 
 

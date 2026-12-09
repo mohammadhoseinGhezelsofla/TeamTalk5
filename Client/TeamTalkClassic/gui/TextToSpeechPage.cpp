@@ -158,6 +158,8 @@ BOOL CTextToSpeechPage::OnInitDialog()
     SetItemEvents(hMenuActions, TTS_MENU_ACTIONS);
 
     SetItemEvents(m_wndTree.InsertItem(LoadText(IDS_PROPPAGE_TOGGLEVOICETX, _T("Voice transmission mode toggled"))), TTS_TOGGLE_VOICETRANSMISSION);
+    SetItemEvents(m_wndTree.InsertItem(LoadText(IDS_PROPPAGE_TOGGLEVIDEOTX, _T("Video transmission toggled"))), TTS_TOGGLE_VIDEOTRANSMISSION);
+    SetItemEvents(m_wndTree.InsertItem(LoadText(IDS_PROPPAGE_TOGGLEDESKTOPTX, _T("Desktop sharing toggled"))), TTS_TOGGLE_DESKTOPTRANSMISSION);
 
     HTREEITEM hConnectivity = m_wndTree.InsertItem(LoadText(IDS_PROPPAGE_SERVERCONNECTIVITY, _T("Server connectivity")));
     SetItemEvents(hConnectivity, TTS_SERVER_CONNECTIVITY);

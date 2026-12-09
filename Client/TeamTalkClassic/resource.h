@@ -1279,6 +1279,12 @@
 #define IDS_PTTDISABLED                 2125
 #define IDS_VOICEACTENABLED             2126
 #define IDS_VOICEACTDISABLED            2127
+#define IDS_PROPPAGE_TOGGLEVIDEOTX      2128
+#define IDS_PROPPAGE_TOGGLEDESKTOPTX    2129
+#define IDS_VIDEOTXENABLED              2130
+#define IDS_VIDEOTXDISABLED             2131
+#define IDS_DESKTOPTXENABLED            2132
+#define IDS_DESKTOPTXDISABLED           2133
 
 // Next default values for new objects
 // 

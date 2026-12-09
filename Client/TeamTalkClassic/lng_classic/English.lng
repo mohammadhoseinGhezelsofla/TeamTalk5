@@ -935,6 +935,12 @@
     <item id="2125">Push-To-Talk disabled</item>
     <item id="2126">Voice activation enabled</item>
     <item id="2127">Voice activation disabled</item>
+    <item id="2128">Video transmission toggled</item>
+    <item id="2129">Desktop sharing toggled</item>
+    <item id="2130">Video transmission enabled</item>
+    <item id="2131">Video transmission disabled</item>
+    <item id="2132">Desktop sharing enabled</item>
+    <item id="2133">Desktop sharing disabled</item>
     <item id="32791">What is my &amp;IP-address?</item>
     <item id="32798">&amp;Op\tCtrl+O</item>
     <item id="32801">Vie&amp;w Channel Messages\tF10</item>
