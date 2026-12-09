@@ -525,6 +525,10 @@ namespace teamtalk {
         void SetTTSOutputMode(int nMode);
         int GetTTSOutputMode();
 
+        // Prism backend ID, 0 = choose best (PRISM_BACKEND_INVALID)
+        void SetTTSPrismBackend(UINT64 uBackendID);
+        UINT64 GetTTSPrismBackend();
+
         void SetTTSAnnounceServerName(bool bEnable);
         bool GetTTSAnnounceServerName();
 

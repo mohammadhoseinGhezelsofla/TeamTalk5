@@ -2485,6 +2485,17 @@ namespace teamtalk {
         return GetValue(true, "events/text-to-speech-output-mode", int(TTSOUTPUTMODE_SPEECHBRAILLE));
     }
 
+    void ClientXML::SetTTSPrismBackend(UINT64 uBackendID)
+    {
+        SetValue("events/text-to-speech-prism-backend", std::to_string(uBackendID));
+    }
+
+    UINT64 ClientXML::GetTTSPrismBackend()
+    {
+        std::string szID = GetValue(true, "events/text-to-speech-prism-backend", std::string("0"));
+        return _strtoui64(szID.c_str(), nullptr, 10);
+    }
+
     void ClientXML::SetTTSAnnounceServerName(bool bEnable)
     {
         SetValue("events/text-to-speech-server-name", bEnable);

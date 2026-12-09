@@ -51,6 +51,9 @@ public:
     CTreeCtrl m_wndTree;
     CComboBox m_wndOutputMode;
     int m_nOutputMode;
+    CComboBox m_wndBackend;
+    UINT64 m_uPrismBackend = 0; // 0 = auto
+    std::vector<UINT64> m_prismBackends; // item data of m_wndBackend is index
     BOOL m_bAnnounceServerName;
     virtual BOOL OnInitDialog();
     virtual BOOL OnKillActive();

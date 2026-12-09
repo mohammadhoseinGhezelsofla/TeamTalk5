@@ -1419,6 +1419,9 @@
 #define IDS_MOTDVAR_VOICETX             2827
 #define IDS_MOTDVAR_LASTUSER            2828
 #define IDS_FIRSTSTARTACCESSIBILITY     2829
+#define IDC_STATIC_TTSBACKEND           2830
+#define IDC_COMBO_TTSBACKEND            2831
+#define IDS_TTSBACKEND_AUTO             2832
 
 // Next default values for new objects
 // 

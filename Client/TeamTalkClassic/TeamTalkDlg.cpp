@@ -186,9 +186,21 @@ void CTeamTalkDlg::EnableSpeech(BOOL bEnable)
         g_prismContext = prism_init(&cfg);
         if (g_prismContext)
         {
-            g_prismBackend = prism_registry_create_best(g_prismContext);
+            PrismBackendId id = static_cast<PrismBackendId>(m_xmlSettings.GetTTSPrismBackend());
+            if (id != PRISM_BACKEND_INVALID)
+                g_prismBackend = prism_registry_create(g_prismContext, id);
+            else
+                g_prismBackend = prism_registry_create_best(g_prismContext);
             if (g_prismBackend)
-                prism_backend_initialize(g_prismBackend);
+            {
+                // prism_registry_create_best() initializes the backend it picks
+                PrismError err = prism_backend_initialize(g_prismBackend);
+                if (err != PRISM_OK && err != PRISM_ERROR_ALREADY_INITIALIZED)
+                {
+                    prism_backend_free(g_prismBackend);
+                    g_prismBackend = nullptr;
+                }
+            }
         }
     }
 #endif
@@ -3964,6 +3976,7 @@ void CTeamTalkDlg::OnFilePreferences()
     ////////////////////////
     ttspage.m_uTTSEvents = m_xmlSettings.GetEventTTSEvents();
     ttspage.m_nOutputMode = m_xmlSettings.GetTTSOutputMode();
+    ttspage.m_uPrismBackend = m_xmlSettings.GetTTSPrismBackend();
     ttspage.m_bAnnounceServerName = m_xmlSettings.GetTTSAnnounceServerName();
 
     ////////////////////////
@@ -4285,6 +4298,7 @@ void CTeamTalkDlg::OnFilePreferences()
         ///////////////////////////////////////
         m_xmlSettings.SetEventTTSEvents(ttspage.m_uTTSEvents);
         m_xmlSettings.SetTTSOutputMode(ttspage.m_nOutputMode);
+        m_xmlSettings.SetTTSPrismBackend(ttspage.m_uPrismBackend);
         m_xmlSettings.SetTTSAnnounceServerName(ttspage.m_bAnnounceServerName);
         EnableSpeech(ttspage.m_uTTSEvents != 0);
 
