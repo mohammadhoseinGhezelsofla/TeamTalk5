@@ -303,6 +303,8 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,16,157,110,16
     CONTROL         "Show user logs in/out in chat history",IDC_CHECK_LOGGEDINOUT,
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,16,180,112,16
+    CONTROL         "Automatically expand all channels",IDC_CHECK_AUTOEXPANDCHANNELS,
+                    "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,16,203,112,16
     CONTROL         "Show emojis for user and channel states",IDC_CHECK_EMOJI,
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,134,49,112,16
     CONTROL         "Show both server and channel name in window title",IDC_CHECK_SERVNAMEDISP,

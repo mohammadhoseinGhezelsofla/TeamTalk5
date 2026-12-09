@@ -1213,6 +1213,16 @@ namespace teamtalk {
         return GetValueBool(true, "window/show-logged-in-out", bDefault);
     }
 
+    void ClientXML::SetAutoExpandChannels(bool bEnable)
+    {
+        SetValueBool("window/auto-expand-channels", bEnable);
+    }
+
+    bool ClientXML::GetAutoExpandChannels(bool bDefault)
+    {
+        return GetValueBool(true, "window/auto-expand-channels", bDefault);
+    }
+
     /***********************************/
     /*********** <client> **************/
     /***********************************/

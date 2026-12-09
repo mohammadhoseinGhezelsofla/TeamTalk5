@@ -44,7 +44,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `fdaaa7ed5` — OnlineUsersDlg has Copy User Information context menu (ID_POPUP_COPYUSERINFORMATION) but no Ctrl+C key shortcut in its accelerator/PreTranslateMessage
 - [ ] **Q306** `auto` [S] **(partial)** Ctrl+Alt+G to hear information on current channel  
   Qt: `60f7b33c4` — ID_CHANNELINFO_SPEAKCHANNELINFO menu item exists but has no Ctrl+Alt+G accelerator in IDR_ACCELERATOR2
-- [ ] **Q303** `chosen` [S] New option in Display-tab to automatically expand all channels in channels tree  
+- [x] **Q303** `chosen` [S] New option in Display-tab to automatically expand all channels in channels tree  
   Qt: `7ad09f498` — CSessionTreeCtrl::ExpandAll exists but is never called; add checkbox in WindowPage and call after channel updates
 - [ ] **Q302** `chosen` [M] **(partial)** New option in Display-tab to configure which events should be displayed in chat history  
   Qt: `59e05c825` — Classic only has Show logged in/out checkbox (WindowPage IDC_CHECK_LOGGEDINOUT); missing per-event selection for what goes in chat/status history

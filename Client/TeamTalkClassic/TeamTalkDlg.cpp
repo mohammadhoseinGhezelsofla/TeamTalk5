@@ -2757,6 +2757,7 @@ BOOL CTeamTalkDlg::OnInitDialog()
     bShowUsernames = m_xmlSettings.GetShowUsernames();
 
     m_wndTree.ShowEmojis(m_xmlSettings.GetShowEmojis());
+    m_wndTree.SetAutoExpand(m_xmlSettings.GetAutoExpandChannels());
 
     // initialize sound devices so sound events can play initially
     InitSound();
@@ -3480,6 +3481,7 @@ void CTeamTalkDlg::OnFilePreferences()
     windowpage.m_nSorting = m_xmlSettings.GetSortOrder();
     windowpage.m_bEmoji = m_xmlSettings.GetShowEmojis();
     windowpage.m_bLoggedinout = m_xmlSettings.GetShowLoggedInOut();
+    windowpage.m_bAutoExpand = m_xmlSettings.GetAutoExpandChannels();
 
     ///////////////////////
     // client settings
@@ -3690,6 +3692,8 @@ void CTeamTalkDlg::OnFilePreferences()
         m_wndTree.ShowEmojis(windowpage.m_bEmoji);
 
         m_xmlSettings.SetShowLoggedInOut(windowpage.m_bLoggedinout);
+        m_xmlSettings.SetAutoExpandChannels(windowpage.m_bAutoExpand);
+        m_wndTree.SetAutoExpand(windowpage.m_bAutoExpand);
         m_xmlSettings.SetJoinDoubleClick(windowpage.m_bDBClickJoin);
         m_xmlSettings.SetDisplayServerName(windowpage.m_bServnameDisp);
         m_xmlSettings.SetQuitClearChannels(windowpage.m_bQuitClearChannels);

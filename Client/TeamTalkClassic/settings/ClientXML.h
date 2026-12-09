@@ -241,6 +241,9 @@ namespace teamtalk {
 
         void SetShowLoggedInOut(bool bEnable);
         bool GetShowLoggedInOut(bool bDefault = true);
+
+        void SetAutoExpandChannels(bool bEnable);
+        bool GetAutoExpandChannels(bool bDefault = false);
         /******** </window> *******/
 
 
