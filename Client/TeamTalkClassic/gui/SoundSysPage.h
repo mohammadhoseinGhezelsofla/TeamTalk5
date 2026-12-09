@@ -96,6 +96,8 @@ public:
     afx_msg void OnBnClickedCheckDenoise();
     CEdit m_wndInputSampleRates;
     CEdit m_wndOutputSampleRates;
+    BOOL m_bCommunicationDevice;
+    CButton m_wndCommunicationDevice;
     afx_msg void OnBnClickedRadioWasapi();
     BOOL m_bAGC;
     CButton m_wndAGC;

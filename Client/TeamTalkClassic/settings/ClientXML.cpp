@@ -1907,6 +1907,16 @@ namespace teamtalk {
             return false;
     }
 
+    void ClientXML::SetDefaultCommunicationDevice(bool bEnable)
+    {
+        SetValue("soundsystem/default-communication-device", bEnable);
+    }
+
+    bool ClientXML::GetDefaultCommunicationDevice()
+    {
+        return GetValue(true, "soundsystem/default-communication-device", false);
+    }
+
     bool ClientXML::GetEchoCancel(bool bDefValue)
     {
         XMLElement* child = GetSoundSystemElement();

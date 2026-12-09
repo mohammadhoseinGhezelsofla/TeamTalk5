@@ -364,6 +364,9 @@ namespace teamtalk {
 
         bool SetEchoCancel(bool bEnable);
         bool GetEchoCancel(bool bDefValue);
+
+        void SetDefaultCommunicationDevice(bool bEnable);
+        bool GetDefaultCommunicationDevice();
         /********* </soundsystem> ********/
 
         /********* <events> *************/

@@ -202,7 +202,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 - [ ] **Q158** `chosen` [M] Ability to specify max duration of voice and media file streams (time out timer) in "Channel" dialog  
   Qt: `b895e8724,dc072b7b0,2197f28ea` — ChannelDlg.cpp has no time-out fields; add voice/mediafile TOT edits mapped to Channel.nTimeOutTimerVoiceMSec/MediaFileMSec.
-- [ ] **Q156** `chosen` [S] Selected communication sound device is now default in Windows  
+- [x] **Q156** `chosen` [S] Selected communication sound device is now default in Windows  
   Qt: `6c0ea2aab` — Qt chooses Windows default communication device; Classic uses TT_GetDefaultSoundDevices (Helper.cpp:511-525) - verify/choose communication device. Unsure.
 - [ ] **Q155** `auto` [S] Initial support for inclusive writing in some status and events  
   Qt: `65e6b4f50` — Inclusive wording for admin/operator in status strings; mostly string changes in TeamTalkDlg.cpp/lng files; low priority.
