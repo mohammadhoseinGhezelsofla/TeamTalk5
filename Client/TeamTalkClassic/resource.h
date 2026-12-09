@@ -1266,6 +1266,8 @@
 #define IDS_BANCREATOR                  2310
 #define IDS_BANIPADDRSUBNET             2311
 #define IDC_STATIC_NEWBANSUBNET         2312
+#define IDC_CHECK_TEXTMSGUSER           2313
+#define IDC_CHECK_TEXTMSGCHANNEL        2314
 
 // Next default values for new objects
 // 

@@ -235,9 +235,9 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `844e775d4,a27192b60,f7120b369` — Library supports subnets; Classic BanTypeDlg takes free-text IP but offline-ban/online-user paths use plain IPs; verify input accepted and display.
 - [ ] **Q136** `chosen` [S] Support for 320 KBit MP3 recording (Windows only)  
   Qt: `31b438ab7` — MediaStorageDlg.cpp lists MP3 16/32/64/128 only (no AFF_MP3_320KBIT_FORMAT); add entry and string, handle in TeamTalkDlg.cpp ~5446 file-extension switch.
-- [ ] **Q133** `chosen` [S] User right to prevent channel text messages  
+- [x] **Q133** `chosen` [S] User right to prevent channel text messages  
   Qt: `33ae858c8` — Add 'channel text message' right checkbox to UserAccountsDlg for USERRIGHT_TEXTMESSAGE_CHANNEL; not present.
-- [ ] **Q132** `chosen` [S] User right to prevent private text messages  
+- [x] **Q132** `chosen` [S] User right to prevent private text messages  
   Qt: `f0ac9828c` — Add 'private text message' right checkbox to UserAccountsDlg (TeamTalk.rc + USERRIGHT_TEXTMESSAGE_USER handling in OnOK/UpdateRights); only TEXTMESSAGE_BROADCAST is handled now.
 
 ### 5.16

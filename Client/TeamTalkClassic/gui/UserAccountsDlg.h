@@ -92,6 +92,8 @@ public:
     CButton m_wndTempChannels;
     CButton m_wndViewAllUsers;
     CButton m_wndUserBcast;
+    CButton m_wndTextMsgUser;
+    CButton m_wndTextMsgChannel;
     CButton m_wndTransmitVoice;
     CButton m_wndTransmitVideo;
     CButton m_wndTransmitDesktops;
