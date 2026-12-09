@@ -154,7 +154,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 ### 5.12
 
-- [ ] **Q199** `auto` [S] Fixed "Channel silent" sound event played out of channel  
+- [x] **Q199** `auto` [S] Fixed "Channel silent" sound event played out of channel  
   Qt: `dd71e63f9` — TeamTalkDlg.cpp:2154 plays SOUNDEVENT_CHANNEL_SILENT whenever m_Talking empty; guard to only when user is in a channel.
 - [ ] **Q196** `chosen` [S] Press a printable character on history field on "Text Message" dialog or main window now switches to new message field  
   Qt: `450c86ee8` — In CMessageDlg handle WM_CHAR on history control (and main window text view) to move focus to m_richMessage and insert the char.

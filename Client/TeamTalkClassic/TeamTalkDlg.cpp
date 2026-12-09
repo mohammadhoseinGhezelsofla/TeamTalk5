@@ -2325,7 +2325,7 @@ void CTeamTalkDlg::OnUserStateChange(const TTMessage& msg)
         //add to stopped talking (for event)
         m_Talking.erase(user.nUserID);
 
-        if(m_xmlSettings.GetEventChannelSilent().size() && m_Talking.empty())
+        if(m_xmlSettings.GetEventChannelSilent().size() && m_Talking.empty() && TT_GetMyChannelID(ttInst) > 0)
         {
             PlaySoundEvent(SOUNDEVENT_CHANNEL_SILENT);
         }
