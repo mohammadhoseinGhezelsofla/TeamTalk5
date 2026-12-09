@@ -326,6 +326,8 @@ namespace teamtalk {
             PutBoolean(element, "encrypted", entry.bEncrypted);
             PutString(element, "username", entry.szUsername);
             PutString(element, "password", entry.szPassword);
+            if(entry.szNickname.size())
+                PutString(element, "nickname", entry.szNickname);
             PutString(element, "channel", entry.szChannel);
             PutString(element, "cpassword", entry.szChPasswd);
             return true;
@@ -421,6 +423,7 @@ namespace teamtalk {
                     GetBoolean(child, "encrypted", tmp.bEncrypted);
                     found &= GetString(child, "username", tmp.szUsername);
                     found &= GetString(child, "password", tmp.szPassword);
+                    GetString(child, "nickname", tmp.szNickname);
                     found &= GetString(child, "channel", tmp.szChannel);
                     found &= GetString(child, "cpassword", tmp.szChPasswd);
                     if(found)
@@ -2377,6 +2380,8 @@ namespace teamtalk {
             PutBoolean(element, "encrypted", entry.bEncrypted);
             PutString(element, "username", entry.szUsername);
             PutString(element, "password", entry.szPassword);
+            if(entry.szNickname.size())
+                PutString(element, "nickname", entry.szNickname);
             PutString(element, "channel", entry.szChannel);
             PutString(element, "cpassword", entry.szChPasswd);
             return true;
@@ -2394,7 +2399,7 @@ namespace teamtalk {
                 child;
                 child = child->NextSiblingElement("host"))
             {
-                string address, srvpasswd, username, password, channel, chpasswd;
+                string address, srvpasswd, username, password, nickname, channel, chpasswd;
                 int soundport, port;
                 bool encrypted;
                 GetString(child, "address", address);
@@ -2404,6 +2409,7 @@ namespace teamtalk {
                 GetBoolean(child, "encrypted", encrypted);
                 GetString(child, "username", username);
                 GetString(child, "password", password);
+                GetString(child, "nickname", nickname);
                 GetString(child, "channel", channel);
                 GetString(child, "cpassword", chpasswd);
                 if(address == entry.szAddress &&
@@ -2413,6 +2419,7 @@ namespace teamtalk {
                     encrypted == entry.bEncrypted &&
                     username == entry.szUsername &&
                     password == entry.szPassword &&
+                    nickname == entry.szNickname &&
                     channel == entry.szChannel &&
                     chpasswd == entry.szChPasswd )
                 {
@@ -2466,6 +2473,7 @@ namespace teamtalk {
                 GetBoolean(child, "encrypted", tmp.bEncrypted);
                 found &= GetString(child, "username", tmp.szUsername);
                 found &= GetString(child, "password", tmp.szPassword);
+                GetString(child, "nickname", tmp.szNickname);
                 found &= GetString(child, "channel", tmp.szChannel);
                 found &= GetString(child, "cpassword", tmp.szChPasswd);
 
@@ -2702,6 +2710,8 @@ namespace teamtalk {
         XMLElement* auth = AppendElement(hostElement, "auth");
         PutString(auth, "username", entry.szUsername);
         PutString(auth, "password", entry.szPassword);
+        if(entry.szNickname.size())
+            PutString(auth, "nickname", entry.szNickname);
 
         XMLElement* join = AppendElement(hostElement, "join");
         PutString(join, "channel", entry.szChannel);
@@ -2771,6 +2781,7 @@ namespace teamtalk {
                 {
                     GetString(auth, "username", entry.szUsername);
                     GetString(auth, "password", entry.szPassword);
+                    GetString(auth, "nickname", entry.szNickname);
                 }
                 XMLElement* join = item->FirstChildElement("join");
                 if(join)

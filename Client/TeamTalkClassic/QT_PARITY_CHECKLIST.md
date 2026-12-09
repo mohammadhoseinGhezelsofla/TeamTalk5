@@ -48,7 +48,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `7ad09f498` — CSessionTreeCtrl::ExpandAll exists but is never called; add checkbox in WindowPage and call after channel updates
 - [ ] **Q302** `chosen` [M] **(partial)** New option in Display-tab to configure which events should be displayed in chat history  
   Qt: `59e05c825` — Classic only has Show logged in/out checkbox (WindowPage IDC_CHECK_LOGGEDINOUT); missing per-event selection for what goes in chat/status history
-- [ ] **Q300** `chosen` [S] **(partial)** Ability to specify nickname for each server  
+- [x] **Q300** `chosen` [S] **(partial)** Ability to specify nickname for each server  
   Qt: `2f6e40fab` — HostEntry has szNickname (ClientXML.h) used for .tt files only; HostManagerDlg has no nickname field
 - [ ] **Q299** `chosen` [S] Ability to delete items from Stream Media File dialog  
   Qt: `2c1c54342` — StreamMediaDlg has no delete button for recent files combobox (IDC_COMBO_FILENAME); add button and remove entry from ClientXML media file list

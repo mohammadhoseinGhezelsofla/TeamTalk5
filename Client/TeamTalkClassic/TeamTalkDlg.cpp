@@ -292,8 +292,10 @@ void CTeamTalkDlg::Disconnect()
 
 void CTeamTalkDlg::Login()
 {
+    // nickname specified for the server takes precedence
+    std::string szNickname = m_host.szNickname.size() ? m_host.szNickname : m_xmlSettings.GetNickname();
     int cmd = TT_DoLoginEx(ttInst,
-        STR_UTF8(m_xmlSettings.GetNickname().c_str()),
+        STR_UTF8(szNickname.c_str()),
         STR_UTF8(m_host.szUsername.c_str()),
         STR_UTF8(m_host.szPassword.c_str()), APPTITLE_SHORT);
 
@@ -3307,6 +3309,7 @@ void CTeamTalkDlg::OnFileHostmanager()
             m_host.bEncrypted = dlg.m_bEncrypted;
             m_host.szUsername = STR_UTF8(dlg.m_szUsername.GetBuffer());
             m_host.szPassword = STR_UTF8(dlg.m_szPassword.GetBuffer());
+            m_host.szNickname = STR_UTF8(dlg.m_szNickname.GetBuffer());
             m_host.szChannel = STR_UTF8(dlg.m_szChannel.GetBuffer());
             m_host.szChPasswd = STR_UTF8(dlg.m_szChPassword.GetBuffer());
 
@@ -3592,7 +3595,8 @@ void CTeamTalkDlg::OnFilePreferences()
         //change the username if connected
         if( STR_UTF8( m_xmlSettings.GetNickname().c_str() ) != generalpage.m_sNickname.GetBuffer())
         {
-            if( TT_GetFlags(ttInst) & CLIENT_AUTHORIZED )
+            // nickname specified for the server takes precedence
+            if( (TT_GetFlags(ttInst) & CLIENT_AUTHORIZED) && m_host.szNickname.empty() )
             {
                 TT_DoChangeNickname(ttInst, generalpage.m_sNickname);
             }
@@ -3887,6 +3891,52 @@ void CTeamTalkDlg::OnMeChangenick()
     CString szChNick = LoadText(IDS_CHANGENN, _T("Change nickname")), szNewNick = LoadText(IDS_NEWNN, _T("New nickname"));
     TRANSLATE_ITEM(IDS_CHANGENICKNAME, szChNick);
     TRANSLATE_ITEM(IDS_NEWNICKNAME, szNewNick);
+
+    // change nickname specified for the current server
+    if (m_host.szNickname.size())
+    {
+        szNewNick = LoadText(IDS_NEWNNSERVER, _T("New nickname for current server (leave empty to use default nickname)"));
+        CInputDlg dlg(szChNick, szNewNick, STR_UTF8(m_host.szNickname.c_str()), this);
+        if (dlg.DoModal() == IDOK)
+        {
+            CString szNick = dlg.GetInputString();
+            HostEntry oldhost = m_host;
+            m_host.szNickname = STR_UTF8(szNick.GetBuffer());
+            if (szNick.IsEmpty())
+                szNick = STR_UTF8(m_xmlSettings.GetNickname().c_str());
+            TT_DoChangeNickname(ttInst, szNick);
+
+            // update the stored entries of the current server
+            for (int i = 0; i < m_xmlSettings.GetHostManagerEntryCount(); i++)
+            {
+                HostEntry entry;
+                if (m_xmlSettings.GetHostManagerEntry(i, entry) &&
+                    entry.szAddress == oldhost.szAddress && entry.nTcpPort == oldhost.nTcpPort &&
+                    entry.nUdpPort == oldhost.nUdpPort && entry.szUsername == oldhost.szUsername &&
+                    entry.szNickname == oldhost.szNickname)
+                {
+                    entry.szNickname = m_host.szNickname;
+                    m_xmlSettings.RemoveHostManagerEntry(entry.szEntryName);
+                    m_xmlSettings.AddHostManagerEntry(entry);
+                    break;
+                }
+            }
+            for (int i = 0; i < m_xmlSettings.GetLatestHostEntryCount(); i++)
+            {
+                HostEntry entry;
+                if (m_xmlSettings.GetLatestHostEntry(i, entry) &&
+                    entry.szAddress == oldhost.szAddress && entry.nTcpPort == oldhost.nTcpPort &&
+                    entry.nUdpPort == oldhost.nUdpPort && entry.szUsername == oldhost.szUsername &&
+                    entry.szNickname == oldhost.szNickname)
+                {
+                    m_xmlSettings.RemoveLatestHostEntry(entry);
+                    m_xmlSettings.AddLatestHostEntry(m_host);
+                    break;
+                }
+            }
+        }
+        return;
+    }
 
     CInputDlg dlg(szChNick, szNewNick, STR_UTF8( m_xmlSettings.GetNickname().c_str() ), this);
     if(dlg.DoModal() == IDOK)
@@ -5026,6 +5076,11 @@ LRESULT CTeamTalkDlg::OnTeamTalkFile(WPARAM wParam, LPARAM lParam)
                 m_xmlSettings.SetVideoCodecBitrate(m_host.vidcodec.webm_vp8.nRcTargetBitrate);
                 TT_CloseVideoCaptureDevice(ttInst);
             }
+        }
+        else if (tt.HasClientSetup())
+        {
+            // client settings incl. nickname were declined
+            m_host.szNickname.clear();
         }
 
         if(TT_GetFlags(ttInst) & CLIENT_CONNECTION)

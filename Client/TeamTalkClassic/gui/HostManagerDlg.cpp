@@ -100,6 +100,8 @@ void CHostManagerDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Text(pDX, IDC_EDIT_PASSWORD, m_szPassword);
     DDX_Control(pDX, IDC_COMBO_USERNAME, m_wndUsername);
     DDX_Control(pDX, IDC_EDIT_PASSWORD, m_wndPassword);
+    DDX_Text(pDX, IDC_EDIT_NICKNAME, m_szNickname);
+    DDX_Control(pDX, IDC_EDIT_NICKNAME, m_wndNickname);
     DDX_Control(pDX, IDC_CHECK_PUBLICSERVERS, m_btnPubServers);
     DDX_Check(pDX, IDC_CHECK_PUBLICSERVERS, m_bPubServers);
     DDX_Control(pDX, IDC_CHECK_ENCRYPTED, m_wndEncrypted);
@@ -205,6 +207,9 @@ BOOL CHostManagerDlg::GetHostEntry(teamtalk::HostEntry& entry)
     entry.szUsername = STR_UTF8(szUsername);
     m_wndPassword.GetWindowText(szPassword);
     entry.szPassword = STR_UTF8(szPassword);
+    CString szNickname;
+    m_wndNickname.GetWindowText(szNickname);
+    entry.szNickname = STR_UTF8(szNickname);
     m_wndChannel.GetWindowText(szChannel);
     entry.szChannel = STR_UTF8(szChannel);
     m_wndChPasswd.GetWindowText(szChPasswd);
@@ -239,6 +244,7 @@ void CHostManagerDlg::OnButtonNew()
     m_wndUsername.SetWindowText(_T(""));
     OnCbnEditchangeComboUsername();
     m_wndPassword.SetWindowText(_T(""));
+    m_wndNickname.SetWindowText(_T(""));
     m_wndChannel.SetWindowText(_T(""));
     m_wndChPasswd.SetWindowText(_T(""));
 }
@@ -346,6 +352,7 @@ void CHostManagerDlg::OnSelchangeListHosts()
             m_wndUsername.SetWindowText(STR_UTF8(entry.szUsername.c_str()));
             OnCbnEditchangeComboUsername();
             m_wndPassword.SetWindowText(STR_UTF8(entry.szPassword.c_str()));
+            m_wndNickname.SetWindowText(STR_UTF8(entry.szNickname.c_str()));
             m_wndChannel.SetWindowText(STR_UTF8(entry.szChannel.c_str()));
             m_wndChPasswd.SetWindowText(STR_UTF8(entry.szChPasswd.c_str()));
         }
@@ -513,6 +520,7 @@ void CHostManagerDlg::OnCbnSelchangeComboHostaddress()
         m_wndUsername.SetWindowText(STR_UTF8(m_vecHosts[index].szUsername.c_str()));
         OnCbnEditchangeComboUsername();
         m_wndPassword.SetWindowText(STR_UTF8(m_vecHosts[index].szPassword.c_str()));
+        m_wndNickname.SetWindowText(STR_UTF8(m_vecHosts[index].szNickname.c_str()));
         m_wndChannel.SetWindowText(STR_UTF8(m_vecHosts[index].szChannel.c_str()));
         m_wndChPasswd.SetWindowText(STR_UTF8(m_vecHosts[index].szChPasswd.c_str()));
     }

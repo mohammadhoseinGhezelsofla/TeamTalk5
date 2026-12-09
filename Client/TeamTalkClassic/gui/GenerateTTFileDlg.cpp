@@ -92,6 +92,8 @@ BOOL CGenerateTTFileDlg::OnInitDialog()
                  m_hostentry.nTcpPort);
     SetWindowText(szTmp);
 
+    m_wndNickname.SetWindowText(STR_UTF8(m_hostentry.szNickname.c_str()));
+
     LoadVideoFormats();
 
     m_wndCapfmt.AddString(LoadText(IDS_GENERATETTFILEANY, _T("Any")));
@@ -233,7 +235,6 @@ void CGenerateTTFileDlg::OnBnClickedButtonSavettfile()
     else
     {
         m_hostentry.nGender = GENDER_NONE;
-        m_hostentry.szNickname.clear();
         m_hostentry.hotkey.clear();
     }
     m_hostentry.szUsername = STR_UTF8(szUsername);

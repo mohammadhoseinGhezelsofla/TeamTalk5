@@ -65,6 +65,8 @@ public:
     CEdit    m_wndPassword;
     CString m_szUsername;
     CString m_szPassword;
+    CEdit    m_wndNickname;
+    CString m_szNickname;
     CString m_szHostAddress;
     //}}AFX_DATA
 
