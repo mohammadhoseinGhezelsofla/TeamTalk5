@@ -4695,11 +4695,16 @@ void CTeamTalkDlg::OnUpdateMeChangestatus(CCmdUI *pCmdUI)
 
 void CTeamTalkDlg::OnMeChangestatus()
 {
-    // change status message specified for the current server
-    bool bServerStatusMsg = m_host.szStatusMsg.size() > 0;
+    // like Qt: while logged in the status message is stored for the
+    // current server. Empty (or same as general) message means use
+    // the general status message.
+    bool bServerStatusMsg = (TT_GetFlags(ttInst) & CLIENT_AUTHORIZED) != 0;
     CChangeStatusDlg dlg;
     dlg.m_nStatusMode = m_nStatusMode;
-    dlg.m_szAwayMessage = bServerStatusMsg ? CString(STR_UTF8(m_host.szStatusMsg.c_str())) : m_szAwayMessage;
+    if (bServerStatusMsg)
+        dlg.m_szAwayMessage = m_host.szStatusMsg.size() ? CString(STR_UTF8(m_host.szStatusMsg.c_str())) : m_szAwayMessage;
+    else
+        dlg.m_szAwayMessage = m_szAwayMessage;
     dlg.m_bStreamingStatus = m_xmlSettings.GetStreamingStatusMessage();
     if(dlg.DoModal() == IDOK)
     {
@@ -4708,7 +4713,10 @@ void CTeamTalkDlg::OnMeChangestatus()
         if (bServerStatusMsg)
         {
             HostEntry oldhost = m_host;
-            m_host.szStatusMsg = STR_UTF8(dlg.m_szAwayMessage);
+            if (dlg.m_szAwayMessage == m_szAwayMessage)
+                m_host.szStatusMsg.clear();
+            else
+                m_host.szStatusMsg = STR_UTF8(dlg.m_szAwayMessage);
             // update the stored entries of the current server
             for (int i = 0; i < m_xmlSettings.GetHostManagerEntryCount(); i++)
             {
