@@ -228,7 +228,7 @@ enum AudioStorageMode
     AUDIOSTORAGE_SEPARATEFILES      = 0x2
 };
 
-enum TTSEvent
+enum TTSEvent : unsigned __int64
 {
     TTS_USER_LOGGEDIN                               = 0x00000001,
     TTS_USER_LOGGEDOUT                              = 0x00000002,
@@ -268,6 +268,10 @@ enum TTSEvent
 
     TTS_MENU_ACTIONS                                = 0x40000000,
 
+    // events above 32 bits are stored separately in settings
+    TTS_USER_TEXTMSG_PRIVATE_TYPING                 = 0x100000000,
+    TTS_USER_TEXTMSG_PRIVATE_TYPING_GLOBAL          = 0x200000000,
+
     TTS_USER_ALL              = TTS_USER_LOGGEDIN                               |
                                 TTS_USER_LOGGEDOUT                              |
                                 TTS_USER_JOINED                                 |
@@ -275,6 +279,8 @@ enum TTSEvent
                                 TTS_USER_JOINED_SAME                            |
                                 TTS_USER_LEFT_SAME                              |
                                 TTS_USER_TEXTMSG_PRIVATE                        |
+                                TTS_USER_TEXTMSG_PRIVATE_TYPING                 |
+                                TTS_USER_TEXTMSG_PRIVATE_TYPING_GLOBAL          |
                                 TTS_USER_TEXTMSG_CHANNEL                        |
                                 TTS_USER_TEXTMSG_BROADCAST,
 

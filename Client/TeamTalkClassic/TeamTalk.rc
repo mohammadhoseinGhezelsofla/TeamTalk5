@@ -2651,6 +2651,9 @@ BEGIN
     IDS_NOTIFICATIONS       "&Notifications"
     IDS_SOUNDEVENTSENABLED  "Sound events enabled"
     IDS_SOUNDEVENTSDISABLED "Sound events disabled"
+    IDS_PROPPAGE_TXTMSG_TYPING "User is typing a private text message in focused window"
+    IDS_PROPPAGE_TXTMSG_TYPING_GLOBAL "User is typing a private text message"
+    IDS_USERTYPING          "%s is typing"
 END
 
 #endif    // Neutral resources

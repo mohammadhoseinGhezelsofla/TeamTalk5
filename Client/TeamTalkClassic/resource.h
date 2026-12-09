@@ -1149,6 +1149,9 @@
 #define IDS_SOUNDEVENTSENABLED          1822
 #define IDS_SOUNDEVENTSDISABLED         1823
 #define ID_ME_HEARMYSELF                33107
+#define IDS_PROPPAGE_TXTMSG_TYPING      1824
+#define IDS_PROPPAGE_TXTMSG_TYPING_GLOBAL 1825
+#define IDS_USERTYPING                  1826
 
 // Next default values for new objects
 // 

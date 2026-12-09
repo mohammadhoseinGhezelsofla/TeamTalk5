@@ -2088,12 +2088,16 @@ namespace teamtalk {
 
     void ClientXML::SetEventTTSEvents(TTSEvents uEvents)
     {
-        SetValue("events/text-to-speech-events", int(uEvents));
+        SetValue("events/text-to-speech-events", int(UINT32(uEvents)));
+        SetValue("events/text-to-speech-events-ext", int(UINT32(UINT64(uEvents) >> 32)));
     }
     
     TTSEvents ClientXML::GetEventTTSEvents()
     {
-        return TTSEvents(GetValue(true, "events/text-to-speech-events", TTS_ALL));
+        // lower 32 bits are the original events, upper 32 bits are newer events (disabled by default)
+        UINT64 uLow = UINT32(GetValue(true, "events/text-to-speech-events", int(UINT32(TTS_ALL))));
+        UINT64 uHigh = UINT32(GetValue(true, "events/text-to-speech-events-ext", 0));
+        return TTSEvents(uLow | (uHigh << 32));
     }
 
     void ClientXML::SetClientSoundsVsVoice(int nPercent)

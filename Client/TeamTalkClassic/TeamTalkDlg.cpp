@@ -2149,7 +2149,25 @@ void CTeamTalkDlg::OnUserMessage(const TTMessage& msg)
         CStringList tokens;
         GetCustomCommand(textmsg.szMessage, tokens);
         POSITION pos = tokens.GetHeadPosition();
-        if(tokens.GetCount()>1 &&
+        CString szCommand = tokens.GetCount() > 1 ? tokens.GetAt(pos) : CString();
+        if(szCommand == TT_INTCMD_TYPING_TEXT)
+        {
+            // remote user is typing in private chat
+            tokens.GetNext(pos);
+            CMessageDlg* pMsgDlg = GetUsersMessageSession(textmsg.nFromUserID, FALSE);
+            if(pMsgDlg && tokens.GetNext(pos) == _T("1"))
+            {
+                TTSEvents uEvent = (CWnd::GetActiveWindow() == pMsgDlg) ?
+                    TTS_USER_TEXTMSG_PRIVATE_TYPING : TTS_USER_TEXTMSG_PRIVATE_TYPING_GLOBAL;
+                if(m_xmlSettings.GetEventTTSEvents() & uEvent)
+                {
+                    CString szText;
+                    szText.Format(LoadText(IDS_USERTYPING, _T("%s is typing")), GetDisplayName(user));
+                    AddTextToSpeechMessage(szText);
+                }
+            }
+        }
+        else if(tokens.GetCount()>1 &&
             tokens.GetNext(pos) == TT_INTCMD_DESKTOP_ACCESS)
         {
             CString szText, szFormat;
