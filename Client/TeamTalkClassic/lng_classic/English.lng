@@ -1048,4 +1048,6 @@
     <item id="33108">&amp;Speak Client Statistics\tCtrl+T</item>
     <item id="33600">K&amp;ick from Server\tCtrl+Alt+K</item>
     <item id="33601">Kick and B&amp;an from Channel\tCtrl+B</item>
+    <item id="33602">&amp;Move Selected to Unbanned List</item>
+    <item id="33603">&amp;Move Selected to Banned List</item>
 </language>

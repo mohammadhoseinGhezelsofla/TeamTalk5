@@ -305,7 +305,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `c6c5af8f3 618fa4df2` — Same as Q055: sound events should play on TeamTalk-selected output device (PlaySoundThread).
 - [ ] **Q085** `chosen` [S] **(partial)** "Check for Update" in "Help" menu  
   Qt: `ab538d1e7` — Classic has URL_APPUPDATE in AppInfo.h for update check but no Check for Update help menu item.
-- [ ] **Q083** `chosen` [S] Context menu to move banned/unbanned users to banned/unbanned list in "Banned Users" dialog  
+- [x] **Q083** `chosen` [S] Context menu to move banned/unbanned users to banned/unbanned list in "Banned Users" dialog  
   Qt: `0893aa72b` — Classic BannedDlg has no context menu to move bans between lists.
 - [ ] **Q082** `chosen` [S] Radio buttons for Gender, Sound System and Status mode changed to combo boxes  
   Qt: `88dc45f4f e92b386fe 31a4d9426` — Classic uses radio buttons in ChangeStatusDlg/SoundSysPage; combo boxes are an accessibility tweak.

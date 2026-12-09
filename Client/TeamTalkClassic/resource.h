@@ -1273,6 +1273,8 @@
 #define IDS_SORTIPADDRESS               2317
 #define IDC_STATIC_BANFILTER            2318
 #define IDC_EDIT_BANFILTER              2319
+#define ID_POPUP_MOVETOUNBANNED         33602
+#define ID_POPUP_MOVETOBANNED           33603
 
 // Next default values for new objects
 // 

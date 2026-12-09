@@ -360,10 +360,19 @@ void CBannedDlg::OnEnChangeEditBanfilter()
 
 void CBannedDlg::OnContextMenu(CWnd* pWnd, CPoint point)
 {
-    if (pWnd != &m_wndBanned)
+    if (pWnd != &m_wndBanned && pWnd != &m_wndUnbanned)
     {
         CDialog::OnContextMenu(pWnd, point);
         return;
+    }
+
+    // activated by keyboard
+    if (point.x == -1 && point.y == -1)
+    {
+        CRect rect;
+        pWnd->GetWindowRect(&rect);
+        point.x = rect.left + 15;
+        point.y = rect.top + 8;
     }
 
     static const sortcolumns_t columns = {
@@ -372,7 +381,32 @@ void CBannedDlg::OnContextMenu(CWnd* pWnd, CPoint point)
         { IDS_SORTBANTIME, "bantime" },
         { IDS_SORTIPADDRESS, "ipaddr" },
     };
-    if (ShowSortContextMenu(&m_wndBanned, point, columns, m_szSort, m_bSortAscending))
+
+    CMenu menu;
+    menu.CreatePopupMenu();
+    if (pWnd == &m_wndBanned)
+    {
+        UINT uFlags = MF_STRING | (m_wndBanned.GetSelCount() > 0 ? MF_ENABLED : MF_GRAYED);
+        menu.AppendMenu(uFlags, ID_POPUP_MOVETOUNBANNED,
+                        LoadText(ID_POPUP_MOVETOUNBANNED, _T("&Move Selected to Unbanned List")));
+        CMenu sortMenu;
+        BuildSortMenu(sortMenu, columns, m_szSort, m_bSortAscending);
+        menu.AppendMenu(MF_POPUP, UINT_PTR(sortMenu.Detach()), LoadText(IDS_SORTBY, _T("Sort &By")));
+    }
+    else
+    {
+        UINT uFlags = MF_STRING | (m_wndUnbanned.GetSelCount() > 0 ? MF_ENABLED : MF_GRAYED);
+        menu.AppendMenu(uFlags, ID_POPUP_MOVETOBANNED,
+                        LoadText(ID_POPUP_MOVETOBANNED, _T("&Move Selected to Banned List")));
+    }
+
+    UINT uCmd = menu.TrackPopupMenu(TPM_RETURNCMD | TPM_LEFTALIGN | TPM_RIGHTBUTTON,
+                                    point.x, point.y, this);
+    if (uCmd == ID_POPUP_MOVETOUNBANNED)
+        OnBnClickedButtonUnban();
+    else if (uCmd == ID_POPUP_MOVETOBANNED)
+        OnBnClickedButtonBan();
+    else if (HandleSortCommand(uCmd, columns, m_szSort, m_bSortAscending))
     {
         int nCaret = m_wndBanned.GetCaretIndex();
         DWORD_PTR nCaretData = nCaret >= 0 && nCaret < m_wndBanned.GetCount() ? m_wndBanned.GetItemData(nCaret) : DWORD_PTR(-1);
