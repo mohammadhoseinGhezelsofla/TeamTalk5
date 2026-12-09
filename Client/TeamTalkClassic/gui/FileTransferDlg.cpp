@@ -170,7 +170,10 @@ BOOL CFileTransferDlg::UpdateTransferInfo()
         {
             INT64 nBytesPerSec = transfer.nTransferred/nTotalTime;
             INT64 nBytesLastSec = transfer.nTransferred-m_nLastTransferred;
-            if(nBytesPerSec/1024>0 && nBytesLastSec/1024>0)
+            if (IsLocalFormatEnabled())
+                szThroughput.Format(LoadText(IDS_FILETRANSFERSPEEDSIZE, _T("%s/sec, %s last sec.")),
+                                    FormatByteSize(nBytesPerSec).GetString(), FormatByteSize(nBytesLastSec).GetString());
+            else if(nBytesPerSec/1024>0 && nBytesLastSec/1024>0)
                 szThroughput.Format(LoadText(IDS_FILETRANSFERSPEED, _T("%I64d KB/sec, %I64d KB last sec.")), nBytesPerSec/1024, nBytesLastSec/1024);
             else
                 szThroughput.Format(LoadText(IDS_FILETRANSFERSPEEDB, _T("%I64d bytes/sec, %I64d bytes last sec.")), nBytesPerSec, nBytesLastSec);

@@ -1359,18 +1359,47 @@ void CTeamTalkDlg::OnServerUpdate(const TTMessage& msg)
     }
 }
 
+// RX/TX in KBytes per second for status bar, in user's locale if enabled
+static CString FormatRxTx(float rxKB, float txKB, int nPingMSec, LPCTSTR szSuffix)
+{
+    CString szText;
+    if (IsLocalFormatEnabled())
+    {
+        CString szRx = FormatByteSize(INT64(rxKB * 1024)), szTx = FormatByteSize(INT64(txKB * 1024));
+        if (nPingMSec >= 0)
+            szText.Format(LoadText(IDS_RXTXPINGSIZE, _T("RX: %s TX: %s PING: %u %s")), szRx.GetString(), szTx.GetString(), nPingMSec, szSuffix);
+        else
+            szText.Format(LoadText(IDS_RXTXSIZE, _T("RX: %s TX: %s %s")), szRx.GetString(), szTx.GetString(), szSuffix);
+    }
+    else if (nPingMSec >= 0)
+        szText.Format(LoadText(IDS_RXTXPING, _T("RX: %.2fKB TX: %.2fKB PING: %u %s")), rxKB, txKB, nPingMSec, szSuffix);
+    else
+        szText.Format(LoadText(IDS_RXTX, _T("RX: %.2fKB TX: %.2fKB %s")), rxKB, txKB, szSuffix);
+    return szText;
+}
+
+static CString FormatRxTxBytes(INT64 nRX, INT64 nTX)
+{
+    CString szText;
+    if (IsLocalFormatEnabled())
+        szText.Format(_T("%s/%s"), FormatByteSize(nRX).GetString(), FormatByteSize(nTX).GetString());
+    else
+        szText.Format(_T("%I64d/%I64d"), nRX/1024, nTX/1024);
+    return szText;
+}
+
 void CTeamTalkDlg::OnServerStatistics(const TTMessage& msg)
 {
     ASSERT(msg.ttType == __SERVERSTATISTICS);
 
     CServerStatisticsDlg dlg(this);
     const ServerStatistics& stats = msg.serverstatistics;
-    dlg.m_szTotalRxTx.Format(_T("%I64d/%I64d"), stats.nTotalBytesRX/1024, stats.nTotalBytesTX/1024);
-    dlg.m_szVoiceRxTx.Format(_T("%I64d/%I64d"), stats.nVoiceBytesRX/1024, stats.nVoiceBytesTX/1024);
-    dlg.m_szVideoRxTx.Format(_T("%I64d/%I64d"), stats.nVideoCaptureBytesRX/1024, stats.nVideoCaptureBytesTX/1024);
-    dlg.m_szMediaFileRXTX.Format(_T("%I64d/%I64d"), stats.nMediaFileBytesRX/1024, stats.nMediaFileBytesTX/1024);
-    dlg.m_szDesktopRXTX.Format(_T("%I64d/%I64d"), stats.nDesktopBytesRX/1024, stats.nDesktopBytesTX/1024);
-    dlg.m_szFilesRxTx.Format(_T("%I64d/%I64d"), stats.nFilesRx/1024, stats.nFilesTx/1024);
+    dlg.m_szTotalRxTx = FormatRxTxBytes(stats.nTotalBytesRX, stats.nTotalBytesTX);
+    dlg.m_szVoiceRxTx = FormatRxTxBytes(stats.nVoiceBytesRX, stats.nVoiceBytesTX);
+    dlg.m_szVideoRxTx = FormatRxTxBytes(stats.nVideoCaptureBytesRX, stats.nVideoCaptureBytesTX);
+    dlg.m_szMediaFileRXTX = FormatRxTxBytes(stats.nMediaFileBytesRX, stats.nMediaFileBytesTX);
+    dlg.m_szDesktopRXTX = FormatRxTxBytes(stats.nDesktopBytesRX, stats.nDesktopBytesTX);
+    dlg.m_szFilesRxTx = FormatRxTxBytes(stats.nFilesRx, stats.nFilesTx);
     dlg.m_szUsersServed.Format(_T("%I32d"), stats.nUsersServed);
     dlg.m_szUsersPeak.Format(_T("%I32d"), stats.nUsersPeak);
     dlg.DoModal();
@@ -5599,12 +5628,7 @@ void CTeamTalkDlg::OnTimer(UINT_PTR nIDEvent)
                         szHotKey.Format(szFmt, m_szHotKey);
                     }
 
-                    if(stats.nUdpPingTimeMs != -1)
-                        m_szStatusBar.Format(LoadText(IDS_RXTXPING, _T("RX: %.2fKB TX: %.2fKB PING: %u %s")), 
-                        rx, tx, stats.nUdpPingTimeMs, szHotKey);
-                    else
-                        m_szStatusBar.Format(LoadText(IDS_RXTX, _T("RX: %.2fKB TX: %.2fKB %s")), 
-                        rx, tx, szHotKey);
+                    m_szStatusBar = FormatRxTx(rx, tx, stats.nUdpPingTimeMs, szHotKey);
                 }
             }
 
@@ -6120,11 +6144,7 @@ void CTeamTalkDlg::SpeakClientStats()
     if (!(TT_GetFlags(ttInst) & CLIENT_CONNECTED))
         rx = tx = 0.0f;
 
-    CString szStats;
-    if (stats.nUdpPingTimeMs >= 0)
-        szStats.Format(LoadText(IDS_RXTXPING, _T("RX: %.2fKB TX: %.2fKB PING: %u %s")), rx, tx, stats.nUdpPingTimeMs, _T(""));
-    else
-        szStats.Format(LoadText(IDS_RXTX, _T("RX: %.2fKB TX: %.2fKB %s")), rx, tx, _T(""));
+    CString szStats = FormatRxTx(rx, tx, stats.nUdpPingTimeMs, _T(""));
     AddTextToSpeechMessage(szStats.Trim());
 }
 

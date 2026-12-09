@@ -2966,6 +2966,9 @@ BEGIN
     IDS_FILEEXISTS          "File exists"
     IDS_FILEDELETEFAILED    "Failed to delete existing file %s"
     IDS_FILEREPLACENOPERMISSION "You do not have permission to replace the file %s"
+    IDS_RXTXPINGSIZE        "RX: %s TX: %s PING: %u %s"
+    IDS_RXTXSIZE            "RX: %s TX: %s %s"
+    IDS_FILETRANSFERSPEEDSIZE "%s/sec, %s last sec."
 END
 
 #endif    // Neutral resources

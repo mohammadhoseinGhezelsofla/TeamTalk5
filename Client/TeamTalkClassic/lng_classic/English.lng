@@ -1052,6 +1052,9 @@
     <item id="2730">File exists</item>
     <item id="2731">Failed to delete existing file %s</item>
     <item id="2732">You do not have permission to replace the file %s</item>
+    <item id="2733">RX: %s TX: %s PING: %u %s</item>
+    <item id="2734">RX: %s TX: %s %s</item>
+    <item id="2735">%s/sec, %s last sec.</item>
     <item id="32791">What is my &amp;IP-address?</item>
     <item id="32798">&amp;Op\tCtrl+O</item>
     <item id="32801">Vie&amp;w Channel Messages\tF10</item>

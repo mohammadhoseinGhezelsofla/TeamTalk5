@@ -1425,6 +1425,9 @@
 #define IDS_FILEEXISTS                  2730
 #define IDS_FILEDELETEFAILED            2731
 #define IDS_FILEREPLACENOPERMISSION     2732
+#define IDS_RXTXPINGSIZE                2733
+#define IDS_RXTXSIZE                    2734
+#define IDS_FILETRANSFERSPEEDSIZE       2735
 
 // Next default values for new objects
 // 

@@ -382,7 +382,10 @@ void CChatRichEditCtrl::SetChannelInfo(int nChannelID)
     SetSel(GetTextLength(),GetTextLength());
     cf.crTextColor    = RGB(175, 51, 59);
     SetSelectionCharFormat(cf);
-    ReplaceSel(LoadText(IDS_CHATRICHDISKQUOTA, _T("\r\nDisk quota: ")) + szDiskQuota + LoadText(IDS_CHATRICHKBYTES, _T(" KBytes")));
+    if (IsLocalFormatEnabled())
+        ReplaceSel(LoadText(IDS_CHATRICHDISKQUOTA, _T("\r\nDisk quota: ")) + FormatByteSize(chan.nDiskQuota));
+    else
+        ReplaceSel(LoadText(IDS_CHATRICHDISKQUOTA, _T("\r\nDisk quota: ")) + szDiskQuota + LoadText(IDS_CHATRICHKBYTES, _T(" KBytes")));
 
     //insert enter
     SetSel(GetTextLength(), GetTextLength());

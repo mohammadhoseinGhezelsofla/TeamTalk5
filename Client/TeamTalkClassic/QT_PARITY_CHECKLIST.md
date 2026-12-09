@@ -338,7 +338,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `ec5037f7c` — UserAccountsDlg has no last login column; UserAccount.tmLastLoginTime from SDK could be displayed.
 - [ ] **Q055** `chosen` [S] Option to use TeamTalk Sound Output device for default sound event playback mode  
   Qt: `618fa4df2 c6c5af8f3` — Classic PlaySoundThread uses default device; add option to play sound events on the selected TeamTalk output device.
-- [ ] **Q054** `auto` [S] All byte sizes converted to local format  
+- [x] **Q054** `auto` [S] All byte sizes converted to local format  
   Qt: `707ec4eb3 b6d9a3e66 341103788 c09d6431c` — Classic hardcodes KB/KBytes (ChatRichEditCtrl, FilesTab, FileTransferDlg); use locale-aware size formatting (StrFormatByteSize).
 - [ ] **Q053** `chosen` [S] Ability to restore all custom Text-To-Speech and status bar events to default values  
   Qt: `30ee43f2e` — Depends on custom TTS/status messages (Q090); add Restore defaults button to TextToSpeechPage.
