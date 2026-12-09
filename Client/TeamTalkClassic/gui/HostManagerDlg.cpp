@@ -53,6 +53,12 @@ enum
 
     TIMER_HTTPREQUEST_PUBLISH_UPDATE_ID,
     TIMER_HTTPREQUEST_PUBLISH_TIMEOUT_ID,
+
+    TIMER_HTTPREQUEST_JOINCODE_UPDATE_ID,
+    TIMER_HTTPREQUEST_JOINCODE_TIMEOUT_ID,
+
+    TIMER_HTTPREQUEST_GENJOINCODE_UPDATE_ID,
+    TIMER_HTTPREQUEST_GENJOINCODE_TIMEOUT_ID,
 };
 
 // context menu commands (TPM_RETURNCMD so no WM_COMMAND is sent)
@@ -67,6 +73,7 @@ enum
     MENU_REMOVELATEST,
     MENU_ADDSAVED,
     MENU_CLEARLATEST,
+    MENU_GENJOINCODE,
 };
 
 #define PUBSERVER_ITEMDATA 0x80000000
@@ -143,6 +150,7 @@ BEGIN_MESSAGE_MAP(CHostManagerDlg, CDialog)
     ON_BN_CLICKED(IDC_BUTTON_GENTT, &CHostManagerDlg::OnBnClickedButtonGentt)
     ON_BN_CLICKED(IDC_BUTTON_IMPORTTTILE, &CHostManagerDlg::OnBnClickedButtonImportttile)
     ON_BN_CLICKED(IDC_BUTTON_EXPORTTT, &CHostManagerDlg::OnBnClickedButtonExport)
+    ON_BN_CLICKED(IDC_BUTTON_JOINCODE, &CHostManagerDlg::OnBnClickedButtonJoinCode)
     ON_EN_CHANGE(IDC_EDIT_FILTERNAME, &CHostManagerDlg::OnEnChangeEditFilter)
     ON_EN_CHANGE(IDC_EDIT_FILTERUSERS, &CHostManagerDlg::OnEnChangeEditFilter)
 END_MESSAGE_MAP()
@@ -440,6 +448,7 @@ void CHostManagerDlg::OnContextMenu(CWnd* pWnd, CPoint point)
         menu.AppendMenu(MF_SEPARATOR);
         menu.AppendMenu(MF_STRING | (sel == HOSTSEL_LOCAL ? 0 : MF_GRAYED), MENU_PUBLISH, LoadText(IDS_HOSTMANAGERMENUPUBLISH, _T("&Publish Publicly")));
         menu.AppendMenu(MF_STRING | (bSel ? 0 : MF_GRAYED), MENU_GENTT, LoadText(IDS_HOSTMANAGERMENUGENTT, _T("&Generate .tt file")));
+        menu.AppendMenu(MF_STRING | (bSel ? 0 : MF_GRAYED), MENU_GENJOINCODE, LoadText(IDS_HOSTMANAGERMENUJOINCODE, _T("Generate &Join Code")));
     }
     uCmd = menu.TrackPopupMenu(TPM_RETURNCMD | TPM_LEFTALIGN | TPM_RIGHTBUTTON,
                                point.x, point.y, this);
@@ -470,6 +479,13 @@ void CHostManagerDlg::OnContextMenu(CWnd* pWnd, CPoint point)
     case MENU_CLEARLATEST :
         ClearLatestHosts();
         break;
+    case MENU_GENJOINCODE :
+    {
+        HostEntryEx entry;
+        if (GetSelectedHost(entry) != HOSTSEL_NONE)
+            GenerateJoinCode(entry);
+        break;
+    }
     default :
         if (HandleSortCommand(uCmd, HostListSortColumns(), m_szSort, m_bSortAscending))
         {
@@ -794,6 +810,68 @@ void CHostManagerDlg::OnTimer(UINT_PTR nIDEvent)
             MessageBox(LoadText(IDS_PUBLISHSERVERFAILED, _T("Failed to publish server.")), LoadText(IDS_PUBLISHSERVER, _T("Publish Server")), MB_ICONERROR);
         }
         break;
+    case TIMER_HTTPREQUEST_JOINCODE_UPDATE_ID :
+    case TIMER_HTTPREQUEST_GENJOINCODE_UPDATE_ID :
+    {
+        bool bJoin = nIDEvent == TIMER_HTTPREQUEST_JOINCODE_UPDATE_ID;
+        std::unique_ptr<CHttpRequest>& http = bJoin ? m_HttpJoinCode : m_HttpGenJoinCode;
+        UINT_PTR uTimeoutID = bJoin ? TIMER_HTTPREQUEST_JOINCODE_TIMEOUT_ID : TIMER_HTTPREQUEST_GENJOINCODE_TIMEOUT_ID;
+        CString szTitle = bJoin ? LoadText(IDS_JOINCODEENTER, _T("Enter Join Code")) : LoadText(IDS_JOINCODEGENERATE, _T("Generate Join Code"));
+        if(!http)
+        {
+            KillTimer(nIDEvent);
+            break;
+        }
+        if(http->SendReady())
+            http->Send(bJoin ? CString(_T("<") _T( TT_XML_ROOTNAME ) _T("/>")) : m_szPublishXml);
+        else if(http->ResponseReady())
+        {
+            KillTimer(nIDEvent);
+            KillTimer(uTimeoutID);
+            int status = http->Status();
+            CString szResponse = http->GetResponse();
+            http.reset();
+            if (status != 200)
+            {
+                MessageBox(LoadText(IDS_JOINCODEFAILED, _T("Failed to get server information.")), szTitle, MB_ICONERROR);
+                break;
+            }
+            string xml = STR_UTF8(szResponse, szResponse.GetLength()*4);
+            TTFile ttfile(TT_XML_ROOTNAME);
+            HostEntryEx entry;
+            bool bFound = ttfile.Parse(xml) && ttfile.GetHostEntryEx(entry, 0);
+            if (bJoin)
+            {
+                if (bFound)
+                    ConnectToHost(entry);
+                else
+                    MessageBox(LoadText(IDS_JOINCODEINCORRECT, _T("Join Code incorrect")), szTitle, MB_ICONERROR);
+            }
+            else if (bFound)
+            {
+                CInputDlg dlg(szTitle, LoadText(IDS_JOINCODEGENERATED, _T("Enter the following Join Code to connect to server:")),
+                              STR_UTF8(entry.szJoinCode.c_str()), this);
+                dlg.DoModal();
+            }
+        }
+        break;
+    }
+    case TIMER_HTTPREQUEST_JOINCODE_TIMEOUT_ID :
+    case TIMER_HTTPREQUEST_GENJOINCODE_TIMEOUT_ID :
+    {
+        bool bJoin = nIDEvent == TIMER_HTTPREQUEST_JOINCODE_TIMEOUT_ID;
+        KillTimer(nIDEvent);
+        KillTimer(bJoin ? TIMER_HTTPREQUEST_JOINCODE_UPDATE_ID : TIMER_HTTPREQUEST_GENJOINCODE_UPDATE_ID);
+        std::unique_ptr<CHttpRequest>& http = bJoin ? m_HttpJoinCode : m_HttpGenJoinCode;
+        if (http)
+        {
+            http.reset();
+            MessageBox(LoadText(IDS_JOINCODEFAILED, _T("Failed to get server information.")),
+                       bJoin ? LoadText(IDS_JOINCODEENTER, _T("Enter Join Code")) : LoadText(IDS_JOINCODEGENERATE, _T("Generate Join Code")),
+                       MB_ICONERROR);
+        }
+        break;
+    }
     }
 }
 
@@ -869,6 +947,53 @@ void CHostManagerDlg::OnBnClickedButtonPublishserver()
     m_HttpPublish.reset(new CHttpRequest(szUrl));
     SetTimer(TIMER_HTTPREQUEST_PUBLISH_UPDATE_ID, 500, NULL);
     SetTimer(TIMER_HTTPREQUEST_PUBLISH_TIMEOUT_ID, 10000, NULL);
+}
+
+void CHostManagerDlg::OnBnClickedButtonJoinCode()
+{
+    CInputDlg dlg(LoadText(IDS_JOINCODEENTER, _T("Enter Join Code")), LoadText(IDS_JOINCODE, _T("Join Code")), _T(""), this);
+    if (dlg.DoModal() != IDOK)
+        return;
+    CString szJoinCode = dlg.GetInputString().Trim();
+    if (szJoinCode.IsEmpty())
+        return;
+
+    CString szUrl = URL_SERVER_JOINCODE(URLEncode(szJoinCode));
+    KillTimer(TIMER_HTTPREQUEST_JOINCODE_UPDATE_ID);
+    KillTimer(TIMER_HTTPREQUEST_JOINCODE_TIMEOUT_ID);
+    m_HttpJoinCode.reset(new CHttpRequest(szUrl));
+    SetTimer(TIMER_HTTPREQUEST_JOINCODE_UPDATE_ID, 500, NULL);
+    SetTimer(TIMER_HTTPREQUEST_JOINCODE_TIMEOUT_ID, 10000, NULL);
+}
+
+void CHostManagerDlg::GenerateJoinCode(const teamtalk::HostEntry& entry)
+{
+    if (MessageBox(LoadText(IDS_JOINCODEGENERATECONFIRM, _T("This will publish server's login information so others can join it using a generated code. Continue?")),
+                   LoadText(IDS_JOINCODEGENERATE, _T("Generate Join Code")), MB_YESNO | MB_ICONQUESTION) != IDYES)
+        return;
+
+    std::string username, token;
+    m_pSettings->GetBearWareLogin(username, token);
+    if(username.empty())
+    {
+        CBearWareLoginDlg dlg;
+        if(dlg.DoModal() != IDOK)
+            return;
+        m_pSettings->SetBearWareLogin(STR_UTF8(dlg.m_szUsername), STR_UTF8(dlg.m_szToken));
+        m_pSettings->GetBearWareLogin(username, token);
+    }
+
+    TTFile ttfile(TT_XML_ROOTNAME);
+    ttfile.Parse("<?xml version=\"1.0\" encoding=\"UTF-8\"?><" TT_XML_ROOTNAME " version=\"" TEAMTALK_XML_VERSION "\"></" TT_XML_ROOTNAME ">");
+    ttfile.SetHostEntry(entry);
+    m_szPublishXml = STR_UTF8(ttfile.GetXML().c_str());
+
+    CString szUrl = URL_PUBLISHSERVER_JOINCODE(URLEncode(STR_UTF8(username.c_str())), URLEncode(STR_UTF8(token.c_str())));
+    KillTimer(TIMER_HTTPREQUEST_GENJOINCODE_UPDATE_ID);
+    KillTimer(TIMER_HTTPREQUEST_GENJOINCODE_TIMEOUT_ID);
+    m_HttpGenJoinCode.reset(new CHttpRequest(szUrl));
+    SetTimer(TIMER_HTTPREQUEST_GENJOINCODE_UPDATE_ID, 500, NULL);
+    SetTimer(TIMER_HTTPREQUEST_GENJOINCODE_TIMEOUT_ID, 10000, NULL);
 }
 
 void CHostManagerDlg::OnBnClickedButtonGentt()

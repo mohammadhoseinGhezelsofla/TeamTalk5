@@ -366,7 +366,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 ### 5.22
 
-- [ ] **Q021** `chosen` [M] Easy log on to server using Join Code  
+- [x] **Q021** `chosen` [M] Easy log on to server using Join Code  
   Qt: `533e25c12` — Classic has no join code support; add join-code field/generation in HostManagerDlg/Connect flow using TT_ library join code API and BearWare login (check library support)
 - [ ] **Q020** `auto` [S] Speak Client Statistics now refreshes network latency on Ctrl+T  
   Qt: `63d644f57 b9fe0cb58` — Classic has no Speak Client Statistics (Ctrl+T) command at all; add menu item/accelerator in TeamTalk.rc + handler in TeamTalkDlg.cpp using TT_GetClientStatistics (ping/rx/tx) and Prism speech

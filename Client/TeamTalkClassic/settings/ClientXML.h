@@ -98,6 +98,8 @@ namespace teamtalk {
         int nUdpPort;
         bool bEncrypted;
         HostEncryption encryption;
+        // join code of server published with join code (read-only)
+        std::string szJoinCode;
         std::string szUsername;
         std::string szPassword;
         std::string szChannel;

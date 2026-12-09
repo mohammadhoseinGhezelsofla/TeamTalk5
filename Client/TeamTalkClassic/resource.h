@@ -1462,6 +1462,17 @@
 #define IDC_EDIT_SRVSTATUSMSG           2670
 #define IDC_STATIC_STATUSMSG            2671
 #define IDC_EDIT_STATUSMSG              2672
+#define IDC_BUTTON_JOINCODE             2673
+#define IDC_STATIC_JOINCODE             2674
+#define IDC_EDIT_JOINCODE               2675
+#define IDS_JOINCODEENTER               2676
+#define IDS_JOINCODE                    2677
+#define IDS_JOINCODEFAILED              2678
+#define IDS_JOINCODEINCORRECT           2679
+#define IDS_JOINCODEGENERATE            2680
+#define IDS_JOINCODEGENERATECONFIRM     2681
+#define IDS_JOINCODEGENERATED           2682
+#define IDS_HOSTMANAGERMENUJOINCODE     2683
 
 // Next default values for new objects
 // 

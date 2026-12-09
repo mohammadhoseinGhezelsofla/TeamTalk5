@@ -153,6 +153,32 @@ BOOL CServerDlg::OnInitDialog()
     UpdateChannelControls();
     OnCbnEditchangeComboUsername();
 
+    // join code is only shown for servers published with join code
+    SetDlgItemText(IDC_EDIT_JOINCODE, STR_UTF8(m_hostentry.szJoinCode.c_str()));
+    if (m_hostentry.szJoinCode.empty())
+    {
+        CRect rcCode, rcGroup;
+        GetDlgItem(IDC_EDIT_JOINCODE)->GetWindowRect(rcCode);
+        GetDlgItem(IDC_STATIC_OPTAUTH)->GetWindowRect(rcGroup);
+        int dy = rcGroup.top - rcCode.top;
+        GetDlgItem(IDC_STATIC_JOINCODE)->ShowWindow(SW_HIDE);
+        GetDlgItem(IDC_EDIT_JOINCODE)->ShowWindow(SW_HIDE);
+        for (CWnd* pChild = GetWindow(GW_CHILD); pChild; pChild = pChild->GetWindow(GW_HWNDNEXT))
+        {
+            CRect rc;
+            pChild->GetWindowRect(rc);
+            if (rc.top >= rcGroup.top)
+            {
+                ScreenToClient(rc);
+                rc.OffsetRect(0, -dy);
+                pChild->MoveWindow(rc);
+            }
+        }
+        CRect rcWnd;
+        GetWindowRect(rcWnd);
+        SetWindowPos(NULL, 0, 0, rcWnd.Width(), rcWnd.Height() - dy, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
+    }
+
     return TRUE;  // return TRUE unless you set the focus to a control
 }
 

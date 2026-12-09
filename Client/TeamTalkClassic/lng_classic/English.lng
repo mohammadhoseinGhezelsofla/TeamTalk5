@@ -1093,6 +1093,16 @@
     <item id="2668">Join &amp;last joined channel</item>
     <item id="2669">Status message</item>
     <item id="2671">Status message</item>
+    <item id="2673">Enter &amp;Join Code...</item>
+    <item id="2674">Join Code</item>
+    <item id="2676">Enter Join Code</item>
+    <item id="2677">Join Code</item>
+    <item id="2678">Failed to get server information.</item>
+    <item id="2679">Join Code incorrect</item>
+    <item id="2680">Generate Join Code</item>
+    <item id="2681">This will publish server's login information so others can join it using a generated code. Continue?</item>
+    <item id="2682">Enter the following Join Code to connect to server:</item>
+    <item id="2683">Generate &amp;Join Code</item>
     <item id="32791">What is my &amp;IP-address?</item>
     <item id="32798">&amp;Op\tCtrl+O</item>
     <item id="32801">Vie&amp;w Channel Messages\tF10</item>

@@ -3262,6 +3262,7 @@ namespace teamtalk {
                 ok &= GetInteger(item, "udpport", entry.nUdpPort);
                 GetBoolean(item, "encrypted", entry.bEncrypted);
                 GetTrustedCertificate(item, entry.encryption);
+                GetString(item, "joincode", entry.szJoinCode);
 
                 //check auth settings
                 XMLElement* auth = item->FirstChildElement("auth");

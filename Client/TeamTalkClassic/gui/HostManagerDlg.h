@@ -100,13 +100,15 @@ protected:
     afx_msg void OnBnClickedCheckPublicservers();
     afx_msg void OnBnClickedButtonPublishserver();
     afx_msg void OnBnClickedButtonGentt();
+    afx_msg void OnBnClickedButtonJoinCode();
+    void GenerateJoinCode(const teamtalk::HostEntry& entry);
     afx_msg void OnBnClickedButtonImportttile();
     afx_msg void OnBnClickedButtonExport();
     afx_msg void OnEnChangeEditFilter();
 
 private:
     teamtalk::ClientXML* m_pSettings;
-    std::unique_ptr<CHttpRequest> m_HttpPubServers, m_HttpPublish;
+    std::unique_ptr<CHttpRequest> m_HttpPubServers, m_HttpPublish, m_HttpJoinCode, m_HttpGenJoinCode;
     CString m_szPublishXml;
     std::string m_szSort;
     bool m_bSortAscending = true;
