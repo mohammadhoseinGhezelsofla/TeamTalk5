@@ -2764,6 +2764,8 @@ BEGIN
     IDS_USERLOGFOLDERTITLE  "Folder for private text messages"
     IDS_CREATEFOLDERFAILED  "Failed to create folder %s"
     IDS_ONLINEUSERSCOPYFMT  "Nickname: %s, Status message: %s, Username: %s, Channel: %s, IP address: %s, Version: %s, ID: %d"
+    IDS_KICKSELFCONFIRM     "Are you sure you want to kick yourself?"
+    IDS_KICKBANSELFCONFIRM  "Are you sure you want to kick and ban yourself?"
 END
 
 #endif    // Neutral resources

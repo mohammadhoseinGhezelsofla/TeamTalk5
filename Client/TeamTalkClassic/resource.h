@@ -1253,6 +1253,8 @@
 #define IDS_CREATEFOLDERFAILED          1839
 #define IDS_ONLINEUSERSCOPYFMT          2300
 #define IDC_CHECK_SENDOSINFO            2301
+#define IDS_KICKSELFCONFIRM             2302
+#define IDS_KICKBANSELFCONFIRM          2303
 
 // Next default values for new objects
 // 

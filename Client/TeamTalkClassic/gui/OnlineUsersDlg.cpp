@@ -271,14 +271,14 @@ void COnlineUsersDlg::MenuCommand(UINT uCmd)
                 TT_DoBan(ttInst, &ban);
             }
         }
-        else
+        else if (m_pParent->ConfirmKickSelf(user.nUserID, TRUE))
         {
             TT_DoBanUser(ttInst, user.nUserID, 0);
             TT_DoKickUser(ttInst, user.nUserID, 0);
         }
         break;
     case ID_POPUP_KICK :
-        TT_DoKickUser(ttInst, user.nUserID, user.nChannelID);
+        m_pParent->KickUser(user.nUserID, user.nChannelID);
         break;
     case ID_POPUP_OP :
         TT_DoChannelOpEx(ttInst, user.nUserID, user.nChannelID, chan.szOpPassword,
