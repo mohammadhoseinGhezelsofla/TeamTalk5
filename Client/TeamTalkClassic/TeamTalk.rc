@@ -1563,6 +1563,8 @@ IDR_ACCELERATOR3 ACCELERATORS
 BEGIN
     "K",            ID_POPUP_KICK,          VIRTKEY, CONTROL, NOINVERT
     "K",            ID_POPUP_KICKANDBAN,    VIRTKEY, SHIFT, CONTROL, NOINVERT
+    "K",            ID_POPUP_KICKFROMSERVER, VIRTKEY, CONTROL, ALT, NOINVERT
+    "B",            ID_POPUP_KICKANDBANFROMCHANNEL, VIRTKEY, CONTROL, NOINVERT
     "O",            ID_POPUP_OP,            VIRTKEY, CONTROL, NOINVERT
     "C",            ID_POPUP_COPYUSERINFORMATION, VIRTKEY, CONTROL, NOINVERT
     "E",            ID_POPUP_MESSAGES,      VIRTKEY, CONTROL, NOINVERT
@@ -1831,8 +1833,10 @@ BEGIN
     BEGIN
         MENUITEM "&Copy User Information to Clipboard\tCtrl+C", ID_POPUP_COPYUSERINFORMATION
         MENUITEM SEPARATOR
-        MENUITEM "&Kick\tCtrl+K",               ID_POPUP_KICK
-        MENUITEM "Kick and &Ban\tCtrl+Shift+K", ID_POPUP_KICKANDBAN
+        MENUITEM "&Kick from Channel\tCtrl+K",  ID_POPUP_KICK
+        MENUITEM "K&ick from Server\tCtrl+Alt+K", ID_POPUP_KICKFROMSERVER
+        MENUITEM "Kick and B&an from Channel\tCtrl+B", ID_POPUP_KICKANDBANFROMCHANNEL
+        MENUITEM "Kick and &Ban from Server\tCtrl+Shift+K", ID_POPUP_KICKANDBAN
         MENUITEM "&Op\tCtrl+O",                 ID_POPUP_OP
         MENUITEM "&Messages\tCtrl+E",           ID_POPUP_MESSAGES
         MENUITEM "&Store for Move\tCtrl+Alt+X", ID_POPUP_STOREFORMOVE

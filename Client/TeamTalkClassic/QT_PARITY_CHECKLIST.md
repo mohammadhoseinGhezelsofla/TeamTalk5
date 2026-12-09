@@ -223,7 +223,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `9e0efc945` — Files tab/list accessible name is static IDS_FILESLISTLAB (FilesTab.cpp:185); append current channel path.
 - [ ] **Q144** `chosen` [M] Option in Display-tab to disable user and channel icons  
   Qt: `d9beb10b4` — Add option to WindowPage and make SessionTreeCtrl skip user/channel icons (image list indices).
-- [ ] **Q142** `chosen` [S] **(partial)** Kick/Ban From Server now in context menu of Online Users dialog  
+- [x] **Q142** `chosen` [S] **(partial)** Kick/Ban From Server now in context menu of Online Users dialog  
   Qt: `9f256ae40` — OnlineUsersDlg popup has Kick (channel only, ID_POPUP_KICK) and Kick and Ban; add 'Kick From Server' item.
 - [ ] **Q141** `chosen` [M] Pressing Enter in text box of "Banned Users" dialog will add new ban  
   Qt: `cf6df6625` — Depends on adding the text box in BannedDlg (Q140); Enter adds ban via TT_DoBan.

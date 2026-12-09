@@ -1255,6 +1255,8 @@
 #define IDC_CHECK_SENDOSINFO            2301
 #define IDS_KICKSELFCONFIRM             2302
 #define IDS_KICKBANSELFCONFIRM          2303
+#define ID_POPUP_KICKFROMSERVER         33600
+#define ID_POPUP_KICKANDBANFROMCHANNEL  33601
 
 // Next default values for new objects
 // 

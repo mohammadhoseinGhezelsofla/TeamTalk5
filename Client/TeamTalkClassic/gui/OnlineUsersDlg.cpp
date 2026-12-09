@@ -66,6 +66,8 @@ BEGIN_MESSAGE_MAP(COnlineUsersDlg, CDialog)
     ON_WM_CONTEXTMENU()
     ON_COMMAND(ID_POPUP_KICK, &COnlineUsersDlg::OnPopupKick)
     ON_COMMAND(ID_POPUP_KICKANDBAN, &COnlineUsersDlg::OnPopupKickandban)
+    ON_COMMAND(ID_POPUP_KICKFROMSERVER, &COnlineUsersDlg::OnPopupKickfromserver)
+    ON_COMMAND(ID_POPUP_KICKANDBANFROMCHANNEL, &COnlineUsersDlg::OnPopupKickandbanfromchannel)
     ON_COMMAND(ID_POPUP_OP, &COnlineUsersDlg::OnPopupOp)
     ON_COMMAND(ID_POPUP_COPYUSERINFORMATION, &COnlineUsersDlg::OnPopupCopyuserinformation)
     ON_WM_SIZE()
@@ -261,24 +263,19 @@ void COnlineUsersDlg::MenuCommand(UINT uCmd)
     switch(uCmd)
     {
     case ID_POPUP_KICKANDBAN :
-        if (user.nUserID == 0) // logged out user
-        {
-            if (_tcslen(user.szIPAddress))
-            {
-                BannedUser ban = {};
-                COPYTTSTR(ban.szIPAddress, user.szIPAddress);
-                ban.uBanTypes = BANTYPE_IPADDR;
-                TT_DoBan(ttInst, &ban);
-            }
-        }
-        else if (m_pParent->ConfirmKickSelf(user.nUserID, TRUE))
-        {
-            TT_DoBanUser(ttInst, user.nUserID, 0);
-            TT_DoKickUser(ttInst, user.nUserID, 0);
-        }
+        m_pParent->KickBanUser(user, 0);
+        break;
+    case ID_POPUP_KICKANDBANFROMCHANNEL :
+        if (user.nChannelID > 0)
+            m_pParent->KickBanUser(user, user.nChannelID);
         break;
     case ID_POPUP_KICK :
-        m_pParent->KickUser(user.nUserID, user.nChannelID);
+        if (user.nUserID > 0 && user.nChannelID > 0)
+            m_pParent->KickUser(user.nUserID, user.nChannelID);
+        break;
+    case ID_POPUP_KICKFROMSERVER :
+        if (user.nUserID > 0)
+            m_pParent->KickUser(user.nUserID, 0);
         break;
     case ID_POPUP_OP :
         TT_DoChannelOpEx(ttInst, user.nUserID, user.nChannelID, chan.szOpPassword,
@@ -331,6 +328,16 @@ void COnlineUsersDlg::OnPopupKick()
 void COnlineUsersDlg::OnPopupKickandban()
 {
     MenuCommand(ID_POPUP_KICKANDBAN);
+}
+
+void COnlineUsersDlg::OnPopupKickfromserver()
+{
+    MenuCommand(ID_POPUP_KICKFROMSERVER);
+}
+
+void COnlineUsersDlg::OnPopupKickandbanfromchannel()
+{
+    MenuCommand(ID_POPUP_KICKANDBANFROMCHANNEL);
 }
 
 void COnlineUsersDlg::OnPopupOp()
