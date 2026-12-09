@@ -59,6 +59,7 @@ set (TTCLASSIC_SOURCES
   gui/UserAccountsDlg.cpp
   gui/UserAccountDlg.cpp
   gui/ServerDlg.cpp
+  gui/LoginInfoDlg.cpp
   gui/UserButton.cpp
   gui/UserDesktopDlg.cpp
   gui/UserInfoDlg.cpp
@@ -168,6 +169,7 @@ set (TTCLASSIC_HEADERS
   gui/UserAccountsDlg.h
   gui/UserAccountDlg.h
   gui/ServerDlg.h
+  gui/LoginInfoDlg.h
   gui/UserButton.h
   gui/UserDesktopDlg.h
   gui/UserInfoDlg.h

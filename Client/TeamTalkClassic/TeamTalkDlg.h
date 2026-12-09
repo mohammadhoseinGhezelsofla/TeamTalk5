@@ -232,6 +232,8 @@ protected:
     //store used channel passwords
     typedef std::map<int, CString> chanpasswd_t;
     chanpasswd_t m_channelPasswords;
+    // channel of last join by ID (to retry on incorrect channel password)
+    int m_nLastJoinChannelID = 0;
 
     std::queue<CString> m_qStatusMsgs;
     UINT_PTR m_nStatusTimerID;

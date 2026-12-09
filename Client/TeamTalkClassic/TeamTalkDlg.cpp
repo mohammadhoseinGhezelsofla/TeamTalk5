@@ -50,6 +50,7 @@
 #include "gui/ServerPropertiesDlg.h"
 #include "gui/UserAccountsDlg.h"
 #include "gui/UserAccountDlg.h"
+#include "gui/LoginInfoDlg.h"
 #include "gui/BannedDlg.h"
 #include "gui/MoveToChannelDlg.h"
 #include "gui/ServerStatisticsDlg.h"
@@ -1447,13 +1448,58 @@ void CTeamTalkDlg::OnCommandError(const TTMessage& msg)
         break;
     }
 
-    if (szError.GetLength())
+    // ask for username and password again on login error
+    // and channel password again on incorrect channel password
+    int cmdFailed = CMD_COMPLETE_NONE;
+    auto iCmd = m_commands.find(msg.nSource);
+    if (iCmd != m_commands.end())
+        cmdFailed = iCmd->second;
+    bool bRetryLogin = msg.clienterrormsg.nErrorNo == CMDERR_INVALID_ACCOUNT && cmdFailed == CMD_COMPLETE_LOGIN;
+    bool bRetryJoin = msg.clienterrormsg.nErrorNo == CMDERR_INCORRECT_CHANNEL_PASSWORD &&
+                      cmdFailed == CMD_COMPLETE_JOIN && m_nLastJoinChannelID > 0;
+
+    if (szError.GetLength() && !bRetryLogin && !bRetryJoin)
     {
         AfxMessageBox(szError);
     }
 
     // remove command complete notification, since the command failed
     m_commands.erase(msg.nSource);
+
+    if (bRetryLogin)
+    {
+        CLoginInfoDlg dlg(LoadText(IDS_LOGINERROR, _T("Login error")),
+                          LoadText(IDS_LOGINERRORRETRY, _T("Incorrect username or password. Try again.")),
+                          STR_UTF8(m_host.szUsername.c_str()), STR_UTF8(m_host.szPassword.c_str()), false, this);
+        if (dlg.DoModal() == IDOK && (TT_GetFlags(ttInst) & CLIENT_CONNECTED))
+        {
+            m_xmlSettings.RemoveLatestHostEntry(m_host);
+            m_host.szUsername = STR_UTF8(dlg.m_szUsername);
+            m_host.szPassword = STR_UTF8(dlg.m_szPassword);
+            m_xmlSettings.AddLatestHostEntry(m_host);
+            Login();
+        }
+    }
+    else if (bRetryJoin)
+    {
+        int nChannelID = m_nLastJoinChannelID;
+        CLoginInfoDlg dlg(LoadText(IDS_JOINCHANNELERROR, _T("Join channel error")),
+                          LoadText(IDS_JOINCHANNELERRORRETRY, _T("Incorrect channel password. Try again.")),
+                          _T(""), m_channelPasswords[nChannelID], true, this);
+        if (dlg.DoModal() == IDOK)
+        {
+            m_channelPasswords[nChannelID] = dlg.m_szPassword;
+            TTCHAR szChannelPath[TT_STRLEN] = _T("");
+            if (TT_GetChannelPath(ttInst, nChannelID, szChannelPath))
+            {
+                m_host.szChannel = STR_UTF8(szChannelPath);
+                m_host.szChPasswd = STR_UTF8(dlg.m_szPassword);
+            }
+            int nCmdID = TT_DoJoinChannelByID(ttInst, nChannelID, dlg.m_szPassword);
+            if (nCmdID > 0)
+                m_commands[nCmdID] = CMD_COMPLETE_JOIN;
+        }
+    }
 }
 
 void CTeamTalkDlg::OnCommandProc(const TTMessage& msg)
@@ -4746,9 +4792,9 @@ void CTeamTalkDlg::OnUsersOp()
         {
             CString szTitle = LoadText(IDS_OPPSW, _T("Operator password"));
             TRANSLATE_ITEM(IDC_STATIC_OPPASSWD, szTitle);
-            CInputDlg dlg(szTitle, LoadText(IDS_ENTERPSW, _T("Enter password")), _T(""), this);
+            CLoginInfoDlg dlg(szTitle, LoadText(IDS_ENTERPSW, _T("Enter password")), _T(""), _T(""), true, this);
             if(dlg.DoModal() == IDOK)
-                TT_DoChannelOpEx(ttInst, i->nUserID, i->nChannelID, dlg.m_szInput, bNewState);
+                TT_DoChannelOpEx(ttInst, i->nUserID, i->nChannelID, dlg.m_szPassword, bNewState);
         }
     }
 }
@@ -5121,6 +5167,7 @@ void CTeamTalkDlg::OnChannelsCreatechannel()
             TT_DoMakeChannel(ttInst, &chan);
         else
         {
+            m_nLastJoinChannelID = 0;
             int nCmdID = TT_DoJoinChannel(ttInst, &chan);
             m_commands[nCmdID] = CMD_COMPLETE_JOIN;
         }
@@ -5241,13 +5288,14 @@ void CTeamTalkDlg::OnChannelsJoinchannel()
     {
         TTCHAR szChannelPath[TT_STRLEN] = _T("");
         TT_GetChannelPath(ttInst, nChannelID, szChannelPath);
+        m_nLastJoinChannelID = nChannelID;
         if(chan.bPassword)
         {
-            CInputDlg dlg(LoadText(IDS_CHANPSW, _T("Channel password")), LoadText(IDS_ENTERPSW, _T("Enter password")), _T(""), this);
-            dlg.m_szInput = m_channelPasswords[nChannelID];
+            CLoginInfoDlg dlg(LoadText(IDS_CHANPSW, _T("Channel password")), LoadText(IDS_ENTERPSW, _T("Enter password")),
+                              _T(""), m_channelPasswords[nChannelID], true, this);
             if(dlg.DoModal() == IDOK)
             {
-                CString password = dlg.GetInputString();
+                CString password = dlg.m_szPassword;
                 m_channelPasswords[nChannelID] = password;
 
                 //store the channel in case the user's connection is dropped
@@ -5350,20 +5398,16 @@ void CTeamTalkDlg::OnChannelsGeneratettUrl()
                   STR_UTF8(m_host.szAddress.c_str()), m_host.nTcpPort,
                   m_host.nUdpPort, int(m_host.bEncrypted));
 
-    CInputDlg userDlg(szTitle, LoadText(IDS_SHARECHANNELUSERNAME, _T("Specify user account (leave empty for none)")),
-                      STR_UTF8(m_host.szUsername.c_str()), this);
+    CLoginInfoDlg userDlg(szTitle, LoadText(IDS_SHARECHANNELUSERNAME, _T("Specify user account (leave empty for none)")),
+                          STR_UTF8(m_host.szUsername.c_str()), STR_UTF8(m_host.szPassword.c_str()), false, this);
     if (userDlg.DoModal() != IDOK)
         return;
-    CString szUsername = userDlg.GetInputString();
+    CString szUsername = userDlg.m_szUsername;
     if (szUsername.GetLength())
     {
         szLink += _T("&username=") + EncodeUrlQueryValue(szUsername);
-        CInputDlg passwdDlg(szTitle, LoadText(IDS_SHARECHANNELPASSWORD, _T("Password of user account")),
-                            STR_UTF8(m_host.szPassword.c_str()), this);
-        if (passwdDlg.DoModal() != IDOK)
-            return;
-        if (passwdDlg.GetInputString().GetLength())
-            szLink += _T("&password=") + EncodeUrlQueryValue(passwdDlg.GetInputString());
+        if (userDlg.m_szPassword.GetLength())
+            szLink += _T("&password=") + EncodeUrlQueryValue(userDlg.m_szPassword);
     }
 
     int nChannelID = m_wndTree.GetSelectedChannel(true);
@@ -5379,11 +5423,11 @@ void CTeamTalkDlg::OnChannelsGeneratettUrl()
             szChPasswd = ite->second;
         if (chan.bPassword)
         {
-            CInputDlg chpasswdDlg(szTitle, LoadText(IDS_SHARECHANNELCHANPASSWD, _T("Type password of channel")),
-                                  szChPasswd, this);
+            CLoginInfoDlg chpasswdDlg(szTitle, LoadText(IDS_SHARECHANNELCHANPASSWD, _T("Type password of channel")),
+                                      _T(""), szChPasswd, true, this);
             if (chpasswdDlg.DoModal() != IDOK)
                 return;
-            szChPasswd = chpasswdDlg.GetInputString();
+            szChPasswd = chpasswdDlg.m_szPassword;
         }
         if (szChPasswd.GetLength())
             szLink += _T("&chanpasswd=") + EncodeUrlQueryValue(szChPasswd);
@@ -7712,8 +7756,10 @@ void CTeamTalkDlg::OnSoundDeviceRemoved(const TTMessage& msg)
 void CTeamTalkDlg::JoinInitialChannel()
 {
     int nChannelID = TT_GetChannelIDFromPath(ttInst, STR_UTF8(m_host.szChannel.c_str()));
+    m_nLastJoinChannelID = nChannelID > 0 ? nChannelID : 0;
     if (nChannelID > 0) //join existing channel
     {
+        m_channelPasswords[nChannelID] = STR_UTF8(m_host.szChPasswd.c_str());
         int nCmdID = TT_DoJoinChannelByID(ttInst, nChannelID,
             STR_UTF8(m_host.szChPasswd.c_str()));
         m_commands[nCmdID] = CMD_COMPLETE_JOIN;

@@ -273,11 +273,11 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `bbdafc0b9` — Reset files tab label/state on disconnect in FilesTab/TeamTalkDlg; check Classic behaviour.
 - [x] **Q101** `chosen` [M] **(partial)** Support for Import/Export entire Server List in "Connect to a Server" dialog  
   Qt: `a55e3ee7e` — Classic HostManagerDlg imports a single .tt file (OnBnClickedButtonImportttile); no export/import of the entire list.
-- [ ] **Q100** `chosen` [M] Single dialog to enter username and password on login error and channel share  
+- [x] **Q100** `chosen` [M] Single dialog to enter username and password on login error and channel share  
   Qt: `?` — Combined username/password dialog for login error and channel share; Classic prompts separately.
 - [ ] **Q099** `chosen` [S] **(partial)** Ability to pause Media File streams  
   Qt: `a1e3dbb92 0d3802025 cd3c1305c` — Classic StreamMediaDlg pauses locally on Stop button (m_mfp.bPaused) but has no separate pause/resume and no paused status emoji.
-- [ ] **Q098** `chosen` [S] Ability to show password on login error, channel password, channel operator password, and channel share  
+- [x] **Q098** `chosen` [S] Ability to show password on login error, channel password, channel operator password, and channel share  
   Qt: `?` — Classic password edits are not show-able (ES_PASSWORD only in login); add show password checkbox to login error/channel pwd dialogs.
 - [x] **Q097** `chosen` [M] Ability to search by IP or username in "Banned Users" dialog  
   Qt: `decb69391 355dd31f5` — Add filter edit to BannedDlg.
