@@ -346,6 +346,10 @@ void CTeamTalkDlg::Disconnect()
     m_moveusers.clear();
     RelayAudioStream(0, STREAMTYPE_NONE, FALSE);
 
+    // reset files list and its label
+    if (m_tabFiles.GetSafeHwnd())
+        m_tabFiles.UpdateFiles(-1);
+
     UpdateWindowTitle();
 }
 
