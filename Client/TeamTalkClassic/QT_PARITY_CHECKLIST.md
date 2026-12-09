@@ -289,7 +289,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `?` — Hide main-window elements option; Classic has fixed layout with splitter, add show/hide options in WindowPage.
 - [x] **Q094** `chosen` [S] Ability to sort Ban List  
   Qt: `0893aa72b` — Sort in Classic BannedDlg (gui/BannedDlg.cpp); no sorting present.
-- [ ] **Q093** `chosen` [S] Ability to copy all User Info to clipboard in "User Info" dialog  
+- [x] **Q093** `chosen` [S] Ability to copy all User Info to clipboard in "User Info" dialog  
   Qt: `4d0cc7513` — Classic has Speak User Info; add copy-all-to-clipboard to UserInfoDlg.
 - [ ] **Q092** `chosen` [S] Ability to replace existing file on upload  
   Qt: `ddc84764e` — Classic upload has no replace-existing option; add check to upload flow (FilesTab).

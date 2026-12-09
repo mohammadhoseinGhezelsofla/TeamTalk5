@@ -66,4 +66,5 @@ public:
     CString m_szClientName;
     CButton m_wndProfileBtn;
     afx_msg void OnBnClickedButtonProfile();
+    afx_msg void OnBnClickedButtonCopyuserinfo();
 };

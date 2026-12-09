@@ -1275,6 +1275,7 @@
 #define IDC_EDIT_BANFILTER              2319
 #define ID_POPUP_MOVETOUNBANNED         33602
 #define ID_POPUP_MOVETOBANNED           33603
+#define IDC_BUTTON_COPYUSERINFO         2320
 
 // Next default values for new objects
 // 
