@@ -1158,6 +1158,7 @@
 #define IDS_TXBLOCKED_MEDIAFILE         1830
 #define IDS_TXBLOCKED_VIDEO             1831
 #define IDS_TXBLOCKED_DESKTOP           1832
+#define ID_CLIENT_SPEAKCLIENTSTATS      33108
 
 // Next default values for new objects
 // 

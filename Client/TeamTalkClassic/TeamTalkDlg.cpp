@@ -769,6 +769,8 @@ BEGIN_MESSAGE_MAP(CTeamTalkDlg, CDialogExx)
     ON_COMMAND(ID_ME_ENABLESOUNDEVENTS, OnMeEnableSoundEvents)
     ON_UPDATE_COMMAND_UI(ID_ME_HEARMYSELF, OnUpdateMeHearMyself)
     ON_COMMAND(ID_ME_HEARMYSELF, OnMeHearMyself)
+    ON_UPDATE_COMMAND_UI(ID_CLIENT_SPEAKCLIENTSTATS, OnUpdateClientSpeakClientStats)
+    ON_COMMAND(ID_CLIENT_SPEAKCLIENTSTATS, OnClientSpeakClientStats)
     ON_COMMAND(ID_HELP_RUNWIZARD, OnHelpRunwizard)
     ON_UPDATE_COMMAND_UI(ID_CHANNELS_UPLOADFILE, OnUpdateChannelsUploadfile)
     ON_COMMAND(ID_CHANNELS_UPLOADFILE, OnChannelsUploadfile)
@@ -5463,6 +5465,29 @@ void CTeamTalkDlg::OnUpdateMeUsespeechonevents(CCmdUI *pCmdUI)
 void CTeamTalkDlg::OnMeUsespeechonevents()
 {
     EnableSpeech(!g_bSpeech);
+}
+
+void CTeamTalkDlg::OnUpdateClientSpeakClientStats(CCmdUI *pCmdUI)
+{
+    pCmdUI->Enable(g_bSpeech);
+}
+
+void CTeamTalkDlg::OnClientSpeakClientStats()
+{
+    // same RX/TX per second as shown in the status bar
+    ClientStatistics stats = {};
+    TT_GetClientStatistics(ttInst, &stats);
+    float rx = (stats.nUdpBytesRecv - m_nLastRecvBytes) / 1024.0f;
+    float tx = (stats.nUdpBytesSent - m_nLastSentBytes) / 1024.0f;
+    if (!(TT_GetFlags(ttInst) & CLIENT_CONNECTED))
+        rx = tx = 0.0f;
+
+    CString szStats;
+    if (stats.nUdpPingTimeMs >= 0)
+        szStats.Format(LoadText(IDS_RXTXPING, _T("RX: %.2fKB TX: %.2fKB PING: %u %s")), rx, tx, stats.nUdpPingTimeMs, _T(""));
+    else
+        szStats.Format(LoadText(IDS_RXTX, _T("RX: %.2fKB TX: %.2fKB %s")), rx, tx, _T(""));
+    AddTextToSpeechMessage(szStats.Trim());
 }
 
 void CTeamTalkDlg::OnUpdateMeHearMyself(CCmdUI *pCmdUI)

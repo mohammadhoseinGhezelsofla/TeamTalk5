@@ -944,4 +944,5 @@
     <item id="33105">Enable &amp;Denoising</item>
     <item id="33106">Enable &amp;Sound Events\tCtrl+Alt+Z</item>
     <item id="33107">&amp;Hear Myself\tCtrl+Shift+3</item>
+    <item id="33108">&amp;Speak Client Statistics\tCtrl+T</item>
 </language>
