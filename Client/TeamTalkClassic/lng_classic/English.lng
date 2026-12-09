@@ -1121,6 +1121,10 @@
     <item id="2700">No voice activation</item>
     <item id="2701">No recording</item>
     <item id="2702">Hidden</item>
+    <item id="2703">Check for Update</item>
+    <item id="2704">%s is up to date.</item>
+    <item id="2705">A new version of %s is available: %s. Do you wish to open the download page now?</item>
+    <item id="2706">A new beta version of %s is available: %s. Do you wish to open the download page now?</item>
     <item id="32791">What is my &amp;IP-address?</item>
     <item id="32798">&amp;Op\tCtrl+O</item>
     <item id="32801">Vie&amp;w Channel Messages\tF10</item>
@@ -1247,4 +1251,5 @@
     <item id="33601">Kick and B&amp;an from Channel\tCtrl+B</item>
     <item id="33602">&amp;Move Selected to Unbanned List</item>
     <item id="33603">&amp;Move Selected to Banned List</item>
+    <item id="33900">Check for &amp;Update</item>
 </language>

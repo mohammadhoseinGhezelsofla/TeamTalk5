@@ -286,6 +286,8 @@ protected:
     BOOL m_bIdledOut;
     BOOL m_bPreferencesOpen;
     std::unique_ptr<CHttpRequest> m_httpUpdate, m_httpWebLogin;
+    // update check requested from Help menu
+    BOOL m_bManualUpdateCheck = FALSE;
     CFile m_logChan;
 
     //from tt instance
@@ -431,6 +433,7 @@ public:
     afx_msg void OnNMCustomdrawSliderVolume(NMHDR *pNMHDR, LRESULT *pResult);
     afx_msg void OnHelpAbout();
     afx_msg void OnHelpWebsite();
+    afx_msg void OnHelpCheckForUpdate();
     afx_msg void OnHelpManual();
     afx_msg void OnShowWindow(BOOL bShow, UINT nStatus);
     afx_msg void OnEndSession(BOOL bEnding);

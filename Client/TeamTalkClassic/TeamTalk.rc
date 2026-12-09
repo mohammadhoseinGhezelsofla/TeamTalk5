@@ -1940,6 +1940,7 @@ BEGIN
         MENUITEM "R&eset Preferences to Default", ID_HELP_RESETPREFERENCESTODEFAULT
         MENUITEM SEPARATOR
         MENUITEM "BearWare.dk &Website",        ID_HELP_WEBSITE
+        MENUITEM "Check for &Update",           ID_HELP_CHECKFORUPDATE
         MENUITEM "&About",                      ID_HELP_ABOUT
     END
 END
@@ -3052,6 +3053,10 @@ BEGIN
     IDS_CHANTYPE_NOVOICEACT "No voice activation"
     IDS_CHANTYPE_NORECORD   "No recording"
     IDS_CHANTYPE_HIDDEN     "Hidden"
+    IDS_CHECKFORUPDATE      "Check for Update"
+    IDS_APPUPTODATE         "%s is up to date."
+    IDS_NEWVERSIONOPEN      "A new version of %s is available: %s. Do you wish to open the download page now?"
+    IDS_NEWBETAVERSIONOPEN  "A new beta version of %s is available: %s. Do you wish to open the download page now?"
 END
 
 #endif    // Neutral resources

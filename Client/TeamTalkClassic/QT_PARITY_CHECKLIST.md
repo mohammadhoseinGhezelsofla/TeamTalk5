@@ -301,7 +301,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `070186282 d865a6873` — ServerPropertiesDlg has MOTD edit; add menu to insert MOTD variables.
 - [ ] **Q086** `auto` [S] Playback mode "Default" for sound events now also use TeamTalk selected sound device  
   Qt: `c6c5af8f3 618fa4df2` — Same as Q055: sound events should play on TeamTalk-selected output device (PlaySoundThread).
-- [ ] **Q085** `chosen` [S] **(partial)** "Check for Update" in "Help" menu  
+- [x] **Q085** `chosen` [S] **(partial)** "Check for Update" in "Help" menu  
   Qt: `ab538d1e7` — Classic has URL_APPUPDATE in AppInfo.h for update check but no Check for Update help menu item.
 - [x] **Q083** `chosen` [S] Context menu to move banned/unbanned users to banned/unbanned list in "Banned Users" dialog  
   Qt: `0893aa72b` — Classic BannedDlg has no context menu to move bans between lists.

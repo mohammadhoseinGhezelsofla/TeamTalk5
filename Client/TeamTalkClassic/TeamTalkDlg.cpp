@@ -867,6 +867,7 @@ BEGIN_MESSAGE_MAP(CTeamTalkDlg, CDialogExx)
     ON_NOTIFY(NM_CUSTOMDRAW, IDC_SLIDER_VOLUME, OnNMCustomdrawSliderVolume)
     ON_COMMAND(ID_HELP_ABOUT, OnHelpAbout)
     ON_COMMAND(ID_HELP_WEBSITE, OnHelpWebsite)
+    ON_COMMAND(ID_HELP_CHECKFORUPDATE, OnHelpCheckForUpdate)
     ON_COMMAND(ID_HELP_MANUAL, OnHelpManual)
     ON_WM_SHOWWINDOW()
     ON_WM_ENDSESSION()
@@ -5753,38 +5754,65 @@ void CTeamTalkDlg::OnTimer(UINT_PTR nIDEvent)
         else if(m_httpUpdate->ResponseReady())
         {
             CString szResponse = m_httpUpdate->GetResponse();
+            // stop before showing message boxes so response isn't processed twice
+            KillTimer(TIMER_HTTPREQUEST_APPUPDATE_UPDATE_ID);
+            KillTimer(TIMER_HTTPREQUEST_APPUPDATE_TIMEOUT_ID);
+            m_httpUpdate.reset();
             string xml = STR_UTF8(szResponse, szResponse.GetLength()*4);
             teamtalk::XMLDocument xmlDoc(TT_XML_ROOTNAME, TEAMTALK_XML_VERSION);
+            BOOL bManualCheck = m_bManualUpdateCheck;
+            m_bManualUpdateCheck = FALSE;
+            bool bUpdateFound = false;
             if(xmlDoc.Parse(xml))
             {
                 CString updname = STR_UTF8(xmlDoc.GetValue(false, "teamtalk/update/name", "").c_str());
-                if(!updname.IsEmpty() && m_xmlSettings.GetCheckApplicationUpdates())
+                if(!updname.IsEmpty() && (m_xmlSettings.GetCheckApplicationUpdates() || bManualCheck))
                 {
+                    bUpdateFound = true;
                     CString str;
                     str.Format(LoadText(IDS_NEWUPDATEAVAILABLE, _T("New update available: %s")), updname);
                     AddStatusText(str);
+                    CString szUrl = STR_UTF8(xmlDoc.GetValue(false, "teamtalk/update/download-url", "").c_str());
+                    if (bManualCheck && szUrl.GetLength())
+                    {
+                        str.Format(LoadText(IDS_NEWVERSIONOPEN, _T("A new version of %s is available: %s. Do you wish to open the download page now?")), APPNAME, updname);
+                        if (MessageBox(str, LoadText(IDS_CHECKFORUPDATE, _T("Check for Update")), MB_YESNO | MB_ICONQUESTION) == IDYES)
+                            ShellExecute(m_hWnd, _T("open"), szUrl, NULL, NULL, SW_SHOW);
+                    }
                 }
                 CString betaname = STR_UTF8(xmlDoc.GetValue(false, "teamtalk/beta/name", "").c_str());
                 if(!betaname.IsEmpty() && m_xmlSettings.GetCheckBetaUpdates())
                 {
+                    bUpdateFound = true;
                     CString str;
                     str.Format(LoadText(IDS_NEWBETAUPDATEAVAILABLE, _T("New beta version available: %s")), betaname);
                     AddStatusText(str);
+                    CString szUrl = STR_UTF8(xmlDoc.GetValue(false, "teamtalk/beta/download-url", "").c_str());
+                    if (bManualCheck && szUrl.GetLength())
+                    {
+                        str.Format(LoadText(IDS_NEWBETAVERSIONOPEN, _T("A new beta version of %s is available: %s. Do you wish to open the download page now?")), APPNAME, betaname);
+                        if (MessageBox(str, LoadText(IDS_CHECKFORUPDATE, _T("Check for Update")), MB_YESNO | MB_ICONQUESTION) == IDYES)
+                            ShellExecute(m_hWnd, _T("open"), szUrl, NULL, NULL, SW_SHOW);
+                    }
                 }
                 CString szRegisterUrl = STR_UTF8(xmlDoc.GetValue(false, "teamtalk/bearware/register-url", "").c_str());
                 if (!szRegisterUrl.IsEmpty())
                     CBearWareLoginDlg::szBearWareRegisterUrl = szRegisterUrl;
             }
 
-            KillTimer(TIMER_HTTPREQUEST_APPUPDATE_UPDATE_ID);
-            KillTimer(TIMER_HTTPREQUEST_APPUPDATE_TIMEOUT_ID);
-            m_httpUpdate.reset();
+            if (bManualCheck && !bUpdateFound)
+            {
+                CString str;
+                str.Format(LoadText(IDS_APPUPTODATE, _T("%s is up to date.")), APPNAME);
+                MessageBox(str, LoadText(IDS_CHECKFORUPDATE, _T("Check for Update")), MB_ICONINFORMATION);
+            }
         }
         break;
     case TIMER_HTTPREQUEST_APPUPDATE_TIMEOUT_ID :
         KillTimer(TIMER_HTTPREQUEST_APPUPDATE_UPDATE_ID);
         KillTimer(TIMER_HTTPREQUEST_APPUPDATE_TIMEOUT_ID);
         m_httpUpdate.reset();
+        m_bManualUpdateCheck = FALSE;
         break;
     case TIMER_APPUPDATE_ID :
         RunAppUpdate();
@@ -7866,6 +7894,19 @@ void CTeamTalkDlg::JoinInitialChannel()
         int nCmdID = TT_DoJoinChannel(ttInst, &newchan);
         m_commands[nCmdID] = CMD_COMPLETE_JOIN;
     }
+}
+
+void CTeamTalkDlg::OnHelpCheckForUpdate()
+{
+    // check even if automatic update checks are disabled
+    CString szUrl = URL_APPUPDATE;
+    szUrl.AppendFormat(_T("&beta=%d"), int(m_xmlSettings.GetCheckBetaUpdates()));
+    m_bManualUpdateCheck = TRUE;
+    KillTimer(TIMER_HTTPREQUEST_APPUPDATE_UPDATE_ID);
+    KillTimer(TIMER_HTTPREQUEST_APPUPDATE_TIMEOUT_ID);
+    m_httpUpdate.reset(new CHttpRequest(szUrl));
+    SetTimer(TIMER_HTTPREQUEST_APPUPDATE_UPDATE_ID, 500, NULL);
+    SetTimer(TIMER_HTTPREQUEST_APPUPDATE_TIMEOUT_ID, 5000, NULL);
 }
 
 void CTeamTalkDlg::RunAppUpdate()

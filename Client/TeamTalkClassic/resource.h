@@ -1492,6 +1492,11 @@
 #define IDS_CHANTYPE_NOVOICEACT         2700
 #define IDS_CHANTYPE_NORECORD           2701
 #define IDS_CHANTYPE_HIDDEN             2702
+#define ID_HELP_CHECKFORUPDATE          33900
+#define IDS_CHECKFORUPDATE              2703
+#define IDS_APPUPTODATE                 2704
+#define IDS_NEWVERSIONOPEN              2705
+#define IDS_NEWBETAVERSIONOPEN          2706
 
 // Next default values for new objects
 // 
