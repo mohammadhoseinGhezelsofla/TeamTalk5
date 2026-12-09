@@ -429,12 +429,16 @@ void CHostManagerDlg::OnTimer(UINT_PTR nIDEvent)
             if(ttfile.Parse(xml))
             {
                 int i=0;
-                HostEntry entry;
-                while(ttfile.GetHostEntry(entry, i++))
+                HostEntryEx entry;
+                while(ttfile.GetHostEntryEx(entry, i++))
                 {
                     m_pubservers.push_back(entry);
-                    int newindex = m_wndHosts.AddString(CString(LoadText(IDS_HOSTMANAGERPUBLIC, _T("Public: "))) 
-                        + STR_UTF8(entry.szEntryName.c_str()));
+                    CString szName;
+                    szName.Format(LoadText(IDS_HOSTMANAGERPUBUSERS, _T("%s (%d users)")),
+                        STR_UTF8(entry.szEntryName.c_str()), entry.nUserCount);
+                    int newindex = m_wndHosts.AddString(CString(LoadText(IDS_HOSTMANAGERPUBLIC, _T("Public: ")))
+                        + szName);
+                    entry = HostEntryEx();
                     m_wndHosts.SetItemData(newindex, PUBSERVER_ITEMDATA);
                 }
             }
@@ -475,6 +479,7 @@ void CHostManagerDlg::OnBnClickedCheckPublicservers()
                 m_wndHosts.DeleteString(i);
             else i++;
         }
+        m_pubservers.clear();
     }
 }
 

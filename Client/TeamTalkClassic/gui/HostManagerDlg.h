@@ -99,7 +99,7 @@ protected:
 private:
     teamtalk::ClientXML* m_pSettings;
     std::unique_ptr<CHttpRequest> m_HttpPubServers, m_HttpBearWareAuth;
-    std::vector<teamtalk::HostEntry> m_pubservers;
+    std::vector<teamtalk::HostEntryEx> m_pubservers;
     void ShowFieldError();
 
 public:

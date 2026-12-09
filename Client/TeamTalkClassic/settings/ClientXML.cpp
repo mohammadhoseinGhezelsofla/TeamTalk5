@@ -2846,7 +2846,27 @@ namespace teamtalk {
         }
         return found;
     }
-    
+
+    bool TTFile::GetHostEntryEx(HostEntryEx& entry, int i)
+    {
+        if (!GetHostEntry(entry, i))
+            return false;
+
+        XMLElement* item = m_xmlDocument.RootElement();
+        item = item ? item->FirstChildElement("host") : nullptr;
+        for (int j = 0; item && j < i; j++)
+            item = item->NextSiblingElement("host");
+        if (!item)
+            return false;
+
+        XMLElement* stats = item->FirstChildElement("stats");
+        if (stats)
+        {
+            GetInteger(stats, "user-count", entry.nUserCount);
+        }
+        return true;
+    }
+
     bool TTFile::HasClientSetup()    {
         XMLElement* item=m_xmlDocument.RootElement();
         if(item)

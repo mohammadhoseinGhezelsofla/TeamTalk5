@@ -113,7 +113,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `e1778f350` — Show MOTD of public server as tooltip/accessible hint in CHostManagerDlg list (no MOTD handling there today)
 - [ ] **Q239** `chosen` [M] See location/country of servers in "Connect to a Server" dialog  
   Qt: `e1778f350 1c3276eef` — Add country column or hint to public servers in CHostManagerDlg (parse country attr from server list XML)
-- [ ] **Q238** `chosen` [M] See number of active users on servers in "Connect to a Server" dialog  
+- [x] **Q238** `chosen` [M] See number of active users on servers in "Connect to a Server" dialog  
   Qt: `cfe401376 1c3276eef` — Classic CHostManagerDlg (gui/HostManagerDlg.cpp) only lists public servers from XML by name; add users-count column/text from server list XML (usercount attr)
 
 ### 5.10

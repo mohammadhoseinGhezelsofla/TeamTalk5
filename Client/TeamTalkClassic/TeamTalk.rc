@@ -2601,6 +2601,7 @@ BEGIN
     IDS_CMDERR_BAN_NOT_FOUND "Ban not found"
     IDS_CMDERR_FILETRANSFER_NOT_FOUND "File transfer not found"
     IDS_NEWNNSERVER         "New nickname for current server (leave empty to use default nickname)"
+    IDS_HOSTMANAGERPUBUSERS "%s (%d users)"
 END
 
 #endif    // Neutral resources

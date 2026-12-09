@@ -106,6 +106,12 @@ namespace teamtalk {
         , vidcodec() { }
     };
 
+    // host entry from public server list including live data
+    struct HostEntryEx : HostEntry
+    {
+        int nUserCount = 0;
+    };
+
     //used for join channel
     struct JoinChannel
     {
@@ -527,6 +533,7 @@ namespace teamtalk {
 
        void SetHostEntry(const HostEntry& entry);
        bool GetHostEntry(HostEntry& entry, int i);
+       bool GetHostEntryEx(HostEntryEx& entry, int i);
        tinyxml2::XMLElement* GetRootElement();
        bool HasClientSetup();
     };
