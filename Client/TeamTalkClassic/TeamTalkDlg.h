@@ -144,6 +144,12 @@ public:
     void CloseDesktopSession(int nUserID);
     void StartMediaStream();
     void StopMediaStream();
+    void PauseResumeMediaStream();
+    // media file stream started by local user (playback settings used for updates)
+    BOOL m_bMediaStreamActive = FALSE;
+    MediaFilePlayback m_mfp = {};
+    VideoCodec m_mfpVidCodec = {};
+    MediaFileInfo m_mfi = {};
     void SwitchFont();
     void ResizeItems();
 
@@ -526,6 +532,8 @@ public:
     afx_msg void OnMeEnabledesktopsharing();
     afx_msg void OnUpdateChannelsStreamMediaFileToChannel(CCmdUI *pCmdUI);
     afx_msg void OnChannelsStreamMediaFileToChannel();
+    afx_msg void OnUpdateChannelsPauseResumeStream(CCmdUI *pCmdUI);
+    afx_msg void OnChannelsPauseResumeStream();
     afx_msg void OnUpdateSubscriptionsDesktopacces(CCmdUI *pCmdUI);
     afx_msg void OnSubscriptionsDesktopacces();
     afx_msg void OnUpdateUsersAllowdesktopaccess(CCmdUI *pCmdUI);

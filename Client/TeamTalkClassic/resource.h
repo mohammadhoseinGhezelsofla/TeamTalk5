@@ -1390,6 +1390,10 @@
 #define IDS_MOTDWELCOMEMSG              2045
 #define IDC_CHECK_LOCALFORMAT           1616
 #define IDS_USERISDESKTOPTX             2700
+#define ID_CHANNELS_PAUSERESUMESTREAM   34000
+#define IDS_USERISMEDIAFILEPAUSED       2701
+#define IDS_STREAMPAUSEFAILED           2702
+#define IDS_STREAMRESUMEFAILED          2703
 
 // Next default values for new objects
 // 

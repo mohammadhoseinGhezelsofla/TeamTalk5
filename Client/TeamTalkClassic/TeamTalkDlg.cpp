@@ -318,6 +318,9 @@ void CTeamTalkDlg::Disconnect()
     INT32 nZero = 0;
     while(TT_GetMessage(ttInst, &msg, &nZero));
 
+    if (m_bMediaStreamActive)
+        StopMediaStream();
+
     m_nLastRecvBytes = m_nLastSentBytes = 0;
 
     //clear channels view?
@@ -516,10 +519,49 @@ void CTeamTalkDlg::StartMediaStream()
         return;
     }
 
+    // keep playback settings so the stream can be updated (pause, seek, volume)
+    m_bMediaStreamActive = TRUE;
+    m_mfp = mfp;
+    m_mfp.uOffsetMSec = TT_MEDIAPLAYBACK_OFFSET_IGNORE;
+    m_mfpVidCodec = vidcodec;
+    m_mfi = {};
+    _tcsncpy_s(m_mfi.szFileName, szFileName, _TRUNCATE);
+
     m_szStreamFileName = szFileName;
+    m_nStatusMode &= ~STATUSMODE_STREAM_MEDIAFILE_PAUSED;
     m_nStatusMode |= STATUSMODE_STREAM_MEDIAFILE;
     TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
     TransmitOn(STREAMTYPE_MEDIAFILE);
+}
+
+void CTeamTalkDlg::PauseResumeMediaStream()
+{
+    if (!m_bMediaStreamActive)
+        return;
+
+    BOOL bPause = !m_mfp.bPaused;
+    m_mfp.bPaused = bPause;
+    m_mfp.uOffsetMSec = TT_MEDIAPLAYBACK_OFFSET_IGNORE;
+    if (!TT_UpdateStreamingMediaFileToChannel(ttInst, &m_mfp, &m_mfpVidCodec))
+    {
+        MessageBox(bPause ? LoadText(IDS_STREAMPAUSEFAILED, _T("Failed to pause the stream")) :
+                            LoadText(IDS_STREAMRESUMEFAILED, _T("Failed to resume the stream")),
+                   LoadText(IDD_DIALOG_STREAMMEDIA, _T("Stream Media File")), MB_OK);
+        StopMediaStream();
+        return;
+    }
+
+    if (bPause)
+    {
+        m_nStatusMode |= STATUSMODE_STREAM_MEDIAFILE_PAUSED;
+        m_nStatusMode &= ~STATUSMODE_STREAM_MEDIAFILE;
+    }
+    else
+    {
+        m_nStatusMode |= STATUSMODE_STREAM_MEDIAFILE;
+        m_nStatusMode &= ~STATUSMODE_STREAM_MEDIAFILE_PAUSED;
+    }
+    TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
 }
 
 static bool UserCanTx(int nUserID, StreamTypes uStreamType, const Channel& chan)
@@ -576,7 +618,8 @@ CString CTeamTalkDlg::GetMyStatusMessage()
         if (szIdleMsg.GetLength())
             return szIdleMsg;
     }
-    if ((m_nStatusMode & STATUSMODE_STREAM_MEDIAFILE) && m_szStreamFileName.GetLength() &&
+    if ((m_nStatusMode & (STATUSMODE_STREAM_MEDIAFILE | STATUSMODE_STREAM_MEDIAFILE_PAUSED)) &&
+        m_szStreamFileName.GetLength() &&
         m_xmlSettings.GetStreamingStatusMessage())
     {
         return CString(::PathFindFileName(m_szStreamFileName));
@@ -588,7 +631,11 @@ void CTeamTalkDlg::StopMediaStream()
 {
     TT_StopStreamingMediaFileToChannel(ttInst);
 
-    m_nStatusMode &= ~STATUSMODE_STREAM_MEDIAFILE;
+    m_bMediaStreamActive = FALSE;
+    m_mfp = {};
+    m_mfi = {};
+
+    m_nStatusMode &= ~(STATUSMODE_STREAM_MEDIAFILE | STATUSMODE_STREAM_MEDIAFILE_PAUSED);
     TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
 }
 
@@ -929,6 +976,8 @@ BEGIN_MESSAGE_MAP(CTeamTalkDlg, CDialogExx)
     ON_COMMAND(ID_ME_ENABLEDESKTOPSHARING, &CTeamTalkDlg::OnMeEnabledesktopsharing)
     ON_UPDATE_COMMAND_UI(ID_CHANNELS_STREAMMEDIAFILETOCHANNEL, &CTeamTalkDlg::OnUpdateChannelsStreamMediaFileToChannel)
     ON_COMMAND(ID_CHANNELS_STREAMMEDIAFILETOCHANNEL, &CTeamTalkDlg::OnChannelsStreamMediaFileToChannel)
+    ON_UPDATE_COMMAND_UI(ID_CHANNELS_PAUSERESUMESTREAM, &CTeamTalkDlg::OnUpdateChannelsPauseResumeStream)
+    ON_COMMAND(ID_CHANNELS_PAUSERESUMESTREAM, &CTeamTalkDlg::OnChannelsPauseResumeStream)
     ON_UPDATE_COMMAND_UI(ID_SUBSCRIPTIONS_DESKTOPACCES, &CTeamTalkDlg::OnUpdateSubscriptionsDesktopacces)
     ON_COMMAND(ID_SUBSCRIPTIONS_DESKTOPACCES, &CTeamTalkDlg::OnSubscriptionsDesktopacces)
     ON_UPDATE_COMMAND_UI(ID_USERS_ALLOWDESKTOPACCESS, &CTeamTalkDlg::OnUpdateUsersAllowdesktopaccess)
@@ -2665,6 +2714,10 @@ void CTeamTalkDlg::OnFileTransfer(const TTMessage& msg)
 
 void CTeamTalkDlg::OnStreamMediaFile(const TTMessage& msg)
 {
+    // only track progress of a stream which the user actively started
+    if (m_bMediaStreamActive)
+        m_mfi = msg.mediafileinfo;
+
     switch(msg.mediafileinfo.nStatus)
     {
     case MFS_ERROR :
@@ -6969,6 +7022,20 @@ void CTeamTalkDlg::OnChannelsStreamMediaFileToChannel()
         }
         m_pStreamMediaDlg.reset();
     }
+}
+
+void CTeamTalkDlg::OnUpdateChannelsPauseResumeStream(CCmdUI *pCmdUI)
+{
+    pCmdUI->Enable(m_bMediaStreamActive &&
+                   (m_mfi.nStatus == MFS_PLAYING || m_mfi.nStatus == MFS_PAUSED));
+    pCmdUI->SetCheck(m_bMediaStreamActive && m_mfp.bPaused ? BST_CHECKED : BST_UNCHECKED);
+}
+
+void CTeamTalkDlg::OnChannelsPauseResumeStream()
+{
+    if (m_bMediaStreamActive &&
+        (m_mfi.nStatus == MFS_PLAYING || m_mfi.nStatus == MFS_PAUSED))
+        PauseResumeMediaStream();
 }
 
 void CTeamTalkDlg::OnUpdateServerServerproperties(CCmdUI *pCmdUI)

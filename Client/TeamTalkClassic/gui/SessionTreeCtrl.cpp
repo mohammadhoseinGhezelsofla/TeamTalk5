@@ -1063,6 +1063,8 @@ CString CSessionTreeCtrl::GetUserText(int nUserID) const
         }
         if (user.nStatusMode & STATUSMODE_STREAM_MEDIAFILE)
             szText += _T(", ") + LoadText(IDS_USERISSTREAMINGMDFILE, _T("Streaming media file"));
+        if (user.nStatusMode & STATUSMODE_STREAM_MEDIAFILE_PAUSED)
+            szText += _T(", ") + LoadText(IDS_USERISMEDIAFILEPAUSED, _T("Media file paused"));
         if (user.nStatusMode & STATUSMODE_VIDEOTX)
             szText += _T(", ") + LoadText(IDS_USERISVIDEOTX, _T("Webcam"));
         if (user.nStatusMode & STATUSMODE_DESKTOP)
