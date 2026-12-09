@@ -6867,11 +6867,55 @@ void CTeamTalkDlg::OnChannelsUploadfile()
         CFileDialog dlg(TRUE, 0,0,OFN_FILEMUSTEXIST| OFN_HIDEREADONLY,filetypes, this);
         if(dlg.DoModal() == IDOK)
         {
-            if(!TT_DoSendFile(ttInst, TT_GetMyChannelID(ttInst), dlg.GetPathName()))
-                AfxMessageBox(LoadText(IDS_SENDFILEFAILED, _T("Failed to send file.")));
+            UploadFile(nChannelID, dlg.GetPathName());
         }
         SetCurrentDirectory(szWorkDir);
     }
+}
+
+void CTeamTalkDlg::UploadFile(int nChannelID, const CString& szFilePath)
+{
+    // ask to replace a file with same name which already exists in channel
+    CString szFileName = ::PathFindFileName(szFilePath);
+    int nCount = 0;
+    TT_GetChannelFiles(ttInst, nChannelID, NULL, &nCount);
+    std::vector<RemoteFile> remotefiles(nCount);
+    if (nCount > 0)
+        TT_GetChannelFiles(ttInst, nChannelID, &remotefiles[0], &nCount);
+    remotefiles.resize(nCount);
+    for (const auto& remotefile : remotefiles)
+    {
+        if (szFileName != remotefile.szFileName)
+            continue;
+
+        UserAccount account = {};
+        TT_GetMyUserAccount(ttInst, &account);
+        BOOL bAdmin = (TT_GetMyUserType(ttInst) & USERTYPE_ADMIN) != USERTYPE_NONE;
+        BOOL bOwner = _tcscmp(account.szUsername, remotefile.szUsername) == 0;
+        BOOL bOp = TT_IsChannelOperator(ttInst, TT_GetMyUserID(ttInst), nChannelID);
+        CString szMsg;
+        if (!bAdmin && !bOwner && !bOp)
+        {
+            szMsg.Format(LoadText(IDS_FILEREPLACENOPERMISSION, _T("You do not have permission to replace the file %s")), szFileName.GetString());
+            AfxMessageBox(szMsg, MB_ICONERROR);
+            return;
+        }
+
+        szMsg.Format(LoadText(IDS_FILEEXISTSREPLACE, _T("File %s already exists on the server. Do you want to replace it?")), szFileName.GetString());
+        if (MessageBox(szMsg, LoadText(IDS_FILEEXISTS, _T("File exists")), MB_YESNO | MB_ICONQUESTION) != IDYES)
+            return;
+
+        if (TT_DoDeleteFile(ttInst, nChannelID, remotefile.nFileID) < 0)
+        {
+            szMsg.Format(LoadText(IDS_FILEDELETEFAILED, _T("Failed to delete existing file %s")), szFileName.GetString());
+            AfxMessageBox(szMsg, MB_ICONERROR);
+            return;
+        }
+        break;
+    }
+
+    if(!TT_DoSendFile(ttInst, nChannelID, szFilePath))
+        AfxMessageBox(LoadText(IDS_SENDFILEFAILED, _T("Failed to send file.")));
 }
 
 void CTeamTalkDlg::OnUpdateChannelsDownloadfile(CCmdUI *pCmdUI)
@@ -6935,10 +6979,7 @@ LRESULT CTeamTalkDlg::OnFilesDropped(WPARAM wParam, LPARAM lParam)
         CString szFileName = m_tabFiles.m_wndFiles.m_Files.GetHead();
         int nChannelID = TT_GetMyChannelID(ttInst);
         if(nChannelID>0)
-        {
-            if(!TT_DoSendFile(ttInst, TT_GetMyChannelID(ttInst), szFileName))
-                AfxMessageBox(LoadText(IDS_SENDFILEFAILED, _T("Failed to send file.")));
-        }
+            UploadFile(nChannelID, szFileName);
     }
     return TRUE;
 }

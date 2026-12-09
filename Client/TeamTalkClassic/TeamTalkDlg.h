@@ -159,6 +159,8 @@ public:
     void SetMediaFileVolume(int nGainLevel);
     void UpdateMediaTab();
     BOOL OpenStreamMediaDlg();
+    // upload file to channel, ask to replace existing file with same name
+    void UploadFile(int nChannelID, const CString& szFilePath);
     void SwitchFont();
     void ResizeItems();
 

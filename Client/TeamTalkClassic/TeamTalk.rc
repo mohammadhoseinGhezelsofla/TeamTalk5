@@ -2962,6 +2962,10 @@ BEGIN
     IDS_STREAMVOLUMEFAILED  "Failed to change volume of the stream"
     IDS_VIEWMENU            "&View"
     IDS_TRANSFERPROGRESS    "Transfer progress"
+    IDS_FILEEXISTSREPLACE   "File %s already exists on the server. Do you want to replace it?"
+    IDS_FILEEXISTS          "File exists"
+    IDS_FILEDELETEFAILED    "Failed to delete existing file %s"
+    IDS_FILEREPLACENOPERMISSION "You do not have permission to replace the file %s"
 END
 
 #endif    // Neutral resources

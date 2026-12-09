@@ -1421,6 +1421,10 @@
 #define ID_VIEW_VOICEACTSLIDER          34002
 #define IDS_VIEWMENU                    2727
 #define IDS_TRANSFERPROGRESS            2728
+#define IDS_FILEEXISTSREPLACE           2729
+#define IDS_FILEEXISTS                  2730
+#define IDS_FILEDELETEFAILED            2731
+#define IDS_FILEREPLACENOPERMISSION     2732
 
 // Next default values for new objects
 // 
