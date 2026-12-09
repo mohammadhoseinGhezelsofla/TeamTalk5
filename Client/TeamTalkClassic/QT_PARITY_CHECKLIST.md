@@ -181,7 +181,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `331ad5df4` — Add 'show password' checkbox in HostManagerDlg toggling EM_SETPASSWORDCHAR on IDC_EDIT_PASSWORD.
 - [x] **Q174** `auto` [S] File size is now converted to KBytes/MBytes/GBytes (Qt 5.10 and later)  
   Qt: `?` — FilesTab.cpp AddFile shows only '%u KB'; format as KB/MB/GB.
-- [x] **Q173** `chosen` [S] Option to choose if Text-to-Speech events should be sent using Speech, Braille, or both Speech and Braille (only on Windows with Tolk)  
+- [x] **Q173** `chosen` [S] Option to choose if Text-to-Speech events should be sent using Speech, Braille, or both Speech and Braille (only on Windows with Tolk)   (compiled and linked with ENABLE_PRISM against Prism v0.17.1, 2026-12-09)
   Qt: `99f9428f8` — Classic uses Prism backend (Helper.cpp AddTextToSpeechMessage); add Speech/Braille/both setting if Prism exposes braille output. Unsure of Prism capability.
 - [x] **Q172** `auto` [S] Text-to-Speech event for voice transmission toggled also emited when using global hotkey  
   Qt: `1aac5c85c` — Emit AddTextToSpeechMessage when voice activation toggled via global hotkey (TeamTalkDlg.cpp ~2396-2405); sound events exist but no TTS.
@@ -385,7 +385,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `04d0a5243` — Classic SoundEventsPage should call PlaySoundEvent/PlaySound preview when a sound event checkbox is toggled on (gui/SoundEventsPage.cpp)
 - [x] **Q005** `chosen` [M] First launch now asks all users whether to enable accessibility settings  
   Qt: `?` — Classic has no first-launch accessibility prompt; on first start (no settings file) ask via MessageBox and enable screen-reader related defaults (speech on events, TTS events, etc.) in TeamTalkDlg init/ClientXML
-- [x] **Q002** `chosen` [M] Screen reader backend can now be selected in Preferences dialog (e.g. NVDA, JAWS, SAPI, UIA, Orca)  
+- [x] **Q002** `chosen` [M] Screen reader backend can now be selected in Preferences dialog (e.g. NVDA, JAWS, SAPI, UIA, Orca)   (compiled and linked with ENABLE_PRISM against Prism v0.17.1, 2026-12-09)
   Qt: `b0cef1f61` — Classic always uses prism_registry_create_best with no choice; add backend combo (enumerate Prism backends) to a Preferences page (e.g. TextToSpeechPage/Sound Events) plus a setting in ClientXML and re-create g_prismBackend on OK
 
 ## Declined by user
