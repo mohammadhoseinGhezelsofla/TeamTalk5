@@ -504,6 +504,30 @@ void SetAccessibleName(CWnd& wnd, LPCTSTR szHint)
     }
 }
 
+BOOL CopyTextToClipboard(CWnd* pWnd, const CString& szText)
+{
+    if (!pWnd->OpenClipboard())
+        return FALSE;
+    EmptyClipboard();
+    BOOL bSuccess = FALSE;
+    HGLOBAL hglbCopy = GlobalAlloc(GMEM_MOVEABLE, (szText.GetLength() + 1) * sizeof(TCHAR));
+    if (hglbCopy)
+    {
+        LPVOID szStr = GlobalLock(hglbCopy);
+        memcpy(szStr, LPCTSTR(szText), (szText.GetLength() + 1) * sizeof(TCHAR));
+        GlobalUnlock(hglbCopy);
+#if defined(UNICODE) || defined(_UNICODE)
+        bSuccess = SetClipboardData(CF_UNICODETEXT, hglbCopy) != NULL;
+#else
+        bSuccess = SetClipboardData(CF_TEXT, hglbCopy) != NULL;
+#endif
+        if (!bSuccess)
+            GlobalFree(hglbCopy);
+    }
+    CloseClipboard();
+    return bSuccess;
+}
+
 int GetSoundInputDevice(teamtalk::ClientXML& xmlSettings, SoundDevice* pSoundDev/* = NULL*/)
 {
     int nInputDevice = xmlSettings.GetSoundInputDevice(-1);

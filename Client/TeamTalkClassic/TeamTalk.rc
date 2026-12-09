@@ -2761,6 +2761,7 @@ BEGIN
     IDS_CHANLOGFOLDERTITLE  "Folder for channel messages"
     IDS_USERLOGFOLDERTITLE  "Folder for private text messages"
     IDS_CREATEFOLDERFAILED  "Failed to create folder %s"
+    IDS_ONLINEUSERSCOPYFMT  "Nickname: %s, Status message: %s, Username: %s, Channel: %s, IP address: %s, Version: %s, ID: %d"
 END
 
 #endif    // Neutral resources

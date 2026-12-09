@@ -68,6 +68,7 @@ protected:
     CResizer m_resizer;
 
     void MenuCommand(UINT uCmd);
+    void CopyUserInformation();
     class CTeamTalkDlg* m_pParent;
     teamtalk::ClientXML& m_xmlSettings;
 

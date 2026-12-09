@@ -235,6 +235,12 @@ BOOL COnlineUsersDlg::PreTranslateMessage(MSG* pMsg)
 
 void COnlineUsersDlg::MenuCommand(UINT uCmd)
 {
+    if (uCmd == ID_POPUP_COPYUSERINFORMATION)
+    {
+        CopyUserInformation();
+        return;
+    }
+
     int i = 0;
     int count = m_wndUsers.GetItemCount();
     for (i=0;i<count;i++)
@@ -278,46 +284,6 @@ void COnlineUsersDlg::MenuCommand(UINT uCmd)
         TT_DoChannelOpEx(ttInst, user.nUserID, user.nChannelID, chan.szOpPassword,
                          !TT_IsChannelOperator(ttInst, user.nUserID, user.nChannelID));
         break;
-    case ID_POPUP_COPYUSERINFORMATION :
-    {
-        CString szText;
-        CString szUserID;
-        szUserID.Format(_T("%d"), user.nUserID);
-        TTCHAR szChannel[TT_STRLEN] = _T("");
-        TT_GetChannelPath(ttInst, user.nChannelID, szChannel);
-        szText = szUserID;
-        szText += _T("\t");
-        szText += GetDisplayName(user);
-        szText += _T("\t");
-        szText += user.szStatusMsg;
-        szText += _T("\t");
-        szText += user.szUsername;
-        szText += _T("\t");
-        szText += szChannel;
-        szText += _T("\t");
-        szText += user.szIPAddress;
-        szText += _T("\t");
-        szText += GetVersion(user);
-
-        OpenClipboard();
-        EmptyClipboard();
-        HGLOBAL hglbCopy;
-        hglbCopy = GlobalAlloc(GMEM_MOVEABLE,
-            (szText.GetLength() + 1) * sizeof(TCHAR));
-        if(hglbCopy)
-        {
-            LPVOID szStr = GlobalLock(hglbCopy);
-            memcpy(szStr, szText.GetBuffer(), (szText.GetLength() + 1) * sizeof(TCHAR));
-            GlobalUnlock(hglbCopy);
-#if defined(UNICODE) || defined(_UNICODE)
-            SetClipboardData(CF_UNICODETEXT, hglbCopy);
-#else
-            SetClipboardData(CF_TEXT, hglbCopy);
-#endif
-        }
-        CloseClipboard();
-    }
-    break;
     case ID_POPUP_MESSAGES :
         if(m_pParent)
             m_pParent->OnUsersMessages(user.nUserID);
@@ -327,6 +293,34 @@ void COnlineUsersDlg::MenuCommand(UINT uCmd)
             m_pParent->m_moveusers.insert(user.nUserID);
         break;
     }
+}
+
+void COnlineUsersDlg::CopyUserInformation()
+{
+    // copy all selected users, one line per user
+    CString szFormat = LoadText(IDS_ONLINEUSERSCOPYFMT, _T("Nickname: %s, Status message: %s, Username: %s, Channel: %s, IP address: %s, Version: %s, ID: %d"));
+    CString szText;
+    POSITION pos = m_wndUsers.GetFirstSelectedItemPosition();
+    while (pos)
+    {
+        int i = m_wndUsers.GetNextSelectedItem(pos);
+        if (i < 0 || i >= int(m_users.size()))
+            continue;
+
+        const User& user = m_users[i];
+        TTCHAR szChannel[TT_STRLEN] = _T("");
+        TT_GetChannelPath(ttInst, user.nChannelID, szChannel);
+        CString szLine;
+        szLine.Format(szFormat, LPCTSTR(GetDisplayName(user)), user.szStatusMsg,
+                      user.szUsername, szChannel, user.szIPAddress,
+                      LPCTSTR(GetVersion(user)), user.nUserID);
+        if (szText.GetLength())
+            szText += _T("\r\n");
+        szText += szLine;
+    }
+
+    if (szText.GetLength())
+        CopyTextToClipboard(this, szText);
 }
 
 void COnlineUsersDlg::OnPopupKick()
