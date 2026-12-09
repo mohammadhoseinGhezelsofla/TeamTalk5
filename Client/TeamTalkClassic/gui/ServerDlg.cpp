@@ -70,6 +70,7 @@ void CServerDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_EDIT_CHPASSWD, m_wndChPasswd);
     DDX_Control(pDX, IDC_CHECK_SHOWCHPASSWORD, m_wndShowChPassword);
     DDX_Control(pDX, IDC_CHECK_CONNECTSERVER, m_wndConnect);
+    DDX_Control(pDX, IDC_CHECK_JOINLASTCHANNEL, m_wndJoinLastChannel);
 }
 
 BEGIN_MESSAGE_MAP(CServerDlg, CDialog)
@@ -82,6 +83,7 @@ BEGIN_MESSAGE_MAP(CServerDlg, CDialog)
     ON_BN_CLICKED(IDC_CHECK_SHOWPASSWORD, &CServerDlg::OnBnClickedCheckShowpassword)
     ON_BN_CLICKED(IDC_CHECK_SHOWCHPASSWORD, &CServerDlg::OnBnClickedCheckShowpassword)
     ON_EN_SETFOCUS(IDC_EDIT_ENTRYNAME, &CServerDlg::OnEnSetfocusEditEntryname)
+    ON_BN_CLICKED(IDC_CHECK_JOINLASTCHANNEL, &CServerDlg::OnBnClickedJoinLastChannel)
 END_MESSAGE_MAP()
 
 BOOL CServerDlg::OnInitDialog()
@@ -119,6 +121,7 @@ BOOL CServerDlg::OnInitDialog()
         m_wndNickname.SetReadOnly(TRUE);
         m_wndChannel.SetReadOnly(TRUE);
         m_wndChPasswd.SetReadOnly(TRUE);
+        m_wndJoinLastChannel.EnableWindow(FALSE);
         m_wndConnect.EnableWindow(FALSE);
         GetDlgItem(IDOK)->ShowWindow(SW_HIDE);
         GetDlgItem(IDCANCEL)->SetWindowText(LoadText(IDS_HOSTMANAGERCLOSE, _T("&Close")));
@@ -141,8 +144,10 @@ BOOL CServerDlg::OnInitDialog()
     m_wndNickname.SetWindowText(STR_UTF8(m_hostentry.szNickname.c_str()));
     m_wndChannel.SetWindowText(STR_UTF8(m_hostentry.szChannel.c_str()));
     m_wndChPasswd.SetWindowText(STR_UTF8(m_hostentry.szChPasswd.c_str()));
+    m_wndJoinLastChannel.SetCheck(m_hostentry.bJoinLastChannel ? BST_CHECKED : BST_UNCHECKED);
 
     OnBnClickedCheckEncrypted();
+    UpdateChannelControls();
     OnCbnEditchangeComboUsername();
 
     return TRUE;  // return TRUE unless you set the focus to a control
@@ -184,6 +189,25 @@ void CServerDlg::GetHostEntry(HostEntry& entry)
     entry.szChannel = STR_UTF8(szText);
     m_wndChPasswd.GetWindowText(szText);
     entry.szChPasswd = STR_UTF8(szText);
+    entry.bJoinLastChannel = m_wndJoinLastChannel.GetCheck() == BST_CHECKED;
+}
+
+void CServerDlg::UpdateChannelControls()
+{
+    // channel is updated with last joined channel on disconnect
+    BOOL bLastChannel = m_wndJoinLastChannel.GetCheck() == BST_CHECKED;
+    m_wndChannel.SetReadOnly(bLastChannel || m_type == SERVER_READONLY);
+    m_wndChPasswd.SetReadOnly(bLastChannel || m_type == SERVER_READONLY);
+}
+
+void CServerDlg::OnBnClickedJoinLastChannel()
+{
+    if (m_wndJoinLastChannel.GetCheck() != BST_CHECKED)
+    {
+        m_wndChannel.SetWindowText(_T(""));
+        m_wndChPasswd.SetWindowText(_T(""));
+    }
+    UpdateChannelControls();
 }
 
 CString CServerDlg::GenerateEntryName()

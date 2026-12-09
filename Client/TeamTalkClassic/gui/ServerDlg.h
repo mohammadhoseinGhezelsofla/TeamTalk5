@@ -82,11 +82,14 @@ public:
     CEdit m_wndChPasswd;
     CButton m_wndShowChPassword;
     CButton m_wndConnect;
+    CButton m_wndJoinLastChannel;
 
     afx_msg void OnBnClickedCheckEncrypted();
     afx_msg void OnBnClickedButtonEncsetup();
     afx_msg void OnCbnEditchangeComboUsername();
     afx_msg void OnBnClickedCheckShowpassword();
     afx_msg void OnEnSetfocusEditEntryname();
+    afx_msg void OnBnClickedJoinLastChannel();
+    void UpdateChannelControls();
     afx_msg void OnDestroy();
 };

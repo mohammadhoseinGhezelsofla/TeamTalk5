@@ -374,10 +374,37 @@ namespace teamtalk {
                 PutString(element, "nickname", entry.szNickname);
             PutString(element, "channel", entry.szChannel);
             PutString(element, "cpassword", entry.szChPasswd);
+            if(entry.bJoinLastChannel)
+                PutBoolean(element, "join-last-channel", entry.bJoinLastChannel);
             return true;
         }
         else
             return false;
+    }
+
+    bool ClientXML::UpdateHostManagerEntry(const std::string& entryname, const HostEntry& entry)
+    {
+        XMLElement* parent = GetHostManagerElement();
+        if(!parent)
+            return false;
+        for(XMLElement* child = parent->FirstChildElement("host");
+            child;
+            child = child->NextSiblingElement("host"))
+        {
+            const char* attr = child->Attribute("name");
+            if(attr && entryname == attr)
+            {
+                if(!AddHostManagerEntry(entry))
+                    return false;
+                // move new element (last) to position of old element
+                XMLElement* newElement = parent->LastChildElement("host");
+                if(newElement && newElement != child)
+                    parent->InsertAfterChild(child, newElement);
+                parent->DeleteChild(child);
+                return true;
+            }
+        }
+        return AddHostManagerEntry(entry);
     }
 
     bool ClientXML::GetHostManagerEntry(const std::string& entryname, HostEntry& entry)
@@ -471,6 +498,7 @@ namespace teamtalk {
                     GetString(child, "nickname", tmp.szNickname);
                     found &= GetString(child, "channel", tmp.szChannel);
                     found &= GetString(child, "cpassword", tmp.szChPasswd);
+                    GetBoolean(child, "join-last-channel", tmp.bJoinLastChannel);
                     if(found)
                         entry = tmp;
                 }

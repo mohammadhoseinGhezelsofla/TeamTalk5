@@ -1457,6 +1457,7 @@
 #define IDS_JOINCHANNELERROR            2665
 #define IDS_JOINCHANNELERRORRETRY       2666
 #define IDS_SHARECHANNELACCOUNT         2667
+#define IDC_CHECK_JOINLASTCHANNEL       2668
 
 // Next default values for new objects
 // 

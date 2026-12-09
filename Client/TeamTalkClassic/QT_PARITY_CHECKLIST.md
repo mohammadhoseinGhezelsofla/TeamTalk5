@@ -295,7 +295,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `de99da736` — Classic uses IDS_TIMELOCALE fixed format in ChatRichEditCtrl; add setting for date/time format.
 - [ ] **Q090** `chosen` [L] Ability to customize some Text-To-Speech and status bar messages  
   Qt: `f79a760ab c7c3c9765 3f46a046f` — Classic TextToSpeechPage only toggles events; customizable TTS/status message text needs a new editor and message engine.
-- [ ] **Q088** `chosen` [M] Ability to "join last joined channel" for each server  
+- [x] **Q088** `chosen` [M] Ability to "join last joined channel" for each server  
   Qt: `f1f748cee` — Classic has no join-last-channel per server; store last channel in host settings and rejoin on login.
 - [ ] **Q087** `chosen` [S] Menu to insert MOTD variables in "Server Properties" dialog  
   Qt: `070186282 d865a6873` — ServerPropertiesDlg has MOTD edit; add menu to insert MOTD variables.

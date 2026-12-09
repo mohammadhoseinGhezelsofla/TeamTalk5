@@ -102,6 +102,8 @@ namespace teamtalk {
         std::string szPassword;
         std::string szChannel;
         std::string szChPasswd;
+        // store last joined channel in szChannel on disconnect
+        bool bJoinLastChannel = false;
 
         std::string szNickname;
         int nGender;
@@ -587,6 +589,8 @@ namespace teamtalk {
 
         /********** <hostmanager> **********/
         bool AddHostManagerEntry(const HostEntry& entry);
+        // replace entry named 'entryname' while keeping its position
+        bool UpdateHostManagerEntry(const std::string& entryname, const HostEntry& entry);
         bool RemoveHostManagerEntry(const std::string entryname);
         int GetHostManagerEntryCount();
         bool GetHostManagerEntry(int index, HostEntry& entry);

@@ -314,6 +314,28 @@ void CTeamTalkDlg::Disconnect()
             m_UserCache[UserCacheID(um.second)] = UserCached(um.second);
     }
 
+    // store last joined channel in saved server entry with "join last channel"
+    int nMyChannelID = TT_GetMyChannelID(ttInst);
+    HostEntry savedEntry;
+    if (nMyChannelID > 0 && m_host.szEntryName.size() &&
+        m_xmlSettings.GetHostManagerEntry(m_host.szEntryName, savedEntry) &&
+        savedEntry.bJoinLastChannel && savedEntry.szAddress == m_host.szAddress &&
+        savedEntry.nTcpPort == m_host.nTcpPort)
+    {
+        TTCHAR szChannelPath[TT_STRLEN] = _T("");
+        TT_GetChannelPath(ttInst, nMyChannelID, szChannelPath);
+        savedEntry.szChannel = STR_UTF8(szChannelPath);
+        auto ite = m_channelPasswords.find(nMyChannelID);
+        if (savedEntry.szChannel == m_host.szChannel)
+            savedEntry.szChPasswd = m_host.szChPasswd;
+        else if (ite != m_channelPasswords.end())
+            savedEntry.szChPasswd = STR_UTF8(ite->second);
+        else
+            savedEntry.szChPasswd.clear();
+        m_xmlSettings.UpdateHostManagerEntry(savedEntry.szEntryName, savedEntry);
+        m_xmlSettings.SaveFile();
+    }
+
     TT_Disconnect(ttInst);
 
     TTMessage msg;
@@ -3704,6 +3726,7 @@ void CTeamTalkDlg::OnFileHostmanager()
             m_host.szNickname = host.szNickname;
             m_host.szChannel = host.szChannel;
             m_host.szChPasswd = host.szChPasswd;
+            m_host.bJoinLastChannel = host.bJoinLastChannel;
 
             m_xmlSettings.RemoveLatestHostEntry(m_host);
             m_xmlSettings.AddLatestHostEntry(m_host);
