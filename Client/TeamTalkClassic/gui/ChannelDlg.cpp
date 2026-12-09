@@ -57,6 +57,7 @@ CChannelDlg::CChannelDlg(CChannelDlg::ChannelDlgType dlgType, CWnd* pParent /*=N
 , m_bVBR(FALSE)
 , m_bJoinChannel(FALSE)
 , m_bHiddenChannel(FALSE)
+, m_nTransmitQueueDelay(0)
 {
     InitDefaultAudioCodec(m_codec);
 }
@@ -128,6 +129,9 @@ void CChannelDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_CHECK_JOINCHANNEL, m_wndJoinChannel);
     DDX_Control(pDX, IDC_CHECK_HIDDENCHANNEL, m_wndHiddenChannel);
     DDX_Check(pDX, IDC_CHECK_HIDDENCHANNEL, m_bHiddenChannel);
+    DDX_Text(pDX, IDC_EDIT_TXQUEUEDELAY, m_nTransmitQueueDelay);
+    DDX_Control(pDX, IDC_EDIT_TXQUEUEDELAY, m_wndTransmitQueueDelay);
+    DDX_Control(pDX, IDC_STATIC_TXQUEUEDELAY, m_wndTransmitQueueDelayLabel);
 }
 
 
@@ -145,9 +149,17 @@ BEGIN_MESSAGE_MAP(CChannelDlg, CDialog)
     ON_EN_KILLFOCUS(IDC_EDIT_MAXBITRATE, &CChannelDlg::OnEnKillfocusEditMaxbitrate)
     ON_NOTIFY(UDN_DELTAPOS, IDC_SPIN_DELAY, &CChannelDlg::OnDeltaposSpinDelay)
     ON_EN_KILLFOCUS(IDC_EDIT_TXDELAY, &CChannelDlg::OnEnKillfocusEditTxdelay)
+    ON_BN_CLICKED(IDC_CHECK_SINGLETXCHANNEL, &CChannelDlg::OnBnClickedCheckSingletxchannel)
 END_MESSAGE_MAP()
 
 // CCreateChannelDlg message handlers
+
+void CChannelDlg::OnBnClickedCheckSingletxchannel()
+{
+    BOOL bSolo = m_btnSingleChannel.GetCheck() == BST_CHECKED;
+    m_wndTransmitQueueDelayLabel.EnableWindow(bSolo);
+    m_wndTransmitQueueDelay.EnableWindow(bSolo);
+}
 
 void CChannelDlg::OnDestroy()
 {
@@ -166,6 +178,9 @@ BOOL CChannelDlg::OnInitDialog()
     TT_GetServerProperties(ttInst, &prop);
 
     m_wndHiddenChannel.ShowWindow(VersionSameOrLater(prop.szServerProtocolVersion, _T("5.8")) ? SW_SHOW : SW_HIDE);
+    BOOL bQueueDelay = VersionSameOrLater(prop.szServerProtocolVersion, _T("5.10"));
+    m_wndTransmitQueueDelayLabel.ShowWindow(bQueueDelay ? SW_SHOW : SW_HIDE);
+    m_wndTransmitQueueDelay.ShowWindow(bQueueDelay ? SW_SHOW : SW_HIDE);
 
     AddString(m_wndCodec, LoadText(IDS_CHANDLGNOAUDIO, _T("No Audio")), NO_CODEC);
     AddString(m_wndCodec, _T("Speex"), SPEEX_CODEC);
@@ -222,6 +237,7 @@ BOOL CChannelDlg::OnInitDialog()
         m_wndOpPasswd.SetReadOnly(TRUE);
         m_btnStaticChannel.EnableWindow(FALSE);
         m_btnSingleChannel.EnableWindow(FALSE);
+        m_wndTransmitQueueDelay.SetReadOnly(TRUE);
         m_btnClassRoom.EnableWindow(FALSE);
         m_wndAudioChannels.EnableWindow(FALSE);
         m_wndHiddenChannel.EnableWindow(FALSE);
@@ -242,6 +258,8 @@ BOOL CChannelDlg::OnInitDialog()
         m_wndNoVoiceAct.EnableWindow(FALSE);
         m_wndNoRecord.EnableWindow(FALSE);
     }
+
+    OnBnClickedCheckSingletxchannel();
 
     DisplayCodecControls(m_codec.nCodec); //show the correct controls for specified codec
 

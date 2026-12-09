@@ -375,7 +375,7 @@ BEGIN
     CONTROL         "",IDC_TAB_CTRL,"SysTabControl32",WS_TABSTOP,134,3,120,96
 END
 
-IDD_DIALOG_CHANNEL DIALOGEX 0, 0, 463, 246
+IDD_DIALOG_CHANNEL DIALOGEX 0, 0, 463, 262
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "Title"
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
@@ -393,21 +393,23 @@ BEGIN
     EDITTEXT        IDC_EDIT_DISKQUOTA,105,113,78,14,ES_AUTOHSCROLL | ES_NUMBER
     LTEXT           "Max users",IDC_STATIC_MAXUSERS,12,131,88,8
     EDITTEXT        IDC_EDIT_MAXUSERS,105,128,78,14,ES_AUTOHSCROLL | ES_NUMBER
-    GROUPBOX        "Channel type",IDC_STATIC_GRPCHANTYPE,7,148,209,90
+    GROUPBOX        "Channel type",IDC_STATIC_GRPCHANTYPE,7,148,209,106
     CONTROL         "Permanent channel (stored on server)",IDC_CHECK_CHANNELPERMANENT,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,12,159,198,10
     CONTROL         "Allow only one user to transmit (no duplex)",IDC_CHECK_SINGLETXCHANNEL,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,12,170,198,10
+    LTEXT           "Delay before switching to next user in queue (msec)",IDC_STATIC_TXQUEUEDELAY,24,184,138,8
+    EDITTEXT        IDC_EDIT_TXQUEUEDELAY,165,181,45,14,ES_AUTOHSCROLL | ES_NUMBER
     CONTROL         "Classroom (operator controls transmissions)",IDC_CHECK_CLASSROOM,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,12,181,198,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,12,197,198,10
     CONTROL         "Operator receive only (only operators see and hear)",IDC_CHECK_OPRECVONLY,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,12,192,198,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,12,208,198,10
     CONTROL         "No voice activation (only Push-to-Talk allowed)",IDC_CHECK_NOVOICEACT,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,12,203,198,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,12,219,198,10
     CONTROL         "No audio recording allowed (save to disk not allowed)",IDC_CHECK_NORECORD,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,12,214,198,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,12,230,198,10
     CONTROL         "Hidden channel (invisible and only known by name)",IDC_CHECK_HIDDENCHANNEL,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,12,225,198,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,12,241,198,10
     GROUPBOX        "Voice codec",IDC_STATIC_AUDIOCODEC,223,7,228,157
     LTEXT           "Codec",IDC_STATIC_CODEC,230,22,69,8
     COMBOBOX        IDC_COMBO_CODEC,324,20,118,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
@@ -439,9 +441,9 @@ BEGIN
     LTEXT           "Volume level",IDC_STATIC_VOLLEVEL,232,201,40,8
     CONTROL         "",IDC_SLIDER_GAINLEVEL,"msctls_trackbar32",TBS_BOTH | TBS_NOTICKS | WS_TABSTOP | 0x400,286,198,107,15
     LTEXT           "Static",IDC_STATIC_GAINLEVEL,397,201,25,8
-    CONTROL         "&Join channel on exit",IDC_CHECK_JOINCHANNEL,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,223,227,99,10
-    DEFPUSHBUTTON   "OK",IDOK,416,225,35,14
-    PUSHBUTTON      "Cancel",IDCANCEL,372,225,35,14
+    CONTROL         "&Join channel on exit",IDC_CHECK_JOINCHANNEL,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,223,243,99,10
+    DEFPUSHBUTTON   "OK",IDOK,416,241,35,14
+    PUSHBUTTON      "Cancel",IDCANCEL,372,241,35,14
 END
 
 IDD_DIALOG_USERINFO DIALOGEX 0, 0, 235, 174

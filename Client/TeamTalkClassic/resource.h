@@ -1151,6 +1151,8 @@
 #define IDS_SRVLOG_FILE_DELETED         1930
 #define IDS_SRVLOG_SERVER_UPDATED       1931
 #define IDS_SRVLOG_SERVER_SAVECONFIG    1932
+#define IDC_STATIC_TXQUEUEDELAY         1933
+#define IDC_EDIT_TXQUEUEDELAY           1934
 
 // Next default values for new objects
 // 

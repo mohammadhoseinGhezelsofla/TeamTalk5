@@ -105,7 +105,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `9605f7cd1` — Add Hear Myself item to Me menu in TeamTalk.rc/TeamTalkDlg.cpp; toggle subscription to own voice (TT_DoSubscribe self); no equivalent present
 - [x] **Q244** `chosen` [M] Modify server logging events from "Server Properties" dialog  
   Qt: `76c0ceb2d` — Add server log event checkboxes (uServerLogEvents) to CServerPropertiesDlg (gui/ServerPropertiesDlg.cpp); none present
-- [ ] **Q243** `chosen` [M] Duration for voice transfer can now be set on "No Interruptions" channels  
+- [x] **Q243** `chosen` [M] Duration for voice transfer can now be set on "No Interruptions" channels  
   Qt: `2bdd8b12d` — Add queue delay (nTransmitUsersQueueDelayMSec) edit to CChannelDlg (gui/ChannelDlg.cpp); no such field exists today
 - [ ] **Q241** `chosen` [M] Publish private TeamTalk server on server list in "Connect to a Server" dialog  
   Qt: `73fab1315 1fb864841 9928d836e` — Add unofficial/private servers checkbox and parse server type in CHostManagerDlg; publishing requires #teamtalkpublish# in server name (server-side config)

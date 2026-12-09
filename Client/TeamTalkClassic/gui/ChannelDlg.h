@@ -133,4 +133,8 @@ public:
     CButton m_wndJoinChannel;
     CButton m_wndHiddenChannel;
     BOOL m_bHiddenChannel;
+    int m_nTransmitQueueDelay;
+    CEdit m_wndTransmitQueueDelay;
+    CStatic m_wndTransmitQueueDelayLabel;
+    afx_msg void OnBnClickedCheckSingletxchannel();
 };
