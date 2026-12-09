@@ -271,7 +271,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `f79a760ab` — Depends on Q090; Classic has no Announce server name option to remove, so low priority.
 - [ ] **Q105** `auto` [S] Reset label of files list when disconnected from server  
   Qt: `bbdafc0b9` — Reset files tab label/state on disconnect in FilesTab/TeamTalkDlg; check Classic behaviour.
-- [ ] **Q101** `chosen` [M] **(partial)** Support for Import/Export entire Server List in "Connect to a Server" dialog  
+- [x] **Q101** `chosen` [M] **(partial)** Support for Import/Export entire Server List in "Connect to a Server" dialog  
   Qt: `a55e3ee7e` — Classic HostManagerDlg imports a single .tt file (OnBnClickedButtonImportttile); no export/import of the entire list.
 - [ ] **Q100** `chosen` [M] Single dialog to enter username and password on login error and channel share  
   Qt: `?` — Combined username/password dialog for login error and channel share; Classic prompts separately.

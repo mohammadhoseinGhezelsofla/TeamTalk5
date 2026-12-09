@@ -101,6 +101,7 @@ protected:
     afx_msg void OnBnClickedButtonPublishserver();
     afx_msg void OnBnClickedButtonGentt();
     afx_msg void OnBnClickedButtonImportttile();
+    afx_msg void OnBnClickedButtonExport();
     afx_msg void OnEnChangeEditFilter();
 
 private:

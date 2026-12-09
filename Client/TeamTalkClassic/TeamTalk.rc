@@ -656,6 +656,7 @@ BEGIN
     PUSHBUTTON      "D&uplicate...",IDC_BUTTON_DUPLICATE,211,204,64,14
     PUSHBUTTON      "&Delete",IDC_BUTTON_DELETE,279,204,64,14
     PUSHBUTTON      "&Import .tt File",IDC_BUTTON_IMPORTTTILE,7,222,64,14
+    PUSHBUTTON      "E&xport Server List...",IDC_BUTTON_EXPORTTT,211,222,80,14
     PUSHBUTTON      "&Generate .tt File",IDC_BUTTON_GENTT,75,222,64,14
     PUSHBUTTON      "&Publish Server",IDC_BUTTON_PUBLISHSERVER,143,222,64,14
     PUSHBUTTON      "Close",IDCANCEL,349,241,64,14
@@ -2980,6 +2981,12 @@ BEGIN
     IDS_USERTYPEDEFAULT     "Default user"
     IDS_USERTYPEDISABLED    "Disabled"
     IDS_HOSTMANAGERENTRYNAME "Entry name"
+    IDS_HOSTMANAGEREXPORTSINGLE "Export entire list in single file"
+    IDS_HOSTMANAGEREXPORTMULTI "Export one server per file"
+    IDS_HOSTMANAGEREXPORTTITLE "Export Server List"
+    IDS_HOSTMANAGEREXPORTNONE "No server to export."
+    IDS_HOSTMANAGEREXPORTDONE "All servers have been exported successfully."
+    IDS_HOSTMANAGEREXPORTFAILED "Unable to save file %s"
 END
 
 #endif    // Neutral resources

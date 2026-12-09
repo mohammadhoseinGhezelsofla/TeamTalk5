@@ -142,6 +142,7 @@ BEGIN_MESSAGE_MAP(CHostManagerDlg, CDialog)
     ON_BN_CLICKED(IDC_BUTTON_PUBLISHSERVER, &CHostManagerDlg::OnBnClickedButtonPublishserver)
     ON_BN_CLICKED(IDC_BUTTON_GENTT, &CHostManagerDlg::OnBnClickedButtonGentt)
     ON_BN_CLICKED(IDC_BUTTON_IMPORTTTILE, &CHostManagerDlg::OnBnClickedButtonImportttile)
+    ON_BN_CLICKED(IDC_BUTTON_EXPORTTT, &CHostManagerDlg::OnBnClickedButtonExport)
     ON_EN_CHANGE(IDC_EDIT_FILTERNAME, &CHostManagerDlg::OnEnChangeEditFilter)
     ON_EN_CHANGE(IDC_EDIT_FILTERUSERS, &CHostManagerDlg::OnEnChangeEditFilter)
 END_MESSAGE_MAP()
@@ -899,7 +900,16 @@ void CHostManagerDlg::OnBnClickedButtonImportttile()
             VersionSameOrLater(STR_UTF8(tt.GetFileVersion()), _T("5.0")) &&
             !tt.HasErrors() && tt.GetHostEntry(tthost, 0))
         {
-            m_pSettings->AddHostManagerEntry(tthost);
+            // import all host entries in file (an exported server list)
+            int i = 0;
+            HostEntry entry;
+            while (tt.GetHostEntry(entry, i++))
+            {
+                // entry names must be unique so replace existing entry
+                m_pSettings->RemoveHostManagerEntry(entry.szEntryName);
+                m_pSettings->AddHostManagerEntry(entry);
+                entry = HostEntry();
+            }
             SortHostList();
             SelectLocalHost(tthost.szEntryName);
         }
@@ -910,5 +920,99 @@ void CHostManagerDlg::OnBnClickedButtonImportttile()
             m_wndImportBtn.GetWindowText(szCaption);
             MessageBox(s, StripAmpersand(szCaption), MB_ICONERROR);
         }
+    }
+}
+
+void CHostManagerDlg::OnBnClickedButtonExport()
+{
+    CString szTitle = LoadText(IDS_HOSTMANAGEREXPORTTITLE, _T("Export Server List"));
+
+    std::vector<HostEntry> hosts;
+    for (int i=0;i<m_pSettings->GetHostManagerEntryCount();i++)
+    {
+        HostEntry entry;
+        if (m_pSettings->GetHostManagerEntry(i, entry))
+            hosts.push_back(entry);
+    }
+    if (hosts.empty())
+    {
+        MessageBox(LoadText(IDS_HOSTMANAGEREXPORTNONE, _T("No server to export.")), szTitle, MB_ICONINFORMATION);
+        return;
+    }
+
+    enum { EXPORT_SINGLE = 1, EXPORT_MULTI };
+    CRect rect;
+    GetDlgItem(IDC_BUTTON_EXPORTTT)->GetWindowRect(&rect);
+    CMenu menu;
+    menu.CreatePopupMenu();
+    menu.AppendMenu(MF_STRING, EXPORT_SINGLE, LoadText(IDS_HOSTMANAGEREXPORTSINGLE, _T("Export entire list in single file")));
+    menu.AppendMenu(MF_STRING, EXPORT_MULTI, LoadText(IDS_HOSTMANAGEREXPORTMULTI, _T("Export one server per file")));
+    UINT uCmd = menu.TrackPopupMenu(TPM_RETURNCMD | TPM_LEFTALIGN | TPM_RIGHTBUTTON,
+                                    rect.left, rect.bottom, this);
+    if (uCmd != EXPORT_SINGLE && uCmd != EXPORT_MULTI)
+        return;
+
+    CString szWorkDir;
+    GetCurrentDirectory(MAX_PATH, szWorkDir.GetBufferSetLength(MAX_PATH));
+    szWorkDir.ReleaseBuffer();
+
+    std::vector<CString> failed;
+    if (uCmd == EXPORT_SINGLE)
+    {
+        CString szFileTypes;
+        szFileTypes.Format(LoadText(IDS_HOSTMANAGERHOSTFILES, _T("Host files (*%s)|*%s|All files (*.*)|*.*|")), _T(TTFILE_EXT), _T(TTFILE_EXT));
+        CString szDefName = _T("TeamTalkServers_") + CTime::GetCurrentTime().Format(_T("%Y%m%d_%H%M%S")) + _T(TTFILE_EXT);
+        CFileDialog dlg(FALSE, _T("tt"), szDefName, OFN_OVERWRITEPROMPT | OFN_HIDEREADONLY, szFileTypes, this);
+        INT_PTR ret = dlg.DoModal();
+        SetCurrentDirectory(szWorkDir);
+        if (ret != IDOK)
+            return;
+
+        CString szFileName = dlg.GetPathName();
+        TTFile ttfile(TT_XML_ROOTNAME);
+        bool bSaved = ttfile.CreateFile(STR_LOCAL(szFileName));
+        if (bSaved)
+        {
+            for (const auto& entry : hosts)
+                ttfile.SetHostEntry(entry);
+            bSaved = ttfile.SaveFile();
+        }
+        if (!bSaved)
+            failed.push_back(szFileName);
+    }
+    else
+    {
+        CFolderPickerDialog dlg(NULL, 0, this);
+        INT_PTR ret = dlg.DoModal();
+        SetCurrentDirectory(szWorkDir);
+        if (ret != IDOK)
+            return;
+
+        CString szDir = dlg.GetPathName();
+        for (const auto& entry : hosts)
+        {
+            CString szName = STR_UTF8(entry.szEntryName.c_str());
+            for (LPCTSTR c = _T("\\/:*?\"<>|"); *c; ++c)
+                szName.Replace(*c, _T('_'));
+            CString szFileName = szDir + _T("\\") + szName + _T(TTFILE_EXT);
+            TTFile ttfile(TT_XML_ROOTNAME);
+            bool bSaved = ttfile.CreateFile(STR_LOCAL(szFileName));
+            if (bSaved)
+            {
+                ttfile.SetHostEntry(entry);
+                bSaved = ttfile.SaveFile();
+            }
+            if (!bSaved)
+                failed.push_back(szFileName);
+        }
+    }
+
+    if (failed.empty())
+        MessageBox(LoadText(IDS_HOSTMANAGEREXPORTDONE, _T("All servers have been exported successfully.")), szTitle, MB_ICONINFORMATION);
+    for (const auto& f : failed)
+    {
+        CString szMsg;
+        szMsg.Format(LoadText(IDS_HOSTMANAGEREXPORTFAILED, _T("Unable to save file %s")), f.GetString());
+        MessageBox(szMsg, szTitle, MB_ICONERROR);
     }
 }

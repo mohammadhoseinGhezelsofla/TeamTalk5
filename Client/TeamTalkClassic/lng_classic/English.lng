@@ -1074,6 +1074,13 @@
     <item id="2646">Default user</item>
     <item id="2647">Disabled</item>
     <item id="2648">Entry name</item>
+    <item id="2649">E&amp;xport Server List...</item>
+    <item id="2650">Export entire list in single file</item>
+    <item id="2651">Export one server per file</item>
+    <item id="2652">Export Server List</item>
+    <item id="2653">No server to export.</item>
+    <item id="2654">All servers have been exported successfully.</item>
+    <item id="2655">Unable to save file %s</item>
     <item id="32791">What is my &amp;IP-address?</item>
     <item id="32798">&amp;Op\tCtrl+O</item>
     <item id="32801">Vie&amp;w Channel Messages\tF10</item>

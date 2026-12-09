@@ -3213,7 +3213,10 @@ namespace teamtalk {
         if(item)
         {
             item = item->FirstChildElement("host");
-            while(item && i >= 0)
+            // only parse the i'th host element
+            for(;item && i > 0;--i)
+                item = item->NextSiblingElement("host");
+            if(item)
             {
                 bool ok = true;
                 ok &= GetString(item, "name", entry.szEntryName);
@@ -3287,9 +3290,7 @@ namespace teamtalk {
                     }
                 }
                 
-                found = ok && i == 0;
-                item = item->NextSiblingElement("host");
-                i--;
+                found = ok;
             }
         }
         return found;
