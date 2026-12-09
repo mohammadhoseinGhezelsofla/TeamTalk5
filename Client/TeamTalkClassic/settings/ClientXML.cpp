@@ -2688,6 +2688,42 @@ namespace teamtalk {
         return false;
     }
 
+    void ClientXML::SetMenuShortcuts(const MenuShortcuts& shortcuts)
+    {
+        XMLElement* child = GetShortCutsElement();
+        if(!child)
+            return;
+        XMLElement* menu = ReplaceElement(child, "menu-shortcuts");
+        for (auto& cmd : shortcuts)
+        {
+            XMLElement* item = AppendElement(menu, "command");
+            item->SetAttribute("id", cmd.first);
+            for (auto& acc : cmd.second)
+            {
+                XMLElement* a = AppendElement(item, "accel");
+                a->SetAttribute("virt", acc.first);
+                a->SetAttribute("key", acc.second);
+            }
+        }
+    }
+
+    MenuShortcuts ClientXML::GetMenuShortcuts()
+    {
+        MenuShortcuts shortcuts;
+        XMLElement* child = GetShortCutsElement();
+        if(child && (child = child->FirstChildElement("menu-shortcuts")))
+        {
+            for (XMLElement* item = child->FirstChildElement("command"); item; item = item->NextSiblingElement("command"))
+            {
+                int id = item->IntAttribute("id");
+                auto& accels = shortcuts[id];
+                for (XMLElement* a = item->FirstChildElement("accel"); a; a = a->NextSiblingElement("accel"))
+                    accels.push_back(std::make_pair(a->IntAttribute("virt"), a->IntAttribute("key")));
+            }
+        }
+        return shortcuts;
+    }
+
     /********* </shortcuts> *********/
 
     /********* <videocapture> *********/

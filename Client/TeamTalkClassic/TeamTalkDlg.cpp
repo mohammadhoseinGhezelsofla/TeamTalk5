@@ -2858,9 +2858,11 @@ BOOL CTeamTalkDlg::OnInitDialog()
     InitDialogEx(TRUE, TRUE, indicators, 1, IDR_TOOLBAR1);
 
     //load accelerators
-    m_hAccel = ::LoadAccelerators(AfxGetResourceHandle(), (LPCTSTR)IDR_ACCELERATOR2);
-    if (!m_hAccel)
+    m_defaultAccels = LoadAccelMap(IDR_ACCELERATOR2);
+    if (m_defaultAccels.empty())
         MessageBox(LoadText(IDS_ACCELERATORNOTLOADDED, _T("The accelerator table was not loaded")));
+    m_accels = ApplyMenuShortcuts(m_defaultAccels, m_xmlSettings.GetMenuShortcuts());
+    UpdateAccelerators();
 
     //load bmp for pictures
     //transparent pictures
@@ -3041,8 +3043,7 @@ BOOL CTeamTalkDlg::OnInitDialog()
     CString szFiles = LoadText(IDS_FILES, _T("Files"));
     TRANSLATE_ITEM(IDS_FILES, szFiles);
     m_wndTabCtrl.AddTab(&m_tabFiles, szFiles, 0);
-    m_tabChat.m_hAccel = m_hAccel;
-    m_tabFiles.m_hAccel = m_hAccel;
+    UpdateAccelerators();
     m_tabFiles.m_wndFiles.m_szSort = m_xmlSettings.GetListSort("fileslist", "", m_tabFiles.m_wndFiles.m_bSortAscending);
     m_wndTabCtrl.SetOrientation(e_tabTop);
 
@@ -3954,6 +3955,9 @@ void CTeamTalkDlg::OnFilePreferences()
     m_xmlSettings.GetHotKeyVoiceGainMinus(shortcutspage.m_hkGainMinus);
     m_xmlSettings.GetHotKeyMinRestore(shortcutspage.m_hkMinRestore);
     m_xmlSettings.GetHotKeyReinitSoundDevs(shortcutspage.m_hkReinitSound);
+    shortcutspage.m_hMenu = GetMenu()->GetSafeHmenu();
+    shortcutspage.m_defaultAccels = m_defaultAccels;
+    shortcutspage.m_accels = m_accels;
 
     ///////////////////////
     // Video Capture
@@ -4273,6 +4277,9 @@ void CTeamTalkDlg::OnFilePreferences()
         m_xmlSettings.SetHotKeyVoiceGainMinus(shortcutspage.m_hkGainMinus);
         m_xmlSettings.SetHotKeyMinRestore(shortcutspage.m_hkMinRestore);
         m_xmlSettings.SetHotKeyReinitSoundDevs(shortcutspage.m_hkReinitSound);
+        m_xmlSettings.SetMenuShortcuts(GetMenuShortcutOverrides(m_defaultAccels, shortcutspage.m_accels));
+        m_accels = shortcutspage.m_accels;
+        UpdateAccelerators();
 
         UpdateHotKeys();
 
@@ -4785,8 +4792,22 @@ void CTeamTalkDlg::OnUsersMuteVoiceall()
     }
 }
 
+void CTeamTalkDlg::UpdateAccelerators()
+{
+    if (m_hAccel)
+        ::DestroyAcceleratorTable(m_hAccel);
+    m_hAccel = CreateAccelTable(m_accels);
+    m_tabChat.m_hAccel = m_hAccel;
+    m_tabFiles.m_hAccel = m_hAccel;
+    if (GetMenu())
+        UpdateMenuShortcutText(*GetMenu(), m_accels);
+}
+
 void CTeamTalkDlg::OnInitMenuPopup(CMenu* pPopupMenu, UINT nIndex, BOOL bSysMenu)
 {
+    // menu text may have been changed (e.g. translated), so show current shortcuts
+    if (!bSysMenu)
+        UpdateMenuShortcutText(*pPopupMenu, m_accels);
     if (!bSysMenu && pPopupMenu->GetMenuItemCount() > 0)
     {
         UINT nFirstID = pPopupMenu->GetMenuItemID(0);

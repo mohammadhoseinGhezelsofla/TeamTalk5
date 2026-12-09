@@ -1389,6 +1389,18 @@
 #define IDS_MOTDWELCOME                 2044
 #define IDS_MOTDWELCOMEMSG              2045
 #define IDC_CHECK_LOCALFORMAT           1616
+#define IDD_DIALOG_ACCELKEY             2800
+#define IDC_STATIC_APPSHORTCUTS         2801
+#define IDC_LIST_APPSHORTCUTS           2802
+#define IDC_BUTTON_CHANGESHORTCUT       2803
+#define IDC_BUTTON_CLEARSHORTCUT        2804
+#define IDC_BUTTON_RESETSHORTCUTS       2805
+#define IDC_STATIC_ACCELKEYPROMPT       2806
+#define IDC_EDIT_ACCELKEY               2807
+#define IDS_SHORTCUTCOMMAND             2808
+#define IDS_SHORTCUTKEYS                2809
+#define IDS_SHORTCUTINUSE               2810
+#define IDS_SHORTCUTNONE                2811
 
 // Next default values for new objects
 // 

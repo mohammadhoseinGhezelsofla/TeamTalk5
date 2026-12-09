@@ -25,6 +25,7 @@
 #define CLIENTXML_H
 
 #include "Settings.h"
+#include <map>
 
 #define TEAMTALK_XML_VERSION                        "5.4"
 
@@ -80,6 +81,8 @@
 namespace teamtalk {
 
     typedef std::vector<int> HotKey;
+    // menu command ID -> list of (ACCEL.fVirt, ACCEL.key). An empty list means no shortcut.
+    typedef std::map<int, std::vector<std::pair<int, int>>> MenuShortcuts;
 
     // certificates (PEM data) for verifying encrypted server
     struct HostEncryption
@@ -559,6 +562,9 @@ namespace teamtalk {
 
         bool SetHotKeyReinitSoundDevs(const HotKey& hotkey);
         bool GetHotKeyReinitSoundDevs(HotKey& hotkey);
+
+        void SetMenuShortcuts(const MenuShortcuts& shortcuts);
+        MenuShortcuts GetMenuShortcuts();
         /********* </shortcuts> *********/
 
         /********* <videocapture> *********/

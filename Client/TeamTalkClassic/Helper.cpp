@@ -895,3 +895,167 @@ bool ShowSortContextMenu(CWnd* pWnd, CPoint point, const sortcolumns_t& columns,
                                     point.x, point.y, pWnd);
     return HandleSortCommand(uCmd, columns, szColumn, bAscending);
 }
+
+#define ACCEL_MODIFIERS (FVIRTKEY | FSHIFT | FCONTROL | FALT)
+
+accelmap_t LoadAccelMap(UINT nResourceID)
+{
+    accelmap_t accels;
+    HACCEL hAccel = ::LoadAccelerators(AfxGetResourceHandle(), MAKEINTRESOURCE(nResourceID));
+    if (!hAccel)
+        return accels;
+    int n = ::CopyAcceleratorTable(hAccel, NULL, 0);
+    std::vector<ACCEL> table(n);
+    if (n)
+        ::CopyAcceleratorTable(hAccel, table.data(), n);
+    for (auto& a : table)
+        accels[a.cmd].push_back(a);
+    return accels;
+}
+
+accelmap_t ApplyMenuShortcuts(const accelmap_t& defaults, const teamtalk::MenuShortcuts& overrides)
+{
+    accelmap_t accels = defaults;
+    for (auto& o : overrides)
+    {
+        std::vector<ACCEL>& v = accels[UINT(o.first)];
+        v.clear();
+        for (auto& k : o.second)
+        {
+            ACCEL a = {};
+            a.fVirt = BYTE((k.first & ACCEL_MODIFIERS) | FVIRTKEY | FNOINVERT);
+            a.key = WORD(k.second);
+            a.cmd = WORD(o.first);
+            v.push_back(a);
+        }
+    }
+    return accels;
+}
+
+static bool SameAccels(const std::vector<ACCEL>& a, const std::vector<ACCEL>& b)
+{
+    if (a.size() != b.size())
+        return false;
+    for (size_t i = 0; i < a.size(); ++i)
+    {
+        if (!IsSameAccel(a[i], b[i]))
+            return false;
+    }
+    return true;
+}
+
+teamtalk::MenuShortcuts GetMenuShortcutOverrides(const accelmap_t& defaults, const accelmap_t& current)
+{
+    teamtalk::MenuShortcuts overrides;
+    static const std::vector<ACCEL> empty;
+    for (auto& c : current)
+    {
+        auto d = defaults.find(c.first);
+        if (SameAccels(c.second, d != defaults.end() ? d->second : empty))
+            continue;
+        auto& o = overrides[int(c.first)];
+        for (auto& a : c.second)
+            o.push_back(std::make_pair(int(a.fVirt & ACCEL_MODIFIERS), int(a.key)));
+    }
+    return overrides;
+}
+
+HACCEL CreateAccelTable(const accelmap_t& accels)
+{
+    std::vector<ACCEL> table;
+    for (auto& c : accels)
+        table.insert(table.end(), c.second.begin(), c.second.end());
+    if (table.empty())
+        return NULL;
+    return ::CreateAcceleratorTable(table.data(), int(table.size()));
+}
+
+BOOL IsSameAccel(const ACCEL& a, const ACCEL& b)
+{
+    return (a.fVirt & ACCEL_MODIFIERS) == (b.fVirt & ACCEL_MODIFIERS) && a.key == b.key;
+}
+
+CString GetAccelString(const ACCEL& accel)
+{
+    CString szText;
+    if (accel.fVirt & FCONTROL)
+        szText += _T("Ctrl+");
+    if (accel.fVirt & FSHIFT)
+        szText += _T("Shift+");
+    if (accel.fVirt & FALT)
+        szText += _T("Alt+");
+
+    UINT vk = accel.key;
+    CString szKey;
+    if ((vk >= '0' && vk <= '9') || (vk >= 'A' && vk <= 'Z'))
+        szKey = TCHAR(vk);
+    else if (vk >= VK_F1 && vk <= VK_F24)
+        szKey.Format(_T("F%u"), vk - VK_F1 + 1);
+    else
+    {
+        LONG lParam = LONG(::MapVirtualKey(vk, MAPVK_VK_TO_VSC)) << 16;
+        switch (vk)
+        {
+        case VK_INSERT: case VK_DELETE: case VK_HOME: case VK_END:
+        case VK_PRIOR: case VK_NEXT: case VK_LEFT: case VK_RIGHT:
+        case VK_UP: case VK_DOWN: case VK_DIVIDE: case VK_NUMLOCK:
+            lParam |= (1 << 24); // extended key
+            break;
+        }
+        TCHAR szName[64] = {};
+        if (::GetKeyNameText(lParam, szName, 64) > 0)
+            szKey = szName;
+        else
+            szKey.Format(_T("0x%02X"), vk);
+    }
+    return szText + szKey;
+}
+
+CString GetAccelString(const std::vector<ACCEL>& accels)
+{
+    CString szText;
+    for (auto& a : accels)
+    {
+        if (szText.GetLength())
+            szText += _T(", ");
+        szText += GetAccelString(a);
+    }
+    return szText;
+}
+
+void UpdateMenuShortcutText(CMenu& menu, const accelmap_t& accels)
+{
+    int count = menu.GetMenuItemCount();
+    for (int i = 0; i < count; ++i)
+    {
+        CMenu* pSubMenu = menu.GetSubMenu(i);
+        if (pSubMenu)
+        {
+            UpdateMenuShortcutText(*pSubMenu, accels);
+            continue;
+        }
+        UINT nID = menu.GetMenuItemID(i);
+        auto ite = accels.find(nID);
+        if (nID == 0 || ite == accels.end())
+            continue;
+
+        MENUITEMINFO mii = {};
+        mii.cbSize = sizeof(mii);
+        mii.fMask = MIIM_FTYPE;
+        if (!menu.GetMenuItemInfo(i, &mii, TRUE) || (mii.fType & (MFT_SEPARATOR | MFT_OWNERDRAW | MFT_BITMAP)))
+            continue;
+
+        CString szText, szNewText;
+        menu.GetMenuString(i, szText, MF_BYPOSITION);
+        int tab = szText.Find('\t');
+        szNewText = tab >= 0 ? szText.Left(tab) : szText;
+        if (ite->second.size())
+            szNewText += _T("\t") + GetAccelString(ite->second[0]);
+        if (szNewText == szText)
+            continue;
+
+        mii.fMask = MIIM_STRING;
+        mii.dwTypeData = const_cast<LPTSTR>(LPCTSTR(szNewText));
+        menu.SetMenuItemInfo(i, &mii, TRUE);
+    }
+}
