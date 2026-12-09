@@ -244,7 +244,14 @@ void CGenerateTTFileDlg::OnBnClickedButtonSavettfile()
     GetCurrentDirectory(MAX_PATH, szWorkDir.GetBufferSetLength(MAX_PATH));
 
     CString szFilters = LoadText(IDS_GENERATETTFILEEXTFILE, _T(".tt Files (*.tt)|*.tt||"));
-    CFileDialog fileDlg(FALSE, NULL, _T(""), OFN_OVERWRITEPROMPT | OFN_HIDEREADONLY, szFilters, this);
+    // entry name is default file name, otherwise username@host_port
+    CString szDefName = STR_UTF8(m_hostentry.szEntryName.c_str());
+    if(szDefName.IsEmpty())
+        szDefName.Format(_T("%s@%s_%d"), szUsername, CString(STR_UTF8(m_hostentry.szAddress.c_str())), m_hostentry.nTcpPort);
+    for(LPCTSTR c = _T("\\/:*?\"<>|"); *c; ++c)
+        szDefName.Replace(*c, _T('_'));
+    szDefName += _T(".tt");
+    CFileDialog fileDlg(FALSE, NULL, szDefName, OFN_OVERWRITEPROMPT | OFN_HIDEREADONLY, szFilters, this);
     if(fileDlg.DoModal() == IDOK)
     {
         CString szFileName = fileDlg.GetPathName();

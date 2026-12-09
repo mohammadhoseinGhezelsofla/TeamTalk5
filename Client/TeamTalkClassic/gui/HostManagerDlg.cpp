@@ -29,10 +29,12 @@
 #include "HostManagerDlg.h"
 #include "TeamTalkDlg.h"
 #include "GenerateTTFileDlg.h"
+#include "EncryptionSetupDlg.h"
 #include "BearWareLoginDlg.h"
 #include "AppInfo.h"
 
 #include <algorithm>
+#include <regex>
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -121,6 +123,11 @@ void CHostManagerDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_COMBO_HOSTADDRESS, m_wndHostAddress);
     DDX_CBString(pDX, IDC_COMBO_HOSTADDRESS, m_szHostAddress);
     DDX_Control(pDX, IDC_BUTTON_IMPORTTTILE, m_wndImportBtn);
+    DDX_Control(pDX, IDC_CHECK_SHOWPASSWORD, m_wndShowPassword);
+    DDX_Control(pDX, IDC_CHECK_SHOWCHPASSWORD, m_wndShowChPassword);
+    DDX_Control(pDX, IDC_EDIT_FILTERNAME, m_wndFilterName);
+    DDX_Control(pDX, IDC_EDIT_FILTERUSERS, m_wndFilterUsers);
+    DDX_Control(pDX, IDC_BUTTON_ENCSETUP, m_wndEncSetup);
 }
 
 
@@ -145,6 +152,12 @@ BEGIN_MESSAGE_MAP(CHostManagerDlg, CDialog)
     ON_CBN_EDITCHANGE(IDC_COMBO_USERNAME, &CHostManagerDlg::OnCbnEditchangeComboUsername)
     ON_CBN_KILLFOCUS(IDC_COMBO_USERNAME, &CHostManagerDlg::OnCbnKillfocusComboUsername)
     ON_EN_SETFOCUS(IDC_EDIT_ENTRYNAME, &CHostManagerDlg::OnEnSetfocusEditEntryname)
+    ON_BN_CLICKED(IDC_CHECK_SHOWPASSWORD, &CHostManagerDlg::OnBnClickedCheckShowpassword)
+    ON_BN_CLICKED(IDC_CHECK_SHOWCHPASSWORD, &CHostManagerDlg::OnBnClickedCheckShowpassword)
+    ON_EN_CHANGE(IDC_EDIT_FILTERNAME, &CHostManagerDlg::OnEnChangeEditFilter)
+    ON_EN_CHANGE(IDC_EDIT_FILTERUSERS, &CHostManagerDlg::OnEnChangeEditFilter)
+    ON_BN_CLICKED(IDC_CHECK_ENCRYPTED, &CHostManagerDlg::OnBnClickedCheckEncrypted)
+    ON_BN_CLICKED(IDC_BUTTON_ENCSETUP, &CHostManagerDlg::OnBnClickedButtonEncsetup)
 END_MESSAGE_MAP()
 
 /////////////////////////////////////////////////////////////////////////////
@@ -158,12 +171,19 @@ BOOL CHostManagerDlg::OnInitDialog()
 
     m_wndDelete.EnableWindow(FALSE);
 
+    m_cPasswordChar = m_wndPassword.GetPasswordChar();
+
+    // filter of server list by name (regular expression) and minimum number of users
+    m_wndFilterName.SetWindowText(STR_UTF8(m_pSettings->GetServerListFilterName()));
+    SetWindowNumber(m_wndFilterUsers, m_pSettings->GetServerListFilterUsers());
+
     m_wndUsername.AddString(_T(WEBLOGIN_BEARWARE_USERNAME));
 
     if(m_bPubServers || m_bPrivServers)
         ShowPublicServers();
 
     DisplayHosts();
+    OnBnClickedCheckEncrypted();
 
     return TRUE;  // return TRUE unless you set the focus to a control
                   // EXCEPTION: OCX Property Pages should return FALSE
@@ -254,21 +274,61 @@ void CHostManagerDlg::SortHostList()
 
     m_wndHosts.ResetContent();
     for(const auto& entry : local)
-        m_wndHosts.AddString(STR_UTF8(entry.szEntryName.c_str()));
-
-    for(const auto& entry : m_pubservers)
     {
+        // local entries have no user count
+        if(MatchServerFilter(entry, -1))
+            m_wndHosts.AddString(STR_UTF8(entry.szEntryName.c_str()));
+    }
+
+    for(size_t i=0;i<m_pubservers.size();i++)
+    {
+        const HostEntryEx& entry = m_pubservers[i];
+        if(!MatchServerFilter(entry, entry.nUserCount))
+            continue;
         CString szName;
         szName.Format(LoadText(IDS_HOSTMANAGERPUBUSERS, _T("%s (%d users)")),
             STR_UTF8(entry.szEntryName.c_str()), entry.nUserCount);
         CString szPrefix = (entry.szListing == "private") ?
             LoadText(IDS_HOSTMANAGERPRIVATE, _T("Private: ")) : LoadText(IDS_HOSTMANAGERPUBLIC, _T("Public: "));
         int newindex = m_wndHosts.AddString(szPrefix + szName);
-        m_wndHosts.SetItemData(newindex, PUBSERVER_ITEMDATA);
+        // item data holds index in m_pubservers since filter may hide servers
+        m_wndHosts.SetItemData(newindex, PUBSERVER_ITEMDATA | DWORD_PTR(i));
     }
 
     if(szSelected.GetLength())
         m_wndHosts.SetCurSel(m_wndHosts.FindStringExact(-1, szSelected));
+}
+
+bool CHostManagerDlg::MatchServerFilter(const teamtalk::HostEntry& entry, int nUserCount)
+{
+    if(nUserCount >= 0 && nUserCount < GetWindowNumber(m_wndFilterUsers))
+        return false;
+
+    CString szFilter, szName = STR_UTF8(entry.szEntryName.c_str());
+    m_wndFilterName.GetWindowText(szFilter);
+    if(szFilter.IsEmpty())
+        return true;
+    try
+    {
+        std::wregex rx(std::wstring(szFilter), std::regex_constants::icase);
+        return std::regex_search(std::wstring(szName), rx);
+    }
+    catch(const std::regex_error&)
+    {
+        // incomplete regular expression, so match as text
+        szName.MakeLower();
+        szFilter.MakeLower();
+        return szName.Find(szFilter) >= 0;
+    }
+}
+
+void CHostManagerDlg::OnEnChangeEditFilter()
+{
+    CString szFilter;
+    m_wndFilterName.GetWindowText(szFilter);
+    m_pSettings->SetServerListFilterName(STR_UTF8(szFilter));
+    m_pSettings->SetServerListFilterUsers(GetWindowNumber(m_wndFilterUsers));
+    SortHostList();
 }
 
 void CHostManagerDlg::OnContextMenu(CWnd* pWnd, CPoint point)
@@ -299,6 +359,8 @@ BOOL CHostManagerDlg::GetHostEntry(teamtalk::HostEntry& entry)
     m_wndHostAddress.GetWindowText(szAddress);
     entry.szAddress = STR_UTF8( szAddress );
     entry.bEncrypted = m_wndEncrypted.GetCheck() == BST_CHECKED;
+    if(entry.bEncrypted)
+        entry.encryption = m_encryption;
     m_wndUsername.GetWindowText(szUsername);
     entry.szUsername = STR_UTF8(szUsername);
     m_wndPassword.GetWindowText(szPassword);
@@ -337,6 +399,8 @@ void CHostManagerDlg::OnButtonNew()
     s.Format(_T("%d"),DEFAULT_TEAMTALK_TCPPORT);
     m_wndHostPort.SetWindowText(s);
     m_wndEncrypted.SetCheck(BST_UNCHECKED);
+    OnBnClickedCheckEncrypted();
+    m_encryption = HostEncryption();
     m_wndUsername.SetWindowText(_T(""));
     OnCbnEditchangeComboUsername();
     m_wndPassword.SetWindowText(_T(""));
@@ -407,7 +471,27 @@ void CHostManagerDlg::OnButtonDelete()
     }
 }
 
-void CHostManagerDlg::OnSelchangeListHosts() 
+BOOL CHostManagerDlg::PreTranslateMessage(MSG* pMsg)
+{
+    // Delete key in host list deletes the selected server entry
+    if(pMsg->message == WM_KEYDOWN && pMsg->wParam == VK_DELETE &&
+       pMsg->hwnd == m_wndHosts.GetSafeHwnd())
+    {
+        int index = m_wndHosts.GetCurSel();
+        if(index != LB_ERR && m_wndDelete.IsWindowEnabled())
+        {
+            CString szEntry, szMsg;
+            m_wndHosts.GetText(index, szEntry);
+            szMsg.Format(LoadText(IDS_HOSTMANAGERDELHOSTCONFIRM, _T("Delete server named \"%s\"?")), szEntry);
+            if(MessageBox(szMsg, LoadText(IDS_HOSTMANAGERDELHOST, _T("Delete Host")), MB_YESNO | MB_ICONQUESTION) == IDYES)
+                OnButtonDelete();
+        }
+        return TRUE;
+    }
+    return CDialog::PreTranslateMessage(pMsg);
+}
+
+void CHostManagerDlg::OnSelchangeListHosts()
 {
     int index = m_wndHosts.GetCurSel();
     if(index != LB_ERR)
@@ -419,9 +503,7 @@ void CHostManagerDlg::OnSelchangeListHosts()
         const TCHAR* t = entryname;
         if(m_wndHosts.GetItemData(index) & PUBSERVER_ITEMDATA)
         {
-            int first = 0;
-            while((m_wndHosts.GetItemData(first) & PUBSERVER_ITEMDATA) == 0)first++;
-            index = index - first;
+            index = int(m_wndHosts.GetItemData(index) & ~PUBSERVER_ITEMDATA);
             ASSERT(index < int(m_pubservers.size()));
             if(index < int(m_pubservers.size()))
             {
@@ -447,6 +529,8 @@ void CHostManagerDlg::OnSelchangeListHosts()
             s.Format(_T("%d"),entry.nUdpPort);
             m_wndHostUdpPort.SetWindowText(s);
             m_wndEncrypted.SetCheck(entry.bEncrypted?BST_CHECKED:BST_UNCHECKED);
+            OnBnClickedCheckEncrypted();
+            m_encryption = entry.bEncrypted ? entry.encryption : HostEncryption();
             m_wndUsername.SetWindowText(STR_UTF8(entry.szUsername.c_str()));
             OnCbnEditchangeComboUsername();
             m_wndPassword.SetWindowText(STR_UTF8(entry.szPassword.c_str()));
@@ -708,6 +792,8 @@ void CHostManagerDlg::OnCbnSelchangeComboHostaddress()
         s.Format(_T("%d"),m_vecHosts[index].nUdpPort);
         m_wndHostUdpPort.SetWindowText(s);
         m_wndEncrypted.SetCheck(m_vecHosts[index].bEncrypted?BST_CHECKED:BST_UNCHECKED);
+        OnBnClickedCheckEncrypted();
+        m_encryption = m_vecHosts[index].bEncrypted ? m_vecHosts[index].encryption : HostEncryption();
         m_wndUsername.SetWindowText(STR_UTF8(m_vecHosts[index].szUsername.c_str()));
         OnCbnEditchangeComboUsername();
         m_wndPassword.SetWindowText(STR_UTF8(m_vecHosts[index].szPassword.c_str()));
@@ -752,6 +838,7 @@ void CHostManagerDlg::OnCbnEditchangeComboUsername()
     CString szUsername;
     m_wndUsername.GetWindowText(szUsername);
     m_wndPassword.EnableWindow(!IsWebLogin(szUsername));
+    m_wndShowPassword.EnableWindow(!IsWebLogin(szUsername));
     if (IsWebLogin(szUsername))
         m_wndPassword.SetWindowText(_T(""));
 }
@@ -759,6 +846,14 @@ void CHostManagerDlg::OnCbnEditchangeComboUsername()
 void CHostManagerDlg::OnCbnKillfocusComboUsername()
 {
     OnCbnEditchangeComboUsername();
+}
+
+void CHostManagerDlg::OnBnClickedCheckShowpassword()
+{
+    m_wndPassword.SetPasswordChar(m_wndShowPassword.GetCheck() == BST_CHECKED ? 0 : m_cPasswordChar);
+    m_wndPassword.Invalidate();
+    m_wndChPasswd.SetPasswordChar(m_wndShowChPassword.GetCheck() == BST_CHECKED ? 0 : m_cPasswordChar);
+    m_wndChPasswd.Invalidate();
 }
 
 void CHostManagerDlg::OnEnSetfocusEditEntryname()
@@ -773,4 +868,16 @@ void CHostManagerDlg::OnEnSetfocusEditEntryname()
         szName.Format(_T("%s@%s:%s"), szUsername, szHost, szPort);
         m_wndEntryName.SetWindowText(szName);
     }
+}
+
+void CHostManagerDlg::OnBnClickedCheckEncrypted()
+{
+    m_wndEncSetup.EnableWindow(m_wndEncrypted.GetCheck() == BST_CHECKED);
+}
+
+void CHostManagerDlg::OnBnClickedButtonEncsetup()
+{
+    CEncryptionSetupDlg dlg(m_encryption, this);
+    if(dlg.DoModal() == IDOK)
+        m_encryption = dlg.m_encryption;
 }

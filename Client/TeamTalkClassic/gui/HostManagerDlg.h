@@ -49,6 +49,8 @@ public:
     ~CHostManagerDlg();
 
     std::vector<teamtalk::HostEntry> m_vecHosts, m_delHosts;
+    // certificates of current host entry
+    teamtalk::HostEncryption m_encryption;
 
 // Dialog Data
     //{{AFX_DATA(CHostManagerDlg)
@@ -77,6 +79,7 @@ public:
     //{{AFX_VIRTUAL(CHostManagerDlg)
     protected:
     virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
+    virtual BOOL PreTranslateMessage(MSG* pMsg);
     //}}AFX_VIRTUAL
 
 // Implementation
@@ -134,6 +137,18 @@ public:
     afx_msg void OnCbnEditchangeComboUsername();
     afx_msg void OnCbnKillfocusComboUsername();
     afx_msg void OnEnSetfocusEditEntryname();
+    CButton m_wndShowPassword;
+    CButton m_wndShowChPassword;
+    TCHAR m_cPasswordChar = 0;
+    afx_msg void OnBnClickedCheckShowpassword();
+    CEdit m_wndFilterName;
+    CEdit m_wndFilterUsers;
+    afx_msg void OnEnChangeEditFilter();
+    CButton m_wndEncSetup;
+    afx_msg void OnBnClickedCheckEncrypted();
+    afx_msg void OnBnClickedButtonEncsetup();
+private:
+    bool MatchServerFilter(const teamtalk::HostEntry& entry, int nUserCount);
 };
 
 //{{AFX_INSERT_LOCATION}}

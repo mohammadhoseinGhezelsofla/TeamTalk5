@@ -81,6 +81,15 @@ namespace teamtalk {
 
     typedef std::vector<int> HotKey;
 
+    // certificates (PEM data) for verifying encrypted server
+    struct HostEncryption
+    {
+        std::string szCACertData;
+        std::string szCertData;
+        std::string szPrivKeyData;
+        bool bVerifyPeer = false;
+    };
+
     struct HostEntry
     {
         std::string szEntryName;
@@ -88,6 +97,7 @@ namespace teamtalk {
         int nTcpPort;
         int nUdpPort;
         bool bEncrypted;
+        HostEncryption encryption;
         std::string szUsername;
         std::string szPassword;
         std::string szChannel;
@@ -257,6 +267,12 @@ namespace teamtalk {
         bool SetShowPrivateServers(bool bEnable);
         bool GetShowPrivateServers();
 
+        // filter of published servers in host manager
+        void SetServerListFilterName(const std::string& szRegex);
+        std::string GetServerListFilterName();
+        void SetServerListFilterUsers(int nUsers);
+        int GetServerListFilterUsers();
+
         // sorting of lists, e.g. "hostmanager", "useraccounts", "fileslist"
         bool SetListSort(const std::string& szList, const std::string& szColumn, bool bAscending);
         std::string GetListSort(const std::string& szList, const std::string& szDefColumn, bool& bAscending);
@@ -317,6 +333,8 @@ namespace teamtalk {
         bool GetAutoConnectToLastest();
         bool SetServerListOnStartup(bool bEnable);
         bool GetServerListOnStartup();
+        void SetMotdDialog(bool bEnable);
+        bool GetMotdDialog(bool bDefault = false);
 
         bool SetReconnectOnDropped(bool bEnable);
         bool GetReconnectOnDropped();

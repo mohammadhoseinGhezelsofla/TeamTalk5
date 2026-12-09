@@ -61,6 +61,7 @@ public:
     BOOL m_bSubMediaFile;
     BOOL m_bServerListOnStartup;
     BOOL m_bSendOSInfo;
+    BOOL m_bMotdDialog;
     CButton m_wndAutoConnect;
     CButton m_wndServerListOnStartup;
     afx_msg void OnBnClickedStartupOption();

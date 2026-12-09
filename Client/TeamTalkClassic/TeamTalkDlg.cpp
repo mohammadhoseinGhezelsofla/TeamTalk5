@@ -195,6 +195,56 @@ void CTeamTalkDlg::EnableSpeech(BOOL bEnable)
     g_bSpeech = bEnable;
 }
 
+BOOL CTeamTalkDlg::SetupEncryption(const teamtalk::HostEncryption& encryption)
+{
+    // certificates are stored as PEM data so write them to temporary
+    // files which are loaded by TT_SetEncryptionContext()
+    CString szTempDir;
+    GetTempPath(MAX_PATH, szTempDir.GetBufferSetLength(MAX_PATH));
+    szTempDir.ReleaseBuffer();
+
+    std::vector<CString> files;
+    auto writeTemp = [&](const std::string& data, TTCHAR* szPath) -> bool
+    {
+        if(data.empty())
+            return true;
+        CString szFile;
+        if(!GetTempFileName(szTempDir, _T("tt"), 0, szFile.GetBufferSetLength(MAX_PATH)))
+            return false;
+        szFile.ReleaseBuffer();
+        files.push_back(szFile);
+        CFile f;
+        if(!f.Open(szFile, CFile::modeWrite | CFile::modeCreate))
+            return false;
+        f.Write(data.c_str(), UINT(data.size()));
+        f.Close();
+        // library converts path to ANSI so prefer short path
+        CString szShort;
+        if(GetShortPathName(szFile, szShort.GetBufferSetLength(MAX_PATH), MAX_PATH))
+        {
+            szShort.ReleaseBuffer();
+            szFile = szShort;
+        }
+        _tcsncpy_s(szPath, TT_STRLEN, szFile, _TRUNCATE);
+        return true;
+    };
+
+    EncryptionContext context = {};
+    context.bVerifyPeer = encryption.bVerifyPeer;
+    if(!context.bVerifyPeer)
+        context.nVerifyDepth = -1;
+
+    bool ok = writeTemp(encryption.szCACertData, context.szCAFile) &&
+              writeTemp(encryption.szCertData, context.szCertificateFile) &&
+              writeTemp(encryption.szPrivKeyData, context.szPrivateKeyFile);
+
+    ok = ok && TT_SetEncryptionContext(ttInst, &context);
+
+    for(const auto& f : files)
+        DeleteFile(f);
+    return ok;
+}
+
 BOOL CTeamTalkDlg::Connect(LPCTSTR szAddress, UINT nTcpPort, UINT nUdpPort, BOOL bEncrypted)
 {
     if( TT_GetFlags(ttInst) & CLIENT_CONNECTION)
@@ -213,6 +263,12 @@ BOOL CTeamTalkDlg::Connect(LPCTSTR szAddress, UINT nTcpPort, UINT nUdpPort, BOOL
     m_wndTree.ClearChannels();
 
     TT_SetVoiceActivationLevel(ttInst, m_xmlSettings.GetVoiceActivationLevel());
+
+    if(bEncrypted && !SetupEncryption(m_host.encryption))
+    {
+        AddStatusText(LoadText(IDS_ENCRYPTIONSETUPFAILED, _T("Failed to setup encryption settings")));
+        return FALSE;
+    }
 
     BOOL bSuccess = FALSE;
     bSuccess = TT_Connect(ttInst, szAddress, nTcpPort, nUdpPort, nLocalTcpPort, nLocalUdpPort, bEncrypted);
@@ -948,6 +1004,9 @@ LRESULT CTeamTalkDlg::OnClientEvent(WPARAM wParam, LPARAM lParam)
         case CLIENTEVENT_SOUNDDEVICE_REMOVED :
             OnSoundDeviceRemoved(msg);
             break;
+        case CLIENTEVENT_CON_CRYPT_ERROR :
+            OnConnectCryptError(msg);
+            break;
         case CLIENTEVENT_CMD_PROCESSING :
             OnCommandProc(msg);
             break;
@@ -1126,6 +1185,14 @@ void CTeamTalkDlg::OnConnectFailed(const TTMessage& msg)
     }
 }
 
+void CTeamTalkDlg::OnConnectCryptError(const TTMessage& msg)
+{
+    CString s;
+    s.Format(LoadText(IDS_CONCRYPTERROR, _T("Secure connection failed due to error 0x%x: %s.")),
+             msg.nSource, msg.clienterrormsg.szErrorMsg);
+    AddStatusText(s);
+}
+
 void CTeamTalkDlg::OnConnectionLost(const TTMessage& msg)
 {
     Disconnect();
@@ -1222,6 +1289,14 @@ void CTeamTalkDlg::OnServerUpdate(const TTMessage& msg)
     m_tabChat.m_wndRichEdit.SetServerInfo(msg.serverproperties.szServerName,
                                           msg.serverproperties.szMOTD);
     UpdateWindowTitle();
+
+    if(m_xmlSettings.GetMotdDialog() && _tcslen(msg.serverproperties.szMOTD))
+    {
+        CString szMsg;
+        szMsg.Format(LoadText(IDS_MOTDWELCOMEMSG, _T("Welcome to %s.\r\nMessage of the day: %s")),
+                     msg.serverproperties.szServerName, msg.serverproperties.szMOTD);
+        MessageBox(szMsg, LoadText(IDS_MOTDWELCOME, _T("Welcome")), MB_ICONINFORMATION);
+    }
 }
 
 void CTeamTalkDlg::OnServerStatistics(const TTMessage& msg)
@@ -3081,8 +3156,9 @@ BOOL CTeamTalkDlg::OnInitDialog()
     ParseArgs();
 
     //autoconnect to latest
-    if(m_xmlSettings.GetAutoConnectToLastest() && 
+    if(m_xmlSettings.GetAutoConnectToLastest() &&
         m_xmlSettings.GetLatestHostEntryCount()>0 &&
+        m_cmdArgs.Find(_T("noconnect")) == NULL && //started as new instance of current profile
         m_szTTLink.GetLength() == 0    )//don't connect if a link has been provided
     {
         m_nLastRecvBytes = 0;
@@ -3584,6 +3660,7 @@ void CTeamTalkDlg::OnFileHostmanager()
             m_host.nTcpPort = dlg.m_nTcpPort;
             m_host.nUdpPort = dlg.m_nUdpPort;
             m_host.bEncrypted = dlg.m_bEncrypted;
+            m_host.encryption = dlg.m_bEncrypted ? dlg.m_encryption : HostEncryption();
             m_host.szUsername = STR_UTF8(dlg.m_szUsername.GetBuffer());
             m_host.szPassword = STR_UTF8(dlg.m_szPassword.GetBuffer());
             m_host.szNickname = STR_UTF8(dlg.m_szNickname.GetBuffer());
@@ -3788,6 +3865,7 @@ void CTeamTalkDlg::OnFilePreferences()
     ///////////////////////
     clientpage.m_bAutoConnect = m_xmlSettings.GetAutoConnectToLastest();
     clientpage.m_bServerListOnStartup = m_xmlSettings.GetServerListOnStartup();
+    clientpage.m_bMotdDialog = m_xmlSettings.GetMotdDialog();
     clientpage.m_bReconnect = m_xmlSettings.GetReconnectOnDropped();
     clientpage.m_bAutoJoinRoot = m_xmlSettings.GetAutoJoinRootChannel();
     clientpage.m_bSendOSInfo = m_xmlSettings.GetSendOSInfo();
@@ -4062,6 +4140,7 @@ void CTeamTalkDlg::OnFilePreferences()
         //////////////////////////////////////////////////
         m_xmlSettings.SetAutoConnectToLastest(clientpage.m_bAutoConnect);
         m_xmlSettings.SetServerListOnStartup(clientpage.m_bServerListOnStartup);
+        m_xmlSettings.SetMotdDialog(clientpage.m_bMotdDialog);
         m_xmlSettings.SetReconnectOnDropped(clientpage.m_bReconnect);
         m_xmlSettings.SetSendOSInfo(clientpage.m_bSendOSInfo);
         m_xmlSettings.SetClientTcpPort(clientpage.m_nClientTcpPort);
@@ -6114,6 +6193,8 @@ void CTeamTalkDlg::ParseArgs()
         else if(arg == _T("novoiceact"))
             EnableVoiceActivation(FALSE);
         else if(arg == _T("wizard"))
+            continue;
+        else if(arg == _T("noconnect"))
             continue;
         else if(m_cmdArgs.Find(_T("fwadd"))>0)
         {
@@ -8358,6 +8439,7 @@ void CTeamTalkDlg::OnClientNewclientinstance()
 
     const CString szNewProfile = LoadText(IDS_NEWPROFILE, _T("New Profile")),
         szDelProfile = LoadText(IDS_DELETEPROFILE, _T("Delete Profile")),
+        szCurProfile = LoadText(IDS_CURRENTPROFILE, _T("Current profile")),
         szTitle = ExtractMenuText(ID_CLIENT_NEWCLIENTINSTANCE,
                                   LoadText(IDS_NEWCLIENTINSTAN, _T("New Client Instance"))),
         szSelect = LoadText(IDS_SELECTPROFILE, _T("Select profile")),
@@ -8367,7 +8449,10 @@ void CTeamTalkDlg::OnClientNewclientinstance()
         profilenames.AddTail(szNewProfile);
     if(profiles.size() > 0)
         profilenames.AddTail(szDelProfile);
+    profilenames.AddTail(szCurProfile);
 
+    // instance using the current profile must not connect to the same latest host
+    BOOL bNoConnect = FALSE;
     BOOL bOk = FALSE;
     CInputDlg profileDlg(szTitle, szSelect);
     profileDlg.m_inputList.AddHead(&profilenames);
@@ -8379,6 +8464,7 @@ void CTeamTalkDlg::OnClientNewclientinstance()
     {
         RemoveString(profilenames, szNewProfile);
         RemoveString(profilenames, szDelProfile);
+        RemoveString(profilenames, szCurProfile);
 
         CInputDlg delDlg(szTitle, szDelProfile);
         delDlg.m_inputList.AddHead(&profilenames);
@@ -8404,15 +8490,34 @@ void CTeamTalkDlg::OnClientNewclientinstance()
         {
             CString szOldCfg = szIniPath;
             szIniPath.Format(_T("%s.%d"), szOldCfg, freeno);
-            CopyFile(szOldCfg, szIniPath, FALSE);
+            // new profile starts with blank settings unless user wants a copy of the current settings
+            BOOL bLoaded = FALSE;
             ClientXML settings(TT_XML_ROOTNAME);
-            if(settings.LoadFile(STR_LOCAL(szIniPath)))
+            if(MessageBox(LoadText(IDS_NEWPROFILECOPYSETTINGS, _T("Copy the settings of the current profile to the new profile?\r\nChoose No to start the new profile with blank settings.")),
+                          szNewProfile, MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) == IDYES)
+            {
+                bLoaded = CopyFile(szOldCfg, szIniPath, FALSE) && settings.LoadFile(STR_LOCAL(szIniPath));
+            }
+            else
+            {
+                CString szDefPath = GetExecutableFolder() + _T("\\") + _T(SETTINGS_DEFAULT_FILE);
+                if(FileExists(szDefPath) && CopyFile(szDefPath, szIniPath, FALSE))
+                    bLoaded = settings.LoadFile(STR_LOCAL(szIniPath));
+                if(!bLoaded)
+                    bLoaded = settings.CreateFile(STR_LOCAL(szIniPath));
+            }
+            if(bLoaded)
             {
                 settings.SetProfileName(STR_UTF8(newDlg.m_szInput));
                 settings.SaveFile();
             }
         }
         else return;
+    }
+    else if(profileDlg.m_szInput == szCurProfile)
+    {
+        szIniPath = STR_UTF8(m_xmlSettings.GetFileName());
+        bNoConnect = TRUE;
     }
     else
     {
@@ -8423,6 +8528,8 @@ void CTeamTalkDlg::OnClientNewclientinstance()
     GetModuleFileName(NULL, szBuff, MAX_PATH);
     CString szCmdLine;
     szCmdLine.Format(_T(" -cfg \"%s\""), szIniPath);
+    if(bNoConnect)
+        szCmdLine += _T(" -noconnect");
     STARTUPINFO info;
     ZERO_STRUCT(info);
     PROCESS_INFORMATION processInfo;

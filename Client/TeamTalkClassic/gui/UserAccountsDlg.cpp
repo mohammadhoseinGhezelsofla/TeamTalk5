@@ -322,6 +322,19 @@ void CUserAccountsDlg::OnBnClickedButtonDel()
     UpdateControls();
 }
 
+BOOL CUserAccountsDlg::PreTranslateMessage(MSG* pMsg)
+{
+    // Delete key in accounts list deletes the selected user account
+    if(pMsg->message == WM_KEYDOWN && pMsg->wParam == VK_DELETE &&
+       pMsg->hwnd == m_wndAccounts.GetSafeHwnd())
+    {
+        if(m_wndAccounts.GetCurSel() != LB_ERR && m_btnDel.IsWindowEnabled())
+            OnBnClickedButtonDel();
+        return TRUE;
+    }
+    return CDialog::PreTranslateMessage(pMsg);
+}
+
 void CUserAccountsDlg::OnLbnSelchangeListAccounts()
 {
     int index = m_wndAccounts.GetCurSel();

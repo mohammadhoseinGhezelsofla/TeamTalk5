@@ -61,6 +61,7 @@ public:
     afx_msg void OnContextMenu(CWnd* pWnd, CPoint point);
 protected:
 	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
+    virtual BOOL PreTranslateMessage(MSG* pMsg);
 
 	DECLARE_MESSAGE_MAP()
 

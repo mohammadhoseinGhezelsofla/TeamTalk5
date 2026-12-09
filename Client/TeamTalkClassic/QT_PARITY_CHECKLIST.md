@@ -133,21 +133,21 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 ### 5.11
 
-- [ ] **Q221** `chosen` [S] Use "Delete" key to delete server and user accounts in "Connect to a Server" and "User Accounts" dialog  
+- [x] **Q221** `chosen` [S] Use "Delete" key to delete server and user accounts in "Connect to a Server" and "User Accounts" dialog  
   Qt: `729435aae` — Handle VK_DELETE in HostManagerDlg listbox and UserAccountsDlg account listbox to trigger remove/delete.
-- [ ] **Q220** `auto` [S] New profile now starts with blank settings  
+- [x] **Q220** `auto` [S] New profile now starts with blank settings  
   Qt: `45f63d2ee` — TeamTalkDlg.cpp new profile uses CopyFile of old ini; change to start from blank settings (keep profile name).
 - [x] **Q218** `chosen` [S] Status bar and TTS event when changing subscription  
   Qt: `4e53161e0` — SubscribeToggle in TeamTalkDlg.cpp gives no status text or TTS event; add AddStatusText + TTS_SUBSCRIPTIONS speak.
-- [ ] **Q215** `chosen` [S] Ability to connect to latest host in new profile  
+- [x] **Q215** `chosen` [S] Ability to connect to latest host in new profile  
   Qt: `5b9e6f7ac` — New profile in TeamTalkDlg.cpp copies old ini; also set auto-connect/latest host so new instance connects to last host.
-- [ ] **Q214** `chosen` [S] **(partial)** Ability to start new client instance using the same profile  
+- [x] **Q214** `chosen` [S] **(partial)** Ability to start new client instance using the same profile  
   Qt: `12dcd8bc5` — Classic has ID_CLIENT_NEWCLIENTINSTANCE with profile list (TeamTalkDlg.cpp ~7224) but no direct launch of new instance with the current profile.
 - [x] **Q213** `chosen` [S] Ability to see input and output device informations using tab key in "Preferences" dialog  
   Qt: `26daad240` — SoundSysPage.cpp lacks device info (channels/sample rates); add read-only edit/labels for selected input/output device in CSoundSysPage.
 - [x] **Q212** `auto` [S] Text-To-Speech message when trying to reconnect to server  
   Qt: `6e703a787` — Add TTS/status text event when auto-reconnect starts (ClientPage m_bReconnect logic in TeamTalkDlg.cpp).
-- [ ] **Q209** `chosen` [S] "Entry name" is now default file name for saving .tt file in "Generate .tt File" dialog  
+- [x] **Q209** `chosen` [S] "Entry name" is now default file name for saving .tt file in "Generate .tt File" dialog  
   Qt: `0e2fc3032` — CGenerateTTFileDlg save dialog should default file name to the host entry name.
 - [x] **Q207** `chosen` [S] See OS used by client in "User Information" dialog  
   Qt: `c80a6c5fc 0ab43d57c` — Classic sends plain client name in TT_DoLoginEx (TeamTalkDlg.cpp:295) and UserInfoDlg shows only client name/version; append OS string (e.g. "TeamTalk5Classic (Windows)").
@@ -177,7 +177,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `2e319c392` — Classic Ctrl+G channel speech (TeamTalkDlg.cpp ~7060) lacks user count; add.
 - [x] **Q176** `chosen` [S] **(partial)** Separate count on users in channel and subchannel on channel tree  
   Qt: `ede243b81,18c9f51d6` — SessionTreeCtrl.cpp ~1047 shows single count (adds subchannels only when collapsed); add 'n/m' own/sub counts option.
-- [ ] **Q175** `chosen` [S] Ability to show password in server list dialog  
+- [x] **Q175** `chosen` [S] Ability to show password in server list dialog  
   Qt: `331ad5df4` — Add 'show password' checkbox in HostManagerDlg toggling EM_SETPASSWORDCHAR on IDC_EDIT_PASSWORD.
 - [x] **Q174** `auto` [S] File size is now converted to KBytes/MBytes/GBytes (Qt 5.10 and later)  
   Qt: `?` — FilesTab.cpp AddFile shows only '%u KB'; format as KB/MB/GB.
@@ -189,7 +189,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `9056f85ab` — Disconnect TTS text (TeamTalkDlg.cpp ~1019 IDS_CONLOST) lacks server name; add if desired.
 - [x] **Q170** `auto` [S] Text-to-Speech event on video transmission and desktop sharing toggled  
   Qt: `8ee11613a,5e9fec3ef` — No TTS flags for video/desktop transmit toggle in TeamTalkBase.h TTS enum; add flags, TextToSpeechPage entries and AddTextToSpeechMessage calls.
-- [ ] **Q169** `chosen` [M] Filter servers by name or number of users in "Server List Dialog"  
+- [x] **Q169** `chosen` [M] Filter servers by name or number of users in "Server List Dialog"  
   Qt: `908628127,575c69797` — HostManagerDlg has no filter; add filter edit/combo for name and user count (needs list of servers incl. user counts).
 - [x] **Q168** `chosen` [S] Confirmation before auto kick and kick and ban  
   Qt: `b2a703e38` — Classic OnUsersKickandban/kick handlers (TeamTalkDlg.cpp ~4160-4177) call TT_DoKickUser/TT_DoBanUser with no confirmation; add MessageBox.
@@ -206,13 +206,13 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `6c0ea2aab` — Qt chooses Windows default communication device; Classic uses TT_GetDefaultSoundDevices (Helper.cpp:511-525) - verify/choose communication device. Unsure.
 - [ ] **Q155** `auto` [S] Initial support for inclusive writing in some status and events  
   Qt: `65e6b4f50` — Inclusive wording for admin/operator in status strings; mostly string changes in TeamTalkDlg.cpp/lng files; low priority.
-- [ ] **Q154** `chosen` [M] Official and unofficial servers can automatically provide certificates in .tt files and published servers  
+- [x] **Q154** `chosen` [M] Official and unofficial servers can automatically provide certificates in .tt files and published servers  
   Qt: `4ab95021a` — Parse CA/client cert/key from .tt files (ClientXML.cpp host entry read) and published servers; depends on Q151.
-- [ ] **Q153** `chosen` [M] Generate .tt files with Certificate Authority (CA) certificate, client certificate and private key  
+- [x] **Q153** `chosen` [M] Generate .tt files with Certificate Authority (CA) certificate, client certificate and private key  
   Qt: `4ab95021a,60fb473e1` — GenerateTTFileDlg.cpp and ClientXML .tt writer lack CA/client cert/key elements; add.
-- [ ] **Q152** `chosen` [M] Setup server verification in "Connect to a Server" dialog  
+- [x] **Q152** `chosen` [M] Setup server verification in "Connect to a Server" dialog  
   Qt: `60fb473e1,bd22f91dc` — Add CA cert/client cert/private key fields or dialog to HostManagerDlg (only IDC_CHECK_ENCRYPTED today) and HostEntry storage in ClientXML.
-- [ ] **Q151** `chosen` [L] Support for verifying authenticity of encrypted TeamTalk servers using certificates  
+- [x] **Q151** `chosen` [L] Support for verifying authenticity of encrypted TeamTalk servers using certificates  
   Qt: `60fb473e1,4ab95021a,2456c6520` — Classic has no CA/client-cert handling (no TT_SetEncryptionContext use, only bEncrypted flag); need encryption context plumbing and verify-peer logic.
 
 ### 5.15
@@ -246,7 +246,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `ca8966851` — Add option in WindowPage and append chan.szTopic in CSessionTreeCtrl channel label (SessionTreeCtrl.cpp ~1060); no topic handling there now.
 - [x] **Q121** `chosen` [S] Option to announce server name on some server related Text-To-Speech events  
   Qt: `a3c6912d4,0f2be715d` — Add setting and TTS-event checkbox; include server name in AddTextToSpeechMessage strings for server events (TeamTalkDlg.cpp CLIENTEVENT_CON_* handlers).
-- [ ] **Q120** `chosen` [S] Option to show server's message of the day in a welcome dialog box  
+- [x] **Q120** `chosen` [S] Option to show server's message of the day in a welcome dialog box  
   Qt: `57fae9049` — Classic only prints MOTD in chat (ChatRichEditCtrl::SetServerInfo); add Preferences option (Window/General page) and MessageBox on login.
 - [x] **Q119** `chosen` [S] Dates and times are now formatted in user locale on "User accounts" dialog and main window's files tab  
   Qt: `10be5ae2e` — Classic shows raw server strings (FilesTab.cpp AddFile szUploadTime, UserAccounts, BannedDlg szBanTime); parse and format with GetDateFormat/GetTimeFormat.
