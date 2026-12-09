@@ -179,7 +179,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `ede243b81,18c9f51d6` — SessionTreeCtrl.cpp ~1047 shows single count (adds subchannels only when collapsed); add 'n/m' own/sub counts option.
 - [ ] **Q175** `chosen` [S] Ability to show password in server list dialog  
   Qt: `331ad5df4` — Add 'show password' checkbox in HostManagerDlg toggling EM_SETPASSWORDCHAR on IDC_EDIT_PASSWORD.
-- [ ] **Q174** `auto` [S] File size is now converted to KBytes/MBytes/GBytes (Qt 5.10 and later)  
+- [x] **Q174** `auto` [S] File size is now converted to KBytes/MBytes/GBytes (Qt 5.10 and later)  
   Qt: `?` — FilesTab.cpp AddFile shows only '%u KB'; format as KB/MB/GB.
 - [ ] **Q173** `chosen` [S] Option to choose if Text-to-Speech events should be sent using Speech, Braille, or both Speech and Braille (only on Windows with Tolk)  
   Qt: `99f9428f8` — Classic uses Prism backend (Helper.cpp AddTextToSpeechMessage); add Speech/Braille/both setting if Prism exposes braille output. Unsure of Prism capability.
