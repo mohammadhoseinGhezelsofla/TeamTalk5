@@ -5916,6 +5916,8 @@ void CTeamTalkDlg::OnServerServerproperties()
     dlg.m_nLoginsBan = prop.nMaxLoginAttempts;
     dlg.m_nMaxIPLogins = prop.nMaxLoginsPerIPAddress;
     dlg.m_szVersion = prop.szServerVersion;
+    dlg.m_uServerLogEvents = prop.uServerLogEvents;
+    dlg.m_bServerLogEvents = VersionSameOrLater(prop.szServerProtocolVersion, _T("5.10"));
     if(dlg.DoModal() == IDOK && !bReadOnly)
     {
         COPYTTSTR(prop.szServerName, dlg.m_szSrvName);
@@ -5935,6 +5937,7 @@ void CTeamTalkDlg::OnServerServerproperties()
         prop.nMaxTotalTxPerSecond = dlg.m_nTotalTx*1024;
         prop.nMaxLoginAttempts = dlg.m_nLoginsBan;
         prop.nMaxLoginsPerIPAddress = dlg.m_nMaxIPLogins;
+        prop.uServerLogEvents = dlg.m_uServerLogEvents;
 
         TT_DoUpdateServer(ttInst, &prop);
     }

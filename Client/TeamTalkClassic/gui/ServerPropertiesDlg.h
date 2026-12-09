@@ -81,4 +81,8 @@ public:
     int m_nLoginsBan;
     CEdit m_wndLoginBan;
     CEdit m_wndIPLogins;
+    ServerLogEvents m_uServerLogEvents;
+    BOOL m_bServerLogEvents;
+    CListCtrl m_wndServerLogEvents;
+    CStatic m_wndServerLogGroup;
 };
