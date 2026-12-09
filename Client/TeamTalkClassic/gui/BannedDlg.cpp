@@ -68,6 +68,18 @@ static CResizer::CBorderInfo s_bi[] = {
     {CResizer::eFixed, IDC_STATIC_BANNED, CResizer::eRight},
     {CResizer::eFixed, IDC_MAIN, CResizer::eBottom}}, 
 
+    {IDC_STATIC_BANFILTER,
+    {CResizer::eFixed, IDC_MAIN, CResizer::eLeft},
+    {CResizer::eFixed, IDC_MAIN, CResizer::eTop},
+    {CResizer::eFixed, IDC_MAIN, CResizer::eLeft},
+    {CResizer::eFixed, IDC_MAIN, CResizer::eTop}},
+
+    {IDC_EDIT_BANFILTER,
+    {CResizer::eFixed, IDC_MAIN, CResizer::eLeft},
+    {CResizer::eFixed, IDC_MAIN, CResizer::eTop},
+    {CResizer::eFixed, IDC_MAIN, CResizer::eRight},
+    {CResizer::eFixed, IDC_MAIN, CResizer::eTop}},
+
     {IDC_STATIC_NEWBAN,
     {CResizer::eFixed, IDC_MAIN, CResizer::eLeft},
     {CResizer::eFixed, IDC_MAIN, CResizer::eBottom},
@@ -133,6 +145,7 @@ void CBannedDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_LIST_UNBANNED, m_wndUnbanned);
     DDX_Control(pDX, IDC_COMBO_NEWBANTYPE, m_wndNewBanType);
     DDX_Control(pDX, IDC_EDIT_NEWBAN, m_wndNewBan);
+    DDX_Control(pDX, IDC_EDIT_BANFILTER, m_wndFilter);
 }
 
 void CBannedDlg::OnDestroy()
@@ -159,7 +172,9 @@ BOOL CBannedDlg::OnInitDialog()
     const int nSize = sizeof(s_bi)/sizeof(s_bi[0]);
     m_resizer.Init(m_hWnd, NULL, s_bi, nSize);
 
-    return TRUE;  // return TRUE unless you set the focus to a control
+    m_wndBanned.SetFocus();
+
+    return FALSE;  // return TRUE unless you set the focus to a control
     // EXCEPTION: OCX Property Pages should return FALSE
 }
 
@@ -200,9 +215,25 @@ void CBannedDlg::Update()
     m_wndBanned.ResetContent();
     m_wndUnbanned.ResetContent();
 
+    // search by IP-address or username
+    CString szFilter;
+    m_wndFilter.GetWindowText(szFilter);
+    szFilter.Trim();
+    szFilter.MakeLower();
+
     std::vector<size_t> order;
     for(size_t i=0;i<m_vecBanned.size();i++)
+    {
+        if (szFilter.GetLength())
+        {
+            CString szIPAddr = m_vecBanned[i].szIPAddress, szUsername = m_vecBanned[i].szUsername;
+            szIPAddr.MakeLower();
+            szUsername.MakeLower();
+            if (szIPAddr.Find(szFilter) < 0 && szUsername.Find(szFilter) < 0)
+                continue;
+        }
         order.push_back(i);
+    }
 
     if (m_szSort.size())
     {
@@ -259,6 +290,7 @@ BEGIN_MESSAGE_MAP(CBannedDlg, CDialog)
     ON_BN_CLICKED(IDC_BUTTON_NEWBAN, &CBannedDlg::OnBnClickedButtonNewban)
     ON_LBN_SELCHANGE(IDC_LIST_BANNED, &CBannedDlg::OnLbnSelchangeListBanned)
     ON_WM_CONTEXTMENU()
+    ON_EN_CHANGE(IDC_EDIT_BANFILTER, &CBannedDlg::OnEnChangeEditBanfilter)
 END_MESSAGE_MAP()
 
 
@@ -311,7 +343,19 @@ BOOL CBannedDlg::PreTranslateMessage(MSG* pMsg)
         }
         return TRUE;
     }
+    // Enter in search box moves to search result
+    if (pMsg->message == WM_KEYDOWN && pMsg->wParam == VK_RETURN &&
+        pMsg->hwnd == m_wndFilter.GetSafeHwnd())
+    {
+        m_wndBanned.SetFocus();
+        return TRUE;
+    }
     return CDialog::PreTranslateMessage(pMsg);
+}
+
+void CBannedDlg::OnEnChangeEditBanfilter()
+{
+    Update();
 }
 
 void CBannedDlg::OnContextMenu(CWnd* pWnd, CPoint point)

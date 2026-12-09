@@ -1271,6 +1271,8 @@
 #define IDS_SORTBANTYPE                 2315
 #define IDS_SORTBANTIME                 2316
 #define IDS_SORTIPADDRESS               2317
+#define IDC_STATIC_BANFILTER            2318
+#define IDC_EDIT_BANFILTER              2319
 
 // Next default values for new objects
 // 

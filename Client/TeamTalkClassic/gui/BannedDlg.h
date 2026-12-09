@@ -73,4 +73,6 @@ public:
     afx_msg void OnBnClickedButtonNewban();
     afx_msg void OnLbnSelchangeListBanned();
     afx_msg void OnContextMenu(CWnd* pWnd, CPoint point);
+    CEdit m_wndFilter;
+    afx_msg void OnEnChangeEditBanfilter();
 };
