@@ -1435,6 +1435,7 @@ BEGIN
     VK_F1,          ID_HELP_MANUAL,         VIRTKEY, NOINVERT
     VK_F5,          ID_ME_CHANGENICK,       VIRTKEY, NOINVERT
     VK_F6,          ID_ME_CHANGESTATUS,     VIRTKEY, NOINVERT
+    VK_F6,          ID_ME_TOGGLEQUESTIONMODE, VIRTKEY, CONTROL, NOINVERT
     VK_F9,          ID_SERVER_SERVERPROPERTIES, VIRTKEY, NOINVERT
     "Y",            ID_ADVANCED_INCVOLUMEVOICE, VIRTKEY, CONTROL, NOINVERT
     "H",            ID_ADVANCED_LOWERVOLUMEVOICE, VIRTKEY, CONTROL, NOINVERT
@@ -1601,6 +1602,7 @@ BEGIN
     BEGIN
         MENUITEM "Change &Nick\tF5",            ID_ME_CHANGENICK
         MENUITEM "Change &Status\tF6",          ID_ME_CHANGESTATUS
+        MENUITEM "Toggle &Question Mode\tCtrl+F6", ID_ME_TOGGLEQUESTIONMODE
         MENUITEM SEPARATOR
         MENUITEM "Enable &Push-To-Talk\tCtrl+Shift+T", ID_ME_ENABLEHOTKEY
         MENUITEM "Enable &Voice Activation\tCtrl+Shift+A", ID_ME_ENABLEVOICEACTIVATION
@@ -2603,6 +2605,8 @@ BEGIN
     IDS_CMDERR_BAN_NOT_FOUND "Ban not found"
     IDS_CMDERR_FILETRANSFER_NOT_FOUND "File transfer not found"
     IDS_CHANNELFILESCOUNT   "%d files"
+    IDS_QUESTIONMODEENABLED "Question mode enabled"
+    IDS_QUESTIONMODEDISABLED "Question mode disabled"
 END
 
 #endif    // Neutral resources

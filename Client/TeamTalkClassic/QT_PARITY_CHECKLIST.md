@@ -93,7 +93,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `cdf3888ad` — Classic OnServerBroadcastmessage (TeamTalkDlg.cpp:6752) sends without checking empty text; add IsEmpty check
 - [ ] **Q256** `auto` [S] **(partial)** TTS event when an user set Question Mode  
   Qt: `c76166bd5` — Classic plays SOUNDEVENT_USER_QUESTIONMODE sound (TeamTalkDlg.cpp:1491) but no spoken/status text; add AddStatusText when user sets question mode
-- [ ] **Q255** `auto` [S] Shortcut to toggle Question Mode  
+- [x] **Q255** `auto` [S] Shortcut to toggle Question Mode  
   Qt: `c76166bd5` — Add accelerator/menu item toggling STATUSMODE_QUESTION in Me menu (TeamTalk.rc); only status dialog radio exists (IDC_RADIO_QUESTION)
 - [ ] **Q253** `auto` [M] **(partial)** Text messages can exceed 512 characters  
   Qt: `f4e9e2c67 84d479eb4` — Classic only shows a limit-exceeded alert (TT_STRLEN) in TeamTalkDlg.cpp and gui/MessageDlg.cpp; missing splitting long text into multiple messages (bMore)

@@ -663,6 +663,8 @@ BEGIN_MESSAGE_MAP(CTeamTalkDlg, CDialogExx)
     ON_UPDATE_COMMAND_UI(ID_ME_CHANGENICK, OnUpdateMeChangenick)
     ON_COMMAND(ID_ME_CHANGESTATUS, OnMeChangestatus)
     ON_UPDATE_COMMAND_UI(ID_ME_CHANGESTATUS, OnUpdateMeChangestatus)
+    ON_COMMAND(ID_ME_TOGGLEQUESTIONMODE, OnMeTogglequestionmode)
+    ON_UPDATE_COMMAND_UI(ID_ME_TOGGLEQUESTIONMODE, OnUpdateMeTogglequestionmode)
     ON_COMMAND(ID_ME_ENABLEHOTKEY, OnMeEnablehotkey)
     ON_UPDATE_COMMAND_UI(ID_ME_ENABLEHOTKEY, OnUpdateMeEnablehotkey)
     ON_COMMAND(ID_ME_ENABLEVOICEACTIVATION, OnMeEnablevoiceactivation)
@@ -3918,6 +3920,29 @@ void CTeamTalkDlg::OnMeChangestatus()
         m_szAwayMessage = dlg.m_szAwayMessage;
         TT_DoChangeStatus(ttInst, m_nStatusMode, m_szAwayMessage);
         m_xmlSettings.SetStatusMessage(STR_UTF8(m_szAwayMessage));
+    }
+}
+
+void CTeamTalkDlg::OnUpdateMeTogglequestionmode(CCmdUI *pCmdUI)
+{
+    pCmdUI->Enable((TT_GetFlags(ttInst) & CLIENT_AUTHORIZED) != CLIENT_CLOSED);
+    pCmdUI->SetCheck((m_nStatusMode & STATUSMODE_MASK) == STATUSMODE_QUESTION ? BST_CHECKED : BST_UNCHECKED);
+}
+
+void CTeamTalkDlg::OnMeTogglequestionmode()
+{
+    if ((TT_GetFlags(ttInst) & CLIENT_AUTHORIZED) == CLIENT_CLOSED)
+        return;
+
+    BOOL bQuestion = (m_nStatusMode & STATUSMODE_MASK) != STATUSMODE_QUESTION;
+    m_nStatusMode &= ~STATUSMODE_MASK;
+    m_nStatusMode |= bQuestion ? STATUSMODE_QUESTION : STATUSMODE_AVAILABLE;
+    TT_DoChangeStatus(ttInst, m_nStatusMode, m_szAwayMessage);
+
+    if (m_xmlSettings.GetEventTTSEvents() & TTS_MENU_ACTIONS)
+    {
+        AddTextToSpeechMessage(bQuestion ? LoadText(IDS_QUESTIONMODEENABLED, _T("Question mode enabled")) :
+                               LoadText(IDS_QUESTIONMODEDISABLED, _T("Question mode disabled")));
     }
 }
 

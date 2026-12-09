@@ -363,6 +363,8 @@ public:
     afx_msg void OnUpdateMeChangenick(CCmdUI *pCmdUI);
     afx_msg void OnMeChangestatus();
     afx_msg void OnUpdateMeChangestatus(CCmdUI *pCmdUI);
+    afx_msg void OnMeTogglequestionmode();
+    afx_msg void OnUpdateMeTogglequestionmode(CCmdUI *pCmdUI);
     afx_msg void OnMeEnablehotkey();
     afx_msg void OnUpdateMeEnablehotkey(CCmdUI *pCmdUI);
     afx_msg void OnMeEnablevoiceactivation();
