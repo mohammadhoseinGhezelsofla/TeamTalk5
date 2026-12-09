@@ -6758,7 +6758,7 @@ void CTeamTalkDlg::OnUpdateServerBroadcastmessage(CCmdUI *pCmdUI)
 void CTeamTalkDlg::OnServerBroadcastmessage()
 {
     CInputDlg dlg(LoadText(IDS_BROADMSG, _T("Broadcast Message")), LoadText(IDS_MSGTOBROAD, _T("Message to broadcast")), 0, this);
-    if(dlg.DoModal() == IDOK)
+    if(dlg.DoModal() == IDOK && !dlg.m_szInput.IsEmpty())
     {
         TextMessage msg = {};
         msg.nMsgType = MSGTYPE_BROADCAST;

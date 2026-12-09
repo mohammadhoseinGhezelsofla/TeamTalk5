@@ -89,7 +89,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 ### 5.9
 
-- [ ] **Q260** `chosen` [S] Fixed ability to send empty broadcast messages  
+- [x] **Q260** `chosen` [S] Fixed ability to send empty broadcast messages  
   Qt: `cdf3888ad` — Classic OnServerBroadcastmessage (TeamTalkDlg.cpp:6752) sends without checking empty text; add IsEmpty check
 - [ ] **Q256** `auto` [S] **(partial)** TTS event when an user set Question Mode  
   Qt: `c76166bd5` — Classic plays SOUNDEVENT_USER_QUESTIONMODE sound (TeamTalkDlg.cpp:1491) but no spoken/status text; add AddStatusText when user sets question mode
