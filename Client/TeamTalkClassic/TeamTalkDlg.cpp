@@ -4180,6 +4180,7 @@ void CTeamTalkDlg::OnFilePreferences()
         m_xmlSettings.SetQuitClearChannels(windowpage.m_bQuitClearChannels);
         m_xmlSettings.SetMessageTimeStamp(windowpage.m_bTimeStamp);
         m_tabChat.m_wndRichEdit.m_bShowTimeStamp = windowpage.m_bTimeStamp;
+        CString szOldLanguage = STR_UTF8( m_xmlSettings.GetLanguageFile().c_str() );
         m_xmlSettings.SetLanguageFile( STR_UTF8( windowpage.m_szLanguage.GetBuffer() ) );
         if(!windowpage.m_szLanguage.IsEmpty())
             Languages::Instance( windowpage.m_szLanguage );
@@ -4189,6 +4190,14 @@ void CTeamTalkDlg::OnFilePreferences()
         TRANSLATE(*this, IDD);
         ASSERT(GetMenu());
         Translate();
+
+        // custom messages are not translated so ask whether to restore defaults
+        if (szOldLanguage != windowpage.m_szLanguage && HasCustomMessages() &&
+            MessageBox(LoadText(IDS_CMSG_RETRANSLATE, _T("The language has been changed. Should the custom Text-To-Speech and chat history messages be restored to their default values? This ensures all messages are translated, but your custom messages will be lost.")),
+                       LoadText(IDS_CMSG_LANGUAGECHANGED, _T("Language configuration changed")), MB_YESNO | MB_ICONQUESTION) == IDYES)
+        {
+            ResetCustomMessages();
+        }
 
         m_xmlSettings.SetVuMeterUpdate(windowpage.m_bVuMeter);
         if(windowpage.m_bVuMeter)

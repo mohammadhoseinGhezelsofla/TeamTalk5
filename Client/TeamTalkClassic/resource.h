@@ -1420,6 +1420,8 @@
 #define IDS_CMSG_ENABLED                2428
 #define IDS_CMSG_DISABLED               2429
 #define IDC_BUTTON_CUSTOMMSGALLDEFAULTS 2430
+#define IDS_CMSG_RETRANSLATE            2431
+#define IDS_CMSG_LANGUAGECHANGED        2432
 
 // Next default values for new objects
 // 

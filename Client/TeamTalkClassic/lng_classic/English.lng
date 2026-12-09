@@ -1056,6 +1056,8 @@
     <item id="2428">Enabled</item>
     <item id="2429">Disabled</item>
     <item id="2430">Restore all defaults</item>
+    <item id="2431">The language has been changed. Should the custom Text-To-Speech and chat history messages be restored to their default values? This ensures all messages are translated, but your custom messages will be lost.</item>
+    <item id="2432">Language configuration changed</item>
     <item id="32791">What is my &amp;IP-address?</item>
     <item id="32798">&amp;Op\tCtrl+O</item>
     <item id="32801">Vie&amp;w Channel Messages\tF10</item>

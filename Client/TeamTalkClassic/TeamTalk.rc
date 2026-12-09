@@ -2959,6 +2959,8 @@ BEGIN
     IDS_CMSG_TYPE_MEDIAFILE "Media files"
     IDS_CMSG_ENABLED        "Enabled"
     IDS_CMSG_DISABLED       "Disabled"
+    IDS_CMSG_RETRANSLATE    "The language has been changed. Should the custom Text-To-Speech and chat history messages be restored to their default values? This ensures all messages are translated, but your custom messages will be lost."
+    IDS_CMSG_LANGUAGECHANGED "Language configuration changed"
 END
 
 #endif    // Neutral resources

@@ -318,7 +318,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 ### 5.18
 
-- [ ] **Q068** `auto` [S] Ask to retranslate Text-To-Speech events and status messages on language change  
+- [x] **Q068** `auto` [S] Ask to retranslate Text-To-Speech events and status messages on language change  
   Qt: `1b0256835 c3f8ec282` — Classic has lng_classic languages; prompt on language change to reset TTS/status strings, only relevant if Q090 ported.
 - [ ] **Q067** `chosen` [S] Remove option "Timestamp messages", use custom templates instead  
   Qt: `fdc064f93` — Classic still has IDC_CHECK_MSGTIMESTAMP checkbox (WindowPage); replace with templates once Q066 exists.
