@@ -1179,6 +1179,28 @@ namespace teamtalk {
         return bEnabled;
     }
 
+    bool ClientXML::SetShowPrivateServers(bool bEnable)
+    {
+        XMLElement* pParent = GetWindowElement();
+        if(pParent)
+        {
+            PutBoolean(pParent, "show-private-servers", bEnable);
+            return true;
+        }
+        else
+            return false;
+    }
+
+    bool ClientXML::GetShowPrivateServers()
+    {
+        bool bEnabled = false;
+        XMLElement* child = GetWindowElement();
+        if(child)
+            GetBoolean(child, "show-private-servers", bEnabled);
+
+        return bEnabled;
+    }
+
     bool ClientXML::SetSortOrder(int nSorting)
     {
         XMLElement* pParent = GetWindowElement();
@@ -2859,6 +2881,8 @@ namespace teamtalk {
         if (!item)
             return false;
 
+        GetString(item, "listing", entry.szListing);
+
         XMLElement* stats = item->FirstChildElement("stats");
         if (stats)
         {
@@ -2867,6 +2891,13 @@ namespace teamtalk {
             GetString(stats, "motd", entry.szMotd);
         }
         return true;
+    }
+
+    std::string TTFile::GetXML()
+    {
+        tinyxml2::XMLPrinter printer;
+        m_xmlDocument.Print(&printer);
+        return printer.CStr();
     }
 
     bool TTFile::HasClientSetup()    {

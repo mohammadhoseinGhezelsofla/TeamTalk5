@@ -48,6 +48,9 @@ enum
 
     TIMER_HTTPREQUEST_BEARWARE_LOGIN_UPDATE_ID,
     TIMER_HTTPREQUEST_BEARWARE_LOGIN_TIMEOUT_ID,
+
+    TIMER_HTTPREQUEST_PUBLISH_UPDATE_ID,
+    TIMER_HTTPREQUEST_PUBLISH_TIMEOUT_ID,
 };
 
 #define PUBSERVER_ITEMDATA 0x80000000
@@ -61,6 +64,7 @@ CHostManagerDlg::CHostManagerDlg(ClientXML* xmlSettings, CWnd* pParent /*=NULL*/
     , m_szChPassword(_T(""))
     , m_bPubServers(FALSE)
     , m_bEncrypted(FALSE)
+    , m_bPrivServers(FALSE)
 {
     //{{AFX_DATA_INIT(CHostManagerDlg)
     m_szEntryName = _T("");
@@ -70,11 +74,13 @@ CHostManagerDlg::CHostManagerDlg(ClientXML* xmlSettings, CWnd* pParent /*=NULL*/
     m_pSettings = xmlSettings;
     
     m_bPubServers = m_pSettings->GetShowPublicServers();
+    m_bPrivServers = m_pSettings->GetShowPrivateServers();
 }
 
 CHostManagerDlg::~CHostManagerDlg()
 {
     m_pSettings->SetShowPublicServers(m_bPubServers);
+    m_pSettings->SetShowPrivateServers(m_bPrivServers);
 }
 
 void CHostManagerDlg::DoDataExchange(CDataExchange* pDX)
@@ -105,6 +111,8 @@ void CHostManagerDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_EDIT_SERVERINFO, m_wndServerInfo);
     DDX_Control(pDX, IDC_CHECK_PUBLICSERVERS, m_btnPubServers);
     DDX_Check(pDX, IDC_CHECK_PUBLICSERVERS, m_bPubServers);
+    DDX_Control(pDX, IDC_CHECK_PRIVATESERVERS, m_btnPrivServers);
+    DDX_Check(pDX, IDC_CHECK_PRIVATESERVERS, m_bPrivServers);
     DDX_Control(pDX, IDC_CHECK_ENCRYPTED, m_wndEncrypted);
     DDX_Check(pDX, IDC_CHECK_ENCRYPTED, m_bEncrypted);
     DDX_Control(pDX, IDC_COMBO_HOSTADDRESS, m_wndHostAddress);
@@ -123,6 +131,8 @@ BEGIN_MESSAGE_MAP(CHostManagerDlg, CDialog)
     ON_BN_CLICKED(IDC_BUTTON_CONNECT, OnBnClickedOk)
     ON_WM_TIMER()
     ON_BN_CLICKED(IDC_CHECK_PUBLICSERVERS, &CHostManagerDlg::OnBnClickedCheckPublicservers)
+    ON_BN_CLICKED(IDC_CHECK_PRIVATESERVERS, &CHostManagerDlg::OnBnClickedCheckPublicservers)
+    ON_BN_CLICKED(IDC_BUTTON_PUBLISHSERVER, &CHostManagerDlg::OnBnClickedButtonPublishserver)
     ON_LBN_DBLCLK(IDC_LIST_HOSTS, &CHostManagerDlg::OnLbnDblclkListHosts)
     ON_BN_CLICKED(IDC_BUTTON_GENTT, &CHostManagerDlg::OnBnClickedButtonGentt)
     ON_BN_CLICKED(IDC_BUTTON_DELENTRY, &CHostManagerDlg::OnBnClickedButtonDelentry)
@@ -146,7 +156,7 @@ BOOL CHostManagerDlg::OnInitDialog()
 
     m_wndUsername.AddString(_T(WEBLOGIN_BEARWARE_USERNAME));
 
-    if(m_bPubServers)
+    if(m_bPubServers || m_bPrivServers)
         ShowPublicServers();
 
     DisplayHosts();
@@ -457,8 +467,9 @@ void CHostManagerDlg::OnTimer(UINT_PTR nIDEvent)
                     CString szName;
                     szName.Format(LoadText(IDS_HOSTMANAGERPUBUSERS, _T("%s (%d users)")),
                         STR_UTF8(entry.szEntryName.c_str()), entry.nUserCount);
-                    int newindex = m_wndHosts.AddString(CString(LoadText(IDS_HOSTMANAGERPUBLIC, _T("Public: ")))
-                        + szName);
+                    CString szPrefix = (entry.szListing == "private") ?
+                        LoadText(IDS_HOSTMANAGERPRIVATE, _T("Private: ")) : LoadText(IDS_HOSTMANAGERPUBLIC, _T("Public: "));
+                    int newindex = m_wndHosts.AddString(szPrefix + szName);
                     entry = HostEntryEx();
                     m_wndHosts.SetItemData(newindex, PUBSERVER_ITEMDATA);
                 }
@@ -474,6 +485,35 @@ void CHostManagerDlg::OnTimer(UINT_PTR nIDEvent)
         KillTimer(TIMER_HTTPREQUEST_SERVERLIST_TIMEOUT_ID);
         m_HttpPubServers.reset();
         break;
+    case TIMER_HTTPREQUEST_PUBLISH_UPDATE_ID :
+        if(!m_HttpPublish)
+        {
+            KillTimer(TIMER_HTTPREQUEST_PUBLISH_UPDATE_ID);
+            break;
+        }
+        if(m_HttpPublish->SendReady())
+            m_HttpPublish->Send(m_szPublishXml);
+        else if(m_HttpPublish->ResponseReady())
+        {
+            int status = m_HttpPublish->Status();
+            KillTimer(TIMER_HTTPREQUEST_PUBLISH_UPDATE_ID);
+            KillTimer(TIMER_HTTPREQUEST_PUBLISH_TIMEOUT_ID);
+            m_HttpPublish.reset();
+            if(status == 200)
+                MessageBox(LoadText(IDS_PUBLISHSERVERCOMPLETED), LoadText(IDS_PUBLISHSERVER, _T("Publish Server")), MB_ICONINFORMATION);
+            else
+                MessageBox(LoadText(IDS_PUBLISHSERVERFAILED, _T("Failed to publish server.")), LoadText(IDS_PUBLISHSERVER, _T("Publish Server")), MB_ICONERROR);
+        }
+        break;
+    case TIMER_HTTPREQUEST_PUBLISH_TIMEOUT_ID :
+        KillTimer(TIMER_HTTPREQUEST_PUBLISH_UPDATE_ID);
+        KillTimer(TIMER_HTTPREQUEST_PUBLISH_TIMEOUT_ID);
+        if(m_HttpPublish)
+        {
+            m_HttpPublish.reset();
+            MessageBox(LoadText(IDS_PUBLISHSERVERFAILED, _T("Failed to publish server.")), LoadText(IDS_PUBLISHSERVER, _T("Publish Server")), MB_ICONERROR);
+        }
+        break;
     }
 }
 
@@ -481,27 +521,72 @@ void CHostManagerDlg::ShowPublicServers()
 {
     KillTimer(TIMER_HTTPREQUEST_SERVERLIST_UPDATE_ID);
     KillTimer(TIMER_HTTPREQUEST_SERVERLIST_TIMEOUT_ID);
-    m_HttpPubServers.reset(new CHttpRequest(URL_PUBLICSERVER));
+    CString szUrl = URL_PUBLICSERVER;
+    szUrl.AppendFormat(_T("&official=%d&unofficial=%d"),
+        int(m_btnPubServers.GetCheck() == BST_CHECKED),
+        int(m_btnPrivServers.GetCheck() == BST_CHECKED));
+    m_HttpPubServers.reset(new CHttpRequest(szUrl));
     SetTimer(TIMER_HTTPREQUEST_SERVERLIST_UPDATE_ID, 500, NULL);
     SetTimer(TIMER_HTTPREQUEST_SERVERLIST_TIMEOUT_ID, 5000, NULL);
 }
 
 void CHostManagerDlg::OnBnClickedCheckPublicservers()
 {
-    if(m_btnPubServers.GetCheck() == BST_CHECKED)
+    for(int i=0;i<m_wndHosts.GetCount();)
+    {
+        if(m_wndHosts.GetItemData(i) & PUBSERVER_ITEMDATA)
+            m_wndHosts.DeleteString(i);
+        else i++;
+    }
+    m_pubservers.clear();
+
+    if(m_btnPubServers.GetCheck() == BST_CHECKED ||
+       m_btnPrivServers.GetCheck() == BST_CHECKED)
     {
         ShowPublicServers();
     }
     else
     {
-        for(int i=0;i<m_wndHosts.GetCount();)
-        {
-            if(m_wndHosts.GetItemData(i) & PUBSERVER_ITEMDATA)
-                m_wndHosts.DeleteString(i);
-            else i++;
-        }
-        m_pubservers.clear();
+        KillTimer(TIMER_HTTPREQUEST_SERVERLIST_UPDATE_ID);
+        KillTimer(TIMER_HTTPREQUEST_SERVERLIST_TIMEOUT_ID);
+        m_HttpPubServers.reset();
     }
+}
+
+void CHostManagerDlg::OnBnClickedButtonPublishserver()
+{
+    HostEntry entry;
+    if(!GetHostEntry(entry))
+        return;
+
+    CString szMsg;
+    szMsg.Format(LoadText(IDS_PUBLISHSERVERCONFIRM, _T("Are you sure you want to publish the server named \"%s\"?")),
+        STR_UTF8(entry.szEntryName.c_str()));
+    if(MessageBox(szMsg, LoadText(IDS_PUBLISHSERVER, _T("Publish Server")), MB_YESNO | MB_ICONQUESTION) != IDYES)
+        return;
+
+    std::string username, token;
+    m_pSettings->GetBearWareLogin(username, token);
+    if(username.empty())
+    {
+        CBearWareLoginDlg dlg;
+        if(dlg.DoModal() != IDOK)
+            return;
+        m_pSettings->SetBearWareLogin(STR_UTF8(dlg.m_szUsername), STR_UTF8(dlg.m_szToken));
+        m_pSettings->GetBearWareLogin(username, token);
+    }
+
+    TTFile ttfile(TT_XML_ROOTNAME);
+    ttfile.Parse("<?xml version=\"1.0\" encoding=\"UTF-8\"?><" TT_XML_ROOTNAME " version=\"" TEAMTALK_XML_VERSION "\"></" TT_XML_ROOTNAME ">");
+    ttfile.SetHostEntry(entry);
+    m_szPublishXml = STR_UTF8(ttfile.GetXML().c_str());
+
+    CString szUrl = URL_PUBLISHSERVER(URLEncode(STR_UTF8(username.c_str())), URLEncode(STR_UTF8(token.c_str())));
+    KillTimer(TIMER_HTTPREQUEST_PUBLISH_UPDATE_ID);
+    KillTimer(TIMER_HTTPREQUEST_PUBLISH_TIMEOUT_ID);
+    m_HttpPublish.reset(new CHttpRequest(szUrl));
+    SetTimer(TIMER_HTTPREQUEST_PUBLISH_UPDATE_ID, 500, NULL);
+    SetTimer(TIMER_HTTPREQUEST_PUBLISH_TIMEOUT_ID, 10000, NULL);
 }
 
 void CHostManagerDlg::OnLbnDblclkListHosts()

@@ -1123,6 +1123,13 @@
 #define IDS_HOSTMANAGERUSERCOUNT        1703
 #define IDS_HOSTMANAGERCOUNTRY          1704
 #define IDS_HOSTMANAGERMOTD             1705
+#define IDC_CHECK_PRIVATESERVERS        1706
+#define IDC_BUTTON_PUBLISHSERVER        1707
+#define IDS_HOSTMANAGERPRIVATE          1708
+#define IDS_PUBLISHSERVER               1709
+#define IDS_PUBLISHSERVERCONFIRM        1710
+#define IDS_PUBLISHSERVERFAILED         1711
+#define IDS_PUBLISHSERVERCOMPLETED      1712
 
 // Next default values for new objects
 // 

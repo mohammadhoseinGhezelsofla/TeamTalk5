@@ -803,6 +803,13 @@
     <item id="1703">Users: %d</item>
     <item id="1704">Country: %s</item>
     <item id="1705">Message of the Day: %s</item>
+    <item id="1706">Include private servers</item>
+    <item id="1707">&amp;Publish Server</item>
+    <item id="1708">Private: </item>
+    <item id="1709">Publish Server</item>
+    <item id="1710">Are you sure you want to publish the server named &quot;%s&quot;?</item>
+    <item id="1711">Failed to publish server.</item>
+    <item id="1712">Update your server's properties so its server name includes the text #teamtalkpublish#.&#xD;&#xA;This will verify that you're the owner of the server.&#xD;&#xA;Once the server is verified your server will appear in a couple of minutes.&#xD;&#xA;&#xD;&#xA;The #teamtalkpublish# notification can be removed once the server has been verified.&#xD;&#xA;&#xD;&#xA;Delete the published user account to unregister your server.</item>
     <item id="32791">What is my &amp;IP-address?</item>
     <item id="32798">&amp;Op\tCtrl+O</item>
     <item id="32801">Vie&amp;w Channel Messages\tF10</item>

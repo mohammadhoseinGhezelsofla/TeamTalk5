@@ -107,7 +107,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `76c0ceb2d` — Add server log event checkboxes (uServerLogEvents) to CServerPropertiesDlg (gui/ServerPropertiesDlg.cpp); none present
 - [ ] **Q243** `chosen` [M] Duration for voice transfer can now be set on "No Interruptions" channels  
   Qt: `2bdd8b12d` — Add queue delay (nTransmitUsersQueueDelayMSec) edit to CChannelDlg (gui/ChannelDlg.cpp); no such field exists today
-- [ ] **Q241** `chosen` [M] Publish private TeamTalk server on server list in "Connect to a Server" dialog  
+- [x] **Q241** `chosen` [M] Publish private TeamTalk server on server list in "Connect to a Server" dialog  
   Qt: `73fab1315 1fb864841 9928d836e` — Add unofficial/private servers checkbox and parse server type in CHostManagerDlg; publishing requires #teamtalkpublish# in server name (server-side config)
 - [x] **Q240** `chosen` [M] See "Message of the Day" of servers as tooltip in "Connect to a Server" dialog  
   Qt: `e1778f350` — Show MOTD of public server as tooltip/accessible hint in CHostManagerDlg list (no MOTD handling there today)

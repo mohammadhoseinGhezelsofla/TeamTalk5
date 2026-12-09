@@ -100,7 +100,8 @@ protected:
 
 private:
     teamtalk::ClientXML* m_pSettings;
-    std::unique_ptr<CHttpRequest> m_HttpPubServers, m_HttpBearWareAuth;
+    std::unique_ptr<CHttpRequest> m_HttpPubServers, m_HttpBearWareAuth, m_HttpPublish;
+    CString m_szPublishXml;
     std::vector<teamtalk::HostEntryEx> m_pubservers;
     void ShowFieldError();
 
@@ -114,6 +115,9 @@ public:
     CButton m_btnPubServers;
     BOOL m_bPubServers;
     afx_msg void OnBnClickedCheckPublicservers();
+    CButton m_btnPrivServers;
+    BOOL m_bPrivServers;
+    afx_msg void OnBnClickedButtonPublishserver();
     afx_msg void OnLbnDblclkListHosts();
     afx_msg void OnBnClickedButtonGentt();
     CButton m_wndEncrypted;

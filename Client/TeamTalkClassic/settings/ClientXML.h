@@ -112,6 +112,7 @@ namespace teamtalk {
         int nUserCount = 0;
         std::string szCountry;
         std::string szMotd;
+        std::string szListing; // "official", "public" or "private"
     };
 
     //used for join channel
@@ -239,6 +240,8 @@ namespace teamtalk {
 
         bool SetShowPublicServers(bool bEnable);
         bool GetShowPublicServers();
+        bool SetShowPrivateServers(bool bEnable);
+        bool GetShowPrivateServers();
 
         // must match SortOrder in channel's tree
         bool SetSortOrder(int nSorting);
@@ -536,6 +539,7 @@ namespace teamtalk {
        void SetHostEntry(const HostEntry& entry);
        bool GetHostEntry(HostEntry& entry, int i);
        bool GetHostEntryEx(HostEntryEx& entry, int i);
+       std::string GetXML();
        tinyxml2::XMLElement* GetRootElement();
        bool HasClientSetup();
     };

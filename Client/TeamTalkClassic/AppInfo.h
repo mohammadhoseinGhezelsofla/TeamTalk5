@@ -41,7 +41,8 @@
 #define TTFILE_EXT              ".tt"
 
 #define URL_PUBLICSERVER        _T("http://www.bearware.dk/teamtalk/tt5servers.php?client=") APPTITLE_SHORT _T("&version=") APPVERSION_SHORT _T("&dllversion=") _T( TEAMTALK_VERSION ) _T("&os=Windows")
-#define URL_APPUPDATE           _T("http://www.bearware.dk/teamtalk/tt5update.php?client=")  APPTITLE_SHORT _T("&version=") APPVERSION_SHORT _T("&dllversion=") _T( TEAMTALK_VERSION ) _T("&os=Windows")
+#define URL_PUBLISHSERVER(uid, token) _T("https://www.bearware.dk/teamtalk/tt5servers.php?client=") APPTITLE_SHORT _T("&version=") APPVERSION_SHORT _T("&dllversion=") _T( TEAMTALK_VERSION ) _T("&os=Windows&action=publish&username=") + CString(uid) + _T("&token=") + CString(token)
+#define URL_APPUPDATE         _T("http://www.bearware.dk/teamtalk/tt5update.php?client=")  APPTITLE_SHORT _T("&version=") APPVERSION_SHORT _T("&dllversion=") _T( TEAMTALK_VERSION ) _T("&os=Windows")
 
 #define WEBLOGIN_BEARWARE_USERNAME              "bearware"
 #define WEBLOGIN_BEARWARE_USERNAMEPOSTFIX       "@bearware.dk"
