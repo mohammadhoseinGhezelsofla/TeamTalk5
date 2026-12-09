@@ -170,6 +170,8 @@ public:
     void CollapseAll();
 
     void ShowUserCount(BOOL bShow);
+    // show "(users in channel/users including subchannels)"
+    void ShowSubChannelUserCount(BOOL bShow);
     void SetSortOrder(SortOrder order);
     SortOrder GetSortOrder() const { return m_sortOrder; }
     void ShowEmojis(BOOL bShow);
@@ -197,6 +199,7 @@ protected:
     users_t m_users;
     msgmap_t m_messages;
     BOOL m_bShowUserCount;
+    BOOL m_bShowSubChannelUserCount = FALSE;
     BOOL m_bShowEmojis = TRUE;
     BOOL m_bAutoExpand = FALSE;
     SortOrder m_sortOrder = SORT_TREE_ASCENDING;

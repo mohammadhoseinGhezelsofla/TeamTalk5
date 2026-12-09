@@ -77,4 +77,8 @@ public:
     ChatHistoryEvents m_uChatHistoryEvents;
     BOOL m_bAutoExpand;
     BOOL m_bActivateMsgDlg;
+    BOOL m_bSubChanUserCount;
+    CButton m_wndShowUserCount;
+    CButton m_wndSubChanUserCount;
+    afx_msg void OnBnClickedCheckShowusercount();
  };

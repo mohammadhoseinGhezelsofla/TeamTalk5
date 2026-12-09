@@ -906,6 +906,15 @@ void CSessionTreeCtrl::ShowUserCount(BOOL bShow)
         UpdateAll();
 }
 
+void CSessionTreeCtrl::ShowSubChannelUserCount(BOOL bShow)
+{
+    BOOL bRefresh = m_bShowSubChannelUserCount != bShow;
+    m_bShowSubChannelUserCount = bShow;
+
+    if (bRefresh && m_bShowUserCount)
+        UpdateAll();
+}
+
 void CSessionTreeCtrl::SetSortOrder(SortOrder order)
 {
     m_sortOrder = order;
@@ -1058,7 +1067,22 @@ CString CSessionTreeCtrl::GetChannelText(int nChannelID) const
     {
         ServerProperties prop = {};
         TT_GetServerProperties(ttInst, &prop); 
-        if (m_bShowUserCount)
+        CString szChanName = (GetRootChannelID(m_channels) == nChannelID) ? CString(prop.szServerName) : CString(ite->second.szName);
+        if (m_bShowUserCount && m_bShowSubChannelUserCount)
+        {
+            int nCount = (int)GetChannelUsers(m_users, nChannelID).size();
+            channels_t subs = GetSubChannels(nChannelID, m_channels, TRUE);
+            if (subs.size())
+            {
+                int nTotal = nCount;
+                for (auto c = subs.begin(); c != subs.end(); ++c)
+                    nTotal += (int)GetChannelUsers(m_users, c->first).size();
+                szText.Format(_T("%s (%d/%d)"), szChanName.GetString(), nCount, nTotal);
+            }
+            else
+                szText.Format(_T("%s (%d)"), szChanName.GetString(), nCount);
+        }
+        else if (m_bShowUserCount)
         {
             HTREEITEM hItem = GetChannelItem(nChannelID);
             int nCount = (int)GetChannelUsers(m_users, nChannelID).size();

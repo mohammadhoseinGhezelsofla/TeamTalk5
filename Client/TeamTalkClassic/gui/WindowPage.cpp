@@ -59,6 +59,7 @@ CWindowPage::CWindowPage()
     , m_uChatHistoryEvents(CHATHISTORY_DEFAULT)
     , m_bAutoExpand(FALSE)
     , m_bActivateMsgDlg(TRUE)
+    , m_bSubChanUserCount(FALSE)
 {
     m_bTray = FALSE;
     m_bStartMinimized = FALSE;
@@ -102,6 +103,9 @@ void CWindowPage::DoDataExchange(CDataExchange* pDX)
     DDX_Check(pDX, IDC_CHECK_RESTOREDLGPLACEMENT, m_bRestoreDlgPlacement);
     DDX_Check(pDX, IDC_CHECK_AUTOEXPANDCHANNELS, m_bAutoExpand);
     DDX_Check(pDX, IDC_CHECK_ACTIVATEMSGDLG, m_bActivateMsgDlg);
+    DDX_Check(pDX, IDC_CHECK_SUBCHANUSERCOUNT, m_bSubChanUserCount);
+    DDX_Control(pDX, IDC_CHECK_SHOWUSERCOUNT, m_wndShowUserCount);
+    DDX_Control(pDX, IDC_CHECK_SUBCHANUSERCOUNT, m_wndSubChanUserCount);
 }
 
 void CWindowPage::ShowFont()
@@ -131,6 +135,7 @@ void CWindowPage::ShowFont()
 BEGIN_MESSAGE_MAP(CWindowPage, CPropertyPage)
     ON_BN_CLICKED(IDC_BUTTON_FONT, OnBnClickedButtonFont)
     ON_BN_CLICKED(IDC_BUTTON_CHATHISTORYEVENTS, OnBnClickedButtonChatHistoryEvents)
+    ON_BN_CLICKED(IDC_CHECK_SHOWUSERCOUNT, OnBnClickedCheckShowusercount)
 END_MESSAGE_MAP()
 
 
@@ -161,6 +166,11 @@ void CWindowPage::OnBnClickedButtonFont()
     }
 }
 
+void CWindowPage::OnBnClickedCheckShowusercount()
+{
+    m_wndSubChanUserCount.EnableWindow(m_wndShowUserCount.GetCheck() == BST_CHECKED);
+}
+
 void CWindowPage::OnBnClickedButtonChatHistoryEvents()
 {
     CChatHistoryEventsDlg dlg(this);
@@ -189,6 +199,8 @@ BOOL CWindowPage::OnInitDialog()
     TRANSLATE(*this, IDD);
 
     m_wndSpinTextLen.SetRange32(1, TT_STRLEN);
+
+    OnBnClickedCheckShowusercount();
 
     //convert font to LOGFONT
     ConvertFont(m_Font, m_lf);

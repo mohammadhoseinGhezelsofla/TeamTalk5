@@ -292,6 +292,9 @@ namespace teamtalk {
 
         void SetActivateMessageDialog(bool bEnable);
         bool GetActivateMessageDialog(bool bDefault = true);
+
+        void SetShowSubChannelUserCount(bool bEnable);
+        bool GetShowSubChannelUserCount(bool bDefault = false);
         /******** </window> *******/
 
 

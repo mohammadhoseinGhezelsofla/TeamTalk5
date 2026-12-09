@@ -1401,6 +1401,16 @@ namespace teamtalk {
         return GetValueBool(true, "window/message-popup-activate", bDefault);
     }
 
+    void ClientXML::SetShowSubChannelUserCount(bool bEnable)
+    {
+        SetValueBool("window/show-subchannel-user-count", bEnable);
+    }
+
+    bool ClientXML::GetShowSubChannelUserCount(bool bDefault)
+    {
+        return GetValueBool(true, "window/show-subchannel-user-count", bDefault);
+    }
+
     /***********************************/
     /*********** <client> **************/
     /***********************************/

@@ -320,6 +320,8 @@ BEGIN
     COMBOBOX        IDC_COMBO_SORTCHANNELS,134,150,112,30,CBS_DROPDOWNLIST | CBS_SORT | WS_VSCROLL | WS_TABSTOP
     CONTROL         "Show number of users in channels",IDC_CHECK_SHOWUSERCOUNT,
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,167,112,16
+    CONTROL         "Show separate user count for channel and subchannels",IDC_CHECK_SUBCHANUSERCOUNT,
+                    "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,185,112,16
     CONTROL         "Show username instead of nickname",IDC_CHECK_SHOWUSERNAME,
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,203,112,16
     CONTROL         "Automatically expand all channels",IDC_CHECK_AUTOEXPANDCHANNELS,
