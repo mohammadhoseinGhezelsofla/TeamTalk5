@@ -1251,6 +1251,8 @@
 #define IDS_CHANLOGFOLDERTITLE          1837
 #define IDS_USERLOGFOLDERTITLE          1838
 #define IDS_CREATEFOLDERFAILED          1839
+#define IDS_PROPPAGE_QUESTIONMODE       2100
+#define IDS_USERQUESTIONMODE            2101
 
 // Next default values for new objects
 // 

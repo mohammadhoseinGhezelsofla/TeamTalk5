@@ -94,6 +94,8 @@ BOOL CTextToSpeechPage::OnInitDialog()
     SetItemEvents(m_wndTree.InsertItem(szText, hUser), TTS_USER_TEXTMSG_CHANNEL);
     szText = LoadText(IDS_PROPPAGE_TXTMSG_BCAST);
     SetItemEvents(m_wndTree.InsertItem(szText, hUser), TTS_USER_TEXTMSG_BROADCAST);
+    szText = LoadText(IDS_PROPPAGE_QUESTIONMODE, _T("User enabled question mode"));
+    SetItemEvents(m_wndTree.InsertItem(szText, hUser), TTS_USER_QUESTIONMODE);
     m_wndTree.Expand(hUser, TVE_EXPAND);
 
     szText = LoadText(IDS_PROPPAGE_SUB_CHANGE);

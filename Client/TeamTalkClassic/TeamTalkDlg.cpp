@@ -1591,6 +1591,12 @@ void CTeamTalkDlg::OnUserUpdate(const TTMessage& msg)
        (user.nStatusMode & STATUSMODE_QUESTION))
     {
         PlaySoundEvent(SOUNDEVENT_USER_QUESTIONMODE);
+        if (m_xmlSettings.GetEventTTSEvents() & TTS_USER_QUESTIONMODE)
+        {
+            CString szMsg;
+            szMsg.Format(LoadText(IDS_USERQUESTIONMODE, _T("%s set question mode")), GetDisplayName(user));
+            AddTextToSpeechMessage(szMsg);
+        }
     }
 
     if(m_pOnlineUsersDlg)
