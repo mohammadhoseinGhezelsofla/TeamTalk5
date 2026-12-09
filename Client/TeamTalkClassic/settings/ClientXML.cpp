@@ -1524,6 +1524,16 @@ namespace teamtalk {
         return bEnabled;
     }
 
+    void ClientXML::SetMotdDialog(bool bEnable)
+    {
+        SetValueBool("client/motd-dialog", bEnable);
+    }
+
+    bool ClientXML::GetMotdDialog(bool bDefault)
+    {
+        return GetValueBool(true, "client/motd-dialog", bDefault);
+    }
+
     bool ClientXML::SetReconnectOnDropped(bool bEnable)
     {
         XMLElement* pParent = GetClientElement();

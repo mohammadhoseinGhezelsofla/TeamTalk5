@@ -1294,6 +1294,9 @@
 #define IDS_ENCSETUP_CAERR              2040
 #define IDS_ENCSETUP_CERTERR            2041
 #define IDS_ENCSETUP_KEYERR             2042
+#define IDC_CHECK_MOTDDIALOG            2043
+#define IDS_MOTDWELCOME                 2044
+#define IDS_MOTDWELCOMEMSG              2045
 
 // Next default values for new objects
 // 

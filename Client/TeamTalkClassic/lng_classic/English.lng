@@ -945,6 +945,9 @@
     <item id="2040">The file %s does not contain a valid certificate authority</item>
     <item id="2041">The file %s does not contain a valid client certificate</item>
     <item id="2042">The file %s does not contain a valid client private key</item>
+    <item id="2043">Show dialog box with server's message of the day</item>
+    <item id="2044">Welcome</item>
+    <item id="2045">Welcome to %s.&#xD;&#xA;Message of the day: %s</item>
     <item id="32791">What is my &amp;IP-address?</item>
     <item id="32798">&amp;Op\tCtrl+O</item>
     <item id="32801">Vie&amp;w Channel Messages\tF10</item>

@@ -1255,6 +1255,14 @@ void CTeamTalkDlg::OnServerUpdate(const TTMessage& msg)
     m_tabChat.m_wndRichEdit.SetServerInfo(msg.serverproperties.szServerName,
                                           msg.serverproperties.szMOTD);
     UpdateWindowTitle();
+
+    if(m_xmlSettings.GetMotdDialog() && _tcslen(msg.serverproperties.szMOTD))
+    {
+        CString szMsg;
+        szMsg.Format(LoadText(IDS_MOTDWELCOMEMSG, _T("Welcome to %s.\r\nMessage of the day: %s")),
+                     msg.serverproperties.szServerName, msg.serverproperties.szMOTD);
+        MessageBox(szMsg, LoadText(IDS_MOTDWELCOME, _T("Welcome")), MB_ICONINFORMATION);
+    }
 }
 
 void CTeamTalkDlg::OnServerStatistics(const TTMessage& msg)
@@ -3751,6 +3759,7 @@ void CTeamTalkDlg::OnFilePreferences()
     ///////////////////////
     clientpage.m_bAutoConnect = m_xmlSettings.GetAutoConnectToLastest();
     clientpage.m_bServerListOnStartup = m_xmlSettings.GetServerListOnStartup();
+    clientpage.m_bMotdDialog = m_xmlSettings.GetMotdDialog();
     clientpage.m_bReconnect = m_xmlSettings.GetReconnectOnDropped();
     clientpage.m_bAutoJoinRoot = m_xmlSettings.GetAutoJoinRootChannel();
 
@@ -4010,6 +4019,7 @@ void CTeamTalkDlg::OnFilePreferences()
         //////////////////////////////////////////////////
         m_xmlSettings.SetAutoConnectToLastest(clientpage.m_bAutoConnect);
         m_xmlSettings.SetServerListOnStartup(clientpage.m_bServerListOnStartup);
+        m_xmlSettings.SetMotdDialog(clientpage.m_bMotdDialog);
         m_xmlSettings.SetReconnectOnDropped(clientpage.m_bReconnect);
         m_xmlSettings.SetClientTcpPort(clientpage.m_nClientTcpPort);
         m_xmlSettings.SetClientUdpPort(clientpage.m_nClientUdpPort);

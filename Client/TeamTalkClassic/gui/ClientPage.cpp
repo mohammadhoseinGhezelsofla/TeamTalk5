@@ -50,6 +50,7 @@ CClientPage::CClientPage()
     , m_bSubDesktop(FALSE)
     , m_bSubMediaFile(FALSE)
     , m_bServerListOnStartup(FALSE)
+    , m_bMotdDialog(FALSE)
 {
 }
 
@@ -77,6 +78,7 @@ void CClientPage::DoDataExchange(CDataExchange* pDX)
     DDX_Check(pDX, IDC_CHECK_SUBDESKTOP, m_bSubDesktop);
     DDX_Check(pDX, IDC_CHECK_SUBMEDIAFILE, m_bSubMediaFile);
     DDX_Check(pDX, IDC_CHECK_SERVERLISTSTARTUP, m_bServerListOnStartup);
+    DDX_Check(pDX, IDC_CHECK_MOTDDIALOG, m_bMotdDialog);
     DDX_Control(pDX, IDC_CHECK_AUTOCONNECT, m_wndAutoConnect);
     DDX_Control(pDX, IDC_CHECK_SERVERLISTSTARTUP, m_wndServerListOnStartup);
 }

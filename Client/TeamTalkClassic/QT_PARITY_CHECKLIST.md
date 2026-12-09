@@ -246,7 +246,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `ca8966851` — Add option in WindowPage and append chan.szTopic in CSessionTreeCtrl channel label (SessionTreeCtrl.cpp ~1060); no topic handling there now.
 - [ ] **Q121** `chosen` [S] Option to announce server name on some server related Text-To-Speech events  
   Qt: `a3c6912d4,0f2be715d` — Add setting and TTS-event checkbox; include server name in AddTextToSpeechMessage strings for server events (TeamTalkDlg.cpp CLIENTEVENT_CON_* handlers).
-- [ ] **Q120** `chosen` [S] Option to show server's message of the day in a welcome dialog box  
+- [x] **Q120** `chosen` [S] Option to show server's message of the day in a welcome dialog box  
   Qt: `57fae9049` — Classic only prints MOTD in chat (ChatRichEditCtrl::SetServerInfo); add Preferences option (Window/General page) and MessageBox on login.
 - [ ] **Q119** `chosen` [S] Dates and times are now formatted in user locale on "User accounts" dialog and main window's files tab  
   Qt: `10be5ae2e` — Classic shows raw server strings (FilesTab.cpp AddFile szUploadTime, UserAccounts, BannedDlg szBanTime); parse and format with GetDateFormat/GetTimeFormat.

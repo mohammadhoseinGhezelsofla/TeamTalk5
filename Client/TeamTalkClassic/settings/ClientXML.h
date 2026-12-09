@@ -313,6 +313,8 @@ namespace teamtalk {
         bool GetAutoConnectToLastest();
         bool SetServerListOnStartup(bool bEnable);
         bool GetServerListOnStartup();
+        void SetMotdDialog(bool bEnable);
+        bool GetMotdDialog(bool bDefault = false);
 
         bool SetReconnectOnDropped(bool bEnable);
         bool GetReconnectOnDropped();
