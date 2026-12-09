@@ -1419,6 +1419,7 @@
 #define IDS_CMSG_TYPE_MEDIAFILE         2427
 #define IDS_CMSG_ENABLED                2428
 #define IDS_CMSG_DISABLED               2429
+#define IDC_BUTTON_CUSTOMMSGALLDEFAULTS 2430
 
 // Next default values for new objects
 // 

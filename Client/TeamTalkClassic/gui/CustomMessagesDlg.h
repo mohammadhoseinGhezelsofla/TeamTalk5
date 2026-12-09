@@ -106,4 +106,5 @@ protected:
 
     afx_msg void OnLbnSelchangeListCustommsg();
     afx_msg void OnBnClickedButtonCustommsgdefault();
+    afx_msg void OnBnClickedButtonCustommsgalldefaults();
 };

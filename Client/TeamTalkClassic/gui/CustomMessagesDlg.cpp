@@ -212,6 +212,7 @@ void CCustomMessagesDlg::DoDataExchange(CDataExchange* pDX)
 BEGIN_MESSAGE_MAP(CCustomMessagesDlg, CDialog)
     ON_LBN_SELCHANGE(IDC_LIST_CUSTOMMSG, &CCustomMessagesDlg::OnLbnSelchangeListCustommsg)
     ON_BN_CLICKED(IDC_BUTTON_CUSTOMMSGDEFAULT, &CCustomMessagesDlg::OnBnClickedButtonCustommsgdefault)
+    ON_BN_CLICKED(IDC_BUTTON_CUSTOMMSGALLDEFAULTS, &CCustomMessagesDlg::OnBnClickedButtonCustommsgalldefaults)
 END_MESSAGE_MAP()
 
 // CCustomMessagesDlg message handlers
@@ -295,6 +296,14 @@ void CCustomMessagesDlg::OnBnClickedButtonCustommsgdefault()
         return;
     m_templates[m_nCurrent] = GetCustomMessageDefault(CustomMessage(m_nCurrent));
     m_wndMessage.SetWindowText(m_templates[m_nCurrent]);
+}
+
+void CCustomMessagesDlg::OnBnClickedButtonCustommsgalldefaults()
+{
+    for (int i = 0; i < int(m_templates.size()); ++i)
+        m_templates[i] = GetCustomMessageDefault(CustomMessage(i));
+    if (m_nCurrent >= 0)
+        m_wndMessage.SetWindowText(m_templates[m_nCurrent]);
 }
 
 void CCustomMessagesDlg::OnOK()
