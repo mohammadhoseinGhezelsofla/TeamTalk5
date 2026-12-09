@@ -222,6 +222,15 @@ void CFilesTab::OnLvnBegindragListFiles(NMHDR *pNMHDR, LRESULT *pResult)
 
 BOOL CFilesTab::PreTranslateMessage(MSG* pMsg)
 {
+    // Enter on a selected file starts download
+    if (pMsg->message == WM_KEYDOWN && pMsg->wParam == VK_RETURN &&
+        pMsg->hwnd == m_wndFiles.GetSafeHwnd() &&
+        m_wndFiles.GetSelectedCount() > 0)
+    {
+        AfxGetMainWnd()->SendMessage(WM_COMMAND, ID_CHANNELS_DOWNLOADFILE, 0);
+        return TRUE;
+    }
+
     if (WM_KEYFIRST <= pMsg->message && pMsg->message <= WM_KEYLAST)
         if (m_hAccel && ::TranslateAccelerator(AfxGetMainWnd()->m_hWnd, m_hAccel, pMsg))
             return TRUE;
