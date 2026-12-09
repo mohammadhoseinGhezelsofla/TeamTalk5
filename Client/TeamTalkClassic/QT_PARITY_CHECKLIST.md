@@ -101,7 +101,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `c080918a2` — Only main window placement is saved in Classic (ClientXML SetWindowPlacement); add save/restore for common dialogs
 - [ ] **Q247** `chosen` [M] Context menu to sort list in "User Accounts" dialog, "Connect to a Server" dialog, and files list of main window  
   Qt: `8bb252e22 8b37aa513 238448fd9 ce5215acc be7fc1b1f 8ee6be279` — Add sort options (and persisted sort) to HostManager list, user accounts list and CFilesListCtrl; none sort today
-- [ ] **Q246** `chosen` [S] Added "Hear Myself" menu item to "Me" menu  
+- [x] **Q246** `chosen` [S] Added "Hear Myself" menu item to "Me" menu  
   Qt: `9605f7cd1` — Add Hear Myself item to Me menu in TeamTalk.rc/TeamTalkDlg.cpp; toggle subscription to own voice (TT_DoSubscribe self); no equivalent present
 - [ ] **Q244** `chosen` [M] Modify server logging events from "Server Properties" dialog  
   Qt: `76c0ceb2d` — Add server log event checkboxes (uServerLogEvents) to CServerPropertiesDlg (gui/ServerPropertiesDlg.cpp); none present

@@ -1148,6 +1148,7 @@
 #define IDS_NOTIFICATIONS               1821
 #define IDS_SOUNDEVENTSENABLED          1822
 #define IDS_SOUNDEVENTSDISABLED         1823
+#define ID_ME_HEARMYSELF                33107
 
 // Next default values for new objects
 // 

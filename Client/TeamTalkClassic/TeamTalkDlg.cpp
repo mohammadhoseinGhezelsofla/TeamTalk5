@@ -720,6 +720,8 @@ BEGIN_MESSAGE_MAP(CTeamTalkDlg, CDialogExx)
     ON_COMMAND(ID_ME_USESPEECHONEVENTS, OnMeUsespeechonevents)
     ON_UPDATE_COMMAND_UI(ID_ME_ENABLESOUNDEVENTS, OnUpdateMeEnableSoundEvents)
     ON_COMMAND(ID_ME_ENABLESOUNDEVENTS, OnMeEnableSoundEvents)
+    ON_UPDATE_COMMAND_UI(ID_ME_HEARMYSELF, OnUpdateMeHearMyself)
+    ON_COMMAND(ID_ME_HEARMYSELF, OnMeHearMyself)
     ON_COMMAND(ID_HELP_RUNWIZARD, OnHelpRunwizard)
     ON_UPDATE_COMMAND_UI(ID_CHANNELS_UPLOADFILE, OnUpdateChannelsUploadfile)
     ON_COMMAND(ID_CHANNELS_UPLOADFILE, OnChannelsUploadfile)
@@ -5392,6 +5394,21 @@ void CTeamTalkDlg::OnUpdateMeUsespeechonevents(CCmdUI *pCmdUI)
 void CTeamTalkDlg::OnMeUsespeechonevents()
 {
     EnableSpeech(!g_bSpeech);
+}
+
+void CTeamTalkDlg::OnUpdateMeHearMyself(CCmdUI *pCmdUI)
+{
+    User myself = {};
+    BOOL bFound = m_wndTree.GetUser(TT_GetMyUserID(ttInst), myself);
+    pCmdUI->Enable(TT_GetMyChannelID(ttInst) > 0);
+    pCmdUI->SetCheck(bFound && (myself.uLocalSubscriptions & SUBSCRIBE_VOICE));
+}
+
+void CTeamTalkDlg::OnMeHearMyself()
+{
+    User myself;
+    if (m_wndTree.GetUser(TT_GetMyUserID(ttInst), myself))
+        SubscribeCommon(myself.nUserID, SUBSCRIBE_VOICE, !(myself.uLocalSubscriptions & SUBSCRIBE_VOICE));
 }
 
 void CTeamTalkDlg::OnUpdateMeEnableSoundEvents(CCmdUI *pCmdUI)

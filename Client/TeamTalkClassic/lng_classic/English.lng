@@ -934,4 +934,5 @@
     <item id="33104">Enable &amp;Automatic Gain Control</item>
     <item id="33105">Enable &amp;Denoising</item>
     <item id="33106">Enable &amp;Sound Events\tCtrl+Alt+Z</item>
+    <item id="33107">&amp;Hear Myself\tCtrl+Shift+3</item>
 </language>
