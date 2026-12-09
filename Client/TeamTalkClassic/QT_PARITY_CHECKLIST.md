@@ -259,9 +259,9 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `975a8191f` — FileTransferDlg uses raw KBytes; use locale formatted size (see Q054).
 - [ ] **Q111** `auto` [S] **(partial)** System language used by default  
   Qt: `dd4412ab5 c53c9c6d9` — Classic has Languages.cpp and IDC_COMBO_LANGUAGE but uses file-based selection; default to system language at first start.
-- [ ] **Q110** `chosen` [S] Transfer progress bar in "File Transfer" dialog can now get focus  
+- [x] **Q110** `chosen` [S] Transfer progress bar in "File Transfer" dialog can now get focus  
   Qt: `368f63391` — File Transfer progress focusable in FileTransferDlg.
-- [ ] **Q109** `chosen` [S] "Voice level" progress bar in Main Window can now get focus  
+- [x] **Q109** `chosen` [S] "Voice level" progress bar in Main Window can now get focus  
   Qt: `368f63391` — Voice level progress bar focusable in main window; set WS_TABSTOP in TeamTalk.rc.
 - [x] **Q108** `chosen` [S] Only show available info in "User Info" dialog  
   Qt: `00ffd9196` — Hide unavailable fields in Classic UserInfoDlg.

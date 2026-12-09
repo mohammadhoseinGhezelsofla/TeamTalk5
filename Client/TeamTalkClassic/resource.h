@@ -1420,6 +1420,7 @@
 #define ID_VIEW_VOICELEVELMETER         34001
 #define ID_VIEW_VOICEACTSLIDER          34002
 #define IDS_VIEWMENU                    2727
+#define IDS_TRANSFERPROGRESS            2728
 
 // Next default values for new objects
 // 

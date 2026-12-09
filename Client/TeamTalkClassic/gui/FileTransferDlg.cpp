@@ -108,6 +108,7 @@ BOOL CFileTransferDlg::OnInitDialog()
     TRANSLATE(*this, IDD);
 
     m_wndProgressBar.SetRange(0,100);
+    SetAccessibleName(m_wndProgressBar, LoadText(IDS_TRANSFERPROGRESS, _T("Transfer progress")));
     m_wndThroughput.SetWindowText(_T(""));
     m_wndTransferred.SetWindowText(_T(""));
     m_wndFilename.SetWindowText(_T(""));
