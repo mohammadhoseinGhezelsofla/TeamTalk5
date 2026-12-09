@@ -372,6 +372,8 @@ namespace teamtalk {
             PutString(element, "password", entry.szPassword);
             if(entry.szNickname.size())
                 PutString(element, "nickname", entry.szNickname);
+            if(entry.szStatusMsg.size())
+                PutString(element, "statusmsg", entry.szStatusMsg);
             PutString(element, "channel", entry.szChannel);
             PutString(element, "cpassword", entry.szChPasswd);
             if(entry.bJoinLastChannel)
@@ -496,6 +498,7 @@ namespace teamtalk {
                     found &= GetString(child, "username", tmp.szUsername);
                     found &= GetString(child, "password", tmp.szPassword);
                     GetString(child, "nickname", tmp.szNickname);
+                    GetString(child, "statusmsg", tmp.szStatusMsg);
                     found &= GetString(child, "channel", tmp.szChannel);
                     found &= GetString(child, "cpassword", tmp.szChPasswd);
                     GetBoolean(child, "join-last-channel", tmp.bJoinLastChannel);
@@ -2854,6 +2857,8 @@ namespace teamtalk {
             PutString(element, "password", entry.szPassword);
             if(entry.szNickname.size())
                 PutString(element, "nickname", entry.szNickname);
+            if(entry.szStatusMsg.size())
+                PutString(element, "statusmsg", entry.szStatusMsg);
             PutString(element, "channel", entry.szChannel);
             PutString(element, "cpassword", entry.szChPasswd);
             return true;
@@ -2947,6 +2952,7 @@ namespace teamtalk {
                 found &= GetString(child, "username", tmp.szUsername);
                 found &= GetString(child, "password", tmp.szPassword);
                 GetString(child, "nickname", tmp.szNickname);
+                GetString(child, "statusmsg", tmp.szStatusMsg);
                 found &= GetString(child, "channel", tmp.szChannel);
                 found &= GetString(child, "cpassword", tmp.szChPasswd);
 
@@ -3187,6 +3193,8 @@ namespace teamtalk {
         PutString(auth, "password", entry.szPassword);
         if(entry.szNickname.size())
             PutString(auth, "nickname", entry.szNickname);
+        if(entry.szStatusMsg.size())
+            PutString(auth, "statusmsg", entry.szStatusMsg);
 
         XMLElement* join = AppendElement(hostElement, "join");
         PutString(join, "channel", entry.szChannel);
@@ -3262,6 +3270,7 @@ namespace teamtalk {
                     GetString(auth, "username", entry.szUsername);
                     GetString(auth, "password", entry.szPassword);
                     GetString(auth, "nickname", entry.szNickname);
+                    GetString(auth, "statusmsg", entry.szStatusMsg);
                 }
                 XMLElement* join = item->FirstChildElement("join");
                 if(join)

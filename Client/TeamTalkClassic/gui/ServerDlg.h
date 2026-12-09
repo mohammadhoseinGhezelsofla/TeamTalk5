@@ -78,6 +78,7 @@ public:
     CEdit m_wndPassword;
     CButton m_wndShowPassword;
     CEdit m_wndNickname;
+    CEdit m_wndStatusMsg;
     CEdit m_wndChannel;
     CEdit m_wndChPasswd;
     CButton m_wndShowChPassword;

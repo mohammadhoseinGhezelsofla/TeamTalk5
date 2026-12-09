@@ -52,6 +52,7 @@ void CGenerateTTFileDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_EDIT_USERNAME, m_wndUsername);
     DDX_Control(pDX, IDC_EDIT_PASSWORD, m_wndPassword);
     DDX_Control(pDX, IDC_EDIT_NICKNAME, m_wndNickname);
+    DDX_Control(pDX, IDC_EDIT_SRVSTATUSMSG, m_wndStatusMsg);
     DDX_Control(pDX, IDC_CHECK_PUSHTOTALK, m_wndPttChkBox);
     DDX_Control(pDX, IDC_BUTTON_SETUPKEYS, m_wndSetupKeys);
     DDX_Control(pDX, IDC_EDIT_KEYCOMB, m_wndKeyComb);
@@ -93,6 +94,7 @@ BOOL CGenerateTTFileDlg::OnInitDialog()
     SetWindowText(szTmp);
 
     m_wndNickname.SetWindowText(STR_UTF8(m_hostentry.szNickname.c_str()));
+    m_wndStatusMsg.SetWindowText(STR_UTF8(m_hostentry.szStatusMsg.c_str()));
 
     LoadVideoFormats();
 
@@ -165,6 +167,7 @@ void CGenerateTTFileDlg::OnBnClickedCheckClientoverride()
 {
     BOOL bEnable = m_wndOverrideClient.GetCheck() == BST_CHECKED;
     m_wndNickname.EnableWindow(bEnable);
+    m_wndStatusMsg.EnableWindow(bEnable);
     m_wndMale.EnableWindow(bEnable);
     m_wndFemale.EnableWindow(bEnable);
     m_wndNeutral.EnableWindow(bEnable);
@@ -209,6 +212,9 @@ void CGenerateTTFileDlg::OnBnClickedButtonSavettfile()
         CString szNickname;
         m_wndNickname.GetWindowText(szNickname);
         m_hostentry.szNickname = STR_UTF8(szNickname);
+        CString szStatusMsg;
+        m_wndStatusMsg.GetWindowText(szStatusMsg);
+        m_hostentry.szStatusMsg = STR_UTF8(szStatusMsg);
         m_hostentry.nGender = GENDER_NEUTRAL;
         if(m_wndMale.GetCheck() == BST_CHECKED)
             m_hostentry.nGender = GENDER_MALE;

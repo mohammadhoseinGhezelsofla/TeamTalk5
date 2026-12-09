@@ -1458,6 +1458,8 @@
 #define IDS_JOINCHANNELERRORRETRY       2666
 #define IDS_SHARECHANNELACCOUNT         2667
 #define IDC_CHECK_JOINLASTCHANNEL       2668
+#define IDC_STATIC_SRVSTATUSMSG         2669
+#define IDC_EDIT_SRVSTATUSMSG           2670
 
 // Next default values for new objects
 // 

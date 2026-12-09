@@ -66,6 +66,7 @@ void CServerDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_EDIT_PASSWORD, m_wndPassword);
     DDX_Control(pDX, IDC_CHECK_SHOWPASSWORD, m_wndShowPassword);
     DDX_Control(pDX, IDC_EDIT_NICKNAME, m_wndNickname);
+    DDX_Control(pDX, IDC_EDIT_SRVSTATUSMSG, m_wndStatusMsg);
     DDX_Control(pDX, IDC_EDIT_CHANNEL, m_wndChannel);
     DDX_Control(pDX, IDC_EDIT_CHPASSWD, m_wndChPasswd);
     DDX_Control(pDX, IDC_CHECK_SHOWCHPASSWORD, m_wndShowChPassword);
@@ -119,6 +120,7 @@ BOOL CServerDlg::OnInitDialog()
         m_wndUsername.EnableWindow(FALSE);
         m_wndPassword.SetReadOnly(TRUE);
         m_wndNickname.SetReadOnly(TRUE);
+        m_wndStatusMsg.SetReadOnly(TRUE);
         m_wndChannel.SetReadOnly(TRUE);
         m_wndChPasswd.SetReadOnly(TRUE);
         m_wndJoinLastChannel.EnableWindow(FALSE);
@@ -142,6 +144,7 @@ BOOL CServerDlg::OnInitDialog()
     m_wndUsername.SetWindowText(STR_UTF8(m_hostentry.szUsername.c_str()));
     m_wndPassword.SetWindowText(STR_UTF8(m_hostentry.szPassword.c_str()));
     m_wndNickname.SetWindowText(STR_UTF8(m_hostentry.szNickname.c_str()));
+    m_wndStatusMsg.SetWindowText(STR_UTF8(m_hostentry.szStatusMsg.c_str()));
     m_wndChannel.SetWindowText(STR_UTF8(m_hostentry.szChannel.c_str()));
     m_wndChPasswd.SetWindowText(STR_UTF8(m_hostentry.szChPasswd.c_str()));
     m_wndJoinLastChannel.SetCheck(m_hostentry.bJoinLastChannel ? BST_CHECKED : BST_UNCHECKED);
@@ -184,6 +187,8 @@ void CServerDlg::GetHostEntry(HostEntry& entry)
     }
     m_wndNickname.GetWindowText(szText);
     entry.szNickname = STR_UTF8(szText);
+    m_wndStatusMsg.GetWindowText(szText);
+    entry.szStatusMsg = STR_UTF8(szText);
     m_wndChannel.GetWindowText(szText);
     szText.Trim();
     entry.szChannel = STR_UTF8(szText);

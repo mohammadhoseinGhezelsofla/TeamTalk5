@@ -106,6 +106,8 @@ namespace teamtalk {
         bool bJoinLastChannel = false;
 
         std::string szNickname;
+        // status message for this server (empty = general status message)
+        std::string szStatusMsg;
         int nGender;
         HotKey hotkey;
         int nVoiceAct; // < 0 = disabled

@@ -353,7 +353,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 - [ ] **Q042** `chosen` [S] Option to ask confirmation on exit  
   Qt: `89b71f680` — Classic OnClose/OnFileExit call Exit() with no confirmation; add confirm MessageBox + setting checkbox in a Preferences page
-- [ ] **Q041** `chosen` [M] Ability to define status message for each server  
+- [x] **Q041** `chosen` [M] Ability to define status message for each server  
   Qt: `370f48e49 a09c9e0f7 86bdae164` — Classic stores a single global StatusMessage (ClientXML Get/SetStatusMessage); add per-host status message in HostEntry/HostManagerDlg and apply on login
 - [ ] **Q040** `chosen` [S] **(partial)** Status message shown in "Preferences" dialog  
   Qt: `370f48e49` — Classic has status message via Me > Change status (F6, ChangeStatusDlg) but not shown in Preferences General page; add edit field to GeneralPage

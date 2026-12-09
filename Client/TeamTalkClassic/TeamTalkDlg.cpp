@@ -605,6 +605,9 @@ CString CTeamTalkDlg::GetMyStatusMessage()
     {
         return CString(::PathFindFileName(m_szStreamFileName));
     }
+    // status message specified for the server takes precedence
+    if ((TT_GetFlags(ttInst) & CLIENT_CONNECTION) && m_host.szStatusMsg.size())
+        return CString(STR_UTF8(m_host.szStatusMsg.c_str()));
     return m_szAwayMessage;
 }
 
@@ -3724,6 +3727,7 @@ void CTeamTalkDlg::OnFileHostmanager()
             m_host.szUsername = host.szUsername;
             m_host.szPassword = host.szPassword;
             m_host.szNickname = host.szNickname;
+            m_host.szStatusMsg = host.szStatusMsg;
             m_host.szChannel = host.szChannel;
             m_host.szChPasswd = host.szChPasswd;
             m_host.bJoinLastChannel = host.bJoinLastChannel;
@@ -4429,17 +4433,54 @@ void CTeamTalkDlg::OnUpdateMeChangestatus(CCmdUI *pCmdUI)
 
 void CTeamTalkDlg::OnMeChangestatus()
 {
+    // change status message specified for the current server
+    bool bServerStatusMsg = m_host.szStatusMsg.size() > 0;
     CChangeStatusDlg dlg;
     dlg.m_nStatusMode = m_nStatusMode;
-    dlg.m_szAwayMessage = m_szAwayMessage;
+    dlg.m_szAwayMessage = bServerStatusMsg ? CString(STR_UTF8(m_host.szStatusMsg.c_str())) : m_szAwayMessage;
     dlg.m_bStreamingStatus = m_xmlSettings.GetStreamingStatusMessage();
     if(dlg.DoModal() == IDOK)
     {
         m_nStatusMode = dlg.m_nStatusMode;
-        m_szAwayMessage = dlg.m_szAwayMessage;
         m_xmlSettings.SetStreamingStatusMessage(dlg.m_bStreamingStatus);
+        if (bServerStatusMsg)
+        {
+            HostEntry oldhost = m_host;
+            m_host.szStatusMsg = STR_UTF8(dlg.m_szAwayMessage);
+            // update the stored entries of the current server
+            for (int i = 0; i < m_xmlSettings.GetHostManagerEntryCount(); i++)
+            {
+                HostEntry entry;
+                if (m_xmlSettings.GetHostManagerEntry(i, entry) &&
+                    entry.szAddress == oldhost.szAddress && entry.nTcpPort == oldhost.nTcpPort &&
+                    entry.nUdpPort == oldhost.nUdpPort && entry.szUsername == oldhost.szUsername &&
+                    entry.szStatusMsg == oldhost.szStatusMsg)
+                {
+                    entry.szStatusMsg = m_host.szStatusMsg;
+                    m_xmlSettings.UpdateHostManagerEntry(entry.szEntryName, entry);
+                    break;
+                }
+            }
+            for (int i = 0; i < m_xmlSettings.GetLatestHostEntryCount(); i++)
+            {
+                HostEntry entry;
+                if (m_xmlSettings.GetLatestHostEntry(i, entry) &&
+                    entry.szAddress == oldhost.szAddress && entry.nTcpPort == oldhost.nTcpPort &&
+                    entry.nUdpPort == oldhost.nUdpPort && entry.szUsername == oldhost.szUsername &&
+                    entry.szStatusMsg == oldhost.szStatusMsg)
+                {
+                    m_xmlSettings.RemoveLatestHostEntry(entry);
+                    m_xmlSettings.AddLatestHostEntry(m_host);
+                    break;
+                }
+            }
+        }
+        else
+        {
+            m_szAwayMessage = dlg.m_szAwayMessage;
+            m_xmlSettings.SetStatusMessage(STR_UTF8(m_szAwayMessage));
+        }
         TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
-        m_xmlSettings.SetStatusMessage(STR_UTF8(m_szAwayMessage));
     }
 }
 

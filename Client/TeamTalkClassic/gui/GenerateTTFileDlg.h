@@ -52,6 +52,7 @@ public:
     CEdit m_wndUsername;
     CEdit m_wndPassword;
     CEdit m_wndNickname;
+    CEdit m_wndStatusMsg;
     CButton m_wndMale;
     CButton m_wndFemale;
     CButton m_wndNeutral;
