@@ -78,7 +78,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `765994974` — Add configurable hotkey to call InitSound() (TeamTalkDlg.cpp:6537); add to hotkey set and key config UI
 - [x] **Q268** `chosen` [M] Client-menu now has "Sound Configuration"-submenu to quickly change sound devices  
   Qt: `47001eb66` — Add Sound Configuration submenu to Client menu in TeamTalk.rc to switch in/out devices (only via Preferences SoundSysPage today)
-- [ ] **Q265** `auto` [S] Status message is triggered if unable to transmit  
+- [x] **Q265** `auto` [S] Status message is triggered if unable to transmit  
   Qt: `a82acd494 5a55034f0` — Classic only reports rights changes (IDS_NOLONGERTRANSMIT); add status text when voice/video/media/chanmsg TX is attempted without permission
 - [x] **Q264** `auto` [M] Text-to-speech event when a remote user is typing in private chat  
   Qt: `466a58479` — Classic has no typing notification at all; add typing event handling in MessageDlg and speak it

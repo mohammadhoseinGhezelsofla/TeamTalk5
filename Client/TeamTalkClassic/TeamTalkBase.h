@@ -358,6 +358,8 @@ enum ChatHistoryEvent
 
     CHATHISTORY_START_RECORD                            = 0x10000000,
 
+    CHATHISTORY_TRANSMISSION_BLOCKED                    = 0x20000000,
+
     CHATHISTORY_USER_ALL            = CHATHISTORY_USER_LOGGEDIN | CHATHISTORY_USER_LOGGEDOUT |
                                       CHATHISTORY_USER_JOINED | CHATHISTORY_USER_LEFT |
                                       CHATHISTORY_USER_JOINED_SAME | CHATHISTORY_USER_LEFT_SAME,
@@ -387,7 +389,8 @@ enum ChatHistoryEvent
 
     CHATHISTORY_ALL                 = CHATHISTORY_USER_ALL | CHATHISTORY_SUBSCRIPTIONS_ALL |
                                       CHATHISTORY_CLASSROOM_ALL | CHATHISTORY_FILE_ALL |
-                                      CHATHISTORY_SAVE_SERVER_CONFIG | CHATHISTORY_START_RECORD,
+                                      CHATHISTORY_SAVE_SERVER_CONFIG | CHATHISTORY_START_RECORD |
+                                      CHATHISTORY_TRANSMISSION_BLOCKED,
 
     // users joining/leaving other channels were never shown in chat history
     CHATHISTORY_DEFAULT             = CHATHISTORY_ALL & ~(CHATHISTORY_USER_JOINED | CHATHISTORY_USER_LEFT),

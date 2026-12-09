@@ -2654,6 +2654,12 @@ BEGIN
     IDS_PROPPAGE_TXTMSG_TYPING "User is typing a private text message in focused window"
     IDS_PROPPAGE_TXTMSG_TYPING_GLOBAL "User is typing a private text message"
     IDS_USERTYPING          "%s is typing"
+    IDS_TXBLOCKED           "Transmission blocked by channel operator"
+    IDS_TXBLOCKED_CHANMSG   "Text messages blocked by channel operator"
+    IDS_TXBLOCKED_VOICE     "Voice transmission blocked by channel operator"
+    IDS_TXBLOCKED_MEDIAFILE "Media file transmission blocked by channel operator"
+    IDS_TXBLOCKED_VIDEO     "Video transmission blocked by channel operator"
+    IDS_TXBLOCKED_DESKTOP   "Desktop transmission blocked by channel operator"
 END
 
 #endif    // Neutral resources

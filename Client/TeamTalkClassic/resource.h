@@ -1152,6 +1152,12 @@
 #define IDS_PROPPAGE_TXTMSG_TYPING      1824
 #define IDS_PROPPAGE_TXTMSG_TYPING_GLOBAL 1825
 #define IDS_USERTYPING                  1826
+#define IDS_TXBLOCKED                   1827
+#define IDS_TXBLOCKED_CHANMSG           1828
+#define IDS_TXBLOCKED_VOICE             1829
+#define IDS_TXBLOCKED_MEDIAFILE         1830
+#define IDS_TXBLOCKED_VIDEO             1831
+#define IDS_TXBLOCKED_DESKTOP           1832
 
 // Next default values for new objects
 // 

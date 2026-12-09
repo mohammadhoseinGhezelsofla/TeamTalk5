@@ -454,6 +454,53 @@ void CTeamTalkDlg::StartMediaStream()
 
     m_nStatusMode |= STATUSMODE_STREAM_MEDIAFILE;
     TT_DoChangeStatus(ttInst, m_nStatusMode, m_szAwayMessage);
+    TransmitOn(STREAMTYPE_MEDIAFILE);
+}
+
+static bool UserCanTx(int nUserID, StreamTypes uStreamType, const Channel& chan)
+{
+    transmitusers_t users;
+    GetTransmitUsers(chan, users);
+    auto i = users.find(nUserID);
+    bool bListed = i != users.end() && (i->second & uStreamType);
+    // classroom channel lists who can transmit, otherwise the list is who is blocked
+    return (chan.uChannelType & CHANNEL_CLASSROOM) ? bListed : !bListed;
+}
+
+void CTeamTalkDlg::TransmitOn(StreamTypes uStreamType)
+{
+    Channel chan;
+    if (!m_wndTree.GetChannel(TT_GetMyChannelID(ttInst), chan))
+        return;
+
+    if (UserCanTx(TT_GetMyUserID(ttInst), uStreamType, chan) ||
+        UserCanTx(TT_CLASSROOM_FREEFORALL, uStreamType, chan))
+        return;
+
+    CString szMsg;
+    switch (uStreamType)
+    {
+    case STREAMTYPE_CHANNELMSG :
+        szMsg = LoadText(IDS_TXBLOCKED_CHANMSG, _T("Text messages blocked by channel operator"));
+        break;
+    case STREAMTYPE_VOICE :
+        szMsg = LoadText(IDS_TXBLOCKED_VOICE, _T("Voice transmission blocked by channel operator"));
+        break;
+    case STREAMTYPE_MEDIAFILE :
+        szMsg = LoadText(IDS_TXBLOCKED_MEDIAFILE, _T("Media file transmission blocked by channel operator"));
+        break;
+    case STREAMTYPE_VIDEOCAPTURE :
+        szMsg = LoadText(IDS_TXBLOCKED_VIDEO, _T("Video transmission blocked by channel operator"));
+        break;
+    case STREAMTYPE_DESKTOP :
+        szMsg = LoadText(IDS_TXBLOCKED_DESKTOP, _T("Desktop transmission blocked by channel operator"));
+        break;
+    default :
+        return;
+    }
+
+    if (m_xmlSettings.GetChatHistoryEvents() & CHATHISTORY_TRANSMISSION_BLOCKED)
+        AddStatusText(szMsg);
 }
 
 void CTeamTalkDlg::StopMediaStream()
@@ -2365,6 +2412,8 @@ void CTeamTalkDlg::OnVoiceActivated(const TTMessage& msg)
     m_wndTree.SetUserTalking(TT_GetMyUserID(ttInst),
                              IsMyselfTalking());
     PlaySoundEvent(msg.bActive? SOUNDEVENT_VOICEACTIVATED :  SOUNDEVENT_VOICEDEACTIVATED);
+    if (msg.bActive)
+        TransmitOn(STREAMTYPE_VOICE);
 }
 
 void CTeamTalkDlg::OnFileTransfer(const TTMessage& msg)
@@ -2461,6 +2510,7 @@ void CTeamTalkDlg::OnHotKey(const TTMessage& msg)
 
             // play hotkey event if exists
             PlaySoundEvent(SOUNDEVENT_PUSHTOTALK);
+            TransmitOn(STREAMTYPE_VOICE);
         }
         else    //key being released
         {
@@ -3131,6 +3181,7 @@ void CTeamTalkDlg::OnOK()
             if (utf8_len < TT_STRLEN) {
                 TT_DoTextMessage(ttInst, &msg);
                 m_tabChat.m_wndChanMessage.AddLastMessage(s);
+                TransmitOn(STREAMTYPE_CHANNELMSG);
             }
             else {
                 CString szError;
@@ -7176,6 +7227,7 @@ void CTeamTalkDlg::OnMeEnablevideotransmission()
     TT_DoChangeStatus(ttInst, m_nStatusMode, m_szAwayMessage);
 
     m_xmlSettings.SetVideoCaptureEnabled(true);
+    TransmitOn(STREAMTYPE_VIDEOCAPTURE);
 }
 
 void CTeamTalkDlg::OnUpdateMeEnabledesktopsharing(CCmdUI *pCmdUI)
@@ -7241,6 +7293,7 @@ void CTeamTalkDlg::OnMeEnabledesktopsharing()
 
     m_nStatusMode |= STATUSMODE_DESKTOP;
     TT_DoChangeStatus(ttInst, m_nStatusMode, m_szAwayMessage);
+    TransmitOn(STREAMTYPE_DESKTOP);
 }
 
 

@@ -111,6 +111,7 @@ BOOL CChatHistoryEventsDlg::OnInitDialog()
 
     m_wndTree.SetItemData(m_wndTree.InsertItem(LoadText(IDS_SERVCONFSAVED, _T("Server configuration saved"))), CHATHISTORY_SAVE_SERVER_CONFIG);
     m_wndTree.SetItemData(m_wndTree.InsertItem(LoadText(IDS_RECORDINGSTARTED, _T("Recording conversations to disk started"))), CHATHISTORY_START_RECORD);
+    m_wndTree.SetItemData(m_wndTree.InsertItem(LoadText(IDS_TXBLOCKED, _T("Transmission blocked by channel operator"))), CHATHISTORY_TRANSMISSION_BLOCKED);
 
     m_wndTree.SelectItem(hUser);
     m_wndTree.EnsureVisible(hUser);

@@ -164,6 +164,7 @@ public:
     void ToggleTransmitUsers(int nUserID, StreamTypes uStreamTypes);
     void PlaySoundEvent(SoundEvent event);
     void ResetDefaultSoundPack();
+    void TransmitOn(StreamTypes uStreamType);
     BOOL InitSound();
     void JoinInitialChannel();
     void RunAppUpdate();
