@@ -60,6 +60,7 @@ set (TTCLASSIC_SOURCES
   gui/UserAccountDlg.cpp
   gui/ServerDlg.cpp
   gui/LoginInfoDlg.cpp
+  gui/ChannelTypeDlg.cpp
   gui/UserButton.cpp
   gui/UserDesktopDlg.cpp
   gui/UserInfoDlg.cpp
@@ -170,6 +171,7 @@ set (TTCLASSIC_HEADERS
   gui/UserAccountDlg.h
   gui/ServerDlg.h
   gui/LoginInfoDlg.h
+  gui/ChannelTypeDlg.h
   gui/UserButton.h
   gui/UserDesktopDlg.h
   gui/UserInfoDlg.h

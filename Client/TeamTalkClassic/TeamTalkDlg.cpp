@@ -3731,6 +3731,7 @@ void CTeamTalkDlg::OnFileHostmanager()
             m_host.szChannel = host.szChannel;
             m_host.szChPasswd = host.szChPasswd;
             m_host.bJoinLastChannel = host.bJoinLastChannel;
+            m_host.uChannelType = host.uChannelType;
 
             m_xmlSettings.RemoveLatestHostEntry(m_host);
             m_xmlSettings.AddLatestHostEntry(m_host);
@@ -7861,6 +7862,7 @@ void CTeamTalkDlg::JoinInitialChannel()
         newchan.audiocfg.nGainLevel = DEFAULT_CHANNEL_AUDIOCONFIG_LEVEL;
 
         newchan.nMaxUsers = srvprop.nMaxUsers;
+        newchan.uChannelType = m_host.uChannelType;
         int nCmdID = TT_DoJoinChannel(ttInst, &newchan);
         m_commands[nCmdID] = CMD_COMPLETE_JOIN;
     }

@@ -106,6 +106,8 @@ namespace teamtalk {
         std::string szChPasswd;
         // store last joined channel in szChannel on disconnect
         bool bJoinLastChannel = false;
+        // channel type used when creating channel szChannel
+        UINT32 uChannelType = 0;
 
         std::string szNickname;
         // status message for this server (empty = general status message)

@@ -665,7 +665,7 @@ BEGIN
     PUSHBUTTON      "Close",IDCANCEL,349,241,64,14
 END
 
-IDD_DIALOG_SERVER DIALOGEX 0, 0, 262, 312
+IDD_DIALOG_SERVER DIALOGEX 0, 0, 262, 330
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "Server"
 FONT 8, "MS Shell Dlg", 0, 0, 0x0
@@ -694,16 +694,35 @@ BEGIN
     EDITTEXT        IDC_EDIT_NICKNAME,90,160,120,14,ES_AUTOHSCROLL
     LTEXT           "Status message",IDC_STATIC_SRVSTATUSMSG,14,180,72,8
     EDITTEXT        IDC_EDIT_SRVSTATUSMSG,90,178,158,14,ES_AUTOHSCROLL
-    GROUPBOX        "Join channel (optional)",IDC_STATIC_GRPJOINCHAN,7,200,248,62
+    GROUPBOX        "Join channel (optional)",IDC_STATIC_GRPJOINCHAN,7,200,248,80
     CONTROL         "Join &last joined channel",IDC_CHECK_JOINLASTCHANNEL,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,14,213,234,10
     LTEXT           "Channel name",IDC_STATIC_CHNAME,14,228,72,8
     EDITTEXT        IDC_EDIT_CHANNEL,90,226,120,14,ES_AUTOHSCROLL
     LTEXT           "Password",IDC_STATIC_CHPASSWORD,14,245,72,8
     EDITTEXT        IDC_EDIT_CHPASSWD,90,243,100,14,ES_PASSWORD | ES_AUTOHSCROLL
     CONTROL         "Show password",IDC_CHECK_SHOWCHPASSWORD,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,194,245,60,10
-    CONTROL         "Conn&ect to server on exit",IDC_CHECK_CONNECTSERVER,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,268,248,10
-    DEFPUSHBUTTON   "&Save and Close",IDOK,117,288,66,14
-    PUSHBUTTON      "&Close without saving",IDCANCEL,187,288,68,14
+    LTEXT           "Channel type",IDC_STATIC_SRVCHANTYPE,14,263,72,8
+    PUSHBUTTON      "",IDC_BUTTON_SRVCHANTYPE,90,261,158,14
+    CONTROL         "Conn&ect to server on exit",IDC_CHECK_CONNECTSERVER,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,286,248,10
+    DEFPUSHBUTTON   "&Save and Close",IDOK,117,306,66,14
+    PUSHBUTTON      "&Close without saving",IDCANCEL,187,306,68,14
+END
+
+IDD_DIALOG_CHANNELTYPE DIALOGEX 0, 0, 260, 152
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Channel Type"
+FONT 8, "MS Shell Dlg", 0, 0, 0x0
+BEGIN
+    LTEXT           "Select one or more channel types. Clear all options for a default channel.",IDC_STATIC_CHANTYPEDESC,7,7,246,16
+    CONTROL         "&Permanent channel (stored on server)",IDC_CHECK_CHANTYPE_PERMANENT,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,27,246,10
+    CONTROL         "No &interruptions (no simultaneous voice transmission)",IDC_CHECK_CHANTYPE_SOLO,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,41,246,10
+    CONTROL         "&Classroom (operator-controlled transmissions)",IDC_CHECK_CHANTYPE_CLASSROOM,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,55,246,10
+    CONTROL         "&Operator receive only (only operators see and hear users)",IDC_CHECK_CHANTYPE_OPRECVONLY,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,69,246,10
+    CONTROL         "No &voice activation (only Push-to-Talk allowed)",IDC_CHECK_CHANTYPE_NOVOICEACT,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,83,246,10
+    CONTROL         "No audio &recording allowed",IDC_CHECK_CHANTYPE_NORECORD,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,97,246,10
+    CONTROL         "&Hidden channel (invisible and only known by name)",IDC_CHECK_CHANTYPE_HIDDEN,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,111,246,10
+    DEFPUSHBUTTON   "OK",IDOK,149,131,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,203,131,50,14
 END
 
 IDD_DIALOG_LOGININFO DIALOGEX 0, 0, 220, 112
@@ -3025,6 +3044,14 @@ BEGIN
     IDS_JOINCODEGENERATECONFIRM "This will publish server's login information so others can join it using a generated code. Continue?"
     IDS_JOINCODEGENERATED   "Enter the following Join Code to connect to server:"
     IDS_HOSTMANAGERMENUJOINCODE "Generate &Join Code"
+    IDS_CHANTYPE_DEFAULT    "Default"
+    IDS_CHANTYPE_PERMANENT  "Permanent"
+    IDS_CHANTYPE_SOLO       "No interruptions"
+    IDS_CHANTYPE_CLASSROOM  "Classroom"
+    IDS_CHANTYPE_OPRECVONLY "Operator receive only"
+    IDS_CHANTYPE_NOVOICEACT "No voice activation"
+    IDS_CHANTYPE_NORECORD   "No recording"
+    IDS_CHANTYPE_HIDDEN     "Hidden"
 END
 
 #endif    // Neutral resources

@@ -376,6 +376,8 @@ namespace teamtalk {
                 PutString(element, "statusmsg", entry.szStatusMsg);
             PutString(element, "channel", entry.szChannel);
             PutString(element, "cpassword", entry.szChPasswd);
+            if(entry.uChannelType)
+                PutInteger(element, "channel-type", int(entry.uChannelType));
             if(entry.bJoinLastChannel)
                 PutBoolean(element, "join-last-channel", entry.bJoinLastChannel);
             return true;
@@ -501,6 +503,9 @@ namespace teamtalk {
                     GetString(child, "statusmsg", tmp.szStatusMsg);
                     found &= GetString(child, "channel", tmp.szChannel);
                     found &= GetString(child, "cpassword", tmp.szChPasswd);
+                    int chantype = 0;
+                    if(GetInteger(child, "channel-type", chantype))
+                        tmp.uChannelType = UINT32(chantype);
                     GetBoolean(child, "join-last-channel", tmp.bJoinLastChannel);
                     if(found)
                         entry = tmp;
@@ -2861,6 +2866,8 @@ namespace teamtalk {
                 PutString(element, "statusmsg", entry.szStatusMsg);
             PutString(element, "channel", entry.szChannel);
             PutString(element, "cpassword", entry.szChPasswd);
+            if(entry.uChannelType)
+                PutInteger(element, "channel-type", int(entry.uChannelType));
             return true;
         }
         else
@@ -2955,6 +2962,9 @@ namespace teamtalk {
                 GetString(child, "statusmsg", tmp.szStatusMsg);
                 found &= GetString(child, "channel", tmp.szChannel);
                 found &= GetString(child, "cpassword", tmp.szChPasswd);
+                int chantype = 0;
+                if(GetInteger(child, "channel-type", chantype))
+                    tmp.uChannelType = UINT32(chantype);
 
                 if(found)
                     entry = tmp;
@@ -3200,6 +3210,8 @@ namespace teamtalk {
         PutString(join, "channel", entry.szChannel);
         PutString(join, "password", entry.szChPasswd);
         PutBoolean(join, "join-last-channel", entry.bJoinLastChannel);
+        if(entry.uChannelType)
+            PutInteger(join, "channel-type", int(entry.uChannelType));
 
         bool hasClientSetup = entry.szNickname.size() || entry.nGender ||
                               entry.hotkey.size() || entry.capformat.nWidth ||
@@ -3279,6 +3291,12 @@ namespace teamtalk {
                     GetString(join, "channel", entry.szChannel);
                     GetString(join, "password", entry.szChPasswd);
                     GetBoolean(join, "join-last-channel", entry.bJoinLastChannel);
+                    int chantype = 0;
+                    if(GetInteger(join, "channel-type", chantype))
+                        entry.uChannelType = UINT32(chantype) & (CHANNEL_PERMANENT | CHANNEL_SOLO_TRANSMIT |
+                                                                 CHANNEL_CLASSROOM | CHANNEL_OPERATOR_RECVONLY |
+                                                                 CHANNEL_NO_VOICEACTIVATION | CHANNEL_NO_RECORDING |
+                                                                 CHANNEL_HIDDEN);
                 }
                 XMLElement* client = item->FirstChildElement("clientsetup");
                 if(client)

@@ -27,6 +27,7 @@
 #include "stdafx.h"
 #include "Resource.h"
 #include "ServerDlg.h"
+#include "ChannelTypeDlg.h"
 #include "EncryptionSetupDlg.h"
 #include "AppInfo.h"
 
@@ -72,6 +73,7 @@ void CServerDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_CHECK_SHOWCHPASSWORD, m_wndShowChPassword);
     DDX_Control(pDX, IDC_CHECK_CONNECTSERVER, m_wndConnect);
     DDX_Control(pDX, IDC_CHECK_JOINLASTCHANNEL, m_wndJoinLastChannel);
+    DDX_Control(pDX, IDC_BUTTON_SRVCHANTYPE, m_wndChannelType);
 }
 
 BEGIN_MESSAGE_MAP(CServerDlg, CDialog)
@@ -85,6 +87,7 @@ BEGIN_MESSAGE_MAP(CServerDlg, CDialog)
     ON_BN_CLICKED(IDC_CHECK_SHOWCHPASSWORD, &CServerDlg::OnBnClickedCheckShowpassword)
     ON_EN_SETFOCUS(IDC_EDIT_ENTRYNAME, &CServerDlg::OnEnSetfocusEditEntryname)
     ON_BN_CLICKED(IDC_CHECK_JOINLASTCHANNEL, &CServerDlg::OnBnClickedJoinLastChannel)
+    ON_BN_CLICKED(IDC_BUTTON_SRVCHANTYPE, &CServerDlg::OnBnClickedChannelType)
 END_MESSAGE_MAP()
 
 BOOL CServerDlg::OnInitDialog()
@@ -148,6 +151,8 @@ BOOL CServerDlg::OnInitDialog()
     m_wndChannel.SetWindowText(STR_UTF8(m_hostentry.szChannel.c_str()));
     m_wndChPasswd.SetWindowText(STR_UTF8(m_hostentry.szChPasswd.c_str()));
     m_wndJoinLastChannel.SetCheck(m_hostentry.bJoinLastChannel ? BST_CHECKED : BST_UNCHECKED);
+    m_uChannelType = m_hostentry.uChannelType;
+    UpdateChannelTypeText();
 
     OnBnClickedCheckEncrypted();
     UpdateChannelControls();
@@ -221,6 +226,7 @@ void CServerDlg::GetHostEntry(HostEntry& entry)
     m_wndChPasswd.GetWindowText(szText);
     entry.szChPasswd = STR_UTF8(szText);
     entry.bJoinLastChannel = m_wndJoinLastChannel.GetCheck() == BST_CHECKED;
+    entry.uChannelType = m_uChannelType;
 }
 
 void CServerDlg::UpdateChannelControls()
@@ -229,6 +235,28 @@ void CServerDlg::UpdateChannelControls()
     BOOL bLastChannel = m_wndJoinLastChannel.GetCheck() == BST_CHECKED;
     m_wndChannel.SetReadOnly(bLastChannel || m_type == SERVER_READONLY);
     m_wndChPasswd.SetReadOnly(bLastChannel || m_type == SERVER_READONLY);
+    m_wndChannelType.EnableWindow(!bLastChannel && m_type != SERVER_READONLY);
+}
+
+void CServerDlg::UpdateChannelTypeText()
+{
+    CString szText = CChannelTypeDlg::ChannelTypeText(m_uChannelType);
+    m_wndChannelType.SetWindowText(szText);
+    // button text is the channel types so include label for screen readers
+    CString szLabel;
+    GetDlgItemText(IDC_STATIC_SRVCHANTYPE, szLabel);
+    SetAccessibleName(m_wndChannelType, szLabel + _T(": ") + szText);
+}
+
+void CServerDlg::OnBnClickedChannelType()
+{
+    // channel type used when creating a missing channel
+    CChannelTypeDlg dlg(m_uChannelType, this);
+    if (dlg.DoModal() == IDOK)
+    {
+        m_uChannelType = dlg.m_uChannelType;
+        UpdateChannelTypeText();
+    }
 }
 
 void CServerDlg::OnBnClickedJoinLastChannel()

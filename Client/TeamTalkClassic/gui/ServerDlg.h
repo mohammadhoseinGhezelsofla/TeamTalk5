@@ -84,6 +84,8 @@ public:
     CButton m_wndShowChPassword;
     CButton m_wndConnect;
     CButton m_wndJoinLastChannel;
+    CButton m_wndChannelType;
+    UINT32 m_uChannelType = 0;
 
     afx_msg void OnBnClickedCheckEncrypted();
     afx_msg void OnBnClickedButtonEncsetup();
@@ -91,6 +93,8 @@ public:
     afx_msg void OnBnClickedCheckShowpassword();
     afx_msg void OnEnSetfocusEditEntryname();
     afx_msg void OnBnClickedJoinLastChannel();
+    afx_msg void OnBnClickedChannelType();
+    void UpdateChannelTypeText();
     void UpdateChannelControls();
     afx_msg void OnDestroy();
 };
