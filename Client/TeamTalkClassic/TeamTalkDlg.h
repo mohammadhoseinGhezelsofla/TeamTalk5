@@ -438,6 +438,14 @@ public:
     afx_msg void OnUsersStoreconversationstodisk();
     afx_msg void OnUpdateAdvancedMoveuserdialog(CCmdUI *pCmdUI);
     afx_msg void OnAdvancedMoveuserdialog();
+    afx_msg void OnUpdateAdvancedRelayvoicestream(CCmdUI *pCmdUI);
+    afx_msg void OnAdvancedRelayvoicestream();
+    afx_msg void OnUpdateAdvancedRelaymediafilestream(CCmdUI *pCmdUI);
+    afx_msg void OnAdvancedRelaymediafilestream();
+    // relay another user's audio stream as own microphone input
+    int m_nRelayVoiceUserID = 0, m_nRelayMediaFileUserID = 0;
+    void RelayAudioStream(int nUserID, StreamType nStreamType, BOOL bEnable);
+    void ToggleRelayAudioStream(StreamType nStreamType);
     afx_msg void OnUpdateSubscriptionsUsermessages(CCmdUI *pCmdUI);
     afx_msg void OnSubscriptionsUsermessages();
     afx_msg void OnUpdateSubscriptionsChannelmessages(CCmdUI *pCmdUI);

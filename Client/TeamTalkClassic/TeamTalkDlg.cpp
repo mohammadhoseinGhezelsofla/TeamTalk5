@@ -287,6 +287,7 @@ void CTeamTalkDlg::Disconnect()
     m_useraccounts.clear();
     m_bannedusers.clear();
     m_moveusers.clear();
+    RelayAudioStream(0, STREAMTYPE_NONE, FALSE);
 
     UpdateWindowTitle();
 }
@@ -737,6 +738,10 @@ BEGIN_MESSAGE_MAP(CTeamTalkDlg, CDialogExx)
     ON_COMMAND(ID_USERS_STORECONVERSATIONSTODISK, &CTeamTalkDlg::OnUsersStoreconversationstodisk)
     ON_UPDATE_COMMAND_UI(ID_ADVANCED_MOVEUSERDIALOG, &CTeamTalkDlg::OnUpdateAdvancedMoveuserdialog)
     ON_COMMAND(ID_ADVANCED_MOVEUSERDIALOG, &CTeamTalkDlg::OnAdvancedMoveuserdialog)
+    ON_UPDATE_COMMAND_UI(ID_ADVANCED_RELAYVOICESTREAM, &CTeamTalkDlg::OnUpdateAdvancedRelayvoicestream)
+    ON_COMMAND(ID_ADVANCED_RELAYVOICESTREAM, &CTeamTalkDlg::OnAdvancedRelayvoicestream)
+    ON_UPDATE_COMMAND_UI(ID_ADVANCED_RELAYMEDIAFILESTREAM, &CTeamTalkDlg::OnUpdateAdvancedRelaymediafilestream)
+    ON_COMMAND(ID_ADVANCED_RELAYMEDIAFILESTREAM, &CTeamTalkDlg::OnAdvancedRelaymediafilestream)
     ON_UPDATE_COMMAND_UI(ID_SUBSCRIPTIONS_USERMESSAGES, &CTeamTalkDlg::OnUpdateSubscriptionsUsermessages)
     ON_COMMAND(ID_SUBSCRIPTIONS_USERMESSAGES, &CTeamTalkDlg::OnSubscriptionsUsermessages)
     ON_UPDATE_COMMAND_UI(ID_SUBSCRIPTIONS_CHANNELMESSAGES, &CTeamTalkDlg::OnUpdateSubscriptionsChannelmessages)
@@ -878,6 +883,18 @@ LRESULT CTeamTalkDlg::OnClientEvent(WPARAM wParam, LPARAM lParam)
         case CLIENTEVENT_CMD_USER_LEFT :
             OnUserRemove(msg);
             break;
+        case CLIENTEVENT_USER_AUDIOBLOCK :
+        {
+            AudioBlock* block = TT_AcquireUserAudioBlock(ttInst, msg.nStreamType, msg.nSource);
+            if (block)
+            {
+                if ((msg.nStreamType == STREAMTYPE_VOICE && msg.nSource == m_nRelayVoiceUserID) ||
+                    (msg.nStreamType == STREAMTYPE_MEDIAFILE_AUDIO && msg.nSource == m_nRelayMediaFileUserID))
+                    TT_InsertAudioBlock(ttInst, block);
+                TT_ReleaseUserAudioBlock(ttInst, block);
+            }
+            break;
+        }
         case CLIENTEVENT_CMD_USER_TEXTMSG :
             OnUserMessage(msg);
             break;
@@ -1676,6 +1693,8 @@ void CTeamTalkDlg::OnUserRemove(const TTMessage& msg)
         OnChannelLeft(chan);
     }
     m_wndTree.RemoveUser(user);
+    if (user.nUserID == m_nRelayVoiceUserID || user.nUserID == m_nRelayMediaFileUserID)
+        RelayAudioStream(user.nUserID, STREAMTYPE_NONE, FALSE);
     if(user.nUserID != TT_GetMyUserID(ttInst))
     {
         CString szMsg, szFormat;
@@ -5402,6 +5421,96 @@ void CTeamTalkDlg::DefaultUnsubscribe(int nUserID)
         if(nCmdID>0)
             m_commands[nCmdID] = CMD_COMPLETE_UNSUBSCRIBE;
     }
+}
+
+void CTeamTalkDlg::RelayAudioStream(int nUserID, StreamType nStreamType, BOOL bEnable)
+{
+    if (m_nRelayVoiceUserID)
+    {
+        TT_EnableAudioBlockEvent(ttInst, m_nRelayVoiceUserID, STREAMTYPE_VOICE, FALSE);
+        TT_InsertAudioBlock(ttInst, nullptr);
+        m_nRelayVoiceUserID = 0;
+    }
+
+    if (m_nRelayMediaFileUserID)
+    {
+        TT_EnableAudioBlockEvent(ttInst, m_nRelayMediaFileUserID, STREAMTYPE_MEDIAFILE_AUDIO, FALSE);
+        TT_InsertAudioBlock(ttInst, nullptr);
+        m_nRelayMediaFileUserID = 0;
+    }
+
+    if (bEnable && nUserID > 0)
+    {
+        switch (nStreamType)
+        {
+        case STREAMTYPE_VOICE :
+            TT_EnableAudioBlockEvent(ttInst, nUserID, nStreamType, TRUE);
+            m_nRelayVoiceUserID = nUserID;
+            break;
+        case STREAMTYPE_MEDIAFILE_AUDIO :
+            TT_EnableAudioBlockEvent(ttInst, nUserID, nStreamType, TRUE);
+            m_nRelayMediaFileUserID = nUserID;
+            break;
+        default :
+            break;
+        }
+    }
+}
+
+void CTeamTalkDlg::ToggleRelayAudioStream(StreamType nStreamType)
+{
+    User user;
+    if (!m_wndTree.GetUser(m_wndTree.GetSelectedUser(), user))
+        return;
+
+    int nRelayUserID = (nStreamType == STREAMTYPE_VOICE) ? m_nRelayVoiceUserID : m_nRelayMediaFileUserID;
+    BOOL bEnable = nRelayUserID != user.nUserID;
+    Subscription uIntercept = (nStreamType == STREAMTYPE_VOICE) ? SUBSCRIBE_INTERCEPT_VOICE : SUBSCRIBE_INTERCEPT_MEDIAFILE;
+    if (bEnable && user.nChannelID != TT_GetMyChannelID(ttInst) &&
+        (user.uLocalSubscriptions & uIntercept) == SUBSCRIBE_NONE)
+    {
+        CString szCaption, szText;
+        if (nStreamType == STREAMTYPE_VOICE)
+        {
+            szCaption = StripAmpersand(LoadText(ID_ADVANCED_RELAYVOICESTREAM, _T("&Relay Voice Stream")));
+            szText = LoadText(IDS_RELAYINTERCEPTVOICE, _T("To relay voice stream from other channel you must enable subscription \"Intercept Voice\".\r\nDo you wish to do this now?"));
+        }
+        else
+        {
+            szCaption = StripAmpersand(LoadText(ID_ADVANCED_RELAYMEDIAFILESTREAM, _T("Rela&y Media File Stream")));
+            szText = LoadText(IDS_RELAYINTERCEPTMEDIAFILE, _T("To relay media file stream from other channel you must enable subscription \"Intercept Media File\".\r\nDo you wish to do this now?"));
+        }
+        if (MessageBox(szText, szCaption, MB_YESNO) == IDYES)
+            TT_DoSubscribe(ttInst, user.nUserID, uIntercept);
+    }
+
+    RelayAudioStream(user.nUserID, nStreamType, bEnable);
+}
+
+void CTeamTalkDlg::OnUpdateAdvancedRelayvoicestream(CCmdUI *pCmdUI)
+{
+    ClientFlags uFlags = TT_GetFlags(ttInst);
+    int nUserID = m_wndTree.GetSelectedUser();
+    pCmdUI->Enable(nUserID > 0 && (uFlags & (CLIENT_SNDINPUT_VOICEACTIVATED | CLIENT_TX_VOICE)) == CLIENT_CLOSED);
+    pCmdUI->SetCheck(nUserID > 0 && nUserID == m_nRelayVoiceUserID ? BST_CHECKED : BST_UNCHECKED);
+}
+
+void CTeamTalkDlg::OnAdvancedRelayvoicestream()
+{
+    ToggleRelayAudioStream(STREAMTYPE_VOICE);
+}
+
+void CTeamTalkDlg::OnUpdateAdvancedRelaymediafilestream(CCmdUI *pCmdUI)
+{
+    ClientFlags uFlags = TT_GetFlags(ttInst);
+    int nUserID = m_wndTree.GetSelectedUser();
+    pCmdUI->Enable(nUserID > 0 && (uFlags & (CLIENT_SNDINPUT_VOICEACTIVATED | CLIENT_TX_VOICE)) == CLIENT_CLOSED);
+    pCmdUI->SetCheck(nUserID > 0 && nUserID == m_nRelayMediaFileUserID ? BST_CHECKED : BST_UNCHECKED);
+}
+
+void CTeamTalkDlg::OnAdvancedRelaymediafilestream()
+{
+    ToggleRelayAudioStream(STREAMTYPE_MEDIAFILE_AUDIO);
 }
 
 void CTeamTalkDlg::SubscribeToggle(int nUserID, Subscription sub)

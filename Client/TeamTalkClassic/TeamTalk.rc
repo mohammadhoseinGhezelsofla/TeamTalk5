@@ -1670,6 +1670,9 @@ BEGIN
             MENUITEM "&Move User\tCtrl+Alt+V",      ID_ADVANCED_MOVEUSER
             MENUITEM "Move User &Dialog\tCtrl+Alt+M", ID_ADVANCED_MOVEUSERDIALOG
             MENUITEM SEPARATOR
+            MENUITEM "&Relay Voice Stream",         ID_ADVANCED_RELAYVOICESTREAM
+            MENUITEM "Rela&y Media File Stream",    ID_ADVANCED_RELAYMEDIAFILESTREAM
+            MENUITEM SEPARATOR
             MENUITEM "Allow &Channel Text Message\tCtrl+Alt+T", ID_ADVANCED_ALLOWCHANNELTEXTMESSAGE
             MENUITEM "Allow V&oice Transmission\tCtrl+Alt+Q", ID_ADVANCED_ALLOWVOICETRANSMISSION
             MENUITEM "Allow Vi&deo Transmission\tCtrl+Alt+W", ID_ADVANCED_ALLOWVIDEOTRANSMISSION
@@ -2638,6 +2641,8 @@ BEGIN
     IDS_SRVLOG_FILE_DELETED "File deleted"
     IDS_SRVLOG_SERVER_UPDATED "Server updated"
     IDS_SRVLOG_SERVER_SAVECONFIG "Server configuration saved"
+    IDS_RELAYINTERCEPTVOICE "To relay voice stream from other channel you must enable subscription ""Intercept Voice"".\r\nDo you wish to do this now?"
+    IDS_RELAYINTERCEPTMEDIAFILE "To relay media file stream from other channel you must enable subscription ""Intercept Media File"".\r\nDo you wish to do this now?"
 END
 
 #endif    // Neutral resources

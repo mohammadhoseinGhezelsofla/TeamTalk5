@@ -831,6 +831,8 @@
     <item id="1931">Server updated</item>
     <item id="1932">Server configuration saved</item>
     <item id="1933">Delay before switching to next user in queue (msec)</item>
+    <item id="1935">To relay voice stream from other channel you must enable subscription &quot;Intercept Voice&quot;.&#xD;&#xA;Do you wish to do this now?</item>
+    <item id="1936">To relay media file stream from other channel you must enable subscription &quot;Intercept Media File&quot;.&#xD;&#xA;Do you wish to do this now?</item>
     <item id="32791">What is my &amp;IP-address?</item>
     <item id="32798">&amp;Op\tCtrl+O</item>
     <item id="32801">Vie&amp;w Channel Messages\tF10</item>
@@ -943,4 +945,6 @@
     <item id="32955">Allow &amp;Channel Text Message\tCtrl+Alt+T</item>
     <item id="32956">Allow All Channel &amp;Text Messages\tCtrl+Alt+Shift+T</item>
     <item id="33200">Toggle &amp;Question Mode\tCtrl+F6</item>
+    <item id="33201">&amp;Relay Voice Stream</item>
+    <item id="33202">Rela&amp;y Media File Stream</item>
 </language>
