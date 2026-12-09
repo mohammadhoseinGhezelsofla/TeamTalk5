@@ -607,7 +607,7 @@ void CTeamTalkDlg::AddStatusText(LPCTSTR szText)
 
 void CTeamTalkDlg::AddLogMessage(LPCTSTR szMsg)
 {
-    m_tabChat.m_wndRichEdit.AddLogMesage(szMsg);
+    m_tabChat.AddLogMessage(szMsg);
 }
 
 void CTeamTalkDlg::RunWizard()
@@ -1286,7 +1286,7 @@ void CTeamTalkDlg::OnServerUpdate(const TTMessage& msg)
     ASSERT(msg.ttType == __SERVERPROPERTIES);
 
     m_wndTree.UpdServerName(msg.serverproperties);
-    m_tabChat.m_wndRichEdit.SetServerInfo(msg.serverproperties.szServerName,
+    m_tabChat.SetServerInfo(msg.serverproperties.szServerName,
                                           msg.serverproperties.szMOTD);
     UpdateWindowTitle();
 
@@ -2137,7 +2137,7 @@ void CTeamTalkDlg::OnChannelJoined(const Channel& chan)
 {
     m_tabFiles.UpdateFiles(chan.nChannelID);
 
-    m_tabChat.m_wndRichEdit.SetChannelInfo(chan.nChannelID);
+    m_tabChat.SetChannelInfo(chan.nChannelID);
     m_tabChat.m_wndChanMessage.EnableWindow(TRUE);
 
     CString szMsg, szFormat;
@@ -2345,7 +2345,7 @@ void CTeamTalkDlg::OnUserMessage(const TTMessage& msg)
         if(TT_GetUser(ttInst, textmsg.nFromUserID, &user))
         {
             CString szName = GetDisplayName(user);
-            CString szLine = m_tabChat.m_wndRichEdit.AddMessage(szName, textmsg);
+            CString szLine = m_tabChat.AddMessage(szName, textmsg);
 
             if(!m_bTwoPanes)
                 m_wndTree.SetChannelMessage(textmsg.nFromUserID, TRUE);
@@ -2378,7 +2378,7 @@ void CTeamTalkDlg::OnUserMessage(const TTMessage& msg)
         if(!TT_GetUser(ttInst, textmsg.nFromUserID, &user))
             break;
         CString szName = GetDisplayName(user);
-        m_tabChat.m_wndRichEdit.AddBroadcastMessage(szName, textmsg);
+        m_tabChat.AddMessage(szName, textmsg);
 
         PlaySoundEvent(SOUNDEVENT_USER_BROADCAST_TEXTMSG);
 
@@ -3075,6 +3075,7 @@ BOOL CTeamTalkDlg::OnInitDialog()
 
     //timestamp on messages is now part of chat templates
     MigrateChatTimeStamp(m_xmlSettings);
+    m_tabChat.SetListView(m_xmlSettings.GetChatHistoryListView());
     m_tabChat.m_wndChanMessage.m_bShiftEnterNewLine = m_xmlSettings.GetShiftEnterNewLine();
 
     m_wndVUProgress.ShowWindow(m_xmlSettings.GetVuMeterUpdate() ? SW_SHOW : SW_HIDE);
@@ -3200,7 +3201,7 @@ BOOL CTeamTalkDlg::OnInitDialog()
 void CTeamTalkDlg::SwitchFont()
 {
     m_wndTree.SetFont(&m_Font);
-    m_tabChat.m_wndRichEdit.SetFont(&m_Font);
+    m_tabChat.SetHistoryFont(&m_Font);
     m_tabChat.m_wndChanMessage.SetFont(&m_Font);
 }
 
@@ -3844,6 +3845,7 @@ void CTeamTalkDlg::OnFilePreferences()
     windowpage.m_bQuitClearChannels = m_xmlSettings.GetQuitClearChannels();
     windowpage.m_szLanguage = STR_UTF8( m_xmlSettings.GetLanguageFile().c_str() );
     windowpage.m_szTimestampFormat = STR_UTF8(m_xmlSettings.GetTimestampFormat());
+    windowpage.m_bChatHistoryList = m_xmlSettings.GetChatHistoryListView();
     windowpage.m_bVuMeter = m_xmlSettings.GetVuMeterUpdate();
     windowpage.m_bCheckUpdates = m_xmlSettings.GetCheckApplicationUpdates();
     windowpage.m_bCheckBetaUpdates = m_xmlSettings.GetCheckBetaUpdates();
@@ -4104,6 +4106,8 @@ void CTeamTalkDlg::OnFilePreferences()
         m_xmlSettings.SetDisplayServerName(windowpage.m_bServnameDisp);
         m_xmlSettings.SetQuitClearChannels(windowpage.m_bQuitClearChannels);
         m_xmlSettings.SetTimestampFormat(STR_UTF8(windowpage.m_szTimestampFormat));
+        m_xmlSettings.SetChatHistoryListView(windowpage.m_bChatHistoryList);
+        m_tabChat.SetListView(windowpage.m_bChatHistoryList);
         m_xmlSettings.SetLanguageFile( STR_UTF8( windowpage.m_szLanguage.GetBuffer() ) );
         if(!windowpage.m_szLanguage.IsEmpty())
             Languages::Instance( windowpage.m_szLanguage );
@@ -6687,7 +6691,7 @@ void CTeamTalkDlg::UpdateChannelLog()
         {
             CString szFormat;
             szFormat.Format(LoadText(IDS_FILEOPENFAILED, _T("Failed to open file: %s")), szPath);
-            m_tabChat.m_wndRichEdit.AddLogMesage(szFormat);
+            m_tabChat.AddLogMessage(szFormat);
         }
     }
 }

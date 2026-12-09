@@ -13,6 +13,7 @@ set (TTCLASSIC_SOURCES
   gui/EncryptionSetupDlg.cpp
   gui/ChannelOpTab.cpp
   gui/ChatRichEditCtrl.cpp
+  gui/ChatListBox.cpp
   gui/ChatTab.cpp
   gui/ChatTemplatesDlg.cpp
   gui/ClientPage.cpp
@@ -121,6 +122,7 @@ set (TTCLASSIC_HEADERS
   gui/EncryptionSetupDlg.h
   gui/ChannelOpTab.h
   gui/ChatRichEditCtrl.h
+  gui/ChatListBox.h
   gui/ChatTab.h
   gui/ChatTemplatesDlg.h
   gui/ClientPage.h

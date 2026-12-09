@@ -1446,6 +1446,9 @@
 #define IDS_TSFVAR_MINMIN               2554
 #define IDS_TSFVAR_S                    2555
 #define IDS_TSFVAR_SS                   2556
+#define IDC_LIST_CHANMESSAGES           2557
+#define IDC_LIST_HISTORY                2558
+#define IDC_CHECK_CHATHISTORYLIST       2559
 
 // Next default values for new objects
 // 

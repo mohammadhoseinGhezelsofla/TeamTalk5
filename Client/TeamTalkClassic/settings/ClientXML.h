@@ -330,6 +330,9 @@ namespace teamtalk {
         // empty value means default format
         void SetTimestampFormat(const std::string& value);
         std::string GetTimestampFormat();
+
+        void SetChatHistoryListView(bool bEnable);
+        bool GetChatHistoryListView(bool bDefault = false);
         /******** </window> *******/
 
 

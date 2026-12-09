@@ -1526,6 +1526,16 @@ namespace teamtalk {
         return GetValue(true, "window/timestamp-format", std::string());
     }
 
+    void ClientXML::SetChatHistoryListView(bool bEnable)
+    {
+        SetValueBool("window/chat-history-listview", bEnable);
+    }
+
+    bool ClientXML::GetChatHistoryListView(bool bDefault)
+    {
+        return GetValueBool(true, "window/chat-history-listview", bDefault);
+    }
+
     /***********************************/
     /*********** <client> **************/
     /***********************************/

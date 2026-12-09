@@ -53,6 +53,7 @@ public:
     afx_msg void OnBnClickedButtonChatTemplates();
     afx_msg void OnBnClickedButtonTimestampFormatVars();
     CString m_szTimestampFormat;
+    BOOL m_bChatHistoryList = FALSE;
     CEdit m_wndTimestampFormat;
     CStatic m_wndFontName;
     void ShowFont();

@@ -110,6 +110,7 @@ void CWindowPage::DoDataExchange(CDataExchange* pDX)
     DDX_Check(pDX, IDC_CHECK_LOCALFORMAT, m_bLocalFormat);
     DDX_Check(pDX, IDC_CHECK_SHOWCHANTOPIC, m_bShowChanTopic);
     DDX_Text(pDX, IDC_EDIT_TIMESTAMPFORMAT, m_szTimestampFormat);
+    DDX_Check(pDX, IDC_CHECK_CHATHISTORYLIST, m_bChatHistoryList);
     DDX_Control(pDX, IDC_EDIT_TIMESTAMPFORMAT, m_wndTimestampFormat);
     DDX_Control(pDX, IDC_CHECK_SHOWUSERCOUNT, m_wndShowUserCount);
     DDX_Control(pDX, IDC_CHECK_SUBCHANUSERCOUNT, m_wndSubChanUserCount);

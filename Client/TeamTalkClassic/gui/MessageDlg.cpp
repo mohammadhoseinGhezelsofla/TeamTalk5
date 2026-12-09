@@ -64,6 +64,7 @@ void CMessageDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_BUTTON_SEND, m_btnSend);
     DDX_Control(pDX, IDC_RICHEDIT_MESSAGE, m_richMessage);
     DDX_Control(pDX, IDC_RICHEDIT_HISTORY, m_richHistory);
+    DDX_Control(pDX, IDC_LIST_HISTORY, m_listHistory);
     //}}AFX_DATA_MAP
 }
 
@@ -105,6 +106,11 @@ BOOL CMessageDlg::OnInitDialog()
 
     m_richHistory.GetSelectionCharFormat(m_defaultCF);
 
+    BOOL bListView = m_xmlSettings.GetChatHistoryListView();
+    m_richHistory.ShowWindow(bListView ? SW_HIDE : SW_SHOW);
+    m_listHistory.ShowWindow(bListView ? SW_SHOW : SW_HIDE);
+    SetAccessibleName(m_listHistory, LoadText(IDS_CHANHISTORYLAB, _T("History")));
+
     if(IsAlive())
     {
         for(size_t i=0;i<m_messages.size();i++)
@@ -126,6 +132,12 @@ BOOL CMessageDlg::OnInitDialog()
         {CResizer::eFixed, IDC_MAIN, CResizer::eTop},  
         {CResizer::eFixed, IDC_MAIN, CResizer::eRight},
         {CResizer::eFixed, IDC_MAIN, CResizer::eBottom}}, 
+
+        {IDC_LIST_HISTORY,
+        {CResizer::eFixed, IDC_MAIN, CResizer::eLeft},
+        {CResizer::eFixed, IDC_MAIN, CResizer::eTop},
+        {CResizer::eFixed, IDC_MAIN, CResizer::eRight},
+        {CResizer::eFixed, IDC_MAIN, CResizer::eBottom}},
 
         {IDC_STATIC_NEWMESSAGE,    
         {CResizer::eFixed, IDC_MAIN, CResizer::eLeft}, 
@@ -158,6 +170,7 @@ BOOL CMessageDlg::OnInitDialog()
     {
         m_Font.CreateFontIndirect(&m_lf);
         m_richHistory.SetFont(&m_Font);
+        m_listHistory.SetFont(&m_Font);
         m_richMessage.SetFont(&m_Font);
     }
 
@@ -227,7 +240,9 @@ void CMessageDlg::AppendMessage(const MyTextMessage& msg, BOOL bStore/* = TRUE*/
     // Insert Name
     CString szName = (msg.nFromUserID == m_myself.nUserID) ? GetDisplayName(m_myself) : GetDisplayName(m_user);
 
-    m_richHistory.AddMessage(szName, msg);
+    ChatEntry entry = MakeMessageEntry(szName, msg);
+    m_richHistory.AddEntry(entry);
+    m_listHistory.AddEntry(entry);
 
     if(bStore)
         WriteLogMsg(m_logFile, szName + msg.szContent + _T("\r\n"));
@@ -243,6 +258,8 @@ void CMessageDlg::OnSize(UINT nType, int cx, int cy)
 BOOL CMessageDlg::PreTranslateMessage(MSG* pMsg)
 {
     if (RedirectPrintableChar(pMsg, m_richHistory.GetSafeHwnd(), m_richMessage))
+        return TRUE;
+    if (RedirectPrintableChar(pMsg, m_listHistory.GetSafeHwnd(), m_richMessage))
         return TRUE;
 
     if (WM_KEYFIRST <= pMsg->message && pMsg->message <= WM_KEYLAST)

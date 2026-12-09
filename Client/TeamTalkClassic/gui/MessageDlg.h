@@ -34,6 +34,7 @@
 #define MAX_HISTORY_LENGTH 4000
 
 #include "ChatRichEditCtrl.h"
+#include "ChatListBox.h"
 #include "Resizer.h"
 /////////////////////////////////////////////////////////////////////////////
 // CSendMessageDlg dialog
@@ -60,6 +61,7 @@ public:
     CButton    m_btnSend;
     CChatRichEditCtrl    m_richMessage;
     CChatRichEditCtrl    m_richHistory;
+    CChatListBox    m_listHistory;
     //}}AFX_DATA
 
 

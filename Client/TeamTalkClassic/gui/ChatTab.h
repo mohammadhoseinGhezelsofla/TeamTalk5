@@ -26,6 +26,7 @@
 #include "Resizer.h"
 
 #include "ChatRichEditCtrl.h"
+#include "ChatListBox.h"
 #include "MyEdit.h"
 #include "afxcmn.h"
 
@@ -52,11 +53,24 @@ protected:
     DECLARE_MESSAGE_MAP()
 
     CResizer m_resizer;
+    BOOL m_bListView = FALSE;
 
 public:
     virtual BOOL OnInitDialog();
     afx_msg void OnSize(UINT nType, int cx, int cy);
     CChatRichEditCtrl m_wndRichEdit;
+    CChatListBox m_wndChatList;
+
+    // add to both rich edit and list view
+    CString AddEntry(const ChatEntry& entry);
+    CString AddMessage(const CString& szNick, const MyTextMessage& msg);
+    void AddLogMessage(const CString& szMsg);
+    void SetServerInfo(const CString& szServerName, const CString& szMOTD);
+    void SetChannelInfo(int nChannelID);
+    void SetListView(BOOL bListView);
+    BOOL IsListView() const { return m_bListView; }
+    CWnd& GetHistoryWnd();
+    void SetHistoryFont(CFont* pFont);
     CMyEdit m_wndChanMessage;
 protected:
     virtual void OnOK();

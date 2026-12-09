@@ -47,6 +47,7 @@ void CChatTab::DoDataExchange(CDataExchange* pDX)
 {
     CMyTab::DoDataExchange(pDX);
     DDX_Control(pDX, IDC_RICHEDIT_CHANMESSAGES, m_wndRichEdit);
+    DDX_Control(pDX, IDC_LIST_CHANMESSAGES, m_wndChatList);
     DDX_Control(pDX, IDC_EDIT_CHANMESSAGE, m_wndChanMessage);
 }
 
@@ -70,6 +71,12 @@ BOOL CChatTab::OnInitDialog()
         {CResizer::eFixed, IDC_MAIN, CResizer::eRight},
         {CResizer::eFixed, IDC_MAIN, CResizer::eBottom}}, 
 
+        {IDC_LIST_CHANMESSAGES,
+        {CResizer::eFixed, IDC_MAIN, CResizer::eLeft},
+        {CResizer::eFixed, IDC_MAIN, CResizer::eTop},
+        {CResizer::eFixed, IDC_MAIN, CResizer::eRight},
+        {CResizer::eFixed, IDC_MAIN, CResizer::eBottom}},
+
         {IDC_EDIT_CHANMESSAGE,    
         {CResizer::eFixed, IDC_MAIN, CResizer::eLeft}, 
         {CResizer::eFixed, IDC_MAIN, CResizer::eBottom},  
@@ -90,6 +97,7 @@ BOOL CChatTab::OnInitDialog()
     TRANSLATE(*this, IDD);
     m_wndChanMessage.EnableWindow(FALSE);
     SetAccessibleName(m_wndRichEdit, LoadText(IDS_CHANHISTORYLAB, _T("History")));
+    SetAccessibleName(m_wndChatList, LoadText(IDS_CHANHISTORYLAB, _T("History")));
     SetAccessibleName(m_wndChanMessage, LoadText(IDS_CHANMESSAGELAB, _T("Message")));
 
     return TRUE;  // return TRUE unless you set the focus to a control
@@ -114,10 +122,63 @@ BOOL CChatTab::PreTranslateMessage(MSG* pMsg)
 {
     if (RedirectPrintableChar(pMsg, m_wndRichEdit.GetSafeHwnd(), m_wndChanMessage))
         return TRUE;
+    if (RedirectPrintableChar(pMsg, m_wndChatList.GetSafeHwnd(), m_wndChanMessage))
+        return TRUE;
 
     if (WM_KEYFIRST <= pMsg->message && pMsg->message <= WM_KEYLAST)
         if (m_hAccel && ::TranslateAccelerator(AfxGetMainWnd()->m_hWnd, m_hAccel, pMsg))
             return TRUE;
 
     return CMyTab::PreTranslateMessage(pMsg);
+}
+
+CString CChatTab::AddEntry(const ChatEntry& entry)
+{
+    m_wndChatList.AddEntry(entry);
+    return m_wndRichEdit.AddEntry(entry);
+}
+
+CString CChatTab::AddMessage(const CString& szNick, const MyTextMessage& msg)
+{
+    return AddEntry(MakeMessageEntry(szNick, msg));
+}
+
+void CChatTab::AddLogMessage(const CString& szMsg)
+{
+    AddEntry(MakeLogEntry(szMsg));
+}
+
+void CChatTab::SetServerInfo(const CString& szServerName, const CString& szMOTD)
+{
+    for (const auto& entry : MakeServerInfoEntries(szServerName, szMOTD))
+        AddEntry(entry);
+}
+
+void CChatTab::SetChannelInfo(int nChannelID)
+{
+    for (const auto& entry : MakeChannelInfoEntries(nChannelID))
+        AddEntry(entry);
+}
+
+void CChatTab::SetListView(BOOL bListView)
+{
+    BOOL bFocus = GetFocus() == &GetHistoryWnd();
+    m_bListView = bListView;
+    m_wndRichEdit.ShowWindow(bListView ? SW_HIDE : SW_SHOW);
+    m_wndChatList.ShowWindow(bListView ? SW_SHOW : SW_HIDE);
+    if (bFocus)
+        GetHistoryWnd().SetFocus();
+}
+
+CWnd& CChatTab::GetHistoryWnd()
+{
+    if (m_bListView)
+        return m_wndChatList;
+    return m_wndRichEdit;
+}
+
+void CChatTab::SetHistoryFont(CFont* pFont)
+{
+    m_wndRichEdit.SetFont(pFont);
+    m_wndChatList.SetFont(pFont);
 }
