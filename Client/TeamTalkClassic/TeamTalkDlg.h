@@ -300,6 +300,8 @@ protected:
     void OnBannedUser(const TTMessage& msg);
     
     void OnUserMessage(const TTMessage& msg);
+    // text message parts with 'bMore' waiting for the final part
+    std::map<std::pair<int, int>, CString> m_mergeMessages;
     
     void OnUserStateChange(const TTMessage& msg);
     void OnUserVideoCaptureFrame(const TTMessage& msg);

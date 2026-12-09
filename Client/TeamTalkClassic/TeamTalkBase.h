@@ -44,6 +44,8 @@ BOOL CanToggleTransmitUsers(int nChannelID);
 struct MyTextMessage : public TextMessage
 {
     CTime receiveTime;
+    // complete message content (may span several TextMessage parts, see 'bMore')
+    CString szContent;
     
     MyTextMessage() : TextMessage()
     {
@@ -59,8 +61,15 @@ struct MyTextMessage : public TextMessage
         this->bMore = msg.bMore;
         _tcsncpy_s(this->szFromUsername, msg.szFromUsername, TT_STRLEN);
         _tcsncpy_s(this->szMessage, msg.szMessage, TT_STRLEN);
+        this->szContent = msg.szMessage;
     }
 };
+
+// Split 'szContent' into TextMessages of at most TT_STRLEN-1 UTF-8 bytes.
+// All parts except the last have 'bMore' set.
+std::vector<TextMessage> BuildTextMessages(const TextMessage& msg, const CString& szContent);
+// Send 'szContent' using as many TextMessages as needed
+BOOL SendTextMessage(const TextMessage& msg, const CString& szContent);
 
 typedef std::vector< MyTextMessage > messages_t;
 typedef std::map< int, messages_t > msgmap_t;

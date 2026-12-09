@@ -1985,7 +1985,21 @@ void CTeamTalkDlg::OnUserMessage(const TTMessage& msg)
 {
     //wParam = userid, lParam = message index
 
-    const MyTextMessage textmsg = MyTextMessage(msg.textmessage);
+    MyTextMessage textmsg = MyTextMessage(msg.textmessage);
+
+    // combine text messages which are split into several parts
+    auto mergeKey = std::make_pair(int(textmsg.nMsgType), textmsg.nFromUserID);
+    CString& szMerge = m_mergeMessages[mergeKey];
+    szMerge += textmsg.szMessage;
+    if (textmsg.bMore)
+    {
+        // prevent out-of-memory
+        if (szMerge.GetLength() > TT_STRLEN * 1000)
+            m_mergeMessages.erase(mergeKey);
+        return;
+    }
+    textmsg.szContent = szMerge;
+    m_mergeMessages.erase(mergeKey);
 
     switch(textmsg.nMsgType)
     {
@@ -2040,7 +2054,7 @@ void CTeamTalkDlg::OnUserMessage(const TTMessage& msg)
             CString szFmt, szMsg;
             szFmt.LoadString(IDS_USERTEXTMSG);
             TRANSLATE_ITEM(IDS_USERTEXTMSG, szFmt);
-            szMsg.Format(szFmt, szName, textmsg.szMessage);
+            szMsg.Format(szFmt, szName, (LPCTSTR)textmsg.szContent);
             if (m_xmlSettings.GetEventTTSEvents() & TTS_USER_TEXTMSG_PRIVATE)
                 AddTextToSpeechMessage(szMsg);
         }
@@ -2066,12 +2080,12 @@ void CTeamTalkDlg::OnUserMessage(const TTMessage& msg)
             if(textmsg.nFromUserID == TT_GetMyUserID(ttInst)) {
                 szFmt.LoadString(IDS_CHANTEXTMSGSEND);
                 TRANSLATE_ITEM(IDS_CHANTEXTMSGSEND, szFmt);
-                szMsg.Format(szFmt, textmsg.szMessage);
+                szMsg.Format(szFmt, (LPCTSTR)textmsg.szContent);
                 PlaySoundEvent(SOUNDEVENT_USER_CHANNEL_TEXTMSGSENT);
             } else {
                 szFmt.LoadString(IDS_CHANTEXTMSG);
                 TRANSLATE_ITEM(IDS_CHANTEXTMSG, szFmt);
-                szMsg.Format(szFmt, szName, textmsg.szMessage);
+                szMsg.Format(szFmt, szName, (LPCTSTR)textmsg.szContent);
                 PlaySoundEvent(SOUNDEVENT_USER_CHANNEL_TEXTMSG);
             }
             if (m_xmlSettings.GetEventTTSEvents() & TTS_USER_TEXTMSG_CHANNEL)
@@ -2093,7 +2107,7 @@ void CTeamTalkDlg::OnUserMessage(const TTMessage& msg)
         CString szFmt, szMsg;
         szFmt.LoadString(IDS_BCASTTEXTMSG);
         TRANSLATE_ITEM(IDS_BCASTTEXTMSG, szFmt);
-        szMsg.Format(szFmt, szName, textmsg.szMessage);
+        szMsg.Format(szFmt, szName, (LPCTSTR)textmsg.szContent);
         if (m_xmlSettings.GetEventTTSEvents() & TTS_USER_TEXTMSG_BROADCAST)
             AddTextToSpeechMessage(szMsg);
     }
@@ -2105,7 +2119,7 @@ void CTeamTalkDlg::OnUserMessage(const TTMessage& msg)
             break;
 
         CStringList tokens;
-        GetCustomCommand(textmsg.szMessage, tokens);
+        GetCustomCommand(textmsg.szContent, tokens);
         POSITION pos = tokens.GetHeadPosition();
         if(tokens.GetCount()>1 &&
             tokens.GetNext(pos) == TT_INTCMD_DESKTOP_ACCESS)
@@ -3050,18 +3064,10 @@ void CTeamTalkDlg::OnOK()
             msg.nFromUserID = TT_GetMyUserID(ttInst);
             msg.nChannelID = TT_GetMyChannelID(ttInst);
             msg.nToUserID = 0;
-            COPYTTSTR(msg.szMessage, s);
-            int utf8_len = WideCharToMultiByte(CP_UTF8, 0, s, -1, NULL, 0, NULL, NULL);
-            if (utf8_len < TT_STRLEN) {
-                TT_DoTextMessage(ttInst, &msg);
+            if (SendTextMessage(msg, s))
                 m_tabChat.m_wndChanMessage.AddLastMessage(szEdit);
-            }
-            else {
-                CString szError;
-                szError.Format(LoadText(IDS_MSGCHARSLIMIT, _T("Your message has exceeded the limit by %d characters. Please reduce it and try again.")), utf8_len - TT_STRLEN + 1);
-                MessageBox(szError, LoadText(IDS_MSGCHARSLIMITTITLE, _T("Character limit exceeded")), MB_OK);
+            else
                 m_tabChat.m_wndChanMessage.SetWindowText(szEdit);
-            }
         }
     }
     else if (GetFocus() == &m_wndTree)
@@ -6787,8 +6793,7 @@ void CTeamTalkDlg::OnServerBroadcastmessage()
     {
         TextMessage msg = {};
         msg.nMsgType = MSGTYPE_BROADCAST;
-        COPYTTSTR(msg.szMessage, dlg.m_szInput);
-        TT_DoTextMessage(ttInst, &msg);
+        SendTextMessage(msg, dlg.m_szInput);
     }
 }
 

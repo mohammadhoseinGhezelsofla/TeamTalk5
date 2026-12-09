@@ -275,6 +275,49 @@ void GetCustomCommand(const CString& szMessage, CStringList& result)
         result.AddTail(szMessage.Tokenize(_T("\r\n"), i));
 }
 
+std::vector<TextMessage> BuildTextMessages(const TextMessage& msg, const CString& szContent)
+{
+    std::vector<TextMessage> result;
+    int nStart = 0, nUtf8Len = 0;
+    for (int i = 0; i <= szContent.GetLength(); )
+    {
+        // length of next code point (surrogate pairs are kept together)
+        int nChars = 1, nBytes = 0;
+        if (i < szContent.GetLength())
+        {
+            TCHAR c = szContent[i];
+            if (IS_HIGH_SURROGATE(c) && i + 1 < szContent.GetLength() && IS_LOW_SURROGATE(szContent[i + 1]))
+                nChars = 2, nBytes = 4;
+            else
+                nBytes = c < 0x80 ? 1 : (c < 0x800 ? 2 : 3);
+        }
+
+        if (i == szContent.GetLength() || nUtf8Len + nBytes > TT_STRLEN - 1)
+        {
+            TextMessage part = msg;
+            CString szPart = szContent.Mid(nStart, i - nStart);
+            _tcsncpy_s(part.szMessage, szPart, _TRUNCATE);
+            part.bMore = i < szContent.GetLength();
+            result.push_back(part);
+            if (i == szContent.GetLength())
+                break;
+            nStart = i;
+            nUtf8Len = 0;
+        }
+        nUtf8Len += nBytes;
+        i += nChars;
+    }
+    return result;
+}
+
+BOOL SendTextMessage(const TextMessage& msg, const CString& szContent)
+{
+    BOOL bSent = TRUE;
+    for (const auto& m : BuildTextMessages(msg, szContent))
+        bSent = bSent && TT_DoTextMessage(ttInst, &m) > 0;
+    return bSent;
+}
+
 BOOL IsValid(const VideoFormat& capfmt)
 {
     return capfmt.nWidth>0 && capfmt.nHeight>0 && capfmt.nFPS_Numerator>0 &&
