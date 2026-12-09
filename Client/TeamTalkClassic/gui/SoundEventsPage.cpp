@@ -40,6 +40,7 @@ CSoundEventsPage::CSoundEventsPage()
     , m_nClientSoundsVsVoice(DEFAULT_CLIENT_SOUNDS_VS_VOICE)
     , m_nPlaybackMode(PLAYBACKMODE_SYNC)
     , m_bPlayOnEnable(TRUE)
+    , m_bTTDevice(TRUE)
 {
 }
 
@@ -60,6 +61,7 @@ void CSoundEventsPage::DoDataExchange(CDataExchange* pDX)
     DDX_CBIndex(pDX, IDC_COMBO_PLAYBACK_MODE, nVal);
     m_nPlaybackMode = PlaybackMode(nVal);
     DDX_Check(pDX, IDC_CHECK_SNDPLAYONENABLE, m_bPlayOnEnable);
+    DDX_Check(pDX, IDC_CHECK_SNDEVENTTTDEVICE, m_bTTDevice);
 }
 
 BOOL CSoundEventsPage::OnInitDialog()
@@ -430,4 +432,6 @@ void CSoundEventsPage::OnCbnSelchangeComboPBMode()
         m_wndClientSoundsVsVoice.EnableWindow(TRUE);
     else
         m_wndClientSoundsVsVoice.EnableWindow(FALSE);
+    // TeamTalk playback mode always uses TeamTalk's sound output device
+    GetDlgItem(IDC_CHECK_SNDEVENTTTDEVICE)->EnableWindow(m_wndPlaybackMode.GetCurSel() != PLAYBACKMODE_TEAMTALK);
 }

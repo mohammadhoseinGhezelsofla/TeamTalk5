@@ -2513,6 +2513,16 @@ namespace teamtalk {
         return GetValueBool(true, "events/play-on-enable", bDefEnable);
     }
 
+    void ClientXML::SetSoundEventsTTDevice(bool bEnable)
+    {
+        SetValueBool("events/use-tt-device", bEnable);
+    }
+
+    bool ClientXML::GetSoundEventsTTDevice(bool bDefEnable)
+    {
+        return GetValueBool(true, "events/use-tt-device", bDefEnable);
+    }
+
     /********* <advanced> ************/
 
     bool ClientXML::SetLowLevelMouseHook(bool bEnable)

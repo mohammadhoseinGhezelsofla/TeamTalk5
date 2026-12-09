@@ -4015,6 +4015,7 @@ void CTeamTalkDlg::OnFilePreferences()
     eventspage.m_nClientSoundsVsVoice = m_xmlSettings.GetClientSoundsVsVoice(DEFAULT_CLIENT_SOUNDS_VS_VOICE);
     eventspage.m_nPlaybackMode = PlaybackMode(m_xmlSettings.GetSoundPlaybackMode(DEFAULT_SOUNDEVENT_PLAYBACKMODE));
     eventspage.m_bPlayOnEnable = m_xmlSettings.GetSoundEventPlayOnEnable();
+    eventspage.m_bTTDevice = m_xmlSettings.GetSoundEventsTTDevice();
 
     ////////////////////////
     // Text to Speech
@@ -4343,6 +4344,7 @@ void CTeamTalkDlg::OnFilePreferences()
         m_xmlSettings.SetClientSoundsVsVoice(eventspage.m_nClientSoundsVsVoice);
         m_xmlSettings.SetSoundPlaybackMode(eventspage.m_nPlaybackMode);
         m_xmlSettings.SetSoundEventPlayOnEnable(eventspage.m_bPlayOnEnable);
+        m_xmlSettings.SetSoundEventsTTDevice(eventspage.m_bTTDevice);
 
         ///////////////////////////////////////
         // write settings for Text to speech
@@ -7781,7 +7783,9 @@ void CTeamTalkDlg::PlaySoundEvent(SoundEvent event)
     {
         PlaybackMode pbMode = PlaybackMode(m_xmlSettings.GetSoundPlaybackMode(DEFAULT_SOUNDEVENT_PLAYBACKMODE));
         int sndVol = m_xmlSettings.GetClientSoundsVsVoice(DEFAULT_CLIENT_SOUNDS_VS_VOICE);
-        m_pPlaySndThread->AddSoundEvent(szFilename, pbMode, sndVol);
+        // play on TeamTalk's sound output device instead of Windows' default device
+        LPCTSTR szDevice = m_xmlSettings.GetSoundEventsTTDevice() ? m_SoundDeviceOut.szDeviceName : NULL;
+        m_pPlaySndThread->AddSoundEvent(szFilename, pbMode, sndVol, szDevice);
     }
 }
 

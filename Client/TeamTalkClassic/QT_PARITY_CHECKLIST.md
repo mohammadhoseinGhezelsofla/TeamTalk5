@@ -299,7 +299,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `f1f748cee` — Classic has no join-last-channel per server; store last channel in host settings and rejoin on login.
 - [ ] **Q087** `chosen` [S] Menu to insert MOTD variables in "Server Properties" dialog  
   Qt: `070186282 d865a6873` — ServerPropertiesDlg has MOTD edit; add menu to insert MOTD variables.
-- [ ] **Q086** `auto` [S] Playback mode "Default" for sound events now also use TeamTalk selected sound device  
+- [x] **Q086** `auto` [S] Playback mode "Default" for sound events now also use TeamTalk selected sound device  
   Qt: `c6c5af8f3 618fa4df2` — Same as Q055: sound events should play on TeamTalk-selected output device (PlaySoundThread).
 - [ ] **Q085** `chosen` [S] **(partial)** "Check for Update" in "Help" menu  
   Qt: `ab538d1e7` — Classic has URL_APPUPDATE in AppInfo.h for update check but no Check for Update help menu item.
@@ -336,7 +336,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `370d0f4a6` — Add sort by last login time in UserAccountsDlg list; depends on Q057.
 - [x] **Q057** `chosen` [S] Last login time shown in "User Accounts" dialog  
   Qt: `ec5037f7c` — UserAccountsDlg has no last login column; UserAccount.tmLastLoginTime from SDK could be displayed.
-- [ ] **Q055** `chosen` [S] Option to use TeamTalk Sound Output device for default sound event playback mode  
+- [x] **Q055** `chosen` [S] Option to use TeamTalk Sound Output device for default sound event playback mode  
   Qt: `618fa4df2 c6c5af8f3` — Classic PlaySoundThread uses default device; add option to play sound events on the selected TeamTalk output device.
 - [ ] **Q054** `auto` [S] All byte sizes converted to local format  
   Qt: `707ec4eb3 b6d9a3e66 341103788 c09d6431c` — Classic hardcodes KB/KBytes (ChatRichEditCtrl, FilesTab, FileTransferDlg); use locale-aware size formatting (StrFormatByteSize).

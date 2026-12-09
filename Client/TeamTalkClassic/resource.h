@@ -1424,6 +1424,7 @@
 #define IDS_CMSG_LANGUAGECHANGED        2432
 #define IDC_CHECK_SNDPLAYONENABLE       2433
 #define IDS_SNDUSERTYPING               2434
+#define IDC_CHECK_SNDEVENTTTDEVICE      2435
 
 // Next default values for new objects
 // 
