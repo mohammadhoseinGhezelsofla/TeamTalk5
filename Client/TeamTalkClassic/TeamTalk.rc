@@ -2763,6 +2763,22 @@ BEGIN
     IDS_CREATEFOLDERFAILED  "Failed to create folder %s"
     IDS_PROPPAGE_QUESTIONMODE "User enabled question mode"
     IDS_USERQUESTIONMODE    "%s set question mode"
+    IDS_SUBSCRIPTIONENABLED "Subscription ""%s"" enabled for %s"
+    IDS_SUBSCRIPTIONDISABLED "Subscription ""%s"" disabled for %s"
+    IDS_SUBNAME_USERMSG     "Private messages"
+    IDS_SUBNAME_CHANNELMSG  "Channel messages"
+    IDS_SUBNAME_BCASTMSG    "Broadcast messages"
+    IDS_SUBNAME_VOICE       "Voice"
+    IDS_SUBNAME_VIDEO       "Video"
+    IDS_SUBNAME_DESKTOP     "Desktop"
+    IDS_SUBNAME_DESKTOPINPUT "Desktop input"
+    IDS_SUBNAME_MEDIAFILE   "Media files"
+    IDS_SUBNAME_INT_USERMSG "Intercept private messages"
+    IDS_SUBNAME_INT_CHANNELMSG "Intercept channel messages"
+    IDS_SUBNAME_INT_VOICE   "Intercept voice"
+    IDS_SUBNAME_INT_VIDEO   "Intercept video capture"
+    IDS_SUBNAME_INT_DESKTOP "Intercept desktop"
+    IDS_SUBNAME_INT_MEDIAFILE "Intercept media files"
 END
 
 #endif    // Neutral resources

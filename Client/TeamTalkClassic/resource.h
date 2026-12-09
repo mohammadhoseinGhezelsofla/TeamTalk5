@@ -1253,6 +1253,22 @@
 #define IDS_CREATEFOLDERFAILED          1839
 #define IDS_PROPPAGE_QUESTIONMODE       2100
 #define IDS_USERQUESTIONMODE            2101
+#define IDS_SUBSCRIPTIONENABLED         2102
+#define IDS_SUBSCRIPTIONDISABLED        2103
+#define IDS_SUBNAME_USERMSG             2104
+#define IDS_SUBNAME_CHANNELMSG          2105
+#define IDS_SUBNAME_BCASTMSG            2106
+#define IDS_SUBNAME_VOICE               2107
+#define IDS_SUBNAME_VIDEO               2108
+#define IDS_SUBNAME_DESKTOP             2109
+#define IDS_SUBNAME_DESKTOPINPUT        2110
+#define IDS_SUBNAME_MEDIAFILE           2111
+#define IDS_SUBNAME_INT_USERMSG         2112
+#define IDS_SUBNAME_INT_CHANNELMSG      2113
+#define IDS_SUBNAME_INT_VOICE           2114
+#define IDS_SUBNAME_INT_VIDEO           2115
+#define IDS_SUBNAME_INT_DESKTOP         2116
+#define IDS_SUBNAME_INT_MEDIAFILE       2117
 
 // Next default values for new objects
 // 

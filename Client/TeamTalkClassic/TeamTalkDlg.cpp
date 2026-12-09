@@ -6070,15 +6070,113 @@ void CTeamTalkDlg::SubscribeToggle(int nUserID, Subscription sub)
     User user;
     if(TT_GetUser(ttInst, nUserID, &user))
     {
-        if(user.uLocalSubscriptions & sub)
+        BOOL bEnable = (user.uLocalSubscriptions & sub) == SUBSCRIBE_NONE;
+        int nCmdID;
+        if(!bEnable)
         {
-            int nCmdID = TT_DoUnsubscribe(ttInst, nUserID, sub);
+            nCmdID = TT_DoUnsubscribe(ttInst, nUserID, sub);
             if(nCmdID>0)
                 m_commands[nCmdID] = CMD_COMPLETE_UNSUBSCRIBE;
         }
         else
-            TT_DoSubscribe(ttInst, nUserID, sub);
+            nCmdID = TT_DoSubscribe(ttInst, nUserID, sub);
+
+        if(nCmdID>0)
+            AnnounceSubscriptionChange(user, sub, bEnable);
     }
+}
+
+void CTeamTalkDlg::AnnounceSubscriptionChange(const User& user, Subscription sub, BOOL bEnable)
+{
+    CString szType;
+    TTSEvents uTTS = 0;
+    ChatHistoryEvents uHistory = 0;
+    switch(sub)
+    {
+    case SUBSCRIBE_USER_MSG :
+        szType = LoadText(IDS_SUBNAME_USERMSG, _T("Private messages"));
+        uTTS = TTS_SUBSCRIPTIONS_TEXTMSG_PRIVATE;
+        uHistory = CHATHISTORY_SUBSCRIPTIONS_TEXTMSG_PRIVATE;
+        break;
+    case SUBSCRIBE_CHANNEL_MSG :
+        szType = LoadText(IDS_SUBNAME_CHANNELMSG, _T("Channel messages"));
+        uTTS = TTS_SUBSCRIPTIONS_TEXTMSG_CHANNEL;
+        uHistory = CHATHISTORY_SUBSCRIPTIONS_TEXTMSG_CHANNEL;
+        break;
+    case SUBSCRIBE_BROADCAST_MSG :
+        szType = LoadText(IDS_SUBNAME_BCASTMSG, _T("Broadcast messages"));
+        uTTS = TTS_SUBSCRIPTIONS_TEXTMSG_BROADCAST;
+        uHistory = CHATHISTORY_SUBSCRIPTIONS_TEXTMSG_BROADCAST;
+        break;
+    case SUBSCRIBE_VOICE :
+        szType = LoadText(IDS_SUBNAME_VOICE, _T("Voice"));
+        uTTS = TTS_SUBSCRIPTIONS_VOICE;
+        uHistory = CHATHISTORY_SUBSCRIPTIONS_VOICE;
+        break;
+    case SUBSCRIBE_VIDEOCAPTURE :
+        szType = LoadText(IDS_SUBNAME_VIDEO, _T("Video"));
+        uTTS = TTS_SUBSCRIPTIONS_VIDEO;
+        uHistory = CHATHISTORY_SUBSCRIPTIONS_VIDEO;
+        break;
+    case SUBSCRIBE_DESKTOP :
+        szType = LoadText(IDS_SUBNAME_DESKTOP, _T("Desktop"));
+        uTTS = TTS_SUBSCRIPTIONS_DESKTOP;
+        uHistory = CHATHISTORY_SUBSCRIPTIONS_DESKTOP;
+        break;
+    case SUBSCRIBE_DESKTOPINPUT :
+        szType = LoadText(IDS_SUBNAME_DESKTOPINPUT, _T("Desktop input"));
+        uTTS = TTS_SUBSCRIPTIONS_DESKTOPINPUT;
+        uHistory = CHATHISTORY_SUBSCRIPTIONS_DESKTOPINPUT;
+        break;
+    case SUBSCRIBE_MEDIAFILE :
+        szType = LoadText(IDS_SUBNAME_MEDIAFILE, _T("Media files"));
+        uTTS = TTS_SUBSCRIPTIONS_MEDIAFILE;
+        uHistory = CHATHISTORY_SUBSCRIPTIONS_MEDIAFILE;
+        break;
+    case SUBSCRIBE_INTERCEPT_USER_MSG :
+        szType = LoadText(IDS_SUBNAME_INT_USERMSG, _T("Intercept private messages"));
+        uTTS = TTS_SUBSCRIPTIONS_INTERCEPT_TEXTMSG_PRIVATE;
+        uHistory = CHATHISTORY_SUBSCRIPTIONS_INTERCEPT_TEXTMSG_PRIVATE;
+        break;
+    case SUBSCRIBE_INTERCEPT_CHANNEL_MSG :
+        szType = LoadText(IDS_SUBNAME_INT_CHANNELMSG, _T("Intercept channel messages"));
+        uTTS = TTS_SUBSCRIPTIONS_INTERCEPT_TEXTMSG_CHANNEL;
+        uHistory = CHATHISTORY_SUBSCRIPTIONS_INTERCEPT_TEXTMSG_CHANNEL;
+        break;
+    case SUBSCRIBE_INTERCEPT_VOICE :
+        szType = LoadText(IDS_SUBNAME_INT_VOICE, _T("Intercept voice"));
+        uTTS = TTS_SUBSCRIPTIONS_INTERCEPT_VOICE;
+        uHistory = CHATHISTORY_SUBSCRIPTIONS_INTERCEPT_VOICE;
+        break;
+    case SUBSCRIBE_INTERCEPT_VIDEOCAPTURE :
+        szType = LoadText(IDS_SUBNAME_INT_VIDEO, _T("Intercept video capture"));
+        uTTS = TTS_SUBSCRIPTIONS_INTERCEPT_VIDEO;
+        uHistory = CHATHISTORY_SUBSCRIPTIONS_INTERCEPT_VIDEO;
+        break;
+    case SUBSCRIBE_INTERCEPT_DESKTOP :
+        szType = LoadText(IDS_SUBNAME_INT_DESKTOP, _T("Intercept desktop"));
+        uTTS = TTS_SUBSCRIPTIONS_INTERCEPT_DESKTOP;
+        uHistory = CHATHISTORY_SUBSCRIPTIONS_INTERCEPT_DESKTOP;
+        break;
+    case SUBSCRIBE_INTERCEPT_MEDIAFILE :
+        szType = LoadText(IDS_SUBNAME_INT_MEDIAFILE, _T("Intercept media files"));
+        uTTS = TTS_SUBSCRIPTIONS_INTERCEPT_MEDIAFILE;
+        uHistory = CHATHISTORY_SUBSCRIPTIONS_INTERCEPT_MEDIAFILE;
+        break;
+    default :
+        return;
+    }
+
+    CString szMsg;
+    if(bEnable)
+        szMsg.Format(LoadText(IDS_SUBSCRIPTIONENABLED, _T("Subscription \"%s\" enabled for %s")), szType, GetDisplayName(user));
+    else
+        szMsg.Format(LoadText(IDS_SUBSCRIPTIONDISABLED, _T("Subscription \"%s\" disabled for %s")), szType, GetDisplayName(user));
+
+    if(m_xmlSettings.GetChatHistoryEvents() & uHistory)
+        AddStatusText(szMsg);
+    if(m_xmlSettings.GetEventTTSEvents() & uTTS)
+        AddTextToSpeechMessage(szMsg);
 }
 
 void CTeamTalkDlg::SubscribeCommon(int nUserID, Subscription sub, BOOL bEnable)

@@ -137,7 +137,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `729435aae` — Handle VK_DELETE in HostManagerDlg listbox and UserAccountsDlg account listbox to trigger remove/delete.
 - [ ] **Q220** `auto` [S] New profile now starts with blank settings  
   Qt: `45f63d2ee` — TeamTalkDlg.cpp new profile uses CopyFile of old ini; change to start from blank settings (keep profile name).
-- [ ] **Q218** `chosen` [S] Status bar and TTS event when changing subscription  
+- [x] **Q218** `chosen` [S] Status bar and TTS event when changing subscription  
   Qt: `4e53161e0` — SubscribeToggle in TeamTalkDlg.cpp gives no status text or TTS event; add AddStatusText + TTS_SUBSCRIPTIONS speak.
 - [ ] **Q215** `chosen` [S] Ability to connect to latest host in new profile  
   Qt: `5b9e6f7ac` — New profile in TeamTalkDlg.cpp copies old ini; also set auto-connect/latest host so new instance connects to last host.
