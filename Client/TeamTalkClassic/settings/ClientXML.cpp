@@ -1049,6 +1049,22 @@ namespace teamtalk {
 
         return bEnabled;
     }
+    void ClientXML::SetConfirmExit(bool bEnable)
+    {
+        XMLElement* pParent = GetWindowElement();
+        if(pParent)
+            PutBoolean(pParent, "confirm-exit", bEnable);
+    }
+
+    bool ClientXML::GetConfirmExit()
+    {
+        bool bEnable = false;
+        XMLElement* child = GetWindowElement();
+        if(child)
+            GetBoolean(child, "confirm-exit", bEnable);
+        return bEnable;
+    }
+
     bool ClientXML::SetQuitClearChannels(bool bEnable)
     {
         XMLElement* pParent = GetWindowElement();

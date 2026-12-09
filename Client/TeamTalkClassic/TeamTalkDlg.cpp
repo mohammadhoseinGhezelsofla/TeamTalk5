@@ -3418,10 +3418,20 @@ void CTeamTalkDlg::OnClose()
 		SendMessage(WM_SYSCOMMAND, SC_MINIMIZE);
 		m_bMinimized = TRUE;
 	}
-	else
+	else if (ConfirmExit())
 	{
 		Exit();
 	}
+}
+
+BOOL CTeamTalkDlg::ConfirmExit()
+{
+    if (!m_xmlSettings.GetConfirmExit())
+        return TRUE;
+    CString szMsg, szTitle;
+    szMsg.Format(LoadText(IDS_CONFIRMEXIT, _T("Are you sure you want to quit %s?")), APPNAME);
+    szTitle.Format(LoadText(IDS_CONFIRMEXITTITLE, _T("Exit %s")), APPNAME);
+    return MessageBox(szMsg, szTitle, MB_YESNO | MB_ICONQUESTION) == IDYES;
 }
 
 void CTeamTalkDlg::OnOK()
@@ -3848,6 +3858,7 @@ void CTeamTalkDlg::OnFilePreferences()
     generalpage.m_szBearWareID = STR_UTF8(szBearWareID);
     generalpage.m_szBearWareToken = STR_UTF8(szToken);
     generalpage.m_bRestoreUser = m_xmlSettings.GetRestoreUserFromWebLogin();
+    generalpage.m_bConfirmExit = m_xmlSettings.GetConfirmExit();
     generalpage.m_nGender = Gender(m_xmlSettings.GetGender(DEFAULT_GENDER));
     generalpage.m_bVoiceAct = m_xmlSettings.GetVoiceActivated();
     generalpage.m_bPush = m_bHotKey;
@@ -4032,6 +4043,7 @@ void CTeamTalkDlg::OnFilePreferences()
         m_xmlSettings.SetBearWareLogin(STR_UTF8(generalpage.m_szBearWareID),
                                        STR_UTF8(generalpage.m_szBearWareToken));
         m_xmlSettings.SetRestoreUserFromWebLogin(generalpage.m_bRestoreUser);
+        m_xmlSettings.SetConfirmExit(generalpage.m_bConfirmExit);
 
         m_nStatusMode &= ~STATUSMODE_GENDER_MASK;
         switch (generalpage.m_nGender)
@@ -4339,7 +4351,8 @@ void CTeamTalkDlg::OnFilePreferences()
 
 void CTeamTalkDlg::OnFileExit()
 {
-    Exit();
+    if (ConfirmExit())
+        Exit();
 }
 
 void CTeamTalkDlg::OnUpdateMeChangenick(CCmdUI *pCmdUI)

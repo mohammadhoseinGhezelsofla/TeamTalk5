@@ -76,4 +76,5 @@ public:
     CEdit m_wndBearWareID;
     CButton m_wndSetupBearWare;
     BOOL m_bRestoreUser;
+    BOOL m_bConfirmExit = FALSE;
  };

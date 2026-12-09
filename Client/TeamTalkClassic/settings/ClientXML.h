@@ -241,6 +241,9 @@ namespace teamtalk {
         bool SetQuitClearChannels(bool bEnable);
         bool GetQuitClearChannels();
 
+        void SetConfirmExit(bool bEnable);
+        bool GetConfirmExit();
+
         bool SetMessageTimeStamp(bool bEnable);
         bool GetMessageTimeStamp();
 

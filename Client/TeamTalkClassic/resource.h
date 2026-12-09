@@ -1422,6 +1422,10 @@
 #define IDC_STATIC_TTSBACKEND           2830
 #define IDC_COMBO_TTSBACKEND            2831
 #define IDS_TTSBACKEND_AUTO             2832
+#define IDC_STATIC_GRPAPPLICATION       2833
+#define IDC_CHECK_CONFIRMEXIT           2834
+#define IDS_CONFIRMEXIT                 2835
+#define IDS_CONFIRMEXITTITLE            2836
 
 // Next default values for new objects
 // 

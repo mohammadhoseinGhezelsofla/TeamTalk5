@@ -77,6 +77,7 @@ void CGeneralPage::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_EDIT_BEARWAREID, m_wndBearWareID);
     DDX_Control(pDX, IDC_BUTTON_SETUPBEARWARE, m_wndSetupBearWare);
     DDX_Check(pDX, IDC_CHECK_WEBLOGIN, m_bRestoreUser);
+    DDX_Check(pDX, IDC_CHECK_CONFIRMEXIT, m_bConfirmExit);
 }
 
 

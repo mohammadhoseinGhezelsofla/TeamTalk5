@@ -187,7 +187,7 @@ BEGIN
     DEFPUSHBUTTON   "C&lose",IDOK,506,312,50,16
 END
 
-IDD_PROPPAGE_GENERALPAGE DIALOGEX 0, 0, 260, 240
+IDD_PROPPAGE_GENERALPAGE DIALOGEX 0, 0, 260, 330
 STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "General"
 FONT 8, "MS Sans Serif", 0, 0, 0x0
@@ -216,6 +216,9 @@ BEGIN
     LTEXT           "Key combination",IDC_STATIC_KEYCOMP,15,199,80,8
     EDITTEXT        IDC_EDIT_KEYCOMB,99,196,87,14,ES_AUTOHSCROLL | ES_READONLY
     CONTROL         "Voice activated",IDC_CHECK_VOICEACT,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,15,216,96,10
+    GROUPBOX        "Application",IDC_STATIC_GRPAPPLICATION,7,238,246,30
+    CONTROL         "Ask for confirmation before exiting",IDC_CHECK_CONFIRMEXIT,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,15,251,232,10
 END
 
 IDD_PROPPAGE_ADVANCEDPAGE DIALOGEX 0, 0, 260, 240
@@ -2954,6 +2957,8 @@ BEGIN
     IDS_MOTDVAR_LASTUSER    "Last user to log on"
     IDS_FIRSTSTARTACCESSIBILITY "Would you like to enable accessibility options with recommended settings for screen reader usage?"
     IDS_TTSBACKEND_AUTO     "Auto"
+    IDS_CONFIRMEXIT         "Are you sure you want to quit %s?"
+    IDS_CONFIRMEXITTITLE    "Exit %s"
 END
 
 #endif    // Neutral resources
