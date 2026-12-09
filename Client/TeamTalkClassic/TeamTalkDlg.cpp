@@ -7877,6 +7877,14 @@ void CTeamTalkDlg::SpeakChannelInfo(int nChannelID)
         if (_tcslen(chan.szTopic))
             szSpeakList.AddTail(szTopic);
 
+        size_t nUsers = m_wndTree.GetUsers(chan.nChannelID).size();
+        if (nUsers > 0)
+        {
+            CString szUsers;
+            szUsers.Format(LoadText(IDS_CHANNELUSERSCOUNT, _T("%d users")), int(nUsers));
+            szSpeakList.AddTail(szUsers);
+        }
+
         INT32 nFiles = 0;
         TT_GetChannelFiles(ttInst, chan.nChannelID, NULL, &nFiles);
         if (nFiles > 0)

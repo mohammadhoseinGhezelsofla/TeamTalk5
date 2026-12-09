@@ -1257,6 +1257,7 @@
 #define IDC_CHECK_STREAMINGSTATUS       2203
 #define IDC_STATIC_IDLEMSG              2204
 #define IDC_EDIT_IDLEMSG                2205
+#define IDS_CHANNELUSERSCOUNT           2206
 
 // Next default values for new objects
 // 
