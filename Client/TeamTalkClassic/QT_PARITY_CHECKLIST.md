@@ -324,7 +324,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `fdc064f93` — Classic still has IDC_CHECK_MSGTIMESTAMP checkbox (WindowPage); replace with templates once Q066 exists.
 - [ ] **Q066** `chosen` [L] Ability to custom chat templates  
   Qt: `fdc064f93 b2235d63d e9f3127d8` — New dialog and template engine for chat message formats; Classic only has fixed formats in ChatRichEditCtrl.
-- [ ] **Q062** `auto` [S] Nickname and Last Joined Channel are now stored in .tt file  
+- [x] **Q062** `auto` [S] Nickname and Last Joined Channel are now stored in .tt file  
   Qt: `2afbb7a46 6fb77c8bc` — Classic .tt generation (GenerateTTFileDlg/HostManagerDlg) has no nickname or last-channel fields; add to .tt read/write.
 - [ ] **Q061** `chosen` [S] Improved "Server Properties" and "Channel" dialog accessibility  
   Qt: `720a28b1d 42bd8a964` — Accessibility labels/tab order for ServerPropertiesDlg and ChannelDlg in .rc; improvement of dialog definitions.

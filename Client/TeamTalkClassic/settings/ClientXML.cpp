@@ -3191,6 +3191,7 @@ namespace teamtalk {
         XMLElement* join = AppendElement(hostElement, "join");
         PutString(join, "channel", entry.szChannel);
         PutString(join, "password", entry.szChPasswd);
+        PutBoolean(join, "join-last-channel", entry.bJoinLastChannel);
 
         bool hasClientSetup = entry.szNickname.size() || entry.nGender ||
                               entry.hotkey.size() || entry.capformat.nWidth ||
@@ -3267,6 +3268,7 @@ namespace teamtalk {
                 {
                     GetString(join, "channel", entry.szChannel);
                     GetString(join, "password", entry.szChPasswd);
+                    GetBoolean(join, "join-last-channel", entry.bJoinLastChannel);
                 }
                 XMLElement* client = item->FirstChildElement("clientsetup");
                 if(client)
