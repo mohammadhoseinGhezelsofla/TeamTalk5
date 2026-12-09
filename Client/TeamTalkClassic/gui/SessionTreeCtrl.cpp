@@ -148,7 +148,7 @@ void CSessionTreeCtrl::UpdMyChannel(int nChannelID)
     {
         HTREEITEM hNewItem = GetChannelItem(nChannelID);
         HTREEITEM hTmp = hItem;
-        while( hTmp != GetRootItem())
+        while(!m_bAutoExpand && hTmp != GetRootItem())
         {
             Expand(hTmp, TVE_COLLAPSE);
             hTmp = GetParentItem(hTmp);
@@ -582,6 +582,9 @@ void CSessionTreeCtrl::AddUser(const User& user)
 
         SortItem(GetParentItem(hNewItem));
 
+        if(m_bAutoExpand)
+            Expand(hChanItem, TVE_EXPAND);
+
         if(user.nUserID == TT_GetMyUserID(ttInst))
         {
             UpdMyChannel(user.nChannelID);
@@ -673,6 +676,9 @@ void CSessionTreeCtrl::AddChannel(const Channel& channel)
                 ChannelItemPlus(hNewItem, ChannelLocked);
 
             SortItem(hParent);
+
+            if(m_bAutoExpand)
+                Expand(hParent, TVE_EXPAND);
         }
     }
 }
@@ -734,10 +740,10 @@ void CSessionTreeCtrl::ExpandAll()
     {
         HTREEITEM hItem = treeitemqueue.front();
         treeitemqueue.pop();
+        Expand(hItem, TVE_EXPAND);
         hItem = GetChildItem(hItem);
         while(hItem)
         {
-            EnsureVisible(hItem);
             int nImg = 0;
             GetItemImage(hItem,nImg,nImg);
             if(IsChannel(nImg))
@@ -903,6 +909,14 @@ void CSessionTreeCtrl::ShowUserCount(BOOL bShow)
 void CSessionTreeCtrl::SetSortOrder(SortOrder order)
 {
     m_sortOrder = order;
+}
+
+void CSessionTreeCtrl::SetAutoExpand(BOOL bExpand)
+{
+    BOOL bChanged = m_bAutoExpand != bExpand;
+    m_bAutoExpand = bExpand;
+    if(bChanged && bExpand)
+        ExpandAll();
 }
 
 void CSessionTreeCtrl::ShowEmojis(BOOL bShow)

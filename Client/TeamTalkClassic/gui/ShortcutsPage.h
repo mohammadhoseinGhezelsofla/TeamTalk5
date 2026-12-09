@@ -57,6 +57,7 @@ public:
     teamtalk::HotKey m_hkGainPlus;
     teamtalk::HotKey m_hkGainMinus;
     teamtalk::HotKey m_hkMinRestore;
+    teamtalk::HotKey m_hkReinitSound;
     virtual BOOL OnInitDialog();
     afx_msg void OnBnClickedButtonHkva();
     afx_msg void OnBnClickedButtonHkiv();
@@ -73,4 +74,7 @@ public:
     CButton m_btnHKMin;
     CEdit m_wndHKMin;
     afx_msg void OnBnClickedButtonHkmin();
+    CButton m_btnHKReinitSound;
+    CEdit m_wndHKReinitSound;
+    afx_msg void OnBnClickedButtonHkReinitSound();
 };

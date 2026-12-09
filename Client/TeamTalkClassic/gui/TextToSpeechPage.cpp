@@ -70,86 +70,90 @@ BOOL CTextToSpeechPage::OnInitDialog()
     CString szText;
     szText = LoadText(IDS_PROPPAGE_USEREVENTS);
     HTREEITEM hUser = m_wndTree.InsertItem(szText);
-    m_wndTree.SetItemData(hUser, TTS_USER_ALL);
+    SetItemEvents(hUser, TTS_USER_ALL);
 
     szText = LoadText(IDS_PROPPAGE_USERLOGIN);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(szText, hUser), TTS_USER_LOGGEDIN);
+    SetItemEvents(m_wndTree.InsertItem(szText, hUser), TTS_USER_LOGGEDIN);
     szText = LoadText(IDS_PROPPAGE_USERLOGOUT);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(szText, hUser), TTS_USER_LOGGEDOUT);
+    SetItemEvents(m_wndTree.InsertItem(szText, hUser), TTS_USER_LOGGEDOUT);
     szText = LoadText(IDS_PROPPAGE_USERJOINED);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(szText, hUser), TTS_USER_JOINED);
+    SetItemEvents(m_wndTree.InsertItem(szText, hUser), TTS_USER_JOINED);
     szText = LoadText(IDS_PROPPAGE_USERLEFT);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(szText, hUser), TTS_USER_LEFT);
+    SetItemEvents(m_wndTree.InsertItem(szText, hUser), TTS_USER_LEFT);
     szText = LoadText(IDS_PROPPAGE_USERJOINED_SAME);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(szText, hUser), TTS_USER_JOINED_SAME);
+    SetItemEvents(m_wndTree.InsertItem(szText, hUser), TTS_USER_JOINED_SAME);
     szText = LoadText(IDS_PROPPAGE_USERLEFT_SAME);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(szText, hUser), TTS_USER_LEFT_SAME);
+    SetItemEvents(m_wndTree.InsertItem(szText, hUser), TTS_USER_LEFT_SAME);
     szText = LoadText(IDS_PROPPAGE_TXTMSG_PRIV);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(szText, hUser), TTS_USER_TEXTMSG_PRIVATE);
+    SetItemEvents(m_wndTree.InsertItem(szText, hUser), TTS_USER_TEXTMSG_PRIVATE);
+    szText = LoadText(IDS_PROPPAGE_TXTMSG_TYPING, _T("User is typing a private text message in focused window"));
+    SetItemEvents(m_wndTree.InsertItem(szText, hUser), TTS_USER_TEXTMSG_PRIVATE_TYPING);
+    szText = LoadText(IDS_PROPPAGE_TXTMSG_TYPING_GLOBAL, _T("User is typing a private text message"));
+    SetItemEvents(m_wndTree.InsertItem(szText, hUser), TTS_USER_TEXTMSG_PRIVATE_TYPING_GLOBAL);
     szText = LoadText(IDS_PROPPAGE_TXTMSG_CHAN);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(szText, hUser), TTS_USER_TEXTMSG_CHANNEL);
+    SetItemEvents(m_wndTree.InsertItem(szText, hUser), TTS_USER_TEXTMSG_CHANNEL);
     szText = LoadText(IDS_PROPPAGE_TXTMSG_BCAST);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(szText, hUser), TTS_USER_TEXTMSG_BROADCAST);
+    SetItemEvents(m_wndTree.InsertItem(szText, hUser), TTS_USER_TEXTMSG_BROADCAST);
     m_wndTree.Expand(hUser, TVE_EXPAND);
 
     szText = LoadText(IDS_PROPPAGE_SUB_CHANGE);
     HTREEITEM hSubscriptions = m_wndTree.InsertItem(szText);
-    m_wndTree.SetItemData(hSubscriptions, TTS_SUBSCRIPTIONS_ALL);
+    SetItemEvents(hSubscriptions, TTS_SUBSCRIPTIONS_ALL);
     szText = LoadText(IDS_PROPPAGE_SUB_TXTMSG_PRIV);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_TEXTMSG_PRIVATE);
+    SetItemEvents(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_TEXTMSG_PRIVATE);
     szText = LoadText(IDS_PROPPAGE_SUB_TXTMSG_CHAN);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_TEXTMSG_CHANNEL);
+    SetItemEvents(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_TEXTMSG_CHANNEL);
     szText = LoadText(IDS_PROPPAGE_SUB_TXTMSG_BCAST);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_TEXTMSG_BROADCAST);
+    SetItemEvents(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_TEXTMSG_BROADCAST);
     szText = LoadText(IDS_PROPPAGE_SUB_VOICE);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_VOICE);
+    SetItemEvents(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_VOICE);
     szText = LoadText(IDS_PROPPAGE_SUB_VIDEO);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_VIDEO);
+    SetItemEvents(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_VIDEO);
     szText = LoadText(IDS_PROPPAGE_SUB_DESKTOP);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_DESKTOP);
+    SetItemEvents(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_DESKTOP);
     szText = LoadText(IDS_PROPPAGE_SUB_DESKTOPINPUT);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_DESKTOPINPUT);
+    SetItemEvents(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_DESKTOPINPUT);
     szText = LoadText(IDS_PROPPAGE_SUB_MEDIAFILE);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_MEDIAFILE);
+    SetItemEvents(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_MEDIAFILE);
     szText = LoadText(IDS_PROPPAGE_SUBINT_TXTMSG_PRIV);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_INTERCEPT_TEXTMSG_PRIVATE);
+    SetItemEvents(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_INTERCEPT_TEXTMSG_PRIVATE);
     szText = LoadText(IDS_PROPPAGE_SUBINT_TXTMSG_CHAN);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_INTERCEPT_TEXTMSG_CHANNEL);
+    SetItemEvents(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_INTERCEPT_TEXTMSG_CHANNEL);
     szText = LoadText(IDS_PROPPAGE_SUBINT_VOICE);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_INTERCEPT_VOICE);
+    SetItemEvents(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_INTERCEPT_VOICE);
     szText = LoadText(IDS_PROPPAGE_SUBINT_VIDEO);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_INTERCEPT_VIDEO);
+    SetItemEvents(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_INTERCEPT_VIDEO);
     szText = LoadText(IDS_PROPPAGE_SUBINT_DESKTOP);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_INTERCEPT_DESKTOP);
+    SetItemEvents(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_INTERCEPT_DESKTOP);
     szText = LoadText(IDS_PROPPAGE_SUBINT_DESKTOPINPUT);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_INTERCEPT_DESKTOPINPUT);
+    SetItemEvents(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_INTERCEPT_DESKTOPINPUT);
     szText = LoadText(IDS_PROPPAGE_SUBINT_MEDIAFILE);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_INTERCEPT_MEDIAFILE);
+    SetItemEvents(m_wndTree.InsertItem(szText, hSubscriptions), TTS_SUBSCRIPTIONS_INTERCEPT_MEDIAFILE);
     m_wndTree.Expand(hSubscriptions, TVE_EXPAND);
 
     szText = LoadText(IDS_PROPPAGE_CLASSROOM_CHANGE);
     HTREEITEM hClassroom = m_wndTree.InsertItem(szText);
-    m_wndTree.SetItemData(hClassroom, TTS_CLASSROOM_ALL);
+    SetItemEvents(hClassroom, TTS_CLASSROOM_ALL);
     szText = LoadText(IDS_PROPPAGE_CLASSROOM_CHANMSG);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(szText, hClassroom), TTS_CLASSROOM_CHANMSG_TX);
+    SetItemEvents(m_wndTree.InsertItem(szText, hClassroom), TTS_CLASSROOM_CHANMSG_TX);
     szText = LoadText(IDS_PROPPAGE_CLASSROOM_VOICE);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(szText, hClassroom), TTS_CLASSROOM_VOICE_TX);
+    SetItemEvents(m_wndTree.InsertItem(szText, hClassroom), TTS_CLASSROOM_VOICE_TX);
     szText = LoadText(IDS_PROPPAGE_CLASSROOM_VIDEO);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(szText, hClassroom), TTS_CLASSROOM_VIDEO_TX);
+    SetItemEvents(m_wndTree.InsertItem(szText, hClassroom), TTS_CLASSROOM_VIDEO_TX);
     szText = LoadText(IDS_PROPPAGE_CLASSROOM_DESKTOP);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(szText, hClassroom), TTS_CLASSROOM_DESKTOP_TX);
+    SetItemEvents(m_wndTree.InsertItem(szText, hClassroom), TTS_CLASSROOM_DESKTOP_TX);
     szText = LoadText(IDS_PROPPAGE_CLASSROOM_MEDIAFILE);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(szText, hClassroom), TTS_CLASSROOM_MEDIAFILE_TX);
+    SetItemEvents(m_wndTree.InsertItem(szText, hClassroom), TTS_CLASSROOM_MEDIAFILE_TX);
     m_wndTree.Expand(hClassroom, TVE_EXPAND);
 
     HTREEITEM hFile = m_wndTree.InsertItem(LoadText(IDS_FILEEVENTS));
-    m_wndTree.SetItemData(hFile, TTS_FILE_ALL);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(LoadText(IDS_FILEADD), hFile), TTS_FILE_ADD);
-    m_wndTree.SetItemData(m_wndTree.InsertItem(LoadText(IDS_FILERM), hFile), TTS_FILE_REMOVE);
+    SetItemEvents(hFile, TTS_FILE_ALL);
+    SetItemEvents(m_wndTree.InsertItem(LoadText(IDS_FILEADD), hFile), TTS_FILE_ADD);
+    SetItemEvents(m_wndTree.InsertItem(LoadText(IDS_FILERM), hFile), TTS_FILE_REMOVE);
     m_wndTree.Expand(hFile, TVE_EXPAND);
 
     HTREEITEM hMenuActions = m_wndTree.InsertItem(LoadText(IDS_MENUACTIONS));
-    m_wndTree.SetItemData(hMenuActions, TTS_MENU_ACTIONS);
+    SetItemEvents(hMenuActions, TTS_MENU_ACTIONS);
 
     m_wndTree.EnsureVisible(hUser);
     // The MFC tree control stinks so we have to schedule a timer to do updates...
@@ -159,6 +163,18 @@ BOOL CTextToSpeechPage::OnInitDialog()
     // EXCEPTION: OCX Property Pages should return FALSE
 }
 
+void CTextToSpeechPage::SetItemEvents(HTREEITEM hItem, TTSEvents uEvents)
+{
+    m_wndTree.SetItemData(hItem, m_itemEvents.size());
+    m_itemEvents.push_back(uEvents);
+}
+
+TTSEvents CTextToSpeechPage::GetItemEvents(HTREEITEM hItem)
+{
+    size_t i = m_wndTree.GetItemData(hItem);
+    return i < m_itemEvents.size() ? m_itemEvents[i] : 0;
+}
+
 void CTextToSpeechPage::Sync()
 {
     std::queue<HTREEITEM> items;
@@ -166,7 +182,7 @@ void CTextToSpeechPage::Sync()
     {
         HTREEITEM hItem = items.front();
 
-        TTSEvents uEvents = m_wndTree.GetItemData(hItem);
+        TTSEvents uEvents = GetItemEvents(hItem);
         m_wndTree.SetCheck(hItem, (uEvents & m_uTTSEvents) == uEvents);
 
         hItem = m_wndTree.GetNextSiblingItem(items.front());
@@ -194,9 +210,9 @@ void CTextToSpeechPage::OnNMClickTreeTts(NMHDR *pNMHDR, LRESULT *pResult)
     {
         m_wndTree.SelectItem(hItem);
         if(m_wndTree.GetCheck(hItem))
-            m_uTTSEvents &= ~m_wndTree.GetItemData(hItem);
+            m_uTTSEvents &= ~GetItemEvents(hItem);
         else
-            m_uTTSEvents |= m_wndTree.GetItemData(hItem);
+            m_uTTSEvents |= GetItemEvents(hItem);
         TRACE(_T("Hit %s, check %d\n"), m_wndTree.GetItemText(hItem), m_wndTree.GetCheck(hItem));
     }
     *pResult = 0;
@@ -212,9 +228,9 @@ void CTextToSpeechPage::OnTvnKeydownTreeTts(NMHDR *pNMHDR, LRESULT *pResult)
     if(pTVKeyDown->wVKey == VK_SPACE && hItem)
     {
         if(m_wndTree.GetCheck(hItem))
-            m_uTTSEvents &= ~m_wndTree.GetItemData(hItem);
+            m_uTTSEvents &= ~GetItemEvents(hItem);
         else
-            m_uTTSEvents |= m_wndTree.GetItemData(hItem);
+            m_uTTSEvents |= GetItemEvents(hItem);
     }
     *pResult = 0;
     SetTimer(1, 0, NULL);

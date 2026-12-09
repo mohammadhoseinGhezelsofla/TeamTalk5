@@ -44,6 +44,9 @@ protected:
 	DECLARE_MESSAGE_MAP()
 
     void Sync();
+    void SetItemEvents(HTREEITEM hItem, TTSEvents uEvents);
+    TTSEvents GetItemEvents(HTREEITEM hItem);
+    std::vector<TTSEvents> m_itemEvents;
 public:
     CTreeCtrl m_wndTree;
     virtual BOOL OnInitDialog();

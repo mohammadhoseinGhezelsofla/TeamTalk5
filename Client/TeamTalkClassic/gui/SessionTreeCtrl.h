@@ -173,6 +173,7 @@ public:
     void SetSortOrder(SortOrder order);
     SortOrder GetSortOrder() const { return m_sortOrder; }
     void ShowEmojis(BOOL bShow);
+    void SetAutoExpand(BOOL bExpand);
 
     // Generated message map functions
 protected:
@@ -197,6 +198,7 @@ protected:
     msgmap_t m_messages;
     BOOL m_bShowUserCount;
     BOOL m_bShowEmojis = TRUE;
+    BOOL m_bAutoExpand = FALSE;
     SortOrder m_sortOrder = SORT_TREE_ASCENDING;
     int m_nMyChannel;
 

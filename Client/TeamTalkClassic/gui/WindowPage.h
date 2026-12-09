@@ -49,13 +49,15 @@ protected:
     DECLARE_MESSAGE_MAP()
 public:
     afx_msg void OnBnClickedButtonFont();
+    afx_msg void OnBnClickedButtonChatHistoryEvents();
     CStatic m_wndFontName;
     void ShowFont();
     virtual BOOL OnInitDialog();
     BOOL m_bPopMsg;
     BOOL m_bAlwaysOnTop;
   BOOL m_bShowUserCount;
-    BOOL m_bDBClickJoin;
+    int m_nChanDbClick;
+    CComboBox m_wndChanDbClick;
     BOOL m_bServnameDisp;
     BOOL m_bQuitClearChannels;
     BOOL m_bTimeStamp;
@@ -70,7 +72,8 @@ public:
     CComboBox m_wndSorting;
     int m_nSorting;
     BOOL m_bEmoji;
-    BOOL m_bLoggedinout;
     BOOL m_bShiftEnterNewLine;
     BOOL m_bRestoreDlgPlacement;
+    ChatHistoryEvents m_uChatHistoryEvents;
+    BOOL m_bAutoExpand;
  };

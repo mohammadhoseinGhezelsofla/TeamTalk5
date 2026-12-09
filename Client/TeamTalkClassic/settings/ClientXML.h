@@ -44,6 +44,8 @@
 #define DEFAULT_SOUNDEVENT_PLAYBACKMODE             PLAYBACKMODE_SYNC
 #define DEFAULT_MEDIASTORAGE_STREAMTYPES            STREAMTYPE_VOICE
 
+#define SOUNDSFOLDER                                _T("Sounds")
+
 #define DEFAULT_SOUNDEVENT_USERJOINED               "Sounds\\newuser.wav"
 #define DEFAULT_SOUNDEVENT_USERLEFT                 "Sounds\\removeuser.wav"
 #define DEFAULT_SOUNDEVENT_USERLOGGEDIN               "Sounds\\logged_on.wav"
@@ -272,6 +274,15 @@ namespace teamtalk {
 
         void SetDialogPlacement(const std::string& name, int x, int y, int cx, int cy);
         bool GetDialogPlacement(const std::string& name, int& x, int& y, int& cx, int& cy);
+
+        void SetChannelDoubleClickAction(DoubleClickChannelAction action);
+        DoubleClickChannelAction GetChannelDoubleClickAction();
+
+        void SetChatHistoryEvents(ChatHistoryEvents uEvents);
+        ChatHistoryEvents GetChatHistoryEvents();
+
+        void SetAutoExpandChannels(bool bEnable);
+        bool GetAutoExpandChannels(bool bDefault = false);
         /******** </window> *******/
 
 
@@ -357,6 +368,10 @@ namespace teamtalk {
         void SetEventSoundsEnabled(unsigned uSoundEvents);
         unsigned GetEventSoundsEnabled(unsigned uDefEvents = 0);
 
+        // global on/off for all sound events
+        void SetSoundEventsEnabled(bool bEnable);
+        bool GetSoundEventsEnabled();
+
         void SetEventNewUser(const std::string& szPath);
         std::string GetEventNewUser(std::string szDefPath = DEFAULT_SOUNDEVENT_USERJOINED);
 
@@ -441,6 +456,9 @@ namespace teamtalk {
         void SetEventTransmitQueueStop(std::string szPath);
         std::string GetEventTransmitQueueStop(std::string szDefPath = DEFAULT_SOUNDEVENT_TRANSMITQUEUE_STOP);
 
+        void SetSoundPack(const std::string& szPack);
+        std::string GetSoundPack();
+
         void SetEventTTSEvents(TTSEvents uEvents);
         TTSEvents GetEventTTSEvents();
 
@@ -477,6 +495,9 @@ namespace teamtalk {
 
         bool SetHotKeyMinRestore(const HotKey& hotkey);
         bool GetHotKeyMinRestore(HotKey& hotkey);
+
+        bool SetHotKeyReinitSoundDevs(const HotKey& hotkey);
+        bool GetHotKeyReinitSoundDevs(HotKey& hotkey);
         /********* </shortcuts> *********/
 
         /********* <videocapture> *********/

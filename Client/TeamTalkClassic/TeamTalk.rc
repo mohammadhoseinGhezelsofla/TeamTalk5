@@ -245,7 +245,9 @@ CAPTION "Sound Events"
 FONT 8, "MS Sans Serif", 0, 0, 0x0
 BEGIN
     GROUPBOX        "Sound events",IDC_STATIC_GRPSNDEVENT,7,7,246,175
-    CONTROL         "",IDC_TREE_SOUNDEVENTS,"SysTreeView32",TVS_SHOWSELALWAYS | TVS_CHECKBOXES | WS_BORDER | WS_HSCROLL | WS_TABSTOP,15,17,232,158
+    LTEXT           "Sound pack",IDC_STATIC_SOUNDPACK,15,20,99,8
+    COMBOBOX        IDC_COMBO_SOUNDPACK,120,18,127,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    CONTROL         "",IDC_TREE_SOUNDEVENTS,"SysTreeView32",TVS_SHOWSELALWAYS | TVS_CHECKBOXES | WS_BORDER | WS_HSCROLL | WS_TABSTOP,15,35,232,140
     GROUPBOX        "Playback of sound events",IDC_STATIC_GRPCLIENTSOUNDSYSTEM,7,184,246,49
     LTEXT           "Playback mode",IDC_STATIC_PLAYBACK_MODE,15,200,99,8
     COMBOBOX        IDC_COMBO_PLAYBACK_MODE,120,198,127,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
@@ -284,12 +286,12 @@ BEGIN
     PUSHBUTTON      "&Default",IDC_BUTTON_DEFAULT,197,193,51,12
 END
 
-IDD_PROPPAGE_WINDOWPAGE DIALOGEX 0, 0, 260, 240
+IDD_PROPPAGE_WINDOWPAGE DIALOGEX 0, 0, 260, 256
 STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "Display"
 FONT 8, "MS Sans Serif", 0, 0, 0x0
 BEGIN
-    GROUPBOX        "User interface settings",IDC_STATIC_GRPWINDOW,7,7,246,226
+    GROUPBOX        "User interface settings",IDC_STATIC_GRPWINDOW,7,7,246,242
     LTEXT           "User interface language",IDC_STATIC_UILANGUAGE,15,23,94,8
     COMBOBOX        IDC_COMBO_LANGUAGE,111,21,130,30,CBS_DROPDOWNLIST | CBS_SORT | WS_VSCROLL | WS_TABSTOP
     LTEXT           "Font ",IDC_STATIC_FONT,15,36,53,8
@@ -298,16 +300,15 @@ BEGIN
     CONTROL         "Start minimized",IDC_CHECK_STARTMINIMIZED,"Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,49,112,10
     CONTROL         "Minimize to tray",IDC_CHECK_TRAY,"Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,66,117,10
     CONTROL         "Always on top",IDC_CHECK_ALWAYSONTOP,"Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,83,117,10
-    CONTROL         "Double-click for joining channels",IDC_CHECK_DBCLICKJOIN,
-                    "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,100,118,10
-    CONTROL         "Enable VU-meter updates",IDC_CHECK_VUMETER,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,15,117,112,10
+    LTEXT           "Double-click on a channel",IDC_STATIC_CHANDBCLICK,15,98,112,8
+    COMBOBOX        IDC_COMBO_CHANDBCLICK,15,108,112,60,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    CONTROL         "Enable VU-meter updates",IDC_CHECK_VUMETER,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,15,127,112,10
     CONTROL         "Show number of users in channels",IDC_CHECK_SHOWUSERCOUNT,
-                    "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,134,114,16
+                    "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,142,114,16
     CONTROL         "Show username instead of nickname",IDC_CHECK_SHOWUSERNAME,
-                    "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,16,157,110,16
-    CONTROL         "Show user logs in/out in chat history",IDC_CHECK_LOGGEDINOUT,
-                    "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,16,180,112,16
-    CONTROL         "Shift+Enter inserts a new line in channel messages",IDC_CHECK_SHIFTENTERNEWLINE,
+                    "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,16,163,110,16
+    PUSHBUTTON      "Chat history events...",IDC_BUTTON_CHATHISTORYEVENTS,16,184,112,14
+    CONTROL         "Automatically expand all channels",IDC_CHECK_AUTOEXPANDCHANNELS,
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,16,203,112,16
     CONTROL         "Show emojis for user and channel states",IDC_CHECK_EMOJI,
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,134,49,112,16
@@ -329,6 +330,8 @@ BEGIN
     COMBOBOX        IDC_COMBO_SORTCHANNELS,195,187,48,30,CBS_DROPDOWNLIST | CBS_SORT | WS_VSCROLL | WS_TABSTOP
     CONTROL         "Restore position and size of dialogs",IDC_CHECK_RESTOREDLGPLACEMENT,
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,134,205,112,16
+    CONTROL         "Shift+Enter inserts a new line in channel messages",IDC_CHECK_SHIFTENTERNEWLINE,
+                    "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,134,225,112,16
 END
 
 IDD_TAB_CHAT DIALOGEX 0, 0, 176, 142
@@ -495,6 +498,17 @@ BEGIN
     CONTROL         "Mute right",IDC_CHECK_MUTERIGHTMEDIAFILE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,81,85,63,10
     PUSHBUTTON      "&Default",IDC_BUTTON_DEFAULT,7,108,47,14
     DEFPUSHBUTTON   "OK",IDOK,113,108,34,14
+END
+
+IDD_DIALOG_CHATHISTORYEVENTS DIALOGEX 0, 0, 260, 240
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Chat History Events"
+FONT 8, "MS Shell Dlg", 0, 0, 0x0
+BEGIN
+    LTEXT           "Events shown in chat history",IDC_STATIC_CHATHISTORYEVENTS,7,7,246,8
+    CONTROL         "",IDC_TREE_CHATHISTORYEVENTS,"SysTreeView32",TVS_CHECKBOXES | WS_BORDER | WS_HSCROLL | WS_TABSTOP,7,18,246,194
+    DEFPUSHBUTTON   "OK",IDOK,149,219,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,203,219,50,14
 END
 
 IDD_DIALOG_INPUT DIALOGEX 0, 0, 184, 54
@@ -720,6 +734,9 @@ BEGIN
     LTEXT           "Minimize/restore",IDC_STATIC_MINRESTORE,12,120,117,8
     EDITTEXT        IDC_EDIT_HKMIN,135,117,56,14,ES_AUTOHSCROLL | ES_READONLY
     PUSHBUTTON      "&Setup keys",IDC_BUTTON_HKMIN,195,117,53,14
+    LTEXT           "Reinitialize sound devices",IDC_STATIC_REINITSOUND,12,136,117,8
+    EDITTEXT        IDC_EDIT_HKREINITSOUND,135,133,56,14,ES_AUTOHSCROLL | ES_READONLY
+    PUSHBUTTON      "&Setup keys",IDC_BUTTON_HKREINITSOUND,195,133,53,14
 END
 
 IDD_DIALOG_MOVETOCHANNEL DIALOGEX 0, 0, 186, 45
@@ -1461,6 +1478,7 @@ BEGIN
     "N",            ID_CLIENT_NEWCLIENTINSTANCE, VIRTKEY, CONTROL, NOINVERT
     "B",            ID_KICK_KICKANDBANFROMCHANNEL, VIRTKEY, CONTROL, NOINVERT
     "3",            ID_SUBSCRIPTIONS_BROADCASTMESSAGES, VIRTKEY, CONTROL, NOINVERT
+    "3",            ID_ME_HEARMYSELF,       VIRTKEY, SHIFT, CONTROL, NOINVERT
     VK_NUMPAD3,     ID_SUBSCRIPTIONS_BROADCASTMESSAGES, VIRTKEY, CONTROL, NOINVERT
     "2",            ID_SUBSCRIPTIONS_CHANNELMESSAGES, VIRTKEY, CONTROL, NOINVERT
     VK_NUMPAD2,     ID_SUBSCRIPTIONS_CHANNELMESSAGES, VIRTKEY, CONTROL, NOINVERT
@@ -1493,6 +1511,7 @@ BEGIN
     "M",            ID_ADVANCED_MOVEUSERDIALOG, VIRTKEY, CONTROL, ALT, NOINVERT
     "X",            ID_ADVANCED_STOREFORMOVE, VIRTKEY, CONTROL, ALT, NOINVERT
     "S",            ID_ME_USESPEECHONEVENTS, VIRTKEY, CONTROL, ALT, NOINVERT
+    "Z",            ID_ME_ENABLESOUNDEVENTS, VIRTKEY, CONTROL, ALT, NOINVERT
     "B",            ID_USERS_KICKANDBAN,    VIRTKEY, CONTROL, ALT, NOINVERT
     "K",            ID_USERS_KICKFROMSERVER, VIRTKEY, CONTROL, ALT, NOINVERT
     "A",            ID_USERS_STORECONVERSATIONSTODISK, VIRTKEY, CONTROL, ALT, NOINVERT
@@ -1507,6 +1526,7 @@ BEGIN
     "R",            ID_CHANNELS_GENERATETTURL, VIRTKEY, SHIFT, CONTROL, NOINVERT
     "D",            ID_ME_ENABLEDESKTOPSHARING, VIRTKEY, SHIFT, CONTROL, NOINVERT
     "T",            ID_ME_ENABLEHOTKEY,     VIRTKEY, SHIFT, CONTROL, NOINVERT
+    "T",            ID_CLIENT_SPEAKCLIENTSTATS, VIRTKEY, CONTROL, NOINVERT
     "V",            ID_ME_ENABLEVIDEOTRANSMISSION, VIRTKEY, SHIFT, CONTROL, NOINVERT
     "A",            ID_ME_ENABLEVOICEACTIVATION, VIRTKEY, SHIFT, CONTROL, NOINVERT
     "E",            ID_SERVER_BROADCASTMESSAGE, VIRTKEY, SHIFT, CONTROL, NOINVERT
@@ -1611,7 +1631,24 @@ BEGIN
         MENUITEM "&Connect\tF2",                ID_FILE_CONNECT
         MENUITEM SEPARATOR
         MENUITEM "&Preferences\tF4",            ID_FILE_PREFERENCES
+        POPUP "S&ound Configuration"
+        BEGIN
+            POPUP "&Input Devices"
+            BEGIN
+                MENUITEM "-",                           ID_SOUNDCONFIG_INPUTDEVS
+            END
+            POPUP "&Output Devices"
+            BEGIN
+                MENUITEM "-",                           ID_SOUNDCONFIG_OUTPUTDEVS
+            END
+            MENUITEM "&Refresh Sound Devices",      ID_SOUNDCONFIG_REFRESH
+            MENUITEM SEPARATOR
+            MENUITEM "&Enable Echo Cancellation",   ID_SOUNDCONFIG_ECHOCANCEL
+            MENUITEM "Enable &Automatic Gain Control", ID_SOUNDCONFIG_AGC
+            MENUITEM "Enable &Denoising",           ID_SOUNDCONFIG_DENOISE
+        END
         MENUITEM "Recor&d Conversations\tCtrl+Alt+A", ID_USERS_STORECONVERSATIONSTODISK
+        MENUITEM "&Speak Client Statistics\tCtrl+T", ID_CLIENT_SPEAKCLIENTSTATS
         MENUITEM SEPARATOR
         MENUITEM "E&xit\tAlt-F4",               ID_FILE_EXIT
     END
@@ -1621,12 +1658,18 @@ BEGIN
         MENUITEM "Change &Status\tF6",          ID_ME_CHANGESTATUS
         MENUITEM "Toggle &Question Mode\tCtrl+F6", ID_ME_TOGGLEQUESTIONMODE
         MENUITEM SEPARATOR
+        MENUITEM "&Hear Myself\tCtrl+Shift+3",  ID_ME_HEARMYSELF
+        MENUITEM SEPARATOR
         MENUITEM "Enable &Push-To-Talk\tCtrl+Shift+T", ID_ME_ENABLEHOTKEY
         MENUITEM "Enable &Voice Activation\tCtrl+Shift+A", ID_ME_ENABLEVOICEACTIVATION
         MENUITEM "Enable V&ideo Transmission\tCtrl+Shift+V", ID_ME_ENABLEVIDEOTRANSMISSION
         MENUITEM "Enable &Desktop Sharing\tCtrl+Shift+D", ID_ME_ENABLEDESKTOPSHARING
         MENUITEM SEPARATOR
-        MENUITEM "Enable Text-To-Speech on Events\tCtrl+Alt+S", ID_ME_USESPEECHONEVENTS
+        POPUP "&Notifications"
+        BEGIN
+            MENUITEM "Enable Text-To-Speech on Events\tCtrl+Alt+S", ID_ME_USESPEECHONEVENTS
+            MENUITEM "Enable &Sound Events\tCtrl+Alt+Z", ID_ME_ENABLESOUNDEVENTS
+        END
     END
     POPUP "&Users"
     BEGIN
@@ -2690,6 +2733,34 @@ BEGIN
     IDS_SRVLOG_SERVER_SAVECONFIG "Server configuration saved"
     IDS_RELAYINTERCEPTVOICE "To relay voice stream from other channel you must enable subscription ""Intercept Voice"".\r\nDo you wish to do this now?"
     IDS_RELAYINTERCEPTMEDIAFILE "To relay media file stream from other channel you must enable subscription ""Intercept Media File"".\r\nDo you wish to do this now?"
+    IDS_RECORDINGSTARTED    "Recording conversations to disk started"
+    IDS_SOUNDPACKMISSING    "Your sound pack %s does not exist, would you like to use the default sound pack?"
+    IDS_DBCLICK_NOTHING     "Do nothing"
+    IDS_DBCLICK_JOIN        "Join only"
+    IDS_DBCLICK_LEAVE       "Leave only"
+    IDS_DBCLICK_JOINLEAVE   "Join or leave"
+    IDS_SOUNDCONFIGURATION  "S&ound Configuration"
+    IDS_INPUTDEVICES        "&Input Devices"
+    IDS_OUTPUTDEVICES       "&Output Devices"
+    IDS_NOTIFICATIONS       "&Notifications"
+    IDS_SOUNDEVENTSENABLED  "Sound events enabled"
+    IDS_SOUNDEVENTSDISABLED "Sound events disabled"
+    IDS_PROPPAGE_TXTMSG_TYPING "User is typing a private text message in focused window"
+    IDS_PROPPAGE_TXTMSG_TYPING_GLOBAL "User is typing a private text message"
+    IDS_USERTYPING          "%s is typing"
+    IDS_TXBLOCKED           "Transmission blocked by channel operator"
+    IDS_TXBLOCKED_CHANMSG   "Text messages blocked by channel operator"
+    IDS_TXBLOCKED_VOICE     "Voice transmission blocked by channel operator"
+    IDS_TXBLOCKED_MEDIAFILE "Media file transmission blocked by channel operator"
+    IDS_TXBLOCKED_VIDEO     "Video transmission blocked by channel operator"
+    IDS_TXBLOCKED_DESKTOP   "Desktop transmission blocked by channel operator"
+    IDS_AUDIOFOLDERMISSING  "Folder for storing audio files does not exist. Do you want %s to create it for you?"
+    IDS_CHANLOGFOLDERMISSING "Folder for storing channel messages does not exist. Do you want %s to create it for you?"
+    IDS_USERLOGFOLDERMISSING "Folder for storing private text messages does not exist. Do you want %s to create it for you?"
+    IDS_AUDIOFOLDERTITLE    "Folder for audio files"
+    IDS_CHANLOGFOLDERTITLE  "Folder for channel messages"
+    IDS_USERLOGFOLDERTITLE  "Folder for private text messages"
+    IDS_CREATEFOLDERFAILED  "Failed to create folder %s"
 END
 
 #endif    // Neutral resources

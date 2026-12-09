@@ -73,7 +73,14 @@ enum
     HOTKEY_VOICEGAIN_PLUS = 6,
     HOTKEY_VOICEGAIN_MINUS = 7,
     HOTKEY_MIN_RESTORE = 8,
+    HOTKEY_REINIT_SOUNDDEVS = 9,
 };
+
+// dynamic menu items in Client -> Sound Configuration
+#define ID_SOUNDCONFIG_INPUTDEV_FIRST   0xD000
+#define ID_SOUNDCONFIG_INPUTDEV_LAST    0xD0FF
+#define ID_SOUNDCONFIG_OUTPUTDEV_FIRST  0xD100
+#define ID_SOUNDCONFIG_OUTPUTDEV_LAST   0xD1FF
 
 enum CommmandComplete
 {
@@ -156,6 +163,8 @@ public:
     void RestartSendDesktopWindowTimer();
     void ToggleTransmitUsers(int nUserID, StreamTypes uStreamTypes);
     void PlaySoundEvent(SoundEvent event);
+    void ResetDefaultSoundPack();
+    void TransmitOn(StreamTypes uStreamType);
     BOOL InitSound();
     void JoinInitialChannel();
     void RunAppUpdate();
@@ -384,6 +393,14 @@ public:
     afx_msg void OnUpdateUsersVolume(CCmdUI *pCmdUI);
     afx_msg void OnUsersKickFromChannel();
     afx_msg void OnUsersMuteVoiceall();
+    afx_msg void OnInitMenuPopup(CMenu* pPopupMenu, UINT nIndex, BOOL bSysMenu);
+    afx_msg void OnSoundConfigInputDevice(UINT nID);
+    afx_msg void OnSoundConfigOutputDevice(UINT nID);
+    afx_msg void OnSoundConfigRefresh();
+    afx_msg void OnSoundConfigAudioEffect(UINT nID);
+    afx_msg void OnUpdateSoundConfigAudioEffect(CCmdUI *pCmdUI);
+    void FillSoundDevicesMenu(CMenu* pMenu, BOOL bInput);
+    std::vector<SoundDevice> m_menuSoundDevices;
     afx_msg void OnUpdateUsersMuteVoiceall(CCmdUI *pCmdUI);
     afx_msg void OnUsersPositionusers();
     afx_msg void OnUpdateUsersPositionusers(CCmdUI *pCmdUI);
@@ -409,6 +426,12 @@ public:
     afx_msg void OnUsersOp();
     afx_msg void OnUpdateMeUsespeechonevents(CCmdUI *pCmdUI);
     afx_msg void OnMeUsespeechonevents();
+    afx_msg void OnUpdateMeEnableSoundEvents(CCmdUI *pCmdUI);
+    afx_msg void OnMeEnableSoundEvents();
+    afx_msg void OnUpdateMeHearMyself(CCmdUI *pCmdUI);
+    afx_msg void OnMeHearMyself();
+    afx_msg void OnUpdateClientSpeakClientStats(CCmdUI *pCmdUI);
+    afx_msg void OnClientSpeakClientStats();
     afx_msg void OnHelpRunwizard();
     afx_msg void OnUpdateChannelsUploadfile(CCmdUI *pCmdUI);
     afx_msg void OnChannelsUploadfile();

@@ -29,6 +29,7 @@
 #include "MediaStorageDlg.h"
 #include <Helper.h>
 #include <AppInfo.h>
+#include <shlobj.h>
 
 // CMediaStorageDlg dialog
 
@@ -132,8 +133,50 @@ void CMediaStorageDlg::OnBnClickedButtonBrowse()
         m_wndAudioDir.SetWindowText(szSaveDir);
 }
 
+// Ask to create folder if it doesn't exist. Returns FALSE if folder is missing.
+static BOOL CheckStorageFolder(CWnd* pWnd, const CString& szFolder, UINT nMsgID, LPCTSTR szMsgDef,
+                               UINT nTitleID, LPCTSTR szTitleDef)
+{
+    if(szFolder.IsEmpty())
+        return TRUE;
+
+    DWORD dwAttr = GetFileAttributes(szFolder);
+    if(dwAttr != INVALID_FILE_ATTRIBUTES && (dwAttr & FILE_ATTRIBUTE_DIRECTORY))
+        return TRUE;
+
+    CString szMsg, szTitle = LoadText(nTitleID, szTitleDef);
+    szMsg.Format(LoadText(nMsgID, szMsgDef), APPNAME);
+    if(pWnd->MessageBox(szMsg, szTitle, MB_YESNO | MB_ICONQUESTION) != IDYES)
+        return FALSE;
+
+    int ret = SHCreateDirectoryEx(pWnd->GetSafeHwnd(), szFolder, NULL);
+    if(ret == ERROR_SUCCESS || ret == ERROR_ALREADY_EXISTS)
+        return TRUE;
+
+    szMsg.Format(LoadText(IDS_CREATEFOLDERFAILED, _T("Failed to create folder %s")), szFolder.GetString());
+    pWnd->MessageBox(szMsg, szTitle, MB_OK | MB_ICONERROR);
+    return FALSE;
+}
+
 void CMediaStorageDlg::OnBnClickedOk()
 {
+    if(!UpdateData(TRUE))
+        return;
+
+    if((m_bSingleFile || m_bSeparateFiles) &&
+       !CheckStorageFolder(this, m_szAudioDir, IDS_AUDIOFOLDERMISSING,
+                           _T("Folder for storing audio files does not exist. Do you want %s to create it for you?"),
+                           IDS_AUDIOFOLDERTITLE, _T("Folder for audio files")))
+        return;
+    if(!CheckStorageFolder(this, m_szChanLogDir, IDS_CHANLOGFOLDERMISSING,
+                           _T("Folder for storing channel messages does not exist. Do you want %s to create it for you?"),
+                           IDS_CHANLOGFOLDERTITLE, _T("Folder for channel messages")))
+        return;
+    if(!CheckStorageFolder(this, m_szUserTxtDir, IDS_USERLOGFOLDERMISSING,
+                           _T("Folder for storing private text messages does not exist. Do you want %s to create it for you?"),
+                           IDS_USERLOGFOLDERTITLE, _T("Folder for private text messages")))
+        return;
+
     m_uAFF = UINT(m_wndAFF.GetItemData(m_wndAFF.GetCurSel()));
     OnOK();
 }

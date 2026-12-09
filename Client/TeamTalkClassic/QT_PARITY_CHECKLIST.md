@@ -44,24 +44,24 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `fdaaa7ed5` — OnlineUsersDlg has Copy User Information context menu (ID_POPUP_COPYUSERINFORMATION) but no Ctrl+C key shortcut in its accelerator/PreTranslateMessage
 - [x] **Q306** `auto` [S] **(partial)** Ctrl+Alt+G to hear information on current channel  
   Qt: `60f7b33c4` — ID_CHANNELINFO_SPEAKCHANNELINFO menu item exists but has no Ctrl+Alt+G accelerator in IDR_ACCELERATOR2
-- [ ] **Q303** `chosen` [S] New option in Display-tab to automatically expand all channels in channels tree  
+- [x] **Q303** `chosen` [S] New option in Display-tab to automatically expand all channels in channels tree  
   Qt: `7ad09f498` — CSessionTreeCtrl::ExpandAll exists but is never called; add checkbox in WindowPage and call after channel updates
-- [ ] **Q302** `chosen` [M] **(partial)** New option in Display-tab to configure which events should be displayed in chat history  
+- [x] **Q302** `chosen` [M] **(partial)** New option in Display-tab to configure which events should be displayed in chat history  
   Qt: `59e05c825` — Classic only has Show logged in/out checkbox (WindowPage IDC_CHECK_LOGGEDINOUT); missing per-event selection for what goes in chat/status history
 - [x] **Q300** `chosen` [S] **(partial)** Ability to specify nickname for each server  
   Qt: `2f6e40fab` — HostEntry has szNickname (ClientXML.h) used for .tt files only; HostManagerDlg has no nickname field
 - [x] **Q299** `chosen` [S] Ability to delete items from Stream Media File dialog  
   Qt: `2c1c54342` — StreamMediaDlg has no delete button for recent files combobox (IDC_COMBO_FILENAME); add button and remove entry from ClientXML media file list
-- [ ] **Q298** `chosen` [M] Create a folder in Sounds-folder to create your own Sound Pack  
+- [x] **Q298** `chosen` [M] Create a folder in Sounds-folder to create your own Sound Pack  
   Qt: `cbb57e371 0757ecad6` — Sound packs: scan Sounds subfolders and add pack selector to SoundEventsPage; no sound pack concept in Classic
 
 ### 5.8.2
 
-- [ ] **Q294** `auto` [S] Global keyboard shortcut to enable/disable master volume now emits sound and Text-To-Speech message  
+- [x] **Q294** `auto` [S] Global keyboard shortcut to enable/disable master volume now emits sound and Text-To-Speech message  
   Qt: `c36c7e00b` — HOTKEY_MUTEALL case in TeamTalkDlg.cpp:2426 only toggles mute; reuse OnUsersMuteVoiceall logic (TTS message plus SOUNDEVENT_ENABLE/DISABLE_MUTE_ALL)
 - [x] **Q293** `chosen` [M] Option in Display-tab to check updates for new beta versions  
   Qt: `450266846 b82a7c23e f6e0c7a0c f1fceeab9` — Add beta-updates checkbox in WindowPage and pass beta flag in URL_APPUPDATE (AppInfo.h) plus server-side response handling in TeamTalkDlg update check
-- [ ] **Q286** `chosen` [S] **(partial)** Option in Display-tab to choose the behavior of double-click/activate on a channel  
+- [x] **Q286** `chosen` [S] **(partial)** Option in Display-tab to choose the behavior of double-click/activate on a channel  
   Qt: `3a69ea855` — Classic only has GetJoinDoubleClick boolean (WindowPage m_bDBClickJoin); missing choice of other activate actions (e.g. view info/none)
 - [x] **Q285** `chosen` [M] Option to keep disconnected users in Online Users dialog  
   Qt: `bdee4b439` — Keep logged-out users in OnlineUsersDlg (mark as offline) instead of removing on CLIENTEVENT_CMD_USER_LOGGEDOUT; add setting in WindowPage
@@ -70,21 +70,21 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 ### 5.8.3
 
-- [ ] **Q272** `auto` [S] Server name used in file name when recording root channel conversation to disk  
+- [x] **Q272** `auto` [S] Server name used in file name when recording root channel conversation to disk  
   Qt: `eb1fca799` — Classic recording of root channel (TT_SetUserMediaStorageDir paths in TeamTalkDlg.cpp ~5410) does not use server name; adjust file naming
 - [x] **Q271** `chosen` [S] **(partial)** More specific error messages are displayed when issuing server commands  
   Qt: `b29718788` — Classic CMDERR switch in TeamTalkDlg.cpp covers most codes but lacks CMDERR_CHANNEL_CANNOT_BE_HIDDEN and PROTOCOL_INCOMPATIBLE messages
-- [ ] **Q269** `chosen` [M] Setup keyboard shortcut in Preferences dialog to reinitialize sound devices  
+- [x] **Q269** `chosen` [M] Setup keyboard shortcut in Preferences dialog to reinitialize sound devices  
   Qt: `765994974` — Add configurable hotkey to call InitSound() (TeamTalkDlg.cpp:6537); add to hotkey set and key config UI
-- [ ] **Q268** `chosen` [M] Client-menu now has "Sound Configuration"-submenu to quickly change sound devices  
+- [x] **Q268** `chosen` [M] Client-menu now has "Sound Configuration"-submenu to quickly change sound devices  
   Qt: `47001eb66` — Add Sound Configuration submenu to Client menu in TeamTalk.rc to switch in/out devices (only via Preferences SoundSysPage today)
-- [ ] **Q265** `auto` [S] Status message is triggered if unable to transmit  
+- [x] **Q265** `auto` [S] Status message is triggered if unable to transmit  
   Qt: `a82acd494 5a55034f0` — Classic only reports rights changes (IDS_NOLONGERTRANSMIT); add status text when voice/video/media/chanmsg TX is attempted without permission
-- [ ] **Q264** `auto` [M] Text-to-speech event when a remote user is typing in private chat  
+- [x] **Q264** `auto` [M] Text-to-speech event when a remote user is typing in private chat  
   Qt: `466a58479` — Classic has no typing notification at all; add typing event handling in MessageDlg and speak it
-- [ ] **Q263** `chosen` [S] "Enable Text-To-Speech events" has moved to a new submenu named "Notifications" in "Me" menu  
+- [x] **Q263** `chosen` [S] "Enable Text-To-Speech events" has moved to a new submenu named "Notifications" in "Me" menu  
   Qt: `?` — Restructure Me menu in TeamTalk.rc: move TTS toggle (ID_ME_USESPEECHONEVENTS) into Notifications submenu; depends on other notification items
-- [ ] **Q262** `chosen` [S] Menu item to enable/disable all sound events  
+- [x] **Q262** `chosen` [S] Menu item to enable/disable all sound events  
   Qt: `95ec06756 866811fdd` — Add Me menu toggle to enable/disable all sound events (settings flag checked in PlaySoundEvent); only per-event config in SoundEventsPage today
 
 ### 5.9
@@ -101,7 +101,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `c080918a2` — Only main window placement is saved in Classic (ClientXML SetWindowPlacement); add save/restore for common dialogs
 - [x] **Q247** `chosen` [M] Context menu to sort list in "User Accounts" dialog, "Connect to a Server" dialog, and files list of main window  
   Qt: `8bb252e22 8b37aa513 238448fd9 ce5215acc be7fc1b1f 8ee6be279` — Add sort options (and persisted sort) to HostManager list, user accounts list and CFilesListCtrl; none sort today
-- [ ] **Q246** `chosen` [S] Added "Hear Myself" menu item to "Me" menu  
+- [x] **Q246** `chosen` [S] Added "Hear Myself" menu item to "Me" menu  
   Qt: `9605f7cd1` — Add Hear Myself item to Me menu in TeamTalk.rc/TeamTalkDlg.cpp; toggle subscription to own voice (TT_DoSubscribe self); no equivalent present
 - [x] **Q244** `chosen` [M] Modify server logging events from "Server Properties" dialog  
   Qt: `76c0ceb2d` — Add server log event checkboxes (uServerLogEvents) to CServerPropertiesDlg (gui/ServerPropertiesDlg.cpp); none present
@@ -120,9 +120,9 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 - [x] **Q235** `chosen` [M] Relay other user's voice stream or media file stream as own microphone input  
   Qt: `16f69991e a1a6b2b34 e5a461687` — Add Advanced menu item to relay selected user's voice/media stream as own mic input in TeamTalkDlg.cpp (TT_EnableAudioBlockEvent plus TT_InsertAudioBlock or TT_StartStreaming); no relay code in Classic.
-- [ ] **Q230** `chosen` [S] Option in "Client menu" to speak client statistics  
+- [x] **Q230** `chosen` [S] Option in "Client menu" to speak client statistics  
   Qt: `c4292fb6f 739c73acf` — Add Client menu item to speak/show client statistics (TT_GetClientStatistics already used at TeamTalkDlg.cpp:4713).
-- [ ] **Q229** `chosen` [S] Ask to create storage folder for audio files, channel and private messages if does not exist  
+- [x] **Q229** `chosen` [S] Ask to create storage folder for audio files, channel and private messages if does not exist  
   Qt: `2b5074cd0` — MediaStorageDlg.cpp folders chosen via BrowseForFolder only; add prompt to create missing folder (CreateDirectory) when storage starts.
 - [x] **Q228** `chosen` [S] 🎤 emoji and "Talking" not display for ourself if can't transmit in classroom channel  
   Qt: `c8bd2d75d` — SessionTreeCtrl.cpp talking icon/state for self should not show talking when user cannot transmit in classroom channel.

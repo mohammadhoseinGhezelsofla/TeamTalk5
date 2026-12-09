@@ -1335,6 +1335,42 @@ namespace teamtalk {
         return cx > 0 && cy > 0;
     }
 
+    void ClientXML::SetChannelDoubleClickAction(DoubleClickChannelAction action)
+    {
+        SetValue("window/channel-dbclick-action", int(action));
+    }
+
+    DoubleClickChannelAction ClientXML::GetChannelDoubleClickAction()
+    {
+        // migrate from the old "join-dbclick" setting
+        int nDefault = GetJoinDoubleClick() ? DBCLICK_CHANNEL_JOIN : DBCLICK_CHANNEL_NOTHING;
+        return DoubleClickChannelAction(GetValue(true, "window/channel-dbclick-action", nDefault));
+    }
+
+    void ClientXML::SetChatHistoryEvents(ChatHistoryEvents uEvents)
+    {
+        SetValue("window/chat-history-events", int(uEvents));
+    }
+
+    ChatHistoryEvents ClientXML::GetChatHistoryEvents()
+    {
+        // migrate from the old "show logged in/out" setting
+        ChatHistoryEvents uDefault = CHATHISTORY_DEFAULT;
+        if (!GetShowLoggedInOut(true))
+            uDefault &= ~(CHATHISTORY_USER_LOGGEDIN | CHATHISTORY_USER_LOGGEDOUT);
+        return ChatHistoryEvents(GetValue(true, "window/chat-history-events", int(uDefault)));
+    }
+
+    void ClientXML::SetAutoExpandChannels(bool bEnable)
+    {
+        SetValueBool("window/auto-expand-channels", bEnable);
+    }
+
+    bool ClientXML::GetAutoExpandChannels(bool bDefault)
+    {
+        return GetValueBool(true, "window/auto-expand-channels", bDefault);
+    }
+
     /***********************************/
     /*********** <client> **************/
     /***********************************/
@@ -1893,6 +1929,16 @@ namespace teamtalk {
         return uDefEvents;
     }
 
+    void ClientXML::SetSoundEventsEnabled(bool bEnable)
+    {
+        SetValueBool("events/sound-events-enabled", bEnable);
+    }
+
+    bool ClientXML::GetSoundEventsEnabled()
+    {
+        return GetValueBool(true, "events/sound-events-enabled", true);
+    }
+
     void ClientXML::SetEventNewUser(const std::string& szPath)
     {
         SetValue("events/newuser", szPath);
@@ -2173,14 +2219,28 @@ namespace teamtalk {
         return GetValue(true, "events/transmit-queue-stop", szDefPath);
     }
 
+    void ClientXML::SetSoundPack(const std::string& szPack)
+    {
+        SetValue("events/sound-pack", szPack);
+    }
+
+    std::string ClientXML::GetSoundPack()
+    {
+        return GetValue(true, "events/sound-pack", std::string());
+    }
+
     void ClientXML::SetEventTTSEvents(TTSEvents uEvents)
     {
-        SetValue("events/text-to-speech-events", int(uEvents));
+        SetValue("events/text-to-speech-events", int(UINT32(uEvents)));
+        SetValue("events/text-to-speech-events-ext", int(UINT32(UINT64(uEvents) >> 32)));
     }
     
     TTSEvents ClientXML::GetEventTTSEvents()
     {
-        return TTSEvents(GetValue(true, "events/text-to-speech-events", TTS_ALL));
+        // lower 32 bits are the original events, upper 32 bits are newer events (disabled by default)
+        UINT64 uLow = UINT32(GetValue(true, "events/text-to-speech-events", int(UINT32(TTS_ALL))));
+        UINT64 uHigh = UINT32(GetValue(true, "events/text-to-speech-events-ext", 0));
+        return TTSEvents(uLow | (uHigh << 32));
     }
 
     void ClientXML::SetClientSoundsVsVoice(int nPercent)
@@ -2380,6 +2440,28 @@ namespace teamtalk {
     {
         XMLElement* child = GetShortCutsElement();
         if(child && (child = child->FirstChildElement("min-restore")))
+        {
+            return GetHotKey(child, hotkey);
+        }
+        return false;
+    }
+
+    bool ClientXML::SetHotKeyReinitSoundDevs(const HotKey& hotkey)
+    {
+        XMLElement* child = GetShortCutsElement();
+        if(child)
+        {
+            XMLElement* newhotkey = ReplaceElement(child, "reinit-sound-devices");
+            PutHotKey(newhotkey, hotkey);
+            return true;
+        }
+        return false;
+    }
+
+    bool ClientXML::GetHotKeyReinitSoundDevs(HotKey& hotkey)
+    {
+        XMLElement* child = GetShortCutsElement();
+        if(child && (child = child->FirstChildElement("reinit-sound-devices")))
         {
             return GetHotKey(child, hotkey);
         }

@@ -238,7 +238,7 @@ enum AudioStorageMode
     AUDIOSTORAGE_SEPARATEFILES      = 0x2
 };
 
-enum TTSEvent
+enum TTSEvent : unsigned __int64
 {
     TTS_USER_LOGGEDIN                               = 0x00000001,
     TTS_USER_LOGGEDOUT                              = 0x00000002,
@@ -278,6 +278,10 @@ enum TTSEvent
 
     TTS_MENU_ACTIONS                                = 0x40000000,
 
+    // events above 32 bits are stored separately in settings
+    TTS_USER_TEXTMSG_PRIVATE_TYPING                 = 0x100000000,
+    TTS_USER_TEXTMSG_PRIVATE_TYPING_GLOBAL          = 0x200000000,
+
     TTS_USER_ALL              = TTS_USER_LOGGEDIN                               |
                                 TTS_USER_LOGGEDOUT                              |
                                 TTS_USER_JOINED                                 |
@@ -285,6 +289,8 @@ enum TTSEvent
                                 TTS_USER_JOINED_SAME                            |
                                 TTS_USER_LEFT_SAME                              |
                                 TTS_USER_TEXTMSG_PRIVATE                        |
+                                TTS_USER_TEXTMSG_PRIVATE_TYPING                 |
+                                TTS_USER_TEXTMSG_PRIVATE_TYPING_GLOBAL          |
                                 TTS_USER_TEXTMSG_CHANNEL                        |
                                 TTS_USER_TEXTMSG_BROADCAST,
 
@@ -321,6 +327,95 @@ enum TTSEvent
 };
 
 typedef __int64 TTSEvents;
+
+// Events shown in status bar and chat history (values match Qt client's StatusBarEvent)
+enum ChatHistoryEvent
+{
+    CHATHISTORY_NONE                                    = 0x00000000,
+    CHATHISTORY_USER_LOGGEDIN                           = 0x00000001,
+    CHATHISTORY_USER_LOGGEDOUT                          = 0x00000002,
+    CHATHISTORY_USER_JOINED                             = 0x00000004,
+    CHATHISTORY_USER_LEFT                               = 0x00000008,
+    CHATHISTORY_USER_JOINED_SAME                        = 0x00000010,
+    CHATHISTORY_USER_LEFT_SAME                          = 0x00000020,
+
+    CHATHISTORY_SUBSCRIPTIONS_TEXTMSG_PRIVATE           = 0x00000040,
+    CHATHISTORY_SUBSCRIPTIONS_TEXTMSG_CHANNEL           = 0x00000080,
+    CHATHISTORY_SUBSCRIPTIONS_TEXTMSG_BROADCAST         = 0x00000100,
+    CHATHISTORY_SUBSCRIPTIONS_VOICE                     = 0x00000200,
+    CHATHISTORY_SUBSCRIPTIONS_VIDEO                     = 0x00000400,
+    CHATHISTORY_SUBSCRIPTIONS_DESKTOP                   = 0x00000800,
+    CHATHISTORY_SUBSCRIPTIONS_DESKTOPINPUT              = 0x00001000,
+    CHATHISTORY_SUBSCRIPTIONS_MEDIAFILE                 = 0x00002000,
+
+    CHATHISTORY_SUBSCRIPTIONS_INTERCEPT_TEXTMSG_PRIVATE = 0x00004000,
+    CHATHISTORY_SUBSCRIPTIONS_INTERCEPT_TEXTMSG_CHANNEL = 0x00008000,
+    CHATHISTORY_SUBSCRIPTIONS_INTERCEPT_VOICE           = 0x00010000,
+    CHATHISTORY_SUBSCRIPTIONS_INTERCEPT_VIDEO           = 0x00020000,
+    CHATHISTORY_SUBSCRIPTIONS_INTERCEPT_DESKTOP         = 0x00040000,
+    CHATHISTORY_SUBSCRIPTIONS_INTERCEPT_MEDIAFILE       = 0x00080000,
+
+    CHATHISTORY_CLASSROOM_CHANMSG_TX                    = 0x00100000,
+    CHATHISTORY_CLASSROOM_VOICE_TX                      = 0x00200000,
+    CHATHISTORY_CLASSROOM_VIDEO_TX                      = 0x00400000,
+    CHATHISTORY_CLASSROOM_DESKTOP_TX                    = 0x00800000,
+    CHATHISTORY_CLASSROOM_MEDIAFILE_TX                  = 0x01000000,
+
+    CHATHISTORY_FILE_ADD                                = 0x02000000,
+    CHATHISTORY_FILE_REMOVE                             = 0x04000000,
+
+    CHATHISTORY_SAVE_SERVER_CONFIG                      = 0x08000000,
+
+    CHATHISTORY_START_RECORD                            = 0x10000000,
+
+    CHATHISTORY_TRANSMISSION_BLOCKED                    = 0x20000000,
+
+    CHATHISTORY_USER_ALL            = CHATHISTORY_USER_LOGGEDIN | CHATHISTORY_USER_LOGGEDOUT |
+                                      CHATHISTORY_USER_JOINED | CHATHISTORY_USER_LEFT |
+                                      CHATHISTORY_USER_JOINED_SAME | CHATHISTORY_USER_LEFT_SAME,
+
+    CHATHISTORY_SUBSCRIPTIONS_ALL   = CHATHISTORY_SUBSCRIPTIONS_TEXTMSG_PRIVATE |
+                                      CHATHISTORY_SUBSCRIPTIONS_TEXTMSG_CHANNEL |
+                                      CHATHISTORY_SUBSCRIPTIONS_TEXTMSG_BROADCAST |
+                                      CHATHISTORY_SUBSCRIPTIONS_VOICE |
+                                      CHATHISTORY_SUBSCRIPTIONS_VIDEO |
+                                      CHATHISTORY_SUBSCRIPTIONS_DESKTOP |
+                                      CHATHISTORY_SUBSCRIPTIONS_DESKTOPINPUT |
+                                      CHATHISTORY_SUBSCRIPTIONS_MEDIAFILE |
+                                      CHATHISTORY_SUBSCRIPTIONS_INTERCEPT_TEXTMSG_PRIVATE |
+                                      CHATHISTORY_SUBSCRIPTIONS_INTERCEPT_TEXTMSG_CHANNEL |
+                                      CHATHISTORY_SUBSCRIPTIONS_INTERCEPT_VOICE |
+                                      CHATHISTORY_SUBSCRIPTIONS_INTERCEPT_VIDEO |
+                                      CHATHISTORY_SUBSCRIPTIONS_INTERCEPT_DESKTOP |
+                                      CHATHISTORY_SUBSCRIPTIONS_INTERCEPT_MEDIAFILE,
+
+    CHATHISTORY_CLASSROOM_ALL       = CHATHISTORY_CLASSROOM_CHANMSG_TX |
+                                      CHATHISTORY_CLASSROOM_VOICE_TX |
+                                      CHATHISTORY_CLASSROOM_VIDEO_TX |
+                                      CHATHISTORY_CLASSROOM_DESKTOP_TX |
+                                      CHATHISTORY_CLASSROOM_MEDIAFILE_TX,
+
+    CHATHISTORY_FILE_ALL            = CHATHISTORY_FILE_ADD | CHATHISTORY_FILE_REMOVE,
+
+    CHATHISTORY_ALL                 = CHATHISTORY_USER_ALL | CHATHISTORY_SUBSCRIPTIONS_ALL |
+                                      CHATHISTORY_CLASSROOM_ALL | CHATHISTORY_FILE_ALL |
+                                      CHATHISTORY_SAVE_SERVER_CONFIG | CHATHISTORY_START_RECORD |
+                                      CHATHISTORY_TRANSMISSION_BLOCKED,
+
+    // users joining/leaving other channels were never shown in chat history
+    CHATHISTORY_DEFAULT             = CHATHISTORY_ALL & ~(CHATHISTORY_USER_JOINED | CHATHISTORY_USER_LEFT),
+};
+
+typedef UINT ChatHistoryEvents;
+
+// Action when double-clicking a channel (values match Qt client's DoubleClickChannelAction)
+enum DoubleClickChannelAction
+{
+    DBCLICK_CHANNEL_NOTHING     = 0x0,
+    DBCLICK_CHANNEL_JOIN        = 0x1,
+    DBCLICK_CHANNEL_LEAVE       = 0x2,
+    DBCLICK_CHANNEL_JOINLEAVE   = (DBCLICK_CHANNEL_JOIN | DBCLICK_CHANNEL_LEAVE),
+};
 
 enum SoundEvent
 {
