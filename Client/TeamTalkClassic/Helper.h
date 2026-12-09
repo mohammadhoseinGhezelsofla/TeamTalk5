@@ -25,6 +25,8 @@
 #define HELPER_H
 
 #include "settings/ClientXML.h"
+#include <map>
+#include <vector>
 
 #if defined(ENABLE_PRISM)
 #include <prism.h>
@@ -99,6 +101,8 @@ BOOL OpenLogFile(CFile& file, LPCTSTR szFolder, LPCTSTR szName, CString& szLogFi
 void CloseLogFile(CFile& file);
 void WriteLogMsg(CFile& file, LPCTSTR szMsg);
 void SetAccessibleName(CWnd& wnd, LPCTSTR szHint);
+// set accessible name of 'nCtrlID' to "<label> <suffix>" using the dialog's (translated) label texts, e.g. "Voice TX max KBytes/sec"
+void SetAccessibleLabelSuffix(CWnd& dlg, UINT nCtrlID, UINT nLabelID, UINT nSuffixID);
 BOOL CopyTextToClipboard(CWnd* pWnd, const CString& szText);
 // e.g. "Windows 11 Version 24H2"
 CString GetOSName();
@@ -126,6 +130,9 @@ bool HandleSortCommand(UINT nCmd, const sortcolumns_t& columns, std::string& szC
 bool ShowSortContextMenu(CWnd* pWnd, CPoint point, const sortcolumns_t& columns, std::string& szColumn, bool& bAscending);
 // Save/restore position (and size if resizable) of a dialog, if enabled in settings
 void RestoreDialogPlacement(CWnd* pWnd, const char* szName);
+// save/restore the order of list view columns (reordered by dragging the header)
+void RestoreListColumnOrder(CListCtrl& list, const char* szName);
+void SaveListColumnOrder(CListCtrl& list, const char* szName);
 void SaveDialogPlacement(CWnd* pWnd, const char* szName);
 // If 'pMsg' is a printable WM_CHAR sent to 'hHistory' then move focus to
 // 'wndMessage' and type the character there. Returns TRUE if handled.
@@ -135,4 +142,20 @@ BOOL RedirectPrintableChar(const MSG* pMsg, HWND hHistory, CWnd& wndMessage);
 CString FormatServerDateTime(LPCTSTR szDateTime);
 // "Show file sizes and dates in local format" option (Q119/Q174)
 BOOL IsLocalFormatEnabled();
+
+// Application (menu) shortcuts (Q009): command ID -> accelerators
+typedef std::map<UINT, std::vector<ACCEL>> accelmap_t;
+// load accelerator table resource into a map
+accelmap_t LoadAccelMap(UINT nResourceID);
+// apply user overrides from settings on top of 'defaults'
+accelmap_t ApplyMenuShortcuts(const accelmap_t& defaults, const teamtalk::MenuShortcuts& overrides);
+// get the user overrides which differ from 'defaults'
+teamtalk::MenuShortcuts GetMenuShortcutOverrides(const accelmap_t& defaults, const accelmap_t& current);
+HACCEL CreateAccelTable(const accelmap_t& accels);
+// e.g. "Ctrl+Shift+F7"
+CString GetAccelString(const ACCEL& accel);
+CString GetAccelString(const std::vector<ACCEL>& accels);
+BOOL IsSameAccel(const ACCEL& a, const ACCEL& b);
+// update text after tab in menu items for the commands in 'accels'
+void UpdateMenuShortcutText(CMenu& menu, const accelmap_t& accels);
 #endif

@@ -48,6 +48,10 @@ protected:
     CString GetEventFilePath(const CString& szInitFile);
     void ApplySoundPack();
     void ToggleItem(HTREEITEM hItem);
+    void UpdateSoundFile();
+    SoundEvent GetSelectedEvent();
+    HTREEITEM m_hPendingCheckItem = NULL; // only update check state of this item
+    CEdit m_wndSoundFile;
 public:
     virtual BOOL OnInitDialog();
     CTreeCtrl m_wndTree;
@@ -65,4 +69,8 @@ public:
     afx_msg void OnNMClickTreeSoundevents(NMHDR *pNMHDR, LRESULT *pResult);
     afx_msg void OnTimer(UINT_PTR nIDEvent);
     afx_msg void OnCbnSelchangeComboPBMode();
+    afx_msg void OnTvnSelchangedTreeSoundevents(NMHDR *pNMHDR, LRESULT *pResult);
+    afx_msg void OnBnClickedButtonSoundBrowse();
+    afx_msg void OnBnClickedButtonSoundPlay();
+    afx_msg void OnBnClickedButtonSoundDefault();
 };

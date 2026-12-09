@@ -1049,6 +1049,22 @@ namespace teamtalk {
 
         return bEnabled;
     }
+    void ClientXML::SetConfirmExit(bool bEnable)
+    {
+        XMLElement* pParent = GetWindowElement();
+        if(pParent)
+            PutBoolean(pParent, "confirm-exit", bEnable);
+    }
+
+    bool ClientXML::GetConfirmExit()
+    {
+        bool bEnable = false;
+        XMLElement* child = GetWindowElement();
+        if(child)
+            GetBoolean(child, "confirm-exit", bEnable);
+        return bEnable;
+    }
+
     bool ClientXML::SetQuitClearChannels(bool bEnable)
     {
         XMLElement* pParent = GetWindowElement();
@@ -1319,6 +1335,38 @@ namespace teamtalk {
         }
         else
             return false;
+    }
+
+    bool ClientXML::SetListColumnOrder(const std::string& szList, const std::vector<int>& order)
+    {
+        XMLElement* pParent = GetWindowElement();
+        if(!pParent)
+            return false;
+        std::string szOrder;
+        for (size_t i = 0; i < order.size(); ++i)
+            szOrder += (i ? "," : "") + i2str(order[i]);
+        PutString(pParent, szList + "-column-order", szOrder);
+        return true;
+    }
+
+    std::vector<int> ClientXML::GetListColumnOrder(const std::string& szList)
+    {
+        std::vector<int> order;
+        std::string szOrder;
+        XMLElement* child = GetWindowElement();
+        if(child && GetString(child, szList + "-column-order", szOrder))
+        {
+            size_t pos = 0;
+            while (pos < szOrder.size())
+            {
+                size_t end = szOrder.find(',', pos);
+                if (end == std::string::npos)
+                    end = szOrder.size();
+                order.push_back(atoi(szOrder.substr(pos, end - pos).c_str()));
+                pos = end + 1;
+            }
+        }
+        return order;
     }
 
     std::string ClientXML::GetListSort(const std::string& szList, const std::string& szDefColumn, bool& bAscending)
@@ -2483,6 +2531,17 @@ namespace teamtalk {
         return GetValue(true, "events/text-to-speech-output-mode", int(TTSOUTPUTMODE_SPEECHBRAILLE));
     }
 
+    void ClientXML::SetTTSPrismBackend(UINT64 uBackendID)
+    {
+        SetValue("events/text-to-speech-prism-backend", std::to_string(uBackendID));
+    }
+
+    UINT64 ClientXML::GetTTSPrismBackend()
+    {
+        std::string szID = GetValue(true, "events/text-to-speech-prism-backend", std::string("0"));
+        return _strtoui64(szID.c_str(), nullptr, 10);
+    }
+
     void ClientXML::SetTTSAnnounceServerName(bool bEnable)
     {
         SetValue("events/text-to-speech-server-name", bEnable);
@@ -2716,6 +2775,42 @@ namespace teamtalk {
             return GetHotKey(child, hotkey);
         }
         return false;
+    }
+
+    void ClientXML::SetMenuShortcuts(const MenuShortcuts& shortcuts)
+    {
+        XMLElement* child = GetShortCutsElement();
+        if(!child)
+            return;
+        XMLElement* menu = ReplaceElement(child, "menu-shortcuts");
+        for (auto& cmd : shortcuts)
+        {
+            XMLElement* item = AppendElement(menu, "command");
+            item->SetAttribute("id", cmd.first);
+            for (auto& acc : cmd.second)
+            {
+                XMLElement* a = AppendElement(item, "accel");
+                a->SetAttribute("virt", acc.first);
+                a->SetAttribute("key", acc.second);
+            }
+        }
+    }
+
+    MenuShortcuts ClientXML::GetMenuShortcuts()
+    {
+        MenuShortcuts shortcuts;
+        XMLElement* child = GetShortCutsElement();
+        if(child && (child = child->FirstChildElement("menu-shortcuts")))
+        {
+            for (XMLElement* item = child->FirstChildElement("command"); item; item = item->NextSiblingElement("command"))
+            {
+                int id = item->IntAttribute("id");
+                auto& accels = shortcuts[id];
+                for (XMLElement* a = item->FirstChildElement("accel"); a; a = a->NextSiblingElement("accel"))
+                    accels.push_back(std::make_pair(a->IntAttribute("virt"), a->IntAttribute("key")));
+            }
+        }
+        return shortcuts;
     }
 
     /********* </shortcuts> *********/

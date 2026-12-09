@@ -25,6 +25,7 @@
 #define CLIENTXML_H
 
 #include "Settings.h"
+#include <map>
 
 #define TEAMTALK_XML_VERSION                        "5.4"
 
@@ -80,6 +81,8 @@
 namespace teamtalk {
 
     typedef std::vector<int> HotKey;
+    // menu command ID -> list of (ACCEL.fVirt, ACCEL.key). An empty list means no shortcut.
+    typedef std::map<int, std::vector<std::pair<int, int>>> MenuShortcuts;
 
     // certificates (PEM data) for verifying encrypted server
     struct HostEncryption
@@ -238,6 +241,9 @@ namespace teamtalk {
         bool SetQuitClearChannels(bool bEnable);
         bool GetQuitClearChannels();
 
+        void SetConfirmExit(bool bEnable);
+        bool GetConfirmExit();
+
         bool SetMessageTimeStamp(bool bEnable);
         bool GetMessageTimeStamp();
 
@@ -275,6 +281,8 @@ namespace teamtalk {
 
         // sorting of lists, e.g. "hostmanager", "useraccounts", "fileslist"
         bool SetListSort(const std::string& szList, const std::string& szColumn, bool bAscending);
+        bool SetListColumnOrder(const std::string& szList, const std::vector<int>& order);
+        std::vector<int> GetListColumnOrder(const std::string& szList);
         std::string GetListSort(const std::string& szList, const std::string& szDefColumn, bool& bAscending);
 
         // must match SortOrder in channel's tree
@@ -531,6 +539,10 @@ namespace teamtalk {
         void SetTTSOutputMode(int nMode);
         int GetTTSOutputMode();
 
+        // Prism backend ID, 0 = choose best (PRISM_BACKEND_INVALID)
+        void SetTTSPrismBackend(UINT64 uBackendID);
+        UINT64 GetTTSPrismBackend();
+
         void SetTTSAnnounceServerName(bool bEnable);
         bool GetTTSAnnounceServerName();
 
@@ -570,6 +582,9 @@ namespace teamtalk {
 
         bool SetHotKeyReinitSoundDevs(const HotKey& hotkey);
         bool GetHotKeyReinitSoundDevs(HotKey& hotkey);
+
+        void SetMenuShortcuts(const MenuShortcuts& shortcuts);
+        MenuShortcuts GetMenuShortcuts();
         /********* </shortcuts> *********/
 
         /********* <videocapture> *********/

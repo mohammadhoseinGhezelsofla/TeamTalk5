@@ -185,6 +185,13 @@ BOOL CChannelDlg::OnInitDialog()
 
     TRANSLATE(*this, IDD);
 
+    // include the units in the accessible names
+    SetAccessibleLabelSuffix(*this, IDC_EDIT_BITRATE, IDC_STATIC_BITRATE, IDC_STATIC_BPS1);
+    SetAccessibleLabelSuffix(*this, IDC_EDIT_MAXBITRATE, IDC_STATIC_MAXBITRATE, IDC_STATIC_BPS2);
+    SetAccessibleLabelSuffix(*this, IDC_EDIT_TXDELAY, IDC_STATIC_TXINTERVAL, IDC_STATIC_TXI1);
+    SetAccessibleLabelSuffix(*this, IDC_EDIT_VOICETOT, IDC_STATIC_VOICETOT, IDC_STATIC_GRPSTREAMTOT);
+    SetAccessibleLabelSuffix(*this, IDC_EDIT_MEDIAFILETOT, IDC_STATIC_MEDIAFILETOT, IDC_STATIC_GRPSTREAMTOT);
+
     ServerProperties prop = {};
     TT_GetServerProperties(ttInst, &prop);
 

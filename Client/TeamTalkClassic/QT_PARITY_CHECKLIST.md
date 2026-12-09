@@ -257,7 +257,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `5a8df1b87 3435ee753` — AboutBox compile date/time use fixed format; use locale format.
 - [ ] **Q112** `chosen` [S] Locale file size now also use in "File Transfer" dialog  
   Qt: `975a8191f` — FileTransferDlg uses raw KBytes; use locale formatted size (see Q054).
-- [ ] **Q111** `auto` [S] **(partial)** System language used by default  
+- [x] **Q111** `auto` [S] **(partial)** System language used by default  
   Qt: `dd4412ab5 c53c9c6d9` — Classic has Languages.cpp and IDC_COMBO_LANGUAGE but uses file-based selection; default to system language at first start.
 - [ ] **Q110** `chosen` [S] Transfer progress bar in "File Transfer" dialog can now get focus  
   Qt: `368f63391` — File Transfer progress focusable in FileTransferDlg.
@@ -281,7 +281,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `?` — Classic password edits are not show-able (ES_PASSWORD only in login); add show password checkbox to login error/channel pwd dialogs.
 - [x] **Q097** `chosen` [M] Ability to search by IP or username in "Banned Users" dialog  
   Qt: `decb69391 355dd31f5` — Add filter edit to BannedDlg.
-- [ ] **Q096** `chosen` [S] Ability to reorder column of "User Accounts" and "Online Users" dialog  
+- [x] **Q096** `chosen` [S] Ability to reorder column of "User Accounts" and "Online Users" dialog  
   Qt: `9d2d6b199 37cb37c93` — Classic OnlineUsersDlg/UserAccountsDlg use list controls; enable header drag reorder (LVS_EX_HEADERDRAGDROP).
 - [ ] **Q095** `chosen` [M] Ability to hide some elements of main window  
   Qt: `?` — Hide main-window elements option; Classic has fixed layout with splitter, add show/hide options in WindowPage.
@@ -297,7 +297,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `f79a760ab c7c3c9765 3f46a046f` — Classic TextToSpeechPage only toggles events; customizable TTS/status message text needs a new editor and message engine.
 - [ ] **Q088** `chosen` [M] Ability to "join last joined channel" for each server  
   Qt: `f1f748cee` — Classic has no join-last-channel per server; store last channel in host settings and rejoin on login.
-- [ ] **Q087** `chosen` [S] Menu to insert MOTD variables in "Server Properties" dialog  
+- [x] **Q087** `chosen` [S] Menu to insert MOTD variables in "Server Properties" dialog  
   Qt: `070186282 d865a6873` — ServerPropertiesDlg has MOTD edit; add menu to insert MOTD variables.
 - [ ] **Q086** `auto` [S] Playback mode "Default" for sound events now also use TeamTalk selected sound device  
   Qt: `c6c5af8f3 618fa4df2` — Same as Q055: sound events should play on TeamTalk-selected output device (PlaySoundThread).
@@ -305,13 +305,13 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `ab538d1e7` — Classic has URL_APPUPDATE in AppInfo.h for update check but no Check for Update help menu item.
 - [x] **Q083** `chosen` [S] Context menu to move banned/unbanned users to banned/unbanned list in "Banned Users" dialog  
   Qt: `0893aa72b` — Classic BannedDlg has no context menu to move bans between lists.
-- [ ] **Q082** `chosen` [S] Radio buttons for Gender, Sound System and Status mode changed to combo boxes  
+- [x] **Q082** `chosen` [S] Radio buttons for Gender, Sound System and Status mode changed to combo boxes  
   Qt: `88dc45f4f e92b386fe 31a4d9426` — Classic uses radio buttons in ChangeStatusDlg/SoundSysPage; combo boxes are an accessibility tweak.
 - [ ] **Q081** `chosen` [S] Replaced readonly edit fields by labels in "User Info" and "Server Statistics" dialogs  
   Qt: `00ffd9196 073dc5988 45dd68925` — Classic user info/server stats dialogs use edit fields; labels or read-only handling for screen readers.
 - [ ] **Q078** `chosen` [S] Use Qt checkable flag in user rights list of "User Accounts" dialog to allow screenreader to see if an item is checked  
   Qt: `ab96099c5` — Classic UserAccountsDlg rights are checkboxes (IDC_CHECK_*); screen reader already sees checked state, low value.
-- [ ] **Q076** `chosen` [M] Redesigned "Sound Events" and "Shortcuts" tabs in "Preferences" dialog  
+- [x] **Q076** `chosen` [M] Redesigned "Sound Events" and "Shortcuts" tabs in "Preferences" dialog  
   Qt: `27638ef65 632f95ac0` — Redesign Sound Events and Shortcuts pages in Classic preferences (SoundEventsPage tree); accessibility/usability.
 - [ ] **Q075** `chosen` [L] "Connect to a Server" and "User Accounts" dialog simplified with multiple sub dialogs  
   Qt: `a001bf312 40c5cb633` — Qt split Connect and User Accounts into sub dialogs; Classic HostManagerDlg/UserAccountsDlg are single large dialogs; a UX redesign.
@@ -326,7 +326,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `fdc064f93 b2235d63d e9f3127d8` — New dialog and template engine for chat message formats; Classic only has fixed formats in ChatRichEditCtrl.
 - [ ] **Q062** `auto` [S] Nickname and Last Joined Channel are now stored in .tt file  
   Qt: `2afbb7a46 6fb77c8bc` — Classic .tt generation (GenerateTTFileDlg/HostManagerDlg) has no nickname or last-channel fields; add to .tt read/write.
-- [ ] **Q061** `chosen` [S] Improved "Server Properties" and "Channel" dialog accessibility  
+- [x] **Q061** `chosen` [S] Improved "Server Properties" and "Channel" dialog accessibility  
   Qt: `720a28b1d 42bd8a964` — Accessibility labels/tab order for ServerPropertiesDlg and ChannelDlg in .rc; improvement of dialog definitions.
 - [x] **Q060** `chosen` [L] Ability to change chat history to list view in "Preferences" dialog  
   Qt: `1ef145dd8` — Classic chat history is a CRichEdit (ChatRichEditCtrl); a list-view alternative with accessible items would be a new control.
@@ -351,7 +351,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 ### 5.19
 
-- [ ] **Q042** `chosen` [S] Option to ask confirmation on exit  
+- [x] **Q042** `chosen` [S] Option to ask confirmation on exit  
   Qt: `89b71f680` — Classic OnClose/OnFileExit call Exit() with no confirmation; add confirm MessageBox + setting checkbox in a Preferences page
 - [ ] **Q041** `chosen` [M] Ability to define status message for each server  
   Qt: `370f48e49 a09c9e0f7 86bdae164` — Classic stores a single global StatusMessage (ClientXML Get/SetStatusMessage); add per-host status message in HostEntry/HostManagerDlg and apply on login
@@ -375,7 +375,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 - [ ] **Q010** `chosen` [L] Ability to forward/rewind media stream using keyboard  
   Qt: `791e468dd` — Classic has no media-file playback position/seek control for streamed files (only volume slider, StreamMediaDlg); needs playback control UI with TT_UpdateStreamingMediaFileChannel offset and keyboard seek
-- [ ] **Q009** `chosen` [L] Ability to customize all shortcuts  
+- [x] **Q009** `chosen` [L] Ability to customize all shortcuts  
   Qt: `e66b84514` — Classic main shortcuts are a fixed accelerator table (TeamTalk.rc IDR_ACCELERATOR2/3) and ShortcutsPage only covers global hotkeys; need configurable accelerator table with persistence and editor UI
 - [x] **Q008** `chosen` [L] Ability to reply to chat messages from the message history  
   Qt: `f71c32b97` — Classic chat is a RichEdit (gui/ChatRichEditCtrl.cpp, ChatTab.cpp) with no per-message selection or reply/quote; needs message-level selection model and context menu action to insert quote into message box
@@ -383,9 +383,9 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `dd64e5d56` — Classic .tt load (OnTeamTalkFile / TTFile in settings/ClientXML.cpp) and GenerateTTFileDlg ignore channel types; add chantype read/write in HostEntry plus channel-type options when creating the channel on join
 - [ ] **Q006** `auto` [S] Play sound event when the sound event is enabled  
   Qt: `04d0a5243` — Classic SoundEventsPage should call PlaySoundEvent/PlaySound preview when a sound event checkbox is toggled on (gui/SoundEventsPage.cpp)
-- [ ] **Q005** `chosen` [M] First launch now asks all users whether to enable accessibility settings  
+- [x] **Q005** `chosen` [M] First launch now asks all users whether to enable accessibility settings  
   Qt: `?` — Classic has no first-launch accessibility prompt; on first start (no settings file) ask via MessageBox and enable screen-reader related defaults (speech on events, TTS events, etc.) in TeamTalkDlg init/ClientXML
-- [ ] **Q002** `chosen` [M] Screen reader backend can now be selected in Preferences dialog (e.g. NVDA, JAWS, SAPI, UIA, Orca)  
+- [x] **Q002** `chosen` [M] Screen reader backend can now be selected in Preferences dialog (e.g. NVDA, JAWS, SAPI, UIA, Orca)  
   Qt: `b0cef1f61` — Classic always uses prism_registry_create_best with no choice; add backend combo (enumerate Prism backends) to a Preferences page (e.g. TextToSpeechPage/Sound Events) plus a setting in ClientXML and re-create g_prismBackend on OK
 
 ## Declined by user

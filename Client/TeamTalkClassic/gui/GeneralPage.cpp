@@ -70,38 +70,18 @@ void CGeneralPage::DoDataExchange(CDataExchange* pDX)
     DDX_Check(pDX, IDC_CHECK_IDLEVOX, m_bIdleVox);
     DDX_Text(pDX, IDC_EDIT_IDLEMSG, m_szIdleMessage);
     DDX_Control(pDX, IDC_EDIT_IDLEMSG, m_wndIdleMessage);
-    BOOL bDDXCHECK = TRUE;
-    BOOL bDDXCHECK1 = FALSE;
-    switch (m_nGender)
-    {
-    case GENDER_MALE:
-        DDX_Check(pDX, IDC_RADIO_MALE, bDDXCHECK);
-        DDX_Check(pDX, IDC_RADIO_FEMALE, bDDXCHECK1);
-        DDX_Check(pDX, IDC_RADIO_NEUTRAL, bDDXCHECK1);
-        break;
-    case GENDER_FEMALE:
-        DDX_Check(pDX, IDC_RADIO_MALE, bDDXCHECK1);
-        DDX_Check(pDX, IDC_RADIO_FEMALE, bDDXCHECK);
-        DDX_Check(pDX, IDC_RADIO_NEUTRAL, bDDXCHECK1);
-        break;
-    case GENDER_NEUTRAL:
-    default :
-        DDX_Check(pDX, IDC_RADIO_MALE, bDDXCHECK1);
-        DDX_Check(pDX, IDC_RADIO_FEMALE, bDDXCHECK1);
-        DDX_Check(pDX, IDC_RADIO_NEUTRAL, bDDXCHECK);
-        break;
-    }
+    DDX_Control(pDX, IDC_COMBO_GENDER, m_wndGender);
+    if (pDX->m_bSaveAndValidate && m_wndGender.GetCurSel() >= 0)
+        m_nGender = Gender(m_wndGender.GetItemData(m_wndGender.GetCurSel()));
     DDX_Text(pDX, IDC_EDIT_BEARWAREID, m_szBearWareID);
     DDX_Control(pDX, IDC_EDIT_BEARWAREID, m_wndBearWareID);
     DDX_Control(pDX, IDC_BUTTON_SETUPBEARWARE, m_wndSetupBearWare);
     DDX_Check(pDX, IDC_CHECK_WEBLOGIN, m_bRestoreUser);
+    DDX_Check(pDX, IDC_CHECK_CONFIRMEXIT, m_bConfirmExit);
 }
 
 
 BEGIN_MESSAGE_MAP(CGeneralPage, CPropertyPage)
-    ON_BN_CLICKED(IDC_RADIO_MALE, OnBnClickedRadioMale)
-    ON_BN_CLICKED(IDC_RADIO_FEMALE, OnBnClickedRadioFemale)
-    ON_BN_CLICKED(IDC_RADIO_NEUTRAL, OnBnClickedRadioNeutral)
     ON_BN_CLICKED(IDC_CHECK_PUSHTOTALK, OnBnClickedCheckPushtotalk)
     ON_BN_CLICKED(IDC_BUTTON_SETUPKEYS, OnBnClickedSetupKeys)
     ON_EN_CHANGE(IDC_EDIT_INACTIVITY, OnEnChangeEditInactivity)
@@ -122,6 +102,17 @@ BOOL CGeneralPage::OnInitDialog()
 
     m_KeyEdit.SetWindowText(CKeyCompDlg::GetHotkeyString(m_Hotkey));
 
+    CString szGender = _T("Male");
+    TRANSLATE_ITEM(IDC_RADIO_MALE, szGender);
+    AddString(m_wndGender, szGender, GENDER_MALE);
+    szGender = _T("Female");
+    TRANSLATE_ITEM(IDC_RADIO_FEMALE, szGender);
+    AddString(m_wndGender, szGender, GENDER_FEMALE);
+    szGender = _T("Neutral");
+    TRANSLATE_ITEM(IDC_RADIO_NEUTRAL, szGender);
+    AddString(m_wndGender, szGender, GENDER_NEUTRAL);
+    SetCurSelItemData(m_wndGender, m_nGender == GENDER_MALE || m_nGender == GENDER_FEMALE ? m_nGender : GENDER_NEUTRAL);
+
     OnBnClickedCheckPushtotalk();
 
     OnEnChangeEditInactivity();
@@ -133,21 +124,6 @@ BOOL CGeneralPage::OnInitDialog()
 
     return TRUE;  // return TRUE unless you set the focus to a control
     // EXCEPTION: OCX Property Pages should return FALSE
-}
-
-void CGeneralPage::OnBnClickedRadioMale()
-{
-    m_nGender = GENDER_MALE;
-}
-
-void CGeneralPage::OnBnClickedRadioFemale()
-{
-    m_nGender = GENDER_FEMALE;
-}
-
-void CGeneralPage::OnBnClickedRadioNeutral()
-{
-    m_nGender = GENDER_NEUTRAL;
 }
 
 void CGeneralPage::OnBnClickedCheckPushtotalk()

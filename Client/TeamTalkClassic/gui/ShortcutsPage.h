@@ -24,6 +24,21 @@
 #pragma once
 #include "afxwin.h"
 #include "KeyCompDlg.h"
+#include "Helper.h"
+
+// Dialog which captures a key combination for an application shortcut
+class CAccelKeyDlg : public CDialog
+{
+public:
+    CAccelKeyDlg(CWnd* pParent = NULL);
+    enum { IDD = IDD_DIALOG_ACCELKEY };
+    ACCEL m_accel = {};
+    BOOL m_bHasKey = FALSE;
+protected:
+    virtual BOOL OnInitDialog();
+    virtual BOOL PreTranslateMessage(MSG* pMsg);
+    CEdit m_wndKey;
+};
 
 // CShortcutsPage dialog
 
@@ -77,4 +92,29 @@ public:
     CButton m_btnHKReinitSound;
     CEdit m_wndHKReinitSound;
     afx_msg void OnBnClickedButtonHkReinitSound();
+
+    // application (menu) shortcuts
+    HMENU m_hMenu = NULL;
+    accelmap_t m_defaultAccels;
+    accelmap_t m_accels;
+protected:
+    struct AppShortcut
+    {
+        UINT nCmdID;
+        CString szName;
+    };
+    std::vector<AppShortcut> m_appShortcuts;
+    CListCtrl m_wndAppShortcuts;
+    CButton m_btnChangeShortcut;
+    CButton m_btnClearShortcut;
+    void AddMenuCommands(CMenu& menu, const CString& szPath);
+    void UpdateAppShortcuts();
+    int GetSelectedAppShortcut();
+    void UpdateAppShortcutButtons();
+public:
+    afx_msg void OnBnClickedButtonChangeShortcut();
+    afx_msg void OnBnClickedButtonClearShortcut();
+    afx_msg void OnBnClickedButtonResetShortcuts();
+    afx_msg void OnNMDblclkListAppShortcuts(NMHDR* pNMHDR, LRESULT* pResult);
+    afx_msg void OnLvnItemchangedListAppShortcuts(NMHDR* pNMHDR, LRESULT* pResult);
 };

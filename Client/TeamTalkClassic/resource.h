@@ -1452,6 +1452,43 @@
 #define ID_POPUP_REPLY                  33800
 #define ID_POPUP_COPYCONTENT            33801
 #define ID_POPUP_COPYALL                33802
+#define IDD_DIALOG_ACCELKEY             2800
+#define IDC_STATIC_APPSHORTCUTS         2801
+#define IDC_LIST_APPSHORTCUTS           2802
+#define IDC_BUTTON_CHANGESHORTCUT       2803
+#define IDC_BUTTON_CLEARSHORTCUT        2804
+#define IDC_BUTTON_RESETSHORTCUTS       2805
+#define IDC_STATIC_ACCELKEYPROMPT       2806
+#define IDC_EDIT_ACCELKEY               2807
+#define IDS_SHORTCUTCOMMAND             2808
+#define IDS_SHORTCUTKEYS                2809
+#define IDS_SHORTCUTINUSE               2810
+#define IDS_SHORTCUTNONE                2811
+#define IDC_STATIC_SOUNDFILE            2812
+#define IDC_EDIT_SOUNDFILE              2813
+#define IDC_BUTTON_SOUNDBROWSE          2814
+#define IDC_BUTTON_SOUNDPLAY            2815
+#define IDC_BUTTON_SOUNDDEFAULT         2816
+#define IDC_COMBO_GENDER                2817
+#define IDC_STATIC_SOUNDSYSTEM          2818
+#define IDC_COMBO_SOUNDSYSTEM           2819
+#define IDC_STATIC_STATUSMODE           2820
+#define IDC_COMBO_STATUSMODE            2821
+#define IDC_BUTTON_MOTDVARS             2822
+#define IDS_MOTDVAR_USERS               2823
+#define IDS_MOTDVAR_ADMINS              2824
+#define IDS_MOTDVAR_UPTIME              2825
+#define IDS_MOTDVAR_VOICERX             2826
+#define IDS_MOTDVAR_VOICETX             2827
+#define IDS_MOTDVAR_LASTUSER            2828
+#define IDS_FIRSTSTARTACCESSIBILITY     2829
+#define IDC_STATIC_TTSBACKEND           2830
+#define IDC_COMBO_TTSBACKEND            2831
+#define IDS_TTSBACKEND_AUTO             2832
+#define IDC_STATIC_GRPAPPLICATION       2833
+#define IDC_CHECK_CONFIRMEXIT           2834
+#define IDS_CONFIRMEXIT                 2835
+#define IDS_CONFIRMEXITTITLE            2836
 
 // Next default values for new objects
 // 

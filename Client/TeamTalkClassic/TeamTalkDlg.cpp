@@ -186,9 +186,21 @@ void CTeamTalkDlg::EnableSpeech(BOOL bEnable)
         g_prismContext = prism_init(&cfg);
         if (g_prismContext)
         {
-            g_prismBackend = prism_registry_create_best(g_prismContext);
+            PrismBackendId id = static_cast<PrismBackendId>(m_xmlSettings.GetTTSPrismBackend());
+            if (id != PRISM_BACKEND_INVALID)
+                g_prismBackend = prism_registry_create(g_prismContext, id);
+            else
+                g_prismBackend = prism_registry_create_best(g_prismContext);
             if (g_prismBackend)
-                prism_backend_initialize(g_prismBackend);
+            {
+                // prism_registry_create_best() initializes the backend it picks
+                PrismError err = prism_backend_initialize(g_prismBackend);
+                if (err != PRISM_OK && err != PRISM_ERROR_ALREADY_INITIALIZED)
+                {
+                    prism_backend_free(g_prismBackend);
+                    g_prismBackend = nullptr;
+                }
+            }
         }
     }
 #endif
@@ -2858,9 +2870,11 @@ BOOL CTeamTalkDlg::OnInitDialog()
     InitDialogEx(TRUE, TRUE, indicators, 1, IDR_TOOLBAR1);
 
     //load accelerators
-    m_hAccel = ::LoadAccelerators(AfxGetResourceHandle(), (LPCTSTR)IDR_ACCELERATOR2);
-    if (!m_hAccel)
+    m_defaultAccels = LoadAccelMap(IDR_ACCELERATOR2);
+    if (m_defaultAccels.empty())
         MessageBox(LoadText(IDS_ACCELERATORNOTLOADDED, _T("The accelerator table was not loaded")));
+    m_accels = ApplyMenuShortcuts(m_defaultAccels, m_xmlSettings.GetMenuShortcuts());
+    UpdateAccelerators();
 
     //load bmp for pictures
     //transparent pictures
@@ -2971,6 +2985,14 @@ BOOL CTeamTalkDlg::OnInitDialog()
 
     nTextLimit = m_xmlSettings.GetMaxTextLength(DEFAULT_MAX_STRING_LENGTH);
 
+    //use system language by default on first start
+    if(bRunWizard && m_xmlSettings.GetLanguageFile().empty())
+    {
+        CString szSystemLanguage = GetSystemLanguageFile();
+        if(!szSystemLanguage.IsEmpty())
+            m_xmlSettings.SetLanguageFile(STR_UTF8(szSystemLanguage.GetBuffer()));
+    }
+
     //setup language
     CString szLanguage = STR_UTF8( m_xmlSettings.GetLanguageFile().c_str() );
     if(!szLanguage.IsEmpty())
@@ -2978,6 +3000,20 @@ BOOL CTeamTalkDlg::OnInitDialog()
         Languages::Instance( szLanguage );
         TRANSLATE(*this, IDD);
         Translate();
+    }
+
+    //first start (new settings file): ask for screen reader settings
+    if(bRunWizard)
+    {
+        CString szQuestion = LoadText(IDS_FIRSTSTARTACCESSIBILITY, _T("Would you like to enable accessibility options with recommended settings for screen reader usage?"));
+        if(MessageBox(szQuestion, APPTITLE, MB_YESNO | MB_ICONQUESTION) == IDYES)
+        {
+            // no constantly updating VU meter
+            m_xmlSettings.SetVuMeterUpdate(false);
+            // text-to-speech (screen reader output) on events
+            if(m_xmlSettings.GetEventTTSEvents() == 0)
+                m_xmlSettings.SetEventTTSEvents(TTS_ALL);
+        }
     }
 
     //see if wizard should be invoked
@@ -3041,8 +3077,7 @@ BOOL CTeamTalkDlg::OnInitDialog()
     CString szFiles = LoadText(IDS_FILES, _T("Files"));
     TRANSLATE_ITEM(IDS_FILES, szFiles);
     m_wndTabCtrl.AddTab(&m_tabFiles, szFiles, 0);
-    m_tabChat.m_hAccel = m_hAccel;
-    m_tabFiles.m_hAccel = m_hAccel;
+    UpdateAccelerators();
     m_tabFiles.m_wndFiles.m_szSort = m_xmlSettings.GetListSort("fileslist", "", m_tabFiles.m_wndFiles.m_bSortAscending);
     m_wndTabCtrl.SetOrientation(e_tabTop);
 
@@ -3384,10 +3419,20 @@ void CTeamTalkDlg::OnClose()
 		SendMessage(WM_SYSCOMMAND, SC_MINIMIZE);
 		m_bMinimized = TRUE;
 	}
-	else
+	else if (ConfirmExit())
 	{
 		Exit();
 	}
+}
+
+BOOL CTeamTalkDlg::ConfirmExit()
+{
+    if (!m_xmlSettings.GetConfirmExit())
+        return TRUE;
+    CString szMsg, szTitle;
+    szMsg.Format(LoadText(IDS_CONFIRMEXIT, _T("Are you sure you want to quit %s?")), APPNAME);
+    szTitle.Format(LoadText(IDS_CONFIRMEXITTITLE, _T("Exit %s")), APPNAME);
+    return MessageBox(szMsg, szTitle, MB_YESNO | MB_ICONQUESTION) == IDYES;
 }
 
 void CTeamTalkDlg::OnOK()
@@ -3814,6 +3859,7 @@ void CTeamTalkDlg::OnFilePreferences()
     generalpage.m_szBearWareID = STR_UTF8(szBearWareID);
     generalpage.m_szBearWareToken = STR_UTF8(szToken);
     generalpage.m_bRestoreUser = m_xmlSettings.GetRestoreUserFromWebLogin();
+    generalpage.m_bConfirmExit = m_xmlSettings.GetConfirmExit();
     generalpage.m_nGender = Gender(m_xmlSettings.GetGender(DEFAULT_GENDER));
     generalpage.m_bVoiceAct = m_xmlSettings.GetVoiceActivated();
     generalpage.m_bPush = m_bHotKey;
@@ -3943,6 +3989,7 @@ void CTeamTalkDlg::OnFilePreferences()
     ////////////////////////
     ttspage.m_uTTSEvents = m_xmlSettings.GetEventTTSEvents();
     ttspage.m_nOutputMode = m_xmlSettings.GetTTSOutputMode();
+    ttspage.m_uPrismBackend = m_xmlSettings.GetTTSPrismBackend();
     ttspage.m_bAnnounceServerName = m_xmlSettings.GetTTSAnnounceServerName();
 
     ////////////////////////
@@ -3956,6 +4003,9 @@ void CTeamTalkDlg::OnFilePreferences()
     m_xmlSettings.GetHotKeyVoiceGainMinus(shortcutspage.m_hkGainMinus);
     m_xmlSettings.GetHotKeyMinRestore(shortcutspage.m_hkMinRestore);
     m_xmlSettings.GetHotKeyReinitSoundDevs(shortcutspage.m_hkReinitSound);
+    shortcutspage.m_hMenu = GetMenu()->GetSafeHmenu();
+    shortcutspage.m_defaultAccels = m_defaultAccels;
+    shortcutspage.m_accels = m_accels;
 
     ///////////////////////
     // Video Capture
@@ -3995,6 +4045,7 @@ void CTeamTalkDlg::OnFilePreferences()
         m_xmlSettings.SetBearWareLogin(STR_UTF8(generalpage.m_szBearWareID),
                                        STR_UTF8(generalpage.m_szBearWareToken));
         m_xmlSettings.SetRestoreUserFromWebLogin(generalpage.m_bRestoreUser);
+        m_xmlSettings.SetConfirmExit(generalpage.m_bConfirmExit);
 
         m_nStatusMode &= ~STATUSMODE_GENDER_MASK;
         switch (generalpage.m_nGender)
@@ -4262,6 +4313,7 @@ void CTeamTalkDlg::OnFilePreferences()
         ///////////////////////////////////////
         m_xmlSettings.SetEventTTSEvents(ttspage.m_uTTSEvents);
         m_xmlSettings.SetTTSOutputMode(ttspage.m_nOutputMode);
+        m_xmlSettings.SetTTSPrismBackend(ttspage.m_uPrismBackend);
         m_xmlSettings.SetTTSAnnounceServerName(ttspage.m_bAnnounceServerName);
         EnableSpeech(ttspage.m_uTTSEvents != 0);
 
@@ -4276,6 +4328,9 @@ void CTeamTalkDlg::OnFilePreferences()
         m_xmlSettings.SetHotKeyVoiceGainMinus(shortcutspage.m_hkGainMinus);
         m_xmlSettings.SetHotKeyMinRestore(shortcutspage.m_hkMinRestore);
         m_xmlSettings.SetHotKeyReinitSoundDevs(shortcutspage.m_hkReinitSound);
+        m_xmlSettings.SetMenuShortcuts(GetMenuShortcutOverrides(m_defaultAccels, shortcutspage.m_accels));
+        m_accels = shortcutspage.m_accels;
+        UpdateAccelerators();
 
         UpdateHotKeys();
 
@@ -4299,7 +4354,8 @@ void CTeamTalkDlg::OnFilePreferences()
 
 void CTeamTalkDlg::OnFileExit()
 {
-    Exit();
+    if (ConfirmExit())
+        Exit();
 }
 
 void CTeamTalkDlg::OnUpdateMeChangenick(CCmdUI *pCmdUI)
@@ -4788,8 +4844,22 @@ void CTeamTalkDlg::OnUsersMuteVoiceall()
     }
 }
 
+void CTeamTalkDlg::UpdateAccelerators()
+{
+    if (m_hAccel)
+        ::DestroyAcceleratorTable(m_hAccel);
+    m_hAccel = CreateAccelTable(m_accels);
+    m_tabChat.m_hAccel = m_hAccel;
+    m_tabFiles.m_hAccel = m_hAccel;
+    if (GetMenu())
+        UpdateMenuShortcutText(*GetMenu(), m_accels);
+}
+
 void CTeamTalkDlg::OnInitMenuPopup(CMenu* pPopupMenu, UINT nIndex, BOOL bSysMenu)
 {
+    // menu text may have been changed (e.g. translated), so show current shortcuts
+    if (!bSysMenu)
+        UpdateMenuShortcutText(*pPopupMenu, m_accels);
     if (!bSysMenu && pPopupMenu->GetMenuItemCount() > 0)
     {
         UINT nFirstID = pPopupMenu->GetMenuItemID(0);

@@ -51,6 +51,7 @@ void CTextToSpeechPage::DoDataExchange(CDataExchange* pDX)
     CPropertyPage::DoDataExchange(pDX);
     DDX_Control(pDX, IDC_TREE_TTS, m_wndTree);
     DDX_Control(pDX, IDC_COMBO_TTSOUTPUTMODE, m_wndOutputMode);
+    DDX_Control(pDX, IDC_COMBO_TTSBACKEND, m_wndBackend);
     DDX_Check(pDX, IDC_CHECK_TTSSERVERNAME, m_bAnnounceServerName);
 }
 
@@ -181,6 +182,41 @@ BOOL CTextToSpeechPage::OnInitDialog()
             m_wndOutputMode.SetCurSel(i);
     }
 
+    // screen reader backend (Prism)
+    m_prismBackends.clear();
+#if defined(ENABLE_PRISM)
+    m_prismBackends.push_back(UINT64(PRISM_BACKEND_INVALID));
+    m_wndBackend.SetItemData(m_wndBackend.AddString(LoadText(IDS_TTSBACKEND_AUTO, _T("Auto"))), 0);
+    {
+        PrismConfig cfg = prism_config_init();
+        PrismContext* ctx = prism_init(&cfg);
+        if (ctx)
+        {
+            size_t count = prism_registry_count(ctx);
+            for (size_t i = 0; i < count; i++)
+            {
+                PrismBackendId id = prism_registry_id_at(ctx, i);
+                const char* name = prism_registry_name(ctx, id);
+                if (name)
+                {
+                    m_wndBackend.SetItemData(m_wndBackend.AddString(STR_UTF8(name)), m_prismBackends.size());
+                    m_prismBackends.push_back(UINT64(id));
+                }
+            }
+            prism_shutdown(ctx);
+        }
+    }
+    m_wndBackend.SetCurSel(0);
+    for (int i = 0; i < m_wndBackend.GetCount(); ++i)
+    {
+        if (m_prismBackends[m_wndBackend.GetItemData(i)] == m_uPrismBackend)
+            m_wndBackend.SetCurSel(i);
+    }
+#else
+    m_wndBackend.ShowWindow(SW_HIDE);
+    GetDlgItem(IDC_STATIC_TTSBACKEND)->ShowWindow(SW_HIDE);
+#endif
+
     m_wndTree.EnsureVisible(hUser);
     // The MFC tree control stinks so we have to schedule a timer to do updates...
     SetTimer(1, 0, NULL);
@@ -224,6 +260,8 @@ BOOL CTextToSpeechPage::OnKillActive()
 {
     if (m_wndOutputMode.GetCurSel() >= 0)
         m_nOutputMode = int(m_wndOutputMode.GetItemData(m_wndOutputMode.GetCurSel()));
+    if (m_wndBackend.GetCurSel() >= 0 && m_wndBackend.GetItemData(m_wndBackend.GetCurSel()) < m_prismBackends.size())
+        m_uPrismBackend = m_prismBackends[m_wndBackend.GetItemData(m_wndBackend.GetCurSel())];
     return CPropertyPage::OnKillActive();
 }
 

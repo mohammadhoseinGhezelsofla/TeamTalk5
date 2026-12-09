@@ -194,7 +194,10 @@ protected:
     BOOL m_bTwoPanes;
     BOOL m_bIgnoreResize;
     BOOL m_bMinimized;
-    HACCEL m_hAccel; // accelerator table
+    HACCEL m_hAccel = NULL; // accelerator table
+    accelmap_t m_defaultAccels; // IDR_ACCELERATOR2
+    accelmap_t m_accels; // IDR_ACCELERATOR2 + user's shortcuts
+    void UpdateAccelerators();
     int m_nLastMoveChannel;
     HWND m_hShareWnd;
 
@@ -368,6 +371,7 @@ protected:
     afx_msg void OnPaint();
     afx_msg HCURSOR OnQueryDragIcon();
     afx_msg void Exit();
+    BOOL ConfirmExit();
     afx_msg void OnClose();
     virtual void OnOK();
     virtual void OnCancel();

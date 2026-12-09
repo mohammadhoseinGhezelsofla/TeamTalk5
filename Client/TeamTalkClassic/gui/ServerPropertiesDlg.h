@@ -75,6 +75,7 @@ public:
     CButton m_wndShowMOTD;
     CString m_szMOTDRaw;
     afx_msg void OnBnClickedCheckShowmotd();
+    afx_msg void OnBnClickedButtonMotdVars();
     CEdit m_wndMediaFileTx;
     int m_nMediaFileTx;
     int m_nMaxIPLogins;

@@ -63,3 +63,5 @@ private:
 #define TRANSLATE_ITEM Languages::Instance()->GetItemText
 
 void GetLanguageFiles(CStringList& languagefiles);
+// language file matching the Windows UI language, empty if none (or English)
+CString GetSystemLanguageFile();

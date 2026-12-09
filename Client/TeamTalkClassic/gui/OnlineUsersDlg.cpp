@@ -82,6 +82,7 @@ END_MESSAGE_MAP()
 void COnlineUsersDlg::OnDestroy()
 {
     SaveDialogPlacement(this, "onlineusers");
+    SaveListColumnOrder(m_wndUsers, "onlineusers");
     CDialog::OnDestroy();
 }
 
@@ -140,6 +141,7 @@ BOOL COnlineUsersDlg::OnInitDialog()
     m_wndDisconnectUsers.SetCheck(m_xmlSettings.GetKeepDisconnectedUsers() ? BST_CHECKED : BST_UNCHECKED);
 
     RestoreDialogPlacement(this, "onlineusers");
+    RestoreListColumnOrder(m_wndUsers, "onlineusers");
 
     m_wndUsers.SetFocus();
 
