@@ -93,7 +93,8 @@ enum CommmandComplete
     CMD_COMPLETE_LIST_CHANNELBANS,
     CMD_COMPLETE_SUBSCRIBE,
     CMD_COMPLETE_UNSUBSCRIBE,
-    CMD_COMPLETE_SERVERSTATS
+    CMD_COMPLETE_SERVERSTATS,
+    CMD_COMPLETE_PING
 };
 
 enum
@@ -445,6 +446,7 @@ public:
     afx_msg void OnMeHearMyself();
     afx_msg void OnUpdateClientSpeakClientStats(CCmdUI *pCmdUI);
     afx_msg void OnClientSpeakClientStats();
+    void SpeakClientStats();
     afx_msg void OnHelpRunwizard();
     afx_msg void OnUpdateChannelsUploadfile(CCmdUI *pCmdUI);
     afx_msg void OnChannelsUploadfile();

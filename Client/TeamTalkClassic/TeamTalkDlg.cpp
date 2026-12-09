@@ -1537,6 +1537,9 @@ void CTeamTalkDlg::OnCommandProc(const TTMessage& msg)
         m_bannedusers.clear();
         break;
     }
+    case CMD_COMPLETE_PING :
+        SpeakClientStats();
+        break;
     }
 
     m_commands.erase(ite);
@@ -6023,6 +6026,21 @@ void CTeamTalkDlg::OnUpdateClientSpeakClientStats(CCmdUI *pCmdUI)
 }
 
 void CTeamTalkDlg::OnClientSpeakClientStats()
+{
+    // refresh network latency before speaking the statistics
+    if (TT_GetFlags(ttInst) & CLIENT_CONNECTED)
+    {
+        int nCmdID = TT_DoPing(ttInst);
+        if (nCmdID > 0)
+        {
+            m_commands[nCmdID] = CMD_COMPLETE_PING;
+            return;
+        }
+    }
+    SpeakClientStats();
+}
+
+void CTeamTalkDlg::SpeakClientStats()
 {
     // same RX/TX per second as shown in the status bar
     ClientStatistics stats = {};
