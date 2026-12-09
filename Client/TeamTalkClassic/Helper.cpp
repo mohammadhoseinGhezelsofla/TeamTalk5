@@ -566,6 +566,31 @@ CString GetOSName()
     return szOS;
 }
 
+CString FormatServerDateTime(LPCTSTR szDateTime)
+{
+    SYSTEMTIME st = {};
+    int year = 0, month = 0, day = 0, hour = 0, minute = 0;
+    if (_stscanf_s(szDateTime, _T("%d/%d/%d %d:%d"), &year, &month, &day, &hour, &minute) != 5 ||
+        year < 1601 || month < 1 || month > 12 || day < 1 || day > 31 ||
+        hour < 0 || hour > 23 || minute < 0 || minute > 59)
+        return szDateTime;
+
+    st.wYear = WORD(year);
+    st.wMonth = WORD(month);
+    st.wDay = WORD(day);
+    st.wHour = WORD(hour);
+    st.wMinute = WORD(minute);
+
+    TCHAR szDate[100] = _T(""), szTime[100] = _T("");
+    if (!::GetDateFormat(LOCALE_USER_DEFAULT, DATE_SHORTDATE, &st, NULL, szDate, 100) ||
+        !::GetTimeFormat(LOCALE_USER_DEFAULT, TIME_NOSECONDS, &st, NULL, szTime, 100))
+        return szDateTime;
+
+    CString szResult;
+    szResult.Format(_T("%s %s"), szDate, szTime);
+    return szResult;
+}
+
 int GetSoundInputDevice(teamtalk::ClientXML& xmlSettings, SoundDevice* pSoundDev/* = NULL*/)
 {
     int nInputDevice = xmlSettings.GetSoundInputDevice(-1);

@@ -102,6 +102,8 @@ void SetAccessibleName(CWnd& wnd, LPCTSTR szHint);
 BOOL CopyTextToClipboard(CWnd* pWnd, const CString& szText);
 // e.g. "Windows 11 Version 24H2"
 CString GetOSName();
+// convert server date/time "yyyy/MM/dd hh:mm" to user's locale format
+CString FormatServerDateTime(LPCTSTR szDateTime);
 
 int GetSoundInputDevice(teamtalk::ClientXML& xmlSettings, SoundDevice* pSoundDev = NULL);
 int GetSoundOutputDevice(teamtalk::ClientXML& xmlSettings, SoundDevice* pSoundDev = NULL);

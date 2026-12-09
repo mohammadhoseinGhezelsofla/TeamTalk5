@@ -175,12 +175,12 @@ CString CBannedDlg::GetBanText(const BannedUser& ban, BOOL bBanType)
         if (ban.uBanTypes & BANTYPE_CHANNEL)
             bantype += (bantype.GetLength()? _T(", ") + LoadText(IDS_CHANNELBAN, _T("Channel")) : LoadText(IDS_CHANNELBAN, _T("Channel")));
         szUser.Format(_T("%s (%s): %s, %s, %s"), ban.szNickname, ban.szUsername, LPCTSTR(bantype),
-            ban.szIPAddress, ban.szBanTime);
+            ban.szIPAddress, LPCTSTR(FormatServerDateTime(ban.szBanTime)));
     }
     else
     {
         szUser.Format(_T("%s, %s, %s, %s"), ban.szNickname, ban.szUsername,
-            ban.szIPAddress, ban.szBanTime);
+            ban.szIPAddress, LPCTSTR(FormatServerDateTime(ban.szBanTime)));
     }
 
     // user who created the ban
