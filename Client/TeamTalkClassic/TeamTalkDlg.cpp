@@ -563,6 +563,7 @@ void CTeamTalkDlg::UpdateHotKeys()
     TT_HotKey_Unregister(ttInst, HOTKEY_VOICEGAIN_PLUS);
     TT_HotKey_Unregister(ttInst, HOTKEY_VOICEGAIN_MINUS);
     TT_HotKey_Unregister(ttInst, HOTKEY_MIN_RESTORE);
+    TT_HotKey_Unregister(ttInst, HOTKEY_REINIT_SOUNDDEVS);
 
     HotKey hk;
     m_xmlSettings.GetHotKeyVoiceAct(hk);
@@ -593,10 +594,16 @@ void CTeamTalkDlg::UpdateHotKeys()
     m_xmlSettings.GetHotKeyVoiceGainMinus(hk);
     if(hk.size())
         TT_HotKey_Register(ttInst, HOTKEY_VOICEGAIN_MINUS, &hk[0], INT32(hk.size()));
+    hk.clear();
 
     m_xmlSettings.GetHotKeyMinRestore(hk);
     if(hk.size())
         TT_HotKey_Register(ttInst, HOTKEY_MIN_RESTORE, &hk[0], INT32(hk.size()));
+    hk.clear();
+
+    m_xmlSettings.GetHotKeyReinitSoundDevs(hk);
+    if(hk.size())
+        TT_HotKey_Register(ttInst, HOTKEY_REINIT_SOUNDDEVS, &hk[0], INT32(hk.size()));
 }
 
 BOOL CTeamTalkDlg::PreTranslateMessage(MSG* pMsg)
@@ -2462,6 +2469,10 @@ void CTeamTalkDlg::OnHotKey(const TTMessage& msg)
         if(msg.bActive)
             UpdateGainLevel(m_wndGainSlider.GetPos() - 1);
         break;
+    case HOTKEY_REINIT_SOUNDDEVS :
+        if(msg.bActive)
+            InitSound();
+        break;
     case HOTKEY_MIN_RESTORE :
         if(msg.bActive)
         {
@@ -3607,6 +3618,7 @@ void CTeamTalkDlg::OnFilePreferences()
     m_xmlSettings.GetHotKeyVoiceGainPlus(shortcutspage.m_hkGainPlus);
     m_xmlSettings.GetHotKeyVoiceGainMinus(shortcutspage.m_hkGainMinus);
     m_xmlSettings.GetHotKeyMinRestore(shortcutspage.m_hkMinRestore);
+    m_xmlSettings.GetHotKeyReinitSoundDevs(shortcutspage.m_hkReinitSound);
 
     ///////////////////////
     // Video Capture
@@ -3898,6 +3910,7 @@ void CTeamTalkDlg::OnFilePreferences()
         m_xmlSettings.SetHotKeyVoiceGainPlus(shortcutspage.m_hkGainPlus);
         m_xmlSettings.SetHotKeyVoiceGainMinus(shortcutspage.m_hkGainMinus);
         m_xmlSettings.SetHotKeyMinRestore(shortcutspage.m_hkMinRestore);
+        m_xmlSettings.SetHotKeyReinitSoundDevs(shortcutspage.m_hkReinitSound);
 
         UpdateHotKeys();
 

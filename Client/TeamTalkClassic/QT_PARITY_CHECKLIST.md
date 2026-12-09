@@ -74,7 +74,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `eb1fca799` — Classic recording of root channel (TT_SetUserMediaStorageDir paths in TeamTalkDlg.cpp ~5410) does not use server name; adjust file naming
 - [ ] **Q271** `chosen` [S] **(partial)** More specific error messages are displayed when issuing server commands  
   Qt: `b29718788` — Classic CMDERR switch in TeamTalkDlg.cpp covers most codes but lacks CMDERR_CHANNEL_CANNOT_BE_HIDDEN and PROTOCOL_INCOMPATIBLE messages
-- [ ] **Q269** `chosen` [M] Setup keyboard shortcut in Preferences dialog to reinitialize sound devices  
+- [x] **Q269** `chosen` [M] Setup keyboard shortcut in Preferences dialog to reinitialize sound devices  
   Qt: `765994974` — Add configurable hotkey to call InitSound() (TeamTalkDlg.cpp:6537); add to hotkey set and key config UI
 - [ ] **Q268** `chosen` [M] Client-menu now has "Sound Configuration"-submenu to quickly change sound devices  
   Qt: `47001eb66` — Add Sound Configuration submenu to Client menu in TeamTalk.rc to switch in/out devices (only via Preferences SoundSysPage today)

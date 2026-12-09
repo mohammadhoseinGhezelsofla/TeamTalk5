@@ -458,6 +458,9 @@ namespace teamtalk {
 
         bool SetHotKeyMinRestore(const HotKey& hotkey);
         bool GetHotKeyMinRestore(HotKey& hotkey);
+
+        bool SetHotKeyReinitSoundDevs(const HotKey& hotkey);
+        bool GetHotKeyReinitSoundDevs(HotKey& hotkey);
         /********* </shortcuts> *********/
 
         /********* <videocapture> *********/

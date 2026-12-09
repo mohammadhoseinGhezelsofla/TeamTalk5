@@ -2289,6 +2289,28 @@ namespace teamtalk {
         return false;
     }
 
+    bool ClientXML::SetHotKeyReinitSoundDevs(const HotKey& hotkey)
+    {
+        XMLElement* child = GetShortCutsElement();
+        if(child)
+        {
+            XMLElement* newhotkey = ReplaceElement(child, "reinit-sound-devices");
+            PutHotKey(newhotkey, hotkey);
+            return true;
+        }
+        return false;
+    }
+
+    bool ClientXML::GetHotKeyReinitSoundDevs(HotKey& hotkey)
+    {
+        XMLElement* child = GetShortCutsElement();
+        if(child && (child = child->FirstChildElement("reinit-sound-devices")))
+        {
+            return GetHotKey(child, hotkey);
+        }
+        return false;
+    }
+
     /********* </shortcuts> *********/
 
     /********* <videocapture> *********/

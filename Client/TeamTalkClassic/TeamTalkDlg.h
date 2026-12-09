@@ -73,6 +73,7 @@ enum
     HOTKEY_VOICEGAIN_PLUS = 6,
     HOTKEY_VOICEGAIN_MINUS = 7,
     HOTKEY_MIN_RESTORE = 8,
+    HOTKEY_REINIT_SOUNDDEVS = 9,
 };
 
 enum CommmandComplete

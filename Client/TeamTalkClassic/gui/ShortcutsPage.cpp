@@ -57,6 +57,8 @@ void CShortcutsPage::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_BUTTON_HKLVG, m_btnHKLVG);
     DDX_Control(pDX, IDC_BUTTON_HKMIN, m_btnHKMin);
     DDX_Control(pDX, IDC_EDIT_HKMIN, m_wndHKMin);
+    DDX_Control(pDX, IDC_BUTTON_HKREINITSOUND, m_btnHKReinitSound);
+    DDX_Control(pDX, IDC_EDIT_HKREINITSOUND, m_wndHKReinitSound);
 }
 
 
@@ -68,6 +70,7 @@ BEGIN_MESSAGE_MAP(CShortcutsPage, CPropertyPage)
     ON_BN_CLICKED(IDC_BUTTON_HKIVG, OnBnClickedButtonHkivg)
     ON_BN_CLICKED(IDC_BUTTON_HKLVG, OnBnClickedButtonHklvg)
     ON_BN_CLICKED(IDC_BUTTON_HKMIN, &CShortcutsPage::OnBnClickedButtonHkmin)
+    ON_BN_CLICKED(IDC_BUTTON_HKREINITSOUND, &CShortcutsPage::OnBnClickedButtonHkReinitSound)
 END_MESSAGE_MAP()
 
 
@@ -94,6 +97,7 @@ void CShortcutsPage::UpdateHotKeys()
     m_wndHKIVG.SetWindowText(CKeyCompDlg::GetHotkeyString(m_hkGainPlus));
     m_wndHKLVG.SetWindowText(CKeyCompDlg::GetHotkeyString(m_hkGainMinus));
     m_wndHKMin.SetWindowText(CKeyCompDlg::GetHotkeyString(m_hkMinRestore));
+    m_wndHKReinitSound.SetWindowText(CKeyCompDlg::GetHotkeyString(m_hkReinitSound));
 
     if(m_hkVoiceAct.size())
         m_btnHKVA.SetWindowText(LoadText(IDS_SHORTCUTPAGECLEAR, _T("Clear")));
@@ -123,6 +127,10 @@ void CShortcutsPage::UpdateHotKeys()
         m_btnHKMin.SetWindowText(LoadText(IDS_SHORTCUTPAGECLEAR, _T("Clear")));
     else
         TRANSLATE(m_btnHKMin, IDC_BUTTON_SETUPKEYS, _T("Setup keys"));
+    if(m_hkReinitSound.size())
+        m_btnHKReinitSound.SetWindowText(LoadText(IDS_SHORTCUTPAGECLEAR, _T("Clear")));
+    else
+        TRANSLATE(m_btnHKReinitSound, IDC_BUTTON_SETUPKEYS, _T("Setup keys"));
 }
 
 void CShortcutsPage::OnBnClickedButtonHkva()
@@ -218,6 +226,20 @@ void CShortcutsPage::OnBnClickedButtonHkmin()
         dlg.DoModal();
 
         m_hkMinRestore = dlg.m_Hotkey;
+    }
+    UpdateHotKeys();
+}
+
+void CShortcutsPage::OnBnClickedButtonHkReinitSound()
+{
+    if(m_hkReinitSound.size())
+        m_hkReinitSound.clear();
+    else
+    {
+        CKeyCompDlg dlg;
+        dlg.DoModal();
+
+        m_hkReinitSound = dlg.m_Hotkey;
     }
     UpdateHotKeys();
 }

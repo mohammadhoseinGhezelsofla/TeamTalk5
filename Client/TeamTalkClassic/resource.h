@@ -1132,6 +1132,9 @@
 #define IDS_DBCLICK_JOIN                1812
 #define IDS_DBCLICK_LEAVE               1813
 #define IDS_DBCLICK_JOINLEAVE           1814
+#define IDC_STATIC_REINITSOUND          1815
+#define IDC_EDIT_HKREINITSOUND          1816
+#define IDC_BUTTON_HKREINITSOUND        1817
 
 // Next default values for new objects
 // 
