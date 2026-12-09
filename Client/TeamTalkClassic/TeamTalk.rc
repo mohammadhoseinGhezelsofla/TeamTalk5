@@ -2921,6 +2921,7 @@ BEGIN
     IDS_ENCSETUP_KEYERR     "The file %s does not contain a valid client private key"
     IDS_MOTDWELCOME         "Welcome"
     IDS_MOTDWELCOMEMSG      "Welcome to %s.\r\nMessage of the day: %s"
+    IDS_USERISDESKTOPTX     "Desktop sharing"
 END
 
 #endif    // Neutral resources

@@ -342,7 +342,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `707ec4eb3 b6d9a3e66 341103788 c09d6431c` — Classic hardcodes KB/KBytes (ChatRichEditCtrl, FilesTab, FileTransferDlg); use locale-aware size formatting (StrFormatByteSize).
 - [ ] **Q053** `chosen` [S] Ability to restore all custom Text-To-Speech and status bar events to default values  
   Qt: `30ee43f2e` — Depends on custom TTS/status messages (Q090); add Restore defaults button to TextToSpeechPage.
-- [ ] **Q052** `chosen` [S] Indication when user is sharing desktop in channel list  
+- [x] **Q052** `chosen` [S] Indication when user is sharing desktop in channel list  
   Qt: `8728387b7` — SessionTreeCtrl.cpp has no desktop-sharing indicator for users; add text/emoji when user has desktop session.
 - [ ] **Q051** `auto` [M] Support "{username}" variable for majority of TTS and status events related to user action  
   Qt: `130b8e626 de1de6643` — Needs customizable TTS/status message templates with {username}; Classic TextToSpeechPage only has per-event toggles (tree of TTS_* flags).

@@ -1389,6 +1389,7 @@
 #define IDS_MOTDWELCOME                 2044
 #define IDS_MOTDWELCOMEMSG              2045
 #define IDC_CHECK_LOCALFORMAT           1616
+#define IDS_USERISDESKTOPTX             2700
 
 // Next default values for new objects
 // 
