@@ -51,6 +51,9 @@ public:
     afx_msg void OnBnClickedButtonFont();
     afx_msg void OnBnClickedButtonChatHistoryEvents();
     afx_msg void OnBnClickedButtonChatTemplates();
+    afx_msg void OnBnClickedButtonTimestampFormatVars();
+    CString m_szTimestampFormat;
+    CEdit m_wndTimestampFormat;
     CStatic m_wndFontName;
     void ShowFont();
     virtual BOOL OnInitDialog();

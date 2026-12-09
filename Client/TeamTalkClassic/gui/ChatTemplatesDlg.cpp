@@ -154,9 +154,119 @@ CString FormatChatTemplate(ChatTemplate tpl, const chattemplatevars_t& vars)
     return szLine;
 }
 
+CString FormatDateTime(const CTime& tm, const CString& szFormat)
+{
+    SYSTEMTIME st = {};
+    tm.GetAsSystemTime(st);
+
+    auto localePicture = [&st](LPCTSTR szPicture)
+    {
+        TCHAR buf[128] = {};
+        ::GetDateFormatEx(LOCALE_NAME_USER_DEFAULT, 0, &st, szPicture, buf, _countof(buf), NULL);
+        return CString(buf);
+    };
+
+    CString szResult, szNum;
+    int i = 0;
+    while (i < szFormat.GetLength())
+    {
+        TCHAR c = szFormat[i];
+        if (c == '\'')
+        {
+            // quoted text, '' is a single quote
+            int j = i + 1;
+            if (j < szFormat.GetLength() && szFormat[j] == '\'')
+            {
+                szResult += '\'';
+                i = j + 1;
+                continue;
+            }
+            while (j < szFormat.GetLength() && szFormat[j] != '\'')
+                szResult += szFormat[j++];
+            i = j + 1;
+            continue;
+        }
+        if (_tcschr(_T("dMyhHms"), c) == NULL)
+        {
+            szResult += c;
+            ++i;
+            continue;
+        }
+        int n = 0;
+        while (i + n < szFormat.GetLength() && szFormat[i + n] == c)
+            ++n;
+        i += n;
+
+        switch (c)
+        {
+        case 'd' :
+            if (n >= 4)
+                szResult += localePicture(_T("dddd"));
+            else if (n == 3)
+                szResult += localePicture(_T("ddd"));
+            else
+                szNum.Format(n == 2 ? _T("%02d") : _T("%d"), st.wDay), szResult += szNum;
+            break;
+        case 'M' :
+            if (n >= 4)
+                szResult += localePicture(_T("MMMM"));
+            else if (n == 3)
+                szResult += localePicture(_T("MMM"));
+            else
+                szNum.Format(n == 2 ? _T("%02d") : _T("%d"), st.wMonth), szResult += szNum;
+            break;
+        case 'y' :
+            if (n >= 3)
+                szNum.Format(_T("%04d"), st.wYear);
+            else
+                szNum.Format(_T("%02d"), st.wYear % 100);
+            szResult += szNum;
+            break;
+        case 'h' :
+        case 'H' :
+            szNum.Format(n >= 2 ? _T("%02d") : _T("%d"), st.wHour), szResult += szNum;
+            break;
+        case 'm' :
+            szNum.Format(n >= 2 ? _T("%02d") : _T("%d"), st.wMinute), szResult += szNum;
+            break;
+        case 's' :
+            szNum.Format(n >= 2 ? _T("%02d") : _T("%d"), st.wSecond), szResult += szNum;
+            break;
+        }
+    }
+    return szResult;
+}
+
 CString GetChatTimeStamp(const CTime& tm)
 {
-    return tm.Format(LoadText(IDS_TIMELOCALE, _T("%Y-%m-%d %H:%M:%S")));
+    CString szFormat;
+    if (g_pClientXML)
+        szFormat = STR_UTF8(g_pClientXML->GetTimestampFormat());
+    if (szFormat.IsEmpty())
+        return tm.Format(LoadText(IDS_TIMELOCALE, _T("%Y-%m-%d %H:%M:%S")));
+    return FormatDateTime(tm, szFormat);
+}
+
+timestampvars_t GetTimestampFormatVariables()
+{
+    return {
+        { _T("d"), LoadText(IDS_TSFVAR_D, _T("The day as a number without a leading zero (1 to 31)")) },
+        { _T("dd"), LoadText(IDS_TSFVAR_DD, _T("The day as a number with a leading zero (01 to 31)")) },
+        { _T("ddd"), LoadText(IDS_TSFVAR_DDD, _T("The abbreviated day name ('Mon' to 'Sun')")) },
+        { _T("dddd"), LoadText(IDS_TSFVAR_DDDD, _T("The long day name ('Monday' to 'Sunday')")) },
+        { _T("M"), LoadText(IDS_TSFVAR_M, _T("The month as a number without a leading zero (1 to 12)")) },
+        { _T("MM"), LoadText(IDS_TSFVAR_MM, _T("The month as a number with a leading zero (01 to 12)")) },
+        { _T("MMM"), LoadText(IDS_TSFVAR_MMM, _T("The abbreviated month name ('Jan' to 'Dec')")) },
+        { _T("MMMM"), LoadText(IDS_TSFVAR_MMMM, _T("The long month name ('January' to 'December')")) },
+        { _T("yy"), LoadText(IDS_TSFVAR_YY, _T("The year as a two digit number (00 to 99)")) },
+        { _T("yyyy"), LoadText(IDS_TSFVAR_YYYY, _T("The year as a four digit number")) },
+        { _T("H"), LoadText(IDS_TSFVAR_H, _T("The hour without a leading zero (0 to 23)")) },
+        { _T("HH"), LoadText(IDS_TSFVAR_HH, _T("The hour with a leading zero (00 to 23)")) },
+        { _T("m"), LoadText(IDS_TSFVAR_MIN, _T("The minute without a leading zero (0 to 59)")) },
+        { _T("mm"), LoadText(IDS_TSFVAR_MINMIN, _T("The minute with a leading zero (00 to 59)")) },
+        { _T("s"), LoadText(IDS_TSFVAR_S, _T("The second without a leading zero (0 to 59)")) },
+        { _T("ss"), LoadText(IDS_TSFVAR_SS, _T("The second with a leading zero (00 to 59)")) },
+    };
 }
 
 void MigrateChatTimeStamp(teamtalk::ClientXML& xmlSettings)

@@ -1516,6 +1516,16 @@ namespace teamtalk {
         return GetValue(true, "window/chat-templates/" + name, std::string());
     }
 
+    void ClientXML::SetTimestampFormat(const std::string& value)
+    {
+        SetValue("window/timestamp-format", value);
+    }
+
+    std::string ClientXML::GetTimestampFormat()
+    {
+        return GetValue(true, "window/timestamp-format", std::string());
+    }
+
     /***********************************/
     /*********** <client> **************/
     /***********************************/

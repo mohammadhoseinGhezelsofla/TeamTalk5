@@ -291,7 +291,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `4d0cc7513` — Classic has Speak User Info; add copy-all-to-clipboard to UserInfoDlg.
 - [ ] **Q092** `chosen` [S] Ability to replace existing file on upload  
   Qt: `ddc84764e` — Classic upload has no replace-existing option; add check to upload flow (FilesTab).
-- [ ] **Q091** `chosen` [S] Ability to customize date and time format  
+- [x] **Q091** `chosen` [S] Ability to customize date and time format  
   Qt: `de99da736` — Classic uses IDS_TIMELOCALE fixed format in ChatRichEditCtrl; add setting for date/time format.
 - [ ] **Q090** `chosen` [L] Ability to customize some Text-To-Speech and status bar messages  
   Qt: `f79a760ab c7c3c9765 3f46a046f` — Classic TextToSpeechPage only toggles events; customizable TTS/status message text needs a new editor and message engine.

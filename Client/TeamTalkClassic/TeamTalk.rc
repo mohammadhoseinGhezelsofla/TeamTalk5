@@ -313,7 +313,7 @@ BEGIN
     PUSHBUTTON      "&Default",IDC_BUTTON_DEFAULT,197,207,51,12
 END
 
-IDD_PROPPAGE_WINDOWPAGE DIALOGEX 0, 0, 260, 330
+IDD_PROPPAGE_WINDOWPAGE DIALOGEX 0, 0, 260, 348
 STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "Display"
 FONT 8, "MS Sans Serif", 0, 0, 0x0
@@ -359,7 +359,7 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,134,199,112,16
     CONTROL         "Show channel topic in channel list",IDC_CHECK_SHOWCHANTOPIC,
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,134,217,112,16
-    GROUPBOX        "Messages",IDC_STATIC_GRPMESSAGES,7,258,246,66
+    GROUPBOX        "Messages",IDC_STATIC_GRPMESSAGES,7,258,246,84
     CONTROL         "Popup message dialog on incoming message",IDC_CHECK_POPUPMSG,
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,270,112,16
     CONTROL         "Activate message dialog when it pops up",IDC_CHECK_ACTIVATEMSGDLG,
@@ -371,6 +371,9 @@ BEGIN
     EDITTEXT        IDC_EDIT_LIMITTEXT,208,289,35,14,ES_AUTOHSCROLL | ES_NUMBER
     CONTROL         "",IDC_SPIN_TEXTLEN,"msctls_updown32",UDS_SETBUDDYINT | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_ARROWKEYS | UDS_HOTTRACK,232,289,11,14
     PUSHBUTTON      "Chat history events...",IDC_BUTTON_CHATHISTORYEVENTS,134,306,112,14
+    LTEXT           "Timestamp format",IDC_STATIC_TIMESTAMPFORMAT,15,326,70,8
+    EDITTEXT        IDC_EDIT_TIMESTAMPFORMAT,88,324,108,14,ES_AUTOHSCROLL
+    PUSHBUTTON      "&Variables...",IDC_BUTTON_TIMESTAMPFORMATVARS,200,324,46,14
 END
 
 IDD_TAB_CHAT DIALOGEX 0, 0, 176, 142
@@ -2966,6 +2969,22 @@ BEGIN
     IDS_CHATTPLDEF_JOINEDCHAN "Joined new channel.\nChannel: {channelpath}"
     IDS_CHATTPLDEF_CHANTOPIC "Topic: {channeltopic}"
     IDS_CHATTPLDEF_DISKQUOTA "Disk quota: {quota}"
+    IDS_TSFVAR_D            "The day as a number without a leading zero (1 to 31)"
+    IDS_TSFVAR_DD           "The day as a number with a leading zero (01 to 31)"
+    IDS_TSFVAR_DDD          "The abbreviated day name ('Mon' to 'Sun')"
+    IDS_TSFVAR_DDDD         "The long day name ('Monday' to 'Sunday')"
+    IDS_TSFVAR_M            "The month as a number without a leading zero (1 to 12)"
+    IDS_TSFVAR_MM           "The month as a number with a leading zero (01 to 12)"
+    IDS_TSFVAR_MMM          "The abbreviated month name ('Jan' to 'Dec')"
+    IDS_TSFVAR_MMMM         "The long month name ('January' to 'December')"
+    IDS_TSFVAR_YY           "The year as a two digit number (00 to 99)"
+    IDS_TSFVAR_YYYY         "The year as a four digit number"
+    IDS_TSFVAR_H            "The hour without a leading zero (0 to 23)"
+    IDS_TSFVAR_HH           "The hour with a leading zero (00 to 23)"
+    IDS_TSFVAR_MIN          "The minute without a leading zero (0 to 59)"
+    IDS_TSFVAR_MINMIN       "The minute with a leading zero (00 to 59)"
+    IDS_TSFVAR_S            "The second without a leading zero (0 to 59)"
+    IDS_TSFVAR_SS           "The second with a leading zero (00 to 59)"
 END
 
 #endif    // Neutral resources

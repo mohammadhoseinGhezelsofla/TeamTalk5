@@ -109,6 +109,8 @@ void CWindowPage::DoDataExchange(CDataExchange* pDX)
     DDX_Check(pDX, IDC_CHECK_SHOWTREEICONS, m_bShowTreeIcons);
     DDX_Check(pDX, IDC_CHECK_LOCALFORMAT, m_bLocalFormat);
     DDX_Check(pDX, IDC_CHECK_SHOWCHANTOPIC, m_bShowChanTopic);
+    DDX_Text(pDX, IDC_EDIT_TIMESTAMPFORMAT, m_szTimestampFormat);
+    DDX_Control(pDX, IDC_EDIT_TIMESTAMPFORMAT, m_wndTimestampFormat);
     DDX_Control(pDX, IDC_CHECK_SHOWUSERCOUNT, m_wndShowUserCount);
     DDX_Control(pDX, IDC_CHECK_SUBCHANUSERCOUNT, m_wndSubChanUserCount);
 }
@@ -141,6 +143,7 @@ BEGIN_MESSAGE_MAP(CWindowPage, CPropertyPage)
     ON_BN_CLICKED(IDC_BUTTON_FONT, OnBnClickedButtonFont)
     ON_BN_CLICKED(IDC_BUTTON_CHATHISTORYEVENTS, OnBnClickedButtonChatHistoryEvents)
     ON_BN_CLICKED(IDC_BUTTON_CHATTEMPLATES, OnBnClickedButtonChatTemplates)
+    ON_BN_CLICKED(IDC_BUTTON_TIMESTAMPFORMATVARS, OnBnClickedButtonTimestampFormatVars)
     ON_BN_CLICKED(IDC_CHECK_SHOWUSERCOUNT, OnBnClickedCheckShowusercount)
 END_MESSAGE_MAP()
 
@@ -189,6 +192,24 @@ void CWindowPage::OnBnClickedButtonChatTemplates()
 {
     CChatTemplatesDlg dlg(this);
     dlg.DoModal();
+}
+
+void CWindowPage::OnBnClickedButtonTimestampFormatVars()
+{
+    timestampvars_t vars = GetTimestampFormatVariables();
+    CMenu menu;
+    menu.CreatePopupMenu();
+    for (size_t i = 0; i < vars.size(); ++i)
+        menu.AppendMenu(MF_STRING, i + 1, vars[i].second + _T("\t") + vars[i].first);
+
+    CRect rect;
+    GetDlgItem(IDC_BUTTON_TIMESTAMPFORMATVARS)->GetWindowRect(&rect);
+    UINT uCmd = menu.TrackPopupMenu(TPM_LEFTALIGN | TPM_RETURNCMD | TPM_NONOTIFY, rect.left, rect.bottom, this);
+    if (uCmd > 0 && uCmd <= vars.size())
+    {
+        m_wndTimestampFormat.SetFocus();
+        m_wndTimestampFormat.ReplaceSel(vars[uCmd - 1].first, TRUE);
+    }
 }
 
 BOOL CWindowPage::OnInitDialog()

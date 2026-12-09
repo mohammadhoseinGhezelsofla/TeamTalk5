@@ -1427,6 +1427,25 @@
 #define IDS_CHATTPLDEF_JOINEDCHAN       2535
 #define IDS_CHATTPLDEF_CHANTOPIC        2536
 #define IDS_CHATTPLDEF_DISKQUOTA        2537
+#define IDC_STATIC_TIMESTAMPFORMAT      2538
+#define IDC_EDIT_TIMESTAMPFORMAT        2539
+#define IDC_BUTTON_TIMESTAMPFORMATVARS  2540
+#define IDS_TSFVAR_D                    2541
+#define IDS_TSFVAR_DD                   2542
+#define IDS_TSFVAR_DDD                  2543
+#define IDS_TSFVAR_DDDD                 2544
+#define IDS_TSFVAR_M                    2545
+#define IDS_TSFVAR_MM                   2546
+#define IDS_TSFVAR_MMM                  2547
+#define IDS_TSFVAR_MMMM                 2548
+#define IDS_TSFVAR_YY                   2549
+#define IDS_TSFVAR_YYYY                 2550
+#define IDS_TSFVAR_H                    2551
+#define IDS_TSFVAR_HH                   2552
+#define IDS_TSFVAR_MIN                  2553
+#define IDS_TSFVAR_MINMIN               2554
+#define IDS_TSFVAR_S                    2555
+#define IDS_TSFVAR_SS                   2556
 
 // Next default values for new objects
 // 

@@ -326,6 +326,10 @@ namespace teamtalk {
         // empty value means default template
         void SetChatTemplate(const std::string& name, const std::string& value);
         std::string GetChatTemplate(const std::string& name);
+
+        // empty value means default format
+        void SetTimestampFormat(const std::string& value);
+        std::string GetTimestampFormat();
         /******** </window> *******/
 
 

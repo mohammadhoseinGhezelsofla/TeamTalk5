@@ -53,8 +53,13 @@ void SetChatTemplate(ChatTemplate tpl, const CString& szTemplate);
 chattemplatevars_t GetChatTemplateVariables(ChatTemplate tpl);
 // template with variables replaced. Line breaks are "\n"
 CString FormatChatTemplate(ChatTemplate tpl, const chattemplatevars_t& vars);
-// value of {date}
+// format date/time using Qt-style format, e.g. "yyyy-MM-dd HH:mm:ss"
+CString FormatDateTime(const CTime& tm, const CString& szFormat);
+// value of {date} (uses timestamp format setting)
 CString GetChatTimeStamp(const CTime& tm);
+// format token -> description
+typedef std::vector< std::pair<CString, CString> > timestampvars_t;
+timestampvars_t GetTimestampFormatVariables();
 // replace the old "message-timestamp" setting by chat templates
 void MigrateChatTimeStamp(teamtalk::ClientXML& xmlSettings);
 

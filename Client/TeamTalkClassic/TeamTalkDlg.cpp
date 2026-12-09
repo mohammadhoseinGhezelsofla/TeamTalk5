@@ -3843,6 +3843,7 @@ void CTeamTalkDlg::OnFilePreferences()
     windowpage.m_bServnameDisp = m_xmlSettings.GetDisplayServerName();
     windowpage.m_bQuitClearChannels = m_xmlSettings.GetQuitClearChannels();
     windowpage.m_szLanguage = STR_UTF8( m_xmlSettings.GetLanguageFile().c_str() );
+    windowpage.m_szTimestampFormat = STR_UTF8(m_xmlSettings.GetTimestampFormat());
     windowpage.m_bVuMeter = m_xmlSettings.GetVuMeterUpdate();
     windowpage.m_bCheckUpdates = m_xmlSettings.GetCheckApplicationUpdates();
     windowpage.m_bCheckBetaUpdates = m_xmlSettings.GetCheckBetaUpdates();
@@ -4102,6 +4103,7 @@ void CTeamTalkDlg::OnFilePreferences()
         m_xmlSettings.SetChannelDoubleClickAction(DoubleClickChannelAction(windowpage.m_nChanDbClick));
         m_xmlSettings.SetDisplayServerName(windowpage.m_bServnameDisp);
         m_xmlSettings.SetQuitClearChannels(windowpage.m_bQuitClearChannels);
+        m_xmlSettings.SetTimestampFormat(STR_UTF8(windowpage.m_szTimestampFormat));
         m_xmlSettings.SetLanguageFile( STR_UTF8( windowpage.m_szLanguage.GetBuffer() ) );
         if(!windowpage.m_szLanguage.IsEmpty())
             Languages::Instance( windowpage.m_szLanguage );
