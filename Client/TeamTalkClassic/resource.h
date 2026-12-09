@@ -1315,6 +1315,33 @@
 #define IDC_CHECK_COMDEVICE             2145
 #define IDC_CHECK_SNDDEVREMOVED         2146
 #define IDS_SNDDEVICEREMOVED            2147
+#define IDS_ONLINEUSERSCOPYFMT          2300
+#define IDC_CHECK_SENDOSINFO            2301
+#define IDS_KICKSELFCONFIRM             2302
+#define IDS_KICKBANSELFCONFIRM          2303
+#define ID_POPUP_KICKFROMSERVER         33600
+#define ID_POPUP_KICKANDBANFROMCHANNEL  33601
+#define IDC_STATIC_NEWBAN               2304
+#define IDC_STATIC_NEWBANTYPE           2305
+#define IDC_COMBO_NEWBANTYPE            2306
+#define IDC_STATIC_NEWBANVALUE          2307
+#define IDC_EDIT_NEWBAN                 2308
+#define IDC_BUTTON_NEWBAN               2309
+#define IDS_BANCREATOR                  2310
+#define IDS_BANIPADDRSUBNET             2311
+#define IDC_STATIC_NEWBANSUBNET         2312
+#define IDC_CHECK_TEXTMSGUSER           2313
+#define IDC_CHECK_TEXTMSGCHANNEL        2314
+#define IDS_SORTBANTYPE                 2315
+#define IDS_SORTBANTIME                 2316
+#define IDS_SORTIPADDRESS               2317
+#define IDC_STATIC_BANFILTER            2318
+#define IDC_EDIT_BANFILTER              2319
+#define ID_POPUP_MOVETOUNBANNED         33602
+#define ID_POPUP_MOVETOBANNED           33603
+#define IDC_BUTTON_COPYUSERINFO         2320
+#define IDC_STATIC_LASTLOGIN            2321
+#define IDC_EDIT_LASTLOGIN              2322
 
 // Next default values for new objects
 // 

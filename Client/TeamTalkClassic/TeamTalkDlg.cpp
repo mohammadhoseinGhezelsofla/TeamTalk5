@@ -296,10 +296,14 @@ void CTeamTalkDlg::Login()
 {
     // nickname specified for the server takes precedence
     std::string szNickname = m_host.szNickname.size() ? m_host.szNickname : m_xmlSettings.GetNickname();
+    // client name includes operating system, e.g. "TeamTalk5Classic (Windows 11 Version 24H2)"
+    CString szClientName = APPTITLE_SHORT;
+    if (m_xmlSettings.GetSendOSInfo())
+        szClientName.AppendFormat(_T(" (%s)"), LPCTSTR(GetOSName()));
     int cmd = TT_DoLoginEx(ttInst,
         STR_UTF8(szNickname.c_str()),
         STR_UTF8(m_host.szUsername.c_str()),
-        STR_UTF8(m_host.szPassword.c_str()), APPTITLE_SHORT);
+        STR_UTF8(m_host.szPassword.c_str()), szClientName);
 
     m_commands[cmd] = CMD_COMPLETE_LOGIN;
 
@@ -1442,11 +1446,19 @@ void CTeamTalkDlg::OnCommandProc(const TTMessage& msg)
     {
         CBannedDlg dlg;
         dlg.m_vecBanned = m_bannedusers;
+        dlg.m_szSort = m_xmlSettings.GetListSort("bannedusers", "", dlg.m_bSortAscending);
+        if (ite->second == CMD_COMPLETE_LIST_CHANNELBANS)
+        {
+            TTCHAR szChannelPath[TT_STRLEN] = _T("");
+            if (TT_GetChannelPath(ttInst, m_nBanListChannelID, szChannelPath))
+                dlg.m_szChannelPath = szChannelPath;
+        }
         if(dlg.DoModal() == IDOK)
         {
             for(size_t i=0;i<dlg.m_vecUnBanned.size();i++)
                 TT_DoUnBanUserEx(ttInst, &dlg.m_vecUnBanned[i]);
         }
+        m_xmlSettings.SetListSort("bannedusers", dlg.m_szSort, dlg.m_bSortAscending);
         m_bannedusers.clear();
         break;
     }
@@ -3778,6 +3790,7 @@ void CTeamTalkDlg::OnFilePreferences()
     clientpage.m_bServerListOnStartup = m_xmlSettings.GetServerListOnStartup();
     clientpage.m_bReconnect = m_xmlSettings.GetReconnectOnDropped();
     clientpage.m_bAutoJoinRoot = m_xmlSettings.GetAutoJoinRootChannel();
+    clientpage.m_bSendOSInfo = m_xmlSettings.GetSendOSInfo();
 
     int nSub = m_xmlSettings.GetDefaultSubscriptions();
     clientpage.m_bSubUserMsg = (nSub & SUBSCRIBE_USER_MSG) != SUBSCRIBE_NONE;
@@ -4050,6 +4063,7 @@ void CTeamTalkDlg::OnFilePreferences()
         m_xmlSettings.SetAutoConnectToLastest(clientpage.m_bAutoConnect);
         m_xmlSettings.SetServerListOnStartup(clientpage.m_bServerListOnStartup);
         m_xmlSettings.SetReconnectOnDropped(clientpage.m_bReconnect);
+        m_xmlSettings.SetSendOSInfo(clientpage.m_bSendOSInfo);
         m_xmlSettings.SetClientTcpPort(clientpage.m_nClientTcpPort);
         m_xmlSettings.SetClientUdpPort(clientpage.m_nClientUdpPort);
         m_xmlSettings.SetAutoJoinRootChannel(clientpage.m_bAutoJoinRoot);
@@ -4528,12 +4542,75 @@ void CTeamTalkDlg::OnUpdateUsersKickchannel(CCmdUI *pCmdUI)
     pCmdUI->Enable(m_wndTree.GetSelectedUser()>0? TRUE : FALSE);
 }
 
+BOOL CTeamTalkDlg::ConfirmKickSelf(int nUserID, BOOL bBan)
+{
+    if (nUserID <= 0 || nUserID != TT_GetMyUserID(ttInst))
+        return TRUE;
+
+    CString szMsg = bBan ? LoadText(IDS_KICKBANSELFCONFIRM, _T("Are you sure you want to kick and ban yourself?")) :
+                           LoadText(IDS_KICKSELFCONFIRM, _T("Are you sure you want to kick yourself?"));
+    return MessageBox(szMsg, APPNAME, MB_YESNO | MB_ICONQUESTION) == IDYES;
+}
+
+void CTeamTalkDlg::KickUser(int nUserID, int nChannelID)
+{
+    if (ConfirmKickSelf(nUserID, FALSE))
+        TT_DoKickUser(ttInst, nUserID, nChannelID);
+}
+
+void CTeamTalkDlg::KickBanUser(const User& user, int nChannelID)
+{
+    if (!ConfirmKickSelf(user.nUserID, TRUE))
+        return;
+
+    CBanTypeDlg dlg;
+    if (dlg.DoModal() != IDOK)
+        return;
+
+    UINT uBanTypes = dlg.m_uBanTypes;
+    if (nChannelID > 0)
+        uBanTypes |= BANTYPE_CHANNEL;
+
+    User tmp = {};
+    if (user.nUserID > 0 && TT_GetUser(ttInst, user.nUserID, &tmp))
+    {
+        // ban first since the user will otherwise have disappeared
+        TT_DoBanUserEx(ttInst, user.nUserID, uBanTypes);
+        TT_DoKickUser(ttInst, user.nUserID, nChannelID);
+    }
+    else // ban offline user
+    {
+        BannedUser ban = {};
+        TT_GetChannelPath(ttInst, nChannelID, ban.szChannelPath);
+        COPYTTSTR(ban.szUsername, user.szUsername);
+        COPYTTSTR(ban.szIPAddress, user.szIPAddress);
+        COPYTTSTR(ban.szNickname, user.szNickname);
+        ban.uBanTypes = uBanTypes;
+
+        // IPv4/IPv6 subnet ban, e.g. 192.168.0.0/24
+        ServerProperties prop = {};
+        if ((uBanTypes & BANTYPE_IPADDR) && TT_GetServerProperties(ttInst, &prop) &&
+            VersionSameOrLater(prop.szServerProtocolVersion, _T("5.13")))
+        {
+            CInputDlg dlg(LoadText(IDS_BANTYPEDLGIPADDR, _T("Ban IP-address")),
+                          LoadText(IDS_BANIPADDRSUBNET, _T("IP-address or subnet, e.g. 192.168.0.0/16")),
+                          user.szIPAddress, this);
+            if (dlg.DoModal() != IDOK)
+                return;
+            dlg.m_szInput.Trim();
+            if (dlg.m_szInput.GetLength())
+                COPYTTSTR(ban.szIPAddress, dlg.m_szInput);
+        }
+        TT_DoBan(ttInst, &ban);
+    }
+}
+
 void CTeamTalkDlg::OnUsersKickFromChannel()
 {
     std::vector<User> users = m_wndTree.GetSelectedUsers();
     for(auto i=users.begin();i!=users.end();++i)
     {
-        TT_DoKickUser(ttInst, i->nUserID, i->nChannelID);
+        KickUser(i->nUserID, i->nChannelID);
     }
 }
 
@@ -4544,12 +4621,9 @@ void CTeamTalkDlg::OnUpdateKickKickandbanfromchannel(CCmdUI *pCmdUI)
 
 void CTeamTalkDlg::OnKickKickandbanfromchannel()
 {
-    CBanTypeDlg dlg;
-    if(dlg.DoModal() == IDOK)
-    {
-        TT_DoBanUserEx(ttInst, m_wndTree.GetSelectedUser(), BANTYPE_CHANNEL | dlg.m_uBanTypes);
-        TT_DoKickUser(ttInst, m_wndTree.GetSelectedUser(), m_wndTree.GetSelectedChannel(true));
-    }
+    User user = {};
+    if (TT_GetUser(ttInst, m_wndTree.GetSelectedUser(), &user))
+        KickBanUser(user, m_wndTree.GetSelectedChannel(true));
 }
 
 void CTeamTalkDlg::OnUpdateUsersKickfromserver(CCmdUI *pCmdUI)
@@ -4562,7 +4636,7 @@ void CTeamTalkDlg::OnUsersKickfromserver()
     std::vector<User> users = m_wndTree.GetSelectedUsers();
     for(auto i=users.begin();i!=users.end();++i)
     {
-        TT_DoKickUser(ttInst, i->nUserID, 0);
+        KickUser(i->nUserID, 0);
     }
 }
 
@@ -4573,14 +4647,9 @@ void CTeamTalkDlg::OnUpdateUsersKickandban(CCmdUI *pCmdUI)
 
 void CTeamTalkDlg::OnUsersKickandban()
 {
-    int nUserID = m_wndTree.GetSelectedUser();
-
-    CBanTypeDlg dlg;
-    if(dlg.DoModal() == IDOK)
-    {
-        TT_DoBanUserEx(ttInst, nUserID, dlg.m_uBanTypes);
-        TT_DoKickUser(ttInst, nUserID, 0);
-    }
+    User user = {};
+    if (TT_GetUser(ttInst, m_wndTree.GetSelectedUser(), &user))
+        KickBanUser(user, 0);
 }
 
 void CTeamTalkDlg::OnUpdateUsersOp(CCmdUI *pCmdUI)
@@ -7045,7 +7114,10 @@ void CTeamTalkDlg::OnChannelsBannedusersinchannel()
     int nChannelID = m_wndTree.GetSelectedChannel(TRUE);
     int cmdid = TT_DoListBans(ttInst, nChannelID, 0, 1000000);
     if(cmdid>0)
+    {
         m_commands[cmdid] = CMD_COMPLETE_LIST_CHANNELBANS;
+        m_nBanListChannelID = nChannelID;
+    }
 }
 
 void CTeamTalkDlg::OnUpdateUsersStoreconversationstodisk(CCmdUI *pCmdUI)

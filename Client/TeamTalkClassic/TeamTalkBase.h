@@ -196,7 +196,9 @@ AudioPreprocessor InitDefaultAudioPreprocessor(AudioPreprocessorType preprocesso
                              USERRIGHT_TRANSMIT_DESKTOP |           \
                              USERRIGHT_TRANSMIT_DESKTOPINPUT |      \
                              USERRIGHT_TRANSMIT_MEDIAFILE_AUDIO |   \
-                             USERRIGHT_TRANSMIT_MEDIAFILE_VIDEO)
+                             USERRIGHT_TRANSMIT_MEDIAFILE_VIDEO |   \
+                             USERRIGHT_TEXTMESSAGE_USER |           \
+                             USERRIGHT_TEXTMESSAGE_CHANNEL)
 
 #define DEFAULT_AUDIOCODEC_BPS_LIMIT 0
 

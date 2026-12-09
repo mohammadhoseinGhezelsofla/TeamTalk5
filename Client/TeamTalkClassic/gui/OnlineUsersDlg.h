@@ -68,6 +68,7 @@ protected:
     CResizer m_resizer;
 
     void MenuCommand(UINT uCmd);
+    void CopyUserInformation();
     class CTeamTalkDlg* m_pParent;
     teamtalk::ClientXML& m_xmlSettings;
 
@@ -80,6 +81,8 @@ public:
     virtual BOOL PreTranslateMessage(MSG* pMsg);
     afx_msg void OnPopupKick();
     afx_msg void OnPopupKickandban();
+    afx_msg void OnPopupKickfromserver();
+    afx_msg void OnPopupKickandbanfromchannel();
     afx_msg void OnPopupOp();
     afx_msg void OnPopupCopyuserinformation();
     afx_msg void OnSize(UINT nType, int cx, int cy);

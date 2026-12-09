@@ -44,6 +44,8 @@ protected:
     DECLARE_MESSAGE_MAP()
 
     void UpdateStats();
+    // hide row and move controls below up
+    void HideRow(UINT nLabelID, UINT nValueID, UINT nNextValueID);
 public:
     UINT m_nUserID;
     CString m_szNick;
@@ -64,4 +66,5 @@ public:
     CString m_szClientName;
     CButton m_wndProfileBtn;
     afx_msg void OnBnClickedButtonProfile();
+    afx_msg void OnBnClickedButtonCopyuserinfo();
 };

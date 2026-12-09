@@ -77,19 +77,28 @@ BEGIN
     PUSHBUTTON      "Cancel",IDCANCEL,403,315,50,16
 END
 
-IDD_DIALOG_BANNEDDLG DIALOGEX 0, 0, 312, 221
+IDD_DIALOG_BANNEDDLG DIALOGEX 0, 0, 312, 299
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "Banned users"
 FONT 8, "MS Shell Dlg", 0, 0, 0x0
 BEGIN
-    GROUPBOX        "Banned",IDC_STATIC_BANNED,7,7,139,183
-    LISTBOX         IDC_LIST_BANNED,13,17,125,165,LBS_MULTIPLESEL | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_TABSTOP
-    PUSHBUTTON      ">",IDC_BUTTON_UNBAN,148,87,14,11
-    PUSHBUTTON      "<",IDC_BUTTON_BAN,148,102,14,11
-    GROUPBOX        "Unban",IDC_STATIC_UNBANNED,166,7,139,183
-    LISTBOX         IDC_LIST_UNBANNED,173,18,125,165,LBS_MULTIPLESEL | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_TABSTOP
-    DEFPUSHBUTTON   "OK",IDOK,191,200,34,14
-    PUSHBUTTON      "Cancel",IDCANCEL,87,200,34,14
+    LTEXT           "&Search by IP-address or username",IDC_STATIC_BANFILTER,7,9,120,8
+    EDITTEXT        IDC_EDIT_BANFILTER,130,7,175,14,ES_AUTOHSCROLL
+    GROUPBOX        "Banned",IDC_STATIC_BANNED,7,25,139,183
+    LISTBOX         IDC_LIST_BANNED,13,35,125,165,LBS_MULTIPLESEL | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      ">",IDC_BUTTON_UNBAN,148,105,14,11
+    PUSHBUTTON      "<",IDC_BUTTON_BAN,148,120,14,11
+    GROUPBOX        "Unban",IDC_STATIC_UNBANNED,166,25,139,183
+    LISTBOX         IDC_LIST_UNBANNED,173,36,125,165,LBS_MULTIPLESEL | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_TABSTOP
+    GROUPBOX        "New ban",IDC_STATIC_NEWBAN,7,212,298,58
+    LTEXT           "Ban type",IDC_STATIC_NEWBANTYPE,13,226,88,8
+    COMBOBOX        IDC_COMBO_NEWBANTYPE,105,224,90,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "IP-address or username",IDC_STATIC_NEWBANVALUE,13,242,88,8
+    EDITTEXT        IDC_EDIT_NEWBAN,105,240,140,14,ES_AUTOHSCROLL
+    PUSHBUTTON      "&Ban",IDC_BUTTON_NEWBAN,249,240,50,14
+    LTEXT           "IP-address bans can be a subnet, e.g. 192.168.0.0/24",IDC_STATIC_NEWBANSUBNET,13,257,286,8
+    DEFPUSHBUTTON   "OK",IDOK,191,278,34,14
+    PUSHBUTTON      "Cancel",IDCANCEL,87,278,34,14
 END
 
 IDD_DIALOG_USERVIDEO DIALOGEX 0, 0, 365, 296
@@ -99,16 +108,18 @@ FONT 8, "MS Shell Dlg", 400, 0, 0x1
 BEGIN
 END
 
-IDD_DIALOG_USERACCOUNTS DIALOGEX 0, 0, 567, 325
+IDD_DIALOG_USERACCOUNTS DIALOGEX 0, 0, 567, 335
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "User Accounts"
 FONT 8, "MS Shell Dlg", 0, 0, 0x0
 BEGIN
-    GROUPBOX        "Active Accounts",IDC_STATIC_ACTACCOUNTS,7,7,126,311
+    GROUPBOX        "Active Accounts",IDC_STATIC_ACTACCOUNTS,7,7,126,321
     LISTBOX         IDC_LIST_ACCOUNTS,14,17,111,199,LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_TABSTOP
     PUSHBUTTON      "&Delete",IDC_BUTTON_DEL,14,218,42,14,WS_DISABLED
     LTEXT           "Last modified",IDC_STATIC_LASTMODIFIED,14,240,111,8
     EDITTEXT        IDC_EDIT_LASTMODIFIED,14,250,111,14,ES_AUTOHSCROLL | ES_READONLY
+    LTEXT           "Last login",IDC_STATIC_LASTLOGIN,14,270,111,8
+    EDITTEXT        IDC_EDIT_LASTLOGIN,14,280,111,14,ES_AUTOHSCROLL | ES_READONLY
     GROUPBOX        "User Account Properties",IDC_STATIC_GRPACCOUNT,144,14,180,130
     LTEXT           "User type",IDC_STATIC_USERTYPE,153,26,50,8
     CONTROL         "Default user",IDC_RADIO_DEFAULTUSER,"Button",BS_AUTORADIOBUTTON,215,25,101,10
@@ -122,7 +133,7 @@ BEGIN
     EDITTEXT        IDC_EDIT_NOTE,215,91,101,30,ES_MULTILINE | ES_AUTOHSCROLL | ES_WANTRETURN
     LTEXT           "Initial-channel",IDC_STATIC_INITCHANNEL,154,126,50,8
     COMBOBOX        IDC_COMBO_INITCHANNEL,215,123,101,30,CBS_DROPDOWN | CBS_AUTOHSCROLL | CBS_SORT | WS_VSCROLL | WS_TABSTOP
-    GROUPBOX        "User Rights",IDC_STATIC_GRPUSRRIGHTS,140,149,416,150
+    GROUPBOX        "User Rights",IDC_STATIC_GRPUSRRIGHTS,140,149,416,160
     CONTROL         "User can log in multiple times",IDC_CHECK_DOUBLELOGIN,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,146,163,190,10
     CONTROL         "User can change nickname",IDC_CHECK_CHANGENICKNAME,
@@ -137,36 +148,42 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,146,223,190,10
     CONTROL         "User can broadcast text messages",IDC_CHECK_USERBCAST,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,146,235,190,10
-    CONTROL         "User can kick users off the server",IDC_CHECK_KICKUSERS,
+    CONTROL         "User can send private text messages",IDC_CHECK_TEXTMSGUSER,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,146,247,190,10
-    CONTROL         "User can ban users from server",IDC_CHECK_BANUSERS,
+    CONTROL         "User can send channel text messages",IDC_CHECK_TEXTMSGCHANNEL,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,146,259,190,10
-    CONTROL         "User can move users between channels",IDC_CHECK_MOVEUSERS,
+    CONTROL         "User can kick users off the server",IDC_CHECK_KICKUSERS,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,146,271,190,10
-    CONTROL         "User can make other users channel operator",IDC_CHECK_CHANNELOP,
+    CONTROL         "User can ban users from server",IDC_CHECK_BANUSERS,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,146,283,190,10
-    CONTROL         "User can upload files",IDC_CHECK_UPLOADFILES,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,351,163,204,10
-    CONTROL         "User can download files",IDC_CHECK_DOWNLOADFILES,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,351,175,204,10
-    CONTROL         "User can record voice in all channels",IDC_CHECK_RECORDVOICE,
+    CONTROL         "User can move users between channels",IDC_CHECK_MOVEUSERS,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,351,163,204,10
+    CONTROL         "User can make other users channel operator",IDC_CHECK_CHANNELOP,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,351,175,204,10
+    CONTROL         "User can upload files",IDC_CHECK_UPLOADFILES,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,351,187,204,10
-    CONTROL         "User can transmit voice data (microphone)",IDC_CHECK_TRANSMITVOICE,
+    CONTROL         "User can download files",IDC_CHECK_DOWNLOADFILES,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,351,199,204,10
-    CONTROL         "User can transmit video data (webcam)",IDC_CHECK_TRANSMITVIDEOCAPTURE,
+    CONTROL         "User can record voice in all channels",IDC_CHECK_RECORDVOICE,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,351,211,204,10
-    CONTROL         "User can transmit audio files (wav, mp3 files)",IDC_CHECK_TRANSMITAUDIOFILE,
+    CONTROL         "User can transmit voice data (microphone)",IDC_CHECK_TRANSMITVOICE,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,351,223,204,10
-    CONTROL         "User can transmit video files (avi, mp4 files)",IDC_CHECK_TRANSMITVIDEOFILE,
+    CONTROL         "User can transmit video data (webcam)",IDC_CHECK_TRANSMITVIDEOCAPTURE,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,351,235,204,10
-    CONTROL         "User can transmit desktop sessions (shared desktop)",IDC_CHECK_TRANSMITDESKTOP,
+    CONTROL         "User can transmit audio files (wav, mp3 files)",IDC_CHECK_TRANSMITAUDIOFILE,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,351,247,204,10
-    CONTROL         "User can get remote access to desktop sessions",IDC_CHECK_TRANSMITDESKTOPINPUT,
+    CONTROL         "User can transmit video files (avi, mp4 files)",IDC_CHECK_TRANSMITVIDEOFILE,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,351,259,204,10
-    CONTROL         "User can update server properties",IDC_CHECK_UPDATESERVER,
+    CONTROL         "User can transmit desktop sessions (shared desktop)",IDC_CHECK_TRANSMITDESKTOP,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,351,271,204,10
+    CONTROL         "User can get remote access to desktop sessions",IDC_CHECK_TRANSMITDESKTOPINPUT,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,351,283,204,10
+    CONTROL         "User can update server properties",IDC_CHECK_UPDATESERVER,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,351,295,204,10
     CONTROL         "",IDC_TAB_USERACCOUNT,"SysTabControl32",WS_GROUP | WS_TABSTOP,329,14,221,130
-    PUSHBUTTON      "&Add",IDC_BUTTON_ADD,342,304,42,14
-    PUSHBUTTON      "&Clear",IDC_BUTTON_NEW,284,304,42,14
-    DEFPUSHBUTTON   "C&lose",IDOK,506,302,50,16
+    PUSHBUTTON      "&Add",IDC_BUTTON_ADD,342,314,42,14
+    PUSHBUTTON      "&Clear",IDC_BUTTON_NEW,284,314,42,14
+    DEFPUSHBUTTON   "C&lose",IDOK,506,312,50,16
 END
 
 IDD_PROPPAGE_GENERALPAGE DIALOGEX 0, 0, 260, 240
@@ -239,6 +256,8 @@ BEGIN
     LTEXT           "Local UDP port",IDC_STATIC_LOCALUDPPORT,18,148,59,8
     EDITTEXT        IDC_EDIT_LOCALUDPPORT,79,145,40,14,ES_RIGHT | ES_AUTOHSCROLL | ES_NUMBER
     LTEXT           "Default: 0 (UDP)",IDC_STATIC_DEFLOCALUDP,122,148,67,8
+    CONTROL         "Send operating system name to server at login",IDC_CHECK_SENDOSINFO,
+                    "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,168,233,12
 END
 
 IDD_PROPPAGE_SOUNDEVENTSPAGE DIALOGEX 0, 0, 260, 240
@@ -499,7 +518,8 @@ BEGIN
     LTEXT           "Static",IDC_STATIC_MFAUDIOLOSS,124,123,76,8
     LTEXT           "Media-file video frameloss",IDC_STATIC_MFVFLOSS,7,132,103,8
     LTEXT           "Static",IDC_STATIC_MFVIDEOLOSS,124,132,76,8
-    DEFPUSHBUTTON   "OK",IDOK,92,153,50,14
+    PUSHBUTTON      "&Copy to Clipboard",IDC_BUTTON_COPYUSERINFO,51,153,72,14
+    DEFPUSHBUTTON   "OK",IDOK,127,153,50,14
 END
 
 IDD_DIALOG_USERVOLUME DIALOGEX 0, 0, 154, 129
@@ -1080,7 +1100,7 @@ BEGIN
         LEFTMARGIN, 7
         RIGHTMARGIN, 305
         TOPMARGIN, 7
-        BOTTOMMARGIN, 214
+        BOTTOMMARGIN, 292
         HORZGUIDE, 190
         HORZGUIDE, 195
     END
@@ -1100,7 +1120,7 @@ BEGIN
         VERTGUIDE, 140
         VERTGUIDE, 556
         TOPMARGIN, 7
-        BOTTOMMARGIN, 318
+        BOTTOMMARGIN, 328
     END
 
     IDD_PROPPAGE_GENERALPAGE, DIALOG
@@ -1587,6 +1607,8 @@ IDR_ACCELERATOR3 ACCELERATORS
 BEGIN
     "K",            ID_POPUP_KICK,          VIRTKEY, CONTROL, NOINVERT
     "K",            ID_POPUP_KICKANDBAN,    VIRTKEY, SHIFT, CONTROL, NOINVERT
+    "K",            ID_POPUP_KICKFROMSERVER, VIRTKEY, CONTROL, ALT, NOINVERT
+    "B",            ID_POPUP_KICKANDBANFROMCHANNEL, VIRTKEY, CONTROL, NOINVERT
     "O",            ID_POPUP_OP,            VIRTKEY, CONTROL, NOINVERT
     "C",            ID_POPUP_COPYUSERINFORMATION, VIRTKEY, CONTROL, NOINVERT
     "E",            ID_POPUP_MESSAGES,      VIRTKEY, CONTROL, NOINVERT
@@ -1855,8 +1877,10 @@ BEGIN
     BEGIN
         MENUITEM "&Copy User Information to Clipboard\tCtrl+C", ID_POPUP_COPYUSERINFORMATION
         MENUITEM SEPARATOR
-        MENUITEM "&Kick\tCtrl+K",               ID_POPUP_KICK
-        MENUITEM "Kick and &Ban\tCtrl+Shift+K", ID_POPUP_KICKANDBAN
+        MENUITEM "&Kick from Channel\tCtrl+K",  ID_POPUP_KICK
+        MENUITEM "K&ick from Server\tCtrl+Alt+K", ID_POPUP_KICKFROMSERVER
+        MENUITEM "Kick and B&an from Channel\tCtrl+B", ID_POPUP_KICKANDBANFROMCHANNEL
+        MENUITEM "Kick and &Ban from Server\tCtrl+Shift+K", ID_POPUP_KICKANDBAN
         MENUITEM "&Op\tCtrl+O",                 ID_POPUP_OP
         MENUITEM "&Messages\tCtrl+E",           ID_POPUP_MESSAGES
         MENUITEM "&Store for Move\tCtrl+Alt+X", ID_POPUP_STOREFORMOVE
@@ -2832,6 +2856,14 @@ BEGIN
     IDS_USERLOGOUTSRV       "%s has logged out from %s"
     IDS_MEDIASTORAGEMP3FORMAT320 "MP3-format (320 kbit)"
     IDS_SNDDEVICEREMOVED    "Sound device removed: %s."
+    IDS_ONLINEUSERSCOPYFMT  "Nickname: %s, Status message: %s, Username: %s, Channel: %s, IP address: %s, Version: %s, ID: %d"
+    IDS_KICKSELFCONFIRM     "Are you sure you want to kick yourself?"
+    IDS_KICKBANSELFCONFIRM  "Are you sure you want to kick and ban yourself?"
+    IDS_BANCREATOR          "Creator: %s"
+    IDS_BANIPADDRSUBNET     "IP-address or subnet, e.g. 192.168.0.0/16"
+    IDS_SORTBANTYPE         "&Ban Type"
+    IDS_SORTBANTIME         "Ban &Time"
+    IDS_SORTIPADDRESS       "&IP-address"
 END
 
 #endif    // Neutral resources

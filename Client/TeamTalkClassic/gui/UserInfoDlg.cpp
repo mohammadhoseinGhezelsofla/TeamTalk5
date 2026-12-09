@@ -77,6 +77,7 @@ void CUserInfoDlg::DoDataExchange(CDataExchange* pDX)
 
 BEGIN_MESSAGE_MAP(CUserInfoDlg, CDialog)
     ON_BN_CLICKED(IDOK, &CUserInfoDlg::OnBnClickedOk)
+    ON_BN_CLICKED(IDC_BUTTON_COPYUSERINFO, &CUserInfoDlg::OnBnClickedButtonCopyuserinfo)
     ON_WM_TIMER()
 END_MESSAGE_MAP()
 
@@ -88,11 +89,85 @@ BOOL CUserInfoDlg::OnInitDialog()
 
     TRANSLATE(*this, IDD);
 
+    // only show available info, i.e. IP-address requires ban-right
+    if (m_szIPAddr.IsEmpty())
+        HideRow(IDC_STATIC_IPADDR, IDC_EDIT_IPADDR, IDC_EDIT_CLIENTNAME);
+
     UpdateStats();
 
     SetTimer(0, 1000, NULL);
 
     return TRUE;
+}
+
+void CUserInfoDlg::HideRow(UINT nLabelID, UINT nValueID, UINT nNextValueID)
+{
+    CWnd* pLabel = GetDlgItem(nLabelID);
+    CWnd* pValue = GetDlgItem(nValueID);
+    CWnd* pNext = GetDlgItem(nNextValueID);
+    if (!pLabel || !pValue || !pNext)
+        return;
+
+    CRect rcValue, rcNext;
+    pValue->GetWindowRect(rcValue);
+    pNext->GetWindowRect(rcNext);
+    int nRowHeight = rcNext.top - rcValue.top;
+    int nRowTop = rcValue.top;
+
+    pLabel->ShowWindow(SW_HIDE);
+    pValue->ShowWindow(SW_HIDE);
+
+    // move all controls below hidden row up
+    for (CWnd* pChild = GetWindow(GW_CHILD); pChild; pChild = pChild->GetNextWindow())
+    {
+        if (pChild == pLabel || pChild == pValue)
+            continue;
+        CRect rc;
+        pChild->GetWindowRect(rc);
+        if (rc.top > nRowTop)
+        {
+            ScreenToClient(rc);
+            rc.OffsetRect(0, -nRowHeight);
+            pChild->MoveWindow(rc);
+        }
+    }
+
+    CRect rcWnd;
+    GetWindowRect(rcWnd);
+    SetWindowPos(NULL, 0, 0, rcWnd.Width(), rcWnd.Height() - nRowHeight, SWP_NOMOVE | SWP_NOZORDER);
+}
+
+void CUserInfoDlg::OnBnClickedButtonCopyuserinfo()
+{
+    // copy all visible info as "Label: value" lines
+    static const UINT rows[][2] = {
+        { IDC_STATIC_USERID, IDC_EDIT_USERID },
+        { IDC_STATIC_NICKNAME, IDC_EDIT_NICKNAME },
+        { IDC_STATIC_USERNAME, IDC_EDIT_USERNAME },
+        { IDC_STATIC_USERTYPE, IDC_EDIT_USERTYPE },
+        { IDC_STATIC_IPADDR, IDC_EDIT_IPADDR },
+        { IDC_STATIC_CLIENTNAME, IDC_EDIT_CLIENTNAME },
+        { IDC_STATIC_CLIENTVER, IDC_EDIT_CLIENTVER },
+        { IDC_STATIC_PACKETLOSS, IDC_STATIC_VOICELOSS },
+        { IDC_STATIC_SMFAUDIO, IDC_STATIC_MFAUDIOLOSS },
+        { IDC_STATIC_MFVFLOSS, IDC_STATIC_MFVIDEOLOSS },
+    };
+
+    CString szText;
+    for (const auto& row : rows)
+    {
+        CWnd* pLabel = GetDlgItem(row[0]);
+        CWnd* pValue = GetDlgItem(row[1]);
+        if (!pLabel || !pValue || !pValue->IsWindowVisible())
+            continue;
+        CString szLabel, szValue;
+        pLabel->GetWindowText(szLabel);
+        pValue->GetWindowText(szValue);
+        if (szText.GetLength())
+            szText += _T("\r\n");
+        szText += StripAmpersand(szLabel) + _T(": ") + szValue;
+    }
+    CopyTextToClipboard(this, szText);
 }
 
 void CUserInfoDlg::OnBnClickedOk()

@@ -66,6 +66,8 @@ BEGIN_MESSAGE_MAP(COnlineUsersDlg, CDialog)
     ON_WM_CONTEXTMENU()
     ON_COMMAND(ID_POPUP_KICK, &COnlineUsersDlg::OnPopupKick)
     ON_COMMAND(ID_POPUP_KICKANDBAN, &COnlineUsersDlg::OnPopupKickandban)
+    ON_COMMAND(ID_POPUP_KICKFROMSERVER, &COnlineUsersDlg::OnPopupKickfromserver)
+    ON_COMMAND(ID_POPUP_KICKANDBANFROMCHANNEL, &COnlineUsersDlg::OnPopupKickandbanfromchannel)
     ON_COMMAND(ID_POPUP_OP, &COnlineUsersDlg::OnPopupOp)
     ON_COMMAND(ID_POPUP_COPYUSERINFORMATION, &COnlineUsersDlg::OnPopupCopyuserinformation)
     ON_WM_SIZE()
@@ -235,6 +237,12 @@ BOOL COnlineUsersDlg::PreTranslateMessage(MSG* pMsg)
 
 void COnlineUsersDlg::MenuCommand(UINT uCmd)
 {
+    if (uCmd == ID_POPUP_COPYUSERINFORMATION)
+    {
+        CopyUserInformation();
+        return;
+    }
+
     int i = 0;
     int count = m_wndUsers.GetItemCount();
     for (i=0;i<count;i++)
@@ -255,69 +263,24 @@ void COnlineUsersDlg::MenuCommand(UINT uCmd)
     switch(uCmd)
     {
     case ID_POPUP_KICKANDBAN :
-        if (user.nUserID == 0) // logged out user
-        {
-            if (_tcslen(user.szIPAddress))
-            {
-                BannedUser ban = {};
-                COPYTTSTR(ban.szIPAddress, user.szIPAddress);
-                ban.uBanTypes = BANTYPE_IPADDR;
-                TT_DoBan(ttInst, &ban);
-            }
-        }
-        else
-        {
-            TT_DoBanUser(ttInst, user.nUserID, 0);
-            TT_DoKickUser(ttInst, user.nUserID, 0);
-        }
+        m_pParent->KickBanUser(user, 0);
+        break;
+    case ID_POPUP_KICKANDBANFROMCHANNEL :
+        if (user.nChannelID > 0)
+            m_pParent->KickBanUser(user, user.nChannelID);
         break;
     case ID_POPUP_KICK :
-        TT_DoKickUser(ttInst, user.nUserID, user.nChannelID);
+        if (user.nUserID > 0 && user.nChannelID > 0)
+            m_pParent->KickUser(user.nUserID, user.nChannelID);
+        break;
+    case ID_POPUP_KICKFROMSERVER :
+        if (user.nUserID > 0)
+            m_pParent->KickUser(user.nUserID, 0);
         break;
     case ID_POPUP_OP :
         TT_DoChannelOpEx(ttInst, user.nUserID, user.nChannelID, chan.szOpPassword,
                          !TT_IsChannelOperator(ttInst, user.nUserID, user.nChannelID));
         break;
-    case ID_POPUP_COPYUSERINFORMATION :
-    {
-        CString szText;
-        CString szUserID;
-        szUserID.Format(_T("%d"), user.nUserID);
-        TTCHAR szChannel[TT_STRLEN] = _T("");
-        TT_GetChannelPath(ttInst, user.nChannelID, szChannel);
-        szText = szUserID;
-        szText += _T("\t");
-        szText += GetDisplayName(user);
-        szText += _T("\t");
-        szText += user.szStatusMsg;
-        szText += _T("\t");
-        szText += user.szUsername;
-        szText += _T("\t");
-        szText += szChannel;
-        szText += _T("\t");
-        szText += user.szIPAddress;
-        szText += _T("\t");
-        szText += GetVersion(user);
-
-        OpenClipboard();
-        EmptyClipboard();
-        HGLOBAL hglbCopy;
-        hglbCopy = GlobalAlloc(GMEM_MOVEABLE,
-            (szText.GetLength() + 1) * sizeof(TCHAR));
-        if(hglbCopy)
-        {
-            LPVOID szStr = GlobalLock(hglbCopy);
-            memcpy(szStr, szText.GetBuffer(), (szText.GetLength() + 1) * sizeof(TCHAR));
-            GlobalUnlock(hglbCopy);
-#if defined(UNICODE) || defined(_UNICODE)
-            SetClipboardData(CF_UNICODETEXT, hglbCopy);
-#else
-            SetClipboardData(CF_TEXT, hglbCopy);
-#endif
-        }
-        CloseClipboard();
-    }
-    break;
     case ID_POPUP_MESSAGES :
         if(m_pParent)
             m_pParent->OnUsersMessages(user.nUserID);
@@ -329,6 +292,34 @@ void COnlineUsersDlg::MenuCommand(UINT uCmd)
     }
 }
 
+void COnlineUsersDlg::CopyUserInformation()
+{
+    // copy all selected users, one line per user
+    CString szFormat = LoadText(IDS_ONLINEUSERSCOPYFMT, _T("Nickname: %s, Status message: %s, Username: %s, Channel: %s, IP address: %s, Version: %s, ID: %d"));
+    CString szText;
+    POSITION pos = m_wndUsers.GetFirstSelectedItemPosition();
+    while (pos)
+    {
+        int i = m_wndUsers.GetNextSelectedItem(pos);
+        if (i < 0 || i >= int(m_users.size()))
+            continue;
+
+        const User& user = m_users[i];
+        TTCHAR szChannel[TT_STRLEN] = _T("");
+        TT_GetChannelPath(ttInst, user.nChannelID, szChannel);
+        CString szLine;
+        szLine.Format(szFormat, LPCTSTR(GetDisplayName(user)), user.szStatusMsg,
+                      user.szUsername, szChannel, user.szIPAddress,
+                      LPCTSTR(GetVersion(user)), user.nUserID);
+        if (szText.GetLength())
+            szText += _T("\r\n");
+        szText += szLine;
+    }
+
+    if (szText.GetLength())
+        CopyTextToClipboard(this, szText);
+}
+
 void COnlineUsersDlg::OnPopupKick()
 {
     MenuCommand(ID_POPUP_KICK);
@@ -337,6 +328,16 @@ void COnlineUsersDlg::OnPopupKick()
 void COnlineUsersDlg::OnPopupKickandban()
 {
     MenuCommand(ID_POPUP_KICKANDBAN);
+}
+
+void COnlineUsersDlg::OnPopupKickfromserver()
+{
+    MenuCommand(ID_POPUP_KICKFROMSERVER);
+}
+
+void COnlineUsersDlg::OnPopupKickandbanfromchannel()
+{
+    MenuCommand(ID_POPUP_KICKANDBANFROMCHANNEL);
 }
 
 void COnlineUsersDlg::OnPopupOp()

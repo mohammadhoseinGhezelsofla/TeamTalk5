@@ -87,11 +87,14 @@ public:
     CComboBox m_wndInitChannel;
     CEdit m_wndNote;
     CEdit m_wndLastModified;
+    CEdit m_wndLastLogin;
 
     CButton m_wndDoubleLogin;
     CButton m_wndTempChannels;
     CButton m_wndViewAllUsers;
     CButton m_wndUserBcast;
+    CButton m_wndTextMsgUser;
+    CButton m_wndTextMsgChannel;
     CButton m_wndTransmitVoice;
     CButton m_wndTransmitVideo;
     CButton m_wndTransmitDesktops;

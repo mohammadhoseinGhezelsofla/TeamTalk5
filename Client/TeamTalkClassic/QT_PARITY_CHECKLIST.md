@@ -40,7 +40,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `c55c80e37 e529d2ffa` — UserAccountsDlg shows no szLastModified (TTMessage UserAccount) ; add to account list/properties
 - [x] **Q311** `chosen` [S] In Files-tab, press enter on a file to download it  
   Qt: `2739053d0` — FilesTab.cpp has no Enter/NM_RETURN handler; add to trigger ID_CHANNELS_DOWNLOADFILE
-- [ ] **Q309** `chosen` [S] **(partial)** Press Ctrl+C in online users dialog now copy user information to clipboard  
+- [x] **Q309** `chosen` [S] **(partial)** Press Ctrl+C in online users dialog now copy user information to clipboard  
   Qt: `fdaaa7ed5` — OnlineUsersDlg has Copy User Information context menu (ID_POPUP_COPYUSERINFORMATION) but no Ctrl+C key shortcut in its accelerator/PreTranslateMessage
 - [x] **Q306** `auto` [S] **(partial)** Ctrl+Alt+G to hear information on current channel  
   Qt: `60f7b33c4` — ID_CHANNELINFO_SPEAKCHANNELINFO menu item exists but has no Ctrl+Alt+G accelerator in IDR_ACCELERATOR2
@@ -149,7 +149,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `6e703a787` — Add TTS/status text event when auto-reconnect starts (ClientPage m_bReconnect logic in TeamTalkDlg.cpp).
 - [ ] **Q209** `chosen` [S] "Entry name" is now default file name for saving .tt file in "Generate .tt File" dialog  
   Qt: `0e2fc3032` — CGenerateTTFileDlg save dialog should default file name to the host entry name.
-- [ ] **Q207** `chosen` [S] See OS used by client in "User Information" dialog  
+- [x] **Q207** `chosen` [S] See OS used by client in "User Information" dialog  
   Qt: `c80a6c5fc 0ab43d57c` — Classic sends plain client name in TT_DoLoginEx (TeamTalkDlg.cpp:295) and UserInfoDlg shows only client name/version; append OS string (e.g. "TeamTalk5Classic (Windows)").
 
 ### 5.12
@@ -191,7 +191,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `8ee11613a,5e9fec3ef` — No TTS flags for video/desktop transmit toggle in TeamTalkBase.h TTS enum; add flags, TextToSpeechPage entries and AddTextToSpeechMessage calls.
 - [ ] **Q169** `chosen` [M] Filter servers by name or number of users in "Server List Dialog"  
   Qt: `908628127,575c69797` — HostManagerDlg has no filter; add filter edit/combo for name and user count (needs list of servers incl. user counts).
-- [ ] **Q168** `chosen` [S] Confirmation before auto kick and kick and ban  
+- [x] **Q168** `chosen` [S] Confirmation before auto kick and kick and ban  
   Qt: `b2a703e38` — Classic OnUsersKickandban/kick handlers (TeamTalkDlg.cpp ~4160-4177) call TT_DoKickUser/TT_DoBanUser with no confirmation; add MessageBox.
 - [x] **Q166** `auto` [S] Sound event when interception stopped  
   Qt: `bad0f0ba5` — Add SOUNDEVENT for interception stopped in TeamTalkBase.h, SoundEventsPage tree and TeamTalkDlg subscription-change handler.
@@ -223,21 +223,21 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `9e0efc945` — Files tab/list accessible name is static IDS_FILESLISTLAB (FilesTab.cpp:185); append current channel path.
 - [x] **Q144** `chosen` [M] Option in Display-tab to disable user and channel icons  
   Qt: `d9beb10b4` — Add option to WindowPage and make SessionTreeCtrl skip user/channel icons (image list indices).
-- [ ] **Q142** `chosen` [S] **(partial)** Kick/Ban From Server now in context menu of Online Users dialog  
+- [x] **Q142** `chosen` [S] **(partial)** Kick/Ban From Server now in context menu of Online Users dialog  
   Qt: `9f256ae40` — OnlineUsersDlg popup has Kick (channel only, ID_POPUP_KICK) and Kick and Ban; add 'Kick From Server' item.
-- [ ] **Q141** `chosen` [M] Pressing Enter in text box of "Banned Users" dialog will add new ban  
+- [x] **Q141** `chosen` [M] Pressing Enter in text box of "Banned Users" dialog will add new ban  
   Qt: `cf6df6625` — Depends on adding the text box in BannedDlg (Q140); Enter adds ban via TT_DoBan.
-- [ ] **Q140** `chosen` [M] Username or IP-address of current selection is shown in text box in "Banned Users" dialog  
+- [x] **Q140** `chosen` [M] Username or IP-address of current selection is shown in text box in "Banned Users" dialog  
   Qt: `c3d251b72` — Classic BannedDlg has no text box; add edit field filled from selection (BannedDlg.cpp/TeamTalk.rc).
-- [ ] **Q138** `chosen` [S] Username of user creating a ban is visible in "Banned Users" dialog  
+- [x] **Q138** `chosen` [S] Username of user creating a ban is visible in "Banned Users" dialog  
   Qt: `814d502da,2843b441a` — BannedUser.szOwner not shown in BannedDlg.cpp Update() list strings; add it.
-- [ ] **Q137** `chosen` [S] **(partial)** Support for banning IP-address as subnet, e.g. 192.168.0.0/24 or 2a02:09b0:402b:eed8::/63  
+- [x] **Q137** `chosen` [S] **(partial)** Support for banning IP-address as subnet, e.g. 192.168.0.0/24 or 2a02:09b0:402b:eed8::/63  
   Qt: `844e775d4,a27192b60,f7120b369` — Library supports subnets; Classic BanTypeDlg takes free-text IP but offline-ban/online-user paths use plain IPs; verify input accepted and display.
 - [x] **Q136** `chosen` [S] Support for 320 KBit MP3 recording (Windows only)  
   Qt: `31b438ab7` — MediaStorageDlg.cpp lists MP3 16/32/64/128 only (no AFF_MP3_320KBIT_FORMAT); add entry and string, handle in TeamTalkDlg.cpp ~5446 file-extension switch.
-- [ ] **Q133** `chosen` [S] User right to prevent channel text messages  
+- [x] **Q133** `chosen` [S] User right to prevent channel text messages  
   Qt: `33ae858c8` — Add 'channel text message' right checkbox to UserAccountsDlg for USERRIGHT_TEXTMESSAGE_CHANNEL; not present.
-- [ ] **Q132** `chosen` [S] User right to prevent private text messages  
+- [x] **Q132** `chosen` [S] User right to prevent private text messages  
   Qt: `f0ac9828c` — Add 'private text message' right checkbox to UserAccountsDlg (TeamTalk.rc + USERRIGHT_TEXTMESSAGE_USER handling in OnOK/UpdateRights); only TEXTMESSAGE_BROADCAST is handled now.
 
 ### 5.16
@@ -253,7 +253,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 ### 5.17
 
-- [ ] **Q114** `chosen` [S] Locale date time in "Banned Users" dialog  
+- [x] **Q114** `chosen` [S] Locale date time in "Banned Users" dialog  
   Qt: `?` — BannedDlg shows ban time raw (szBanTime); convert to locale date format.
 - [ ] **Q113** `chosen` [S] Locale date time now also use in "About" dialog  
   Qt: `5a8df1b87 3435ee753` — AboutBox compile date/time use fixed format; use locale format.
@@ -265,7 +265,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `368f63391` — File Transfer progress focusable in FileTransferDlg.
 - [ ] **Q109** `chosen` [S] "Voice level" progress bar in Main Window can now get focus  
   Qt: `368f63391` — Voice level progress bar focusable in main window; set WS_TABSTOP in TeamTalk.rc.
-- [ ] **Q108** `chosen` [S] Only show available info in "User Info" dialog  
+- [x] **Q108** `chosen` [S] Only show available info in "User Info" dialog  
   Qt: `00ffd9196` — Hide unavailable fields in Classic UserInfoDlg.
 - [ ] **Q107** `chosen` [S] Optional sound event for user typing private message  
   Qt: `f8cf21ca7` — Classic has TT_INTCMD_TYPING_TEXT in TeamTalkBase.h; check sound event for user typing private message.
@@ -281,15 +281,15 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `a1e3dbb92 0d3802025 cd3c1305c` — Classic StreamMediaDlg pauses locally on Stop button (m_mfp.bPaused) but has no separate pause/resume and no paused status emoji.
 - [ ] **Q098** `chosen` [S] Ability to show password on login error, channel password, channel operator password, and channel share  
   Qt: `?` — Classic password edits are not show-able (ES_PASSWORD only in login); add show password checkbox to login error/channel pwd dialogs.
-- [ ] **Q097** `chosen` [M] Ability to search by IP or username in "Banned Users" dialog  
+- [x] **Q097** `chosen` [M] Ability to search by IP or username in "Banned Users" dialog  
   Qt: `decb69391 355dd31f5` — Add filter edit to BannedDlg.
 - [ ] **Q096** `chosen` [S] Ability to reorder column of "User Accounts" and "Online Users" dialog  
   Qt: `9d2d6b199 37cb37c93` — Classic OnlineUsersDlg/UserAccountsDlg use list controls; enable header drag reorder (LVS_EX_HEADERDRAGDROP).
 - [ ] **Q095** `chosen` [M] Ability to hide some elements of main window  
   Qt: `?` — Hide main-window elements option; Classic has fixed layout with splitter, add show/hide options in WindowPage.
-- [ ] **Q094** `chosen` [S] Ability to sort Ban List  
+- [x] **Q094** `chosen` [S] Ability to sort Ban List  
   Qt: `0893aa72b` — Sort in Classic BannedDlg (gui/BannedDlg.cpp); no sorting present.
-- [ ] **Q093** `chosen` [S] Ability to copy all User Info to clipboard in "User Info" dialog  
+- [x] **Q093** `chosen` [S] Ability to copy all User Info to clipboard in "User Info" dialog  
   Qt: `4d0cc7513` — Classic has Speak User Info; add copy-all-to-clipboard to UserInfoDlg.
 - [ ] **Q092** `chosen` [S] Ability to replace existing file on upload  
   Qt: `ddc84764e` — Classic upload has no replace-existing option; add check to upload flow (FilesTab).
@@ -305,7 +305,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `c6c5af8f3 618fa4df2` — Same as Q055: sound events should play on TeamTalk-selected output device (PlaySoundThread).
 - [ ] **Q085** `chosen` [S] **(partial)** "Check for Update" in "Help" menu  
   Qt: `ab538d1e7` — Classic has URL_APPUPDATE in AppInfo.h for update check but no Check for Update help menu item.
-- [ ] **Q083** `chosen` [S] Context menu to move banned/unbanned users to banned/unbanned list in "Banned Users" dialog  
+- [x] **Q083** `chosen` [S] Context menu to move banned/unbanned users to banned/unbanned list in "Banned Users" dialog  
   Qt: `0893aa72b` — Classic BannedDlg has no context menu to move bans between lists.
 - [ ] **Q082** `chosen` [S] Radio buttons for Gender, Sound System and Status mode changed to combo boxes  
   Qt: `88dc45f4f e92b386fe 31a4d9426` — Classic uses radio buttons in ChangeStatusDlg/SoundSysPage; combo boxes are an accessibility tweak.
@@ -334,9 +334,9 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `1ef145dd8` — Classic chat history is a CRichEdit (ChatRichEditCtrl); a list-view alternative with accessible items would be a new control.
 - [ ] **Q059** `chosen` [M] Ability to send toast notifications on Linux and Windows  
   Qt: `bfb80ffd0` — No toast notification support in Classic; add Windows toast for events with a Preferences option.
-- [ ] **Q058** `chosen` [S] Ability to sort by "Last Login Time" in "User Accounts" dialog  
+- [x] **Q058** `chosen` [S] Ability to sort by "Last Login Time" in "User Accounts" dialog  
   Qt: `370d0f4a6` — Add sort by last login time in UserAccountsDlg list; depends on Q057.
-- [ ] **Q057** `chosen` [S] Last login time shown in "User Accounts" dialog  
+- [x] **Q057** `chosen` [S] Last login time shown in "User Accounts" dialog  
   Qt: `ec5037f7c` — UserAccountsDlg has no last login column; UserAccount.tmLastLoginTime from SDK could be displayed.
 - [ ] **Q055** `chosen` [S] Option to use TeamTalk Sound Output device for default sound event playback mode  
   Qt: `618fa4df2 c6c5af8f3` — Classic PlaySoundThread uses default device; add option to play sound events on the selected TeamTalk output device.

@@ -1567,6 +1567,21 @@ namespace teamtalk {
         return false;
     }
 
+    void ClientXML::SetSendOSInfo(bool bEnable)
+    {
+        XMLElement* pParent = GetClientElement();
+        if(pParent)
+            PutBoolean(pParent, "send-os-info", bEnable);
+    }
+
+    bool ClientXML::GetSendOSInfo(bool bDefault)
+    {
+        XMLElement* child = GetClientElement();
+        if(child)
+            GetBoolean(child, "send-os-info", bDefault);
+        return bDefault;
+    }
+
     bool ClientXML::SetAudioLogStorageMode(int mode)
     {
         XMLElement* pParent = GetClientElement();

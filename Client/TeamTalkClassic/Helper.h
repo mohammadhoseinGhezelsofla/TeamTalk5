@@ -99,6 +99,10 @@ BOOL OpenLogFile(CFile& file, LPCTSTR szFolder, LPCTSTR szName, CString& szLogFi
 void CloseLogFile(CFile& file);
 void WriteLogMsg(CFile& file, LPCTSTR szMsg);
 void SetAccessibleName(CWnd& wnd, LPCTSTR szHint);
+BOOL CopyTextToClipboard(CWnd* pWnd, const CString& szText);
+// e.g. "Windows 11 Version 24H2"
+CString GetOSName();
+// convert server date/time "yyyy/MM/dd hh:mm" to user's locale format
 
 // Like TT_GetDefaultSoundDevices() but favours the Windows default communication device if 'bCommunication'
 BOOL GetDefaultSoundDevices(BOOL bCommunication, INT32* pnInputDeviceID, INT32* pnOutputDeviceID);

@@ -66,10 +66,13 @@ void CUserAccountsDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_COMBO_INITCHANNEL, m_wndInitChannel);
     DDX_Control(pDX, IDC_EDIT_NOTE, m_wndNote);
     DDX_Control(pDX, IDC_EDIT_LASTMODIFIED, m_wndLastModified);
+    DDX_Control(pDX, IDC_EDIT_LASTLOGIN, m_wndLastLogin);
     DDX_Control(pDX, IDC_CHECK_DOUBLELOGIN, m_wndDoubleLogin);
     DDX_Control(pDX, IDC_CHECK_CHANNELSTEMP, m_wndTempChannels);
     DDX_Control(pDX, IDC_CHECK_VIEWALLUSERS, m_wndViewAllUsers);
     DDX_Control(pDX, IDC_CHECK_USERBCAST, m_wndUserBcast);
+    DDX_Control(pDX, IDC_CHECK_TEXTMSGUSER, m_wndTextMsgUser);
+    DDX_Control(pDX, IDC_CHECK_TEXTMSGCHANNEL, m_wndTextMsgChannel);
     DDX_Control(pDX, IDC_CHECK_TRANSMITVOICE, m_wndTransmitVoice);
     DDX_Control(pDX, IDC_CHECK_TRANSMITVIDEOCAPTURE, m_wndTransmitVideo);
     DDX_Control(pDX, IDC_CHECK_TRANSMITDESKTOP, m_wndTransmitDesktops);
@@ -227,6 +230,10 @@ void CUserAccountsDlg::OnBnClickedButtonAdd()
         account.uUserRights |= USERRIGHT_CREATE_TEMPORARY_CHANNEL;
     if(m_wndUserBcast.GetCheck() == BST_CHECKED)
         account.uUserRights |= USERRIGHT_TEXTMESSAGE_BROADCAST;
+    if(m_wndTextMsgUser.GetCheck() == BST_CHECKED)
+        account.uUserRights |= USERRIGHT_TEXTMESSAGE_USER;
+    if(m_wndTextMsgChannel.GetCheck() == BST_CHECKED)
+        account.uUserRights |= USERRIGHT_TEXTMESSAGE_CHANNEL;
     if(m_wndKickUsers.GetCheck() == BST_CHECKED)
         account.uUserRights |= USERRIGHT_KICK_USERS;
     if(m_wndBanUsers.GetCheck() == BST_CHECKED)
@@ -353,6 +360,8 @@ void CUserAccountsDlg::UpdateControls()
     m_wndPermChannels.EnableWindow(bCheck);
     m_wndTempChannels.EnableWindow(bCheck);
     m_wndUserBcast.EnableWindow(bCheck);
+    m_wndTextMsgUser.EnableWindow(bCheck);
+    m_wndTextMsgChannel.EnableWindow(bCheck);
     m_wndKickUsers.EnableWindow(bCheck);
     m_wndBanUsers.EnableWindow(bCheck);
     m_wndMoveUsers.EnableWindow(bCheck);
@@ -400,6 +409,8 @@ void CUserAccountsDlg::ShowUserAccount(const UserAccount& useraccount)
     m_wndPermChannels.SetCheck((useraccount.uUserRights & USERRIGHT_MODIFY_CHANNELS)?BST_CHECKED:BST_UNCHECKED);
     m_wndTempChannels.SetCheck((useraccount.uUserRights & USERRIGHT_CREATE_TEMPORARY_CHANNEL)?BST_CHECKED:BST_UNCHECKED);
     m_wndUserBcast.SetCheck((useraccount.uUserRights & USERRIGHT_TEXTMESSAGE_BROADCAST)?BST_CHECKED:BST_UNCHECKED);
+    m_wndTextMsgUser.SetCheck((useraccount.uUserRights & USERRIGHT_TEXTMESSAGE_USER)?BST_CHECKED:BST_UNCHECKED);
+    m_wndTextMsgChannel.SetCheck((useraccount.uUserRights & USERRIGHT_TEXTMESSAGE_CHANNEL)?BST_CHECKED:BST_UNCHECKED);
     m_wndKickUsers.SetCheck((useraccount.uUserRights & USERRIGHT_KICK_USERS)?BST_CHECKED:BST_UNCHECKED);
     m_wndBanUsers.SetCheck((useraccount.uUserRights & USERRIGHT_BAN_USERS)?BST_CHECKED:BST_UNCHECKED);
     m_wndMoveUsers.SetCheck((useraccount.uUserRights & USERRIGHT_MOVE_USERS)?BST_CHECKED:BST_UNCHECKED);
@@ -417,6 +428,7 @@ void CUserAccountsDlg::ShowUserAccount(const UserAccount& useraccount)
 
     m_wndNote.SetWindowText(useraccount.szNote);
     m_wndLastModified.SetWindowText(FormatServerDateTime(useraccount.szLastModified));
+    m_wndLastLogin.SetWindowText(_tcslen(useraccount.szLastLoginTime) ? FormatServerDateTime(useraccount.szLastLoginTime) : CString());
     int nChan = m_wndInitChannel.FindString(-1, useraccount.szInitChannel);
     if(nChan>=0)
         m_wndInitChannel.SetCurSel(nChan);

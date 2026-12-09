@@ -131,6 +131,11 @@ public:
     void CloseMessageSessions();
     CMessageDlg* GetUsersMessageSession(int nUserID, BOOL bCreateNew, BOOL* lpbNew = NULL);
     void OnUsersMessages(int nUserID);
+    // ask for confirmation if 'nUserID' is ourselves
+    BOOL ConfirmKickSelf(int nUserID, BOOL bBan);
+    // nChannelID = 0 means from server
+    void KickUser(int nUserID, int nChannelID);
+    void KickBanUser(const User& user, int nChannelID);
 
     void OpenVideoSession(int nUserID);
     void CloseVideoSession(int nUserID);
@@ -263,6 +268,7 @@ protected:
 
     std::vector<UserAccount> m_useraccounts;
     std::vector<BannedUser> m_bannedusers;
+    int m_nBanListChannelID = 0;
 
     // active sound devices
     SoundDevice m_SoundDeviceIn = {}, m_SoundDeviceOut = {};
