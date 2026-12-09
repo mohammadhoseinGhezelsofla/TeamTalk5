@@ -265,7 +265,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `368f63391` — File Transfer progress focusable in FileTransferDlg.
 - [ ] **Q109** `chosen` [S] "Voice level" progress bar in Main Window can now get focus  
   Qt: `368f63391` — Voice level progress bar focusable in main window; set WS_TABSTOP in TeamTalk.rc.
-- [ ] **Q108** `chosen` [S] Only show available info in "User Info" dialog  
+- [x] **Q108** `chosen` [S] Only show available info in "User Info" dialog  
   Qt: `00ffd9196` — Hide unavailable fields in Classic UserInfoDlg.
 - [ ] **Q107** `chosen` [S] Optional sound event for user typing private message  
   Qt: `f8cf21ca7` — Classic has TT_INTCMD_TYPING_TEXT in TeamTalkBase.h; check sound event for user typing private message.

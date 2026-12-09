@@ -44,6 +44,8 @@ protected:
     DECLARE_MESSAGE_MAP()
 
     void UpdateStats();
+    // hide row and move controls below up
+    void HideRow(UINT nLabelID, UINT nValueID, UINT nNextValueID);
 public:
     UINT m_nUserID;
     CString m_szNick;
