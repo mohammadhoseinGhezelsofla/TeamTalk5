@@ -49,6 +49,7 @@
 #include "gui/UserVideoDlg.h"
 #include "gui/ServerPropertiesDlg.h"
 #include "gui/UserAccountsDlg.h"
+#include "gui/UserAccountDlg.h"
 #include "gui/BannedDlg.h"
 #include "gui/MoveToChannelDlg.h"
 #include "gui/ServerStatisticsDlg.h"
@@ -1508,7 +1509,7 @@ void CTeamTalkDlg::OnCommandProc(const TTMessage& msg)
     }
     case CMD_COMPLETE_LISTACCOUNTS :
     {
-        CUserAccountsDlg dlg(this, UAD_READWRITE);
+        CUserAccountsDlg dlg(this);
         dlg.m_accounts = m_useraccounts;
         dlg.m_szSort = m_xmlSettings.GetListSort("useraccounts", "username", dlg.m_bSortAscending);
         dlg.DoModal();
@@ -3640,38 +3641,26 @@ void CTeamTalkDlg::OnFileHostmanager()
     if( (TT_GetFlags(ttInst) & CLIENT_CONNECTION) == CLIENT_CLOSED)
     {
         CHostManagerDlg dlg(&m_xmlSettings, this);
-        for(int i=m_xmlSettings.GetLatestHostEntryCount()-1; i>=0; i--)
-        {
-            HostEntry entry;
-            m_xmlSettings.GetLatestHostEntry(i,entry);
-            dlg.m_vecHosts.push_back(entry);
-        }
-        if(m_xmlSettings.GetLatestHostEntryCount()==0)
-        {
-            dlg.m_nTcpPort = DEFAULT_TEAMTALK_TCPPORT;
-            dlg.m_nUdpPort = DEFAULT_TEAMTALK_UDPPORT;
-        }
         if(dlg.DoModal() == IDOK)
         {
             if(TT_GetFlags(ttInst) & CLIENT_CONNECTION)
                 Disconnect();
 
-            m_host.szAddress = STR_UTF8( dlg.m_szHostAddress.GetBuffer() );
-            m_host.nTcpPort = dlg.m_nTcpPort;
-            m_host.nUdpPort = dlg.m_nUdpPort;
-            m_host.bEncrypted = dlg.m_bEncrypted;
-            m_host.encryption = dlg.m_bEncrypted ? dlg.m_encryption : HostEncryption();
-            m_host.szUsername = STR_UTF8(dlg.m_szUsername.GetBuffer());
-            m_host.szPassword = STR_UTF8(dlg.m_szPassword.GetBuffer());
-            m_host.szNickname = STR_UTF8(dlg.m_szNickname.GetBuffer());
-            m_host.szChannel = STR_UTF8(dlg.m_szChannel.GetBuffer());
-            m_host.szChPasswd = STR_UTF8(dlg.m_szChPassword.GetBuffer());
+            const HostEntry& host = dlg.m_hostentry;
+            m_host.szEntryName = host.szEntryName;
+            m_host.szAddress = host.szAddress;
+            m_host.nTcpPort = host.nTcpPort;
+            m_host.nUdpPort = host.nUdpPort;
+            m_host.bEncrypted = host.bEncrypted;
+            m_host.encryption = host.bEncrypted ? host.encryption : HostEncryption();
+            m_host.szUsername = host.szUsername;
+            m_host.szPassword = host.szPassword;
+            m_host.szNickname = host.szNickname;
+            m_host.szChannel = host.szChannel;
+            m_host.szChPasswd = host.szChPasswd;
 
             m_xmlSettings.RemoveLatestHostEntry(m_host);
             m_xmlSettings.AddLatestHostEntry(m_host);
-
-            for(size_t i=0;i<dlg.m_delHosts.size();i++)
-                m_xmlSettings.RemoveLatestHostEntry(dlg.m_delHosts[i]);
 
             //remove lastly used
             if(m_xmlSettings.GetLatestHostEntryCount()>10)
@@ -3683,7 +3672,7 @@ void CTeamTalkDlg::OnFileHostmanager()
 
             m_xmlSettings.SaveFile();
 
-            Connect(dlg.m_szHostAddress, dlg.m_nTcpPort, dlg.m_nUdpPort, dlg.m_bEncrypted);
+            Connect(STR_UTF8(m_host.szAddress.c_str()), m_host.nTcpPort, m_host.nUdpPort, m_host.bEncrypted);
         }
     }
     else
@@ -7024,12 +7013,10 @@ void CTeamTalkDlg::OnServerListuseraccounts()
     }
     else
     {
-        CUserAccountsDlg dlg(this, UAD_READONLY);
-
         UserAccount ua;
         ZERO_STRUCT(ua);
         TT_GetMyUserAccount(ttInst, &ua);
-        dlg.m_accounts.push_back(ua);
+        CUserAccountDlg dlg(CUserAccountDlg::USER_READONLY, ua, this);
         dlg.DoModal();
     }
 }

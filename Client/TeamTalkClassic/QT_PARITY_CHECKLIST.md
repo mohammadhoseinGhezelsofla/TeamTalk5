@@ -313,7 +313,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `ab96099c5` — Classic UserAccountsDlg rights are checkboxes (IDC_CHECK_*); screen reader already sees checked state, low value.
 - [ ] **Q076** `chosen` [M] Redesigned "Sound Events" and "Shortcuts" tabs in "Preferences" dialog  
   Qt: `27638ef65 632f95ac0` — Redesign Sound Events and Shortcuts pages in Classic preferences (SoundEventsPage tree); accessibility/usability.
-- [ ] **Q075** `chosen` [L] "Connect to a Server" and "User Accounts" dialog simplified with multiple sub dialogs  
+- [x] **Q075** `chosen` [L] "Connect to a Server" and "User Accounts" dialog simplified with multiple sub dialogs  
   Qt: `a001bf312 40c5cb633` — Qt split Connect and User Accounts into sub dialogs; Classic HostManagerDlg/UserAccountsDlg are single large dialogs; a UX redesign.
 
 ### 5.18

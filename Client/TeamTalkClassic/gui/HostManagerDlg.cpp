@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2005-2018, BearWare.dk
- * 
+ *
  * Contact Information:
  *
  * Bjoern D. Rasmussen
@@ -27,9 +27,10 @@
 #include "stdafx.h"
 #include "Resource.h"
 #include "HostManagerDlg.h"
+#include "ServerDlg.h"
+#include "InputDlg.h"
 #include "TeamTalkDlg.h"
 #include "GenerateTTFileDlg.h"
-#include "EncryptionSetupDlg.h"
 #include "BearWareLoginDlg.h"
 #include "AppInfo.h"
 
@@ -50,33 +51,47 @@ enum
     TIMER_HTTPREQUEST_SERVERLIST_UPDATE_ID,
     TIMER_HTTPREQUEST_SERVERLIST_TIMEOUT_ID,
 
-    TIMER_HTTPREQUEST_BEARWARE_LOGIN_UPDATE_ID,
-    TIMER_HTTPREQUEST_BEARWARE_LOGIN_TIMEOUT_ID,
-
     TIMER_HTTPREQUEST_PUBLISH_UPDATE_ID,
     TIMER_HTTPREQUEST_PUBLISH_TIMEOUT_ID,
 };
 
+// context menu commands (TPM_RETURNCMD so no WM_COMMAND is sent)
+enum
+{
+    MENU_CONNECT = 1,
+    MENU_DELETE,
+    MENU_EDIT,
+    MENU_DUPLICATE,
+    MENU_PUBLISH,
+    MENU_GENTT,
+    MENU_REMOVELATEST,
+    MENU_ADDSAVED,
+    MENU_CLEARLATEST,
+};
+
 #define PUBSERVER_ITEMDATA 0x80000000
+
+static CString LatestHostName(const HostEntry& entry)
+{
+    CString szName;
+    if (entry.szUsername.size())
+        szName.Format(_T("%s@%s:%d"), STR_UTF8(entry.szUsername.c_str()).GetString(),
+                      STR_UTF8(entry.szAddress.c_str()).GetString(), entry.nTcpPort);
+    else
+        szName.Format(_T("%s:%d"), STR_UTF8(entry.szAddress.c_str()).GetString(), entry.nTcpPort);
+    return szName;
+}
 
 /////////////////////////////////////////////////////////////////////////////
 // CHostManagerDlg dialog
 
 CHostManagerDlg::CHostManagerDlg(ClientXML* xmlSettings, CWnd* pParent /*=NULL*/)
     : CDialog(CHostManagerDlg::IDD, pParent)
-    , m_szChannel(_T(""))
-    , m_szChPassword(_T(""))
     , m_bPubServers(FALSE)
-    , m_bEncrypted(FALSE)
     , m_bPrivServers(FALSE)
 {
-    //{{AFX_DATA_INIT(CHostManagerDlg)
-    m_szEntryName = _T("");
-    m_nTcpPort = 0;
-    m_nUdpPort = 0;
-    //}}AFX_DATA_INIT
     m_pSettings = xmlSettings;
-    
+
     m_bPubServers = m_pSettings->GetShowPublicServers();
     m_bPrivServers = m_pSettings->GetShowPrivateServers();
     m_szSort = m_pSettings->GetListSort("hostmanager", "default", m_bSortAscending);
@@ -91,131 +106,96 @@ CHostManagerDlg::~CHostManagerDlg()
 void CHostManagerDlg::DoDataExchange(CDataExchange* pDX)
 {
     CDialog::DoDataExchange(pDX);
-    //{{AFX_DATA_MAP(CHostManagerDlg)
-    DDX_Control(pDX, IDC_BUTTON_DELETE, m_wndDelete);
+    DDX_Control(pDX, IDC_LIST_LATESTHOSTS, m_wndLatestHosts);
     DDX_Control(pDX, IDC_LIST_HOSTS, m_wndHosts);
-    DDX_Control(pDX, IDC_EDIT_HOSTUDPPORT, m_wndHostUdpPort);
-    DDX_Control(pDX, IDC_EDIT_HOSTTCPPORT, m_wndHostPort);
-    DDX_Control(pDX, IDC_EDIT_ENTRYNAME, m_wndEntryName);
-    DDX_Text(pDX, IDC_EDIT_ENTRYNAME, m_szEntryName);
-    DDX_Text(pDX, IDC_EDIT_HOSTTCPPORT, m_nTcpPort);
-    DDV_MinMaxUInt(pDX, m_nTcpPort, 1, 65535);
-    DDX_Text(pDX, IDC_EDIT_HOSTUDPPORT, m_nUdpPort);
-    DDV_MinMaxUInt(pDX, m_nUdpPort, 1, 65535);
-    //}}AFX_DATA_MAP
-    DDX_Text(pDX, IDC_EDIT_CHANNEL, m_szChannel);
-    DDX_Text(pDX, IDC_EDIT_CHPASSWD, m_szChPassword);
-    DDX_Control(pDX, IDC_EDIT_CHANNEL, m_wndChannel);
-    DDX_Control(pDX, IDC_EDIT_CHPASSWD, m_wndChPasswd);
-    DDX_Text(pDX, IDC_COMBO_USERNAME, m_szUsername);
-    DDX_Text(pDX, IDC_EDIT_PASSWORD, m_szPassword);
-    DDX_Control(pDX, IDC_COMBO_USERNAME, m_wndUsername);
-    DDX_Control(pDX, IDC_EDIT_PASSWORD, m_wndPassword);
-    DDX_Text(pDX, IDC_EDIT_NICKNAME, m_szNickname);
-    DDX_Control(pDX, IDC_EDIT_NICKNAME, m_wndNickname);
     DDX_Control(pDX, IDC_EDIT_SERVERINFO, m_wndServerInfo);
     DDX_Control(pDX, IDC_CHECK_PUBLICSERVERS, m_btnPubServers);
     DDX_Check(pDX, IDC_CHECK_PUBLICSERVERS, m_bPubServers);
     DDX_Control(pDX, IDC_CHECK_PRIVATESERVERS, m_btnPrivServers);
     DDX_Check(pDX, IDC_CHECK_PRIVATESERVERS, m_bPrivServers);
-    DDX_Control(pDX, IDC_CHECK_ENCRYPTED, m_wndEncrypted);
-    DDX_Check(pDX, IDC_CHECK_ENCRYPTED, m_bEncrypted);
-    DDX_Control(pDX, IDC_COMBO_HOSTADDRESS, m_wndHostAddress);
-    DDX_CBString(pDX, IDC_COMBO_HOSTADDRESS, m_szHostAddress);
-    DDX_Control(pDX, IDC_BUTTON_IMPORTTTILE, m_wndImportBtn);
-    DDX_Control(pDX, IDC_CHECK_SHOWPASSWORD, m_wndShowPassword);
-    DDX_Control(pDX, IDC_CHECK_SHOWCHPASSWORD, m_wndShowChPassword);
     DDX_Control(pDX, IDC_EDIT_FILTERNAME, m_wndFilterName);
     DDX_Control(pDX, IDC_EDIT_FILTERUSERS, m_wndFilterUsers);
-    DDX_Control(pDX, IDC_BUTTON_ENCSETUP, m_wndEncSetup);
+    DDX_Control(pDX, IDC_BUTTON_CONNECT, m_wndConnectBtn);
+    DDX_Control(pDX, IDC_BUTTON_EDITSERVER, m_wndEditBtn);
+    DDX_Control(pDX, IDC_BUTTON_DUPLICATE, m_wndDuplicateBtn);
+    DDX_Control(pDX, IDC_BUTTON_DELETE, m_wndDelete);
+    DDX_Control(pDX, IDC_BUTTON_IMPORTTTILE, m_wndImportBtn);
+    DDX_Control(pDX, IDC_BUTTON_GENTT, m_wndGenTTBtn);
+    DDX_Control(pDX, IDC_BUTTON_PUBLISHSERVER, m_wndPublishBtn);
 }
 
 
 BEGIN_MESSAGE_MAP(CHostManagerDlg, CDialog)
-    //{{AFX_MSG_MAP(CHostManagerDlg)
-    ON_BN_CLICKED(IDC_BUTTON_NEW, OnButtonNew)
-    ON_BN_CLICKED(IDC_BUTTON_ADDUPDATE, OnButtonAdd)
-    ON_BN_CLICKED(IDC_BUTTON_DELETE, OnButtonDelete)
     ON_LBN_SELCHANGE(IDC_LIST_HOSTS, OnSelchangeListHosts)
-    //}}AFX_MSG_MAP
-    ON_BN_CLICKED(IDC_BUTTON_CONNECT, OnBnClickedOk)
+    ON_LBN_SELCHANGE(IDC_LIST_LATESTHOSTS, OnSelchangeListLatestHosts)
+    ON_LBN_DBLCLK(IDC_LIST_HOSTS, OnBnClickedConnect)
+    ON_LBN_DBLCLK(IDC_LIST_LATESTHOSTS, OnBnClickedConnect)
+    ON_BN_CLICKED(IDC_BUTTON_CONNECT, OnBnClickedConnect)
+    ON_BN_CLICKED(IDC_BUTTON_NEWSERVER, OnBnClickedNewServer)
+    ON_BN_CLICKED(IDC_BUTTON_EDITSERVER, OnBnClickedEditServer)
+    ON_BN_CLICKED(IDC_BUTTON_DUPLICATE, OnBnClickedDuplicate)
+    ON_BN_CLICKED(IDC_BUTTON_DELETE, OnBnClickedDelete)
     ON_WM_TIMER()
     ON_WM_CONTEXTMENU()
     ON_BN_CLICKED(IDC_CHECK_PUBLICSERVERS, &CHostManagerDlg::OnBnClickedCheckPublicservers)
     ON_BN_CLICKED(IDC_CHECK_PRIVATESERVERS, &CHostManagerDlg::OnBnClickedCheckPublicservers)
     ON_BN_CLICKED(IDC_BUTTON_PUBLISHSERVER, &CHostManagerDlg::OnBnClickedButtonPublishserver)
-    ON_LBN_DBLCLK(IDC_LIST_HOSTS, &CHostManagerDlg::OnLbnDblclkListHosts)
     ON_BN_CLICKED(IDC_BUTTON_GENTT, &CHostManagerDlg::OnBnClickedButtonGentt)
-    ON_BN_CLICKED(IDC_BUTTON_DELENTRY, &CHostManagerDlg::OnBnClickedButtonDelentry)
-    ON_CBN_SELCHANGE(IDC_COMBO_HOSTADDRESS, &CHostManagerDlg::OnCbnSelchangeComboHostaddress)
     ON_BN_CLICKED(IDC_BUTTON_IMPORTTTILE, &CHostManagerDlg::OnBnClickedButtonImportttile)
-    ON_CBN_EDITCHANGE(IDC_COMBO_USERNAME, &CHostManagerDlg::OnCbnEditchangeComboUsername)
-    ON_CBN_KILLFOCUS(IDC_COMBO_USERNAME, &CHostManagerDlg::OnCbnKillfocusComboUsername)
-    ON_EN_SETFOCUS(IDC_EDIT_ENTRYNAME, &CHostManagerDlg::OnEnSetfocusEditEntryname)
-    ON_BN_CLICKED(IDC_CHECK_SHOWPASSWORD, &CHostManagerDlg::OnBnClickedCheckShowpassword)
-    ON_BN_CLICKED(IDC_CHECK_SHOWCHPASSWORD, &CHostManagerDlg::OnBnClickedCheckShowpassword)
     ON_EN_CHANGE(IDC_EDIT_FILTERNAME, &CHostManagerDlg::OnEnChangeEditFilter)
     ON_EN_CHANGE(IDC_EDIT_FILTERUSERS, &CHostManagerDlg::OnEnChangeEditFilter)
-    ON_BN_CLICKED(IDC_CHECK_ENCRYPTED, &CHostManagerDlg::OnBnClickedCheckEncrypted)
-    ON_BN_CLICKED(IDC_BUTTON_ENCSETUP, &CHostManagerDlg::OnBnClickedButtonEncsetup)
 END_MESSAGE_MAP()
 
 /////////////////////////////////////////////////////////////////////////////
 // CHostManagerDlg message handlers
 
-BOOL CHostManagerDlg::OnInitDialog() 
+BOOL CHostManagerDlg::OnInitDialog()
 {
     CDialog::OnInitDialog();
 
     TRANSLATE(*this, IDD);
 
-    m_wndDelete.EnableWindow(FALSE);
-
-    m_cPasswordChar = m_wndPassword.GetPasswordChar();
-
     // filter of server list by name (regular expression) and minimum number of users
     m_wndFilterName.SetWindowText(STR_UTF8(m_pSettings->GetServerListFilterName()));
     SetWindowNumber(m_wndFilterUsers, m_pSettings->GetServerListFilterUsers());
 
-    m_wndUsername.AddString(_T(WEBLOGIN_BEARWARE_USERNAME));
-
     if(m_bPubServers || m_bPrivServers)
         ShowPublicServers();
 
-    DisplayHosts();
-    OnBnClickedCheckEncrypted();
-
-    return TRUE;  // return TRUE unless you set the focus to a control
-                  // EXCEPTION: OCX Property Pages should return FALSE
-}
-
-void CHostManagerDlg::DisplayHosts()
-{
-    m_wndHostAddress.ResetContent();
-
+    ShowLatestHosts();
     SortHostList();
 
-    if(m_wndHosts.GetCount()==0)
-        OnButtonNew();
-
-    for(size_t i=0;i<m_vecHosts.size();i++)
-        m_wndHostAddress.AddString( STR_UTF8(m_vecHosts[i].szAddress.c_str()));
-
-    if(m_vecHosts.size()>0)
+    // select most recent host like Qt's server list
+    if (m_wndLatestHosts.GetCount())
     {
-        m_wndHostAddress.SetCurSel(0);
-        OnCbnSelchangeComboHostaddress();
-        /*
-        m_wndSrvPasswd.SetWindowText( STR_UTF8(m_vecHosts[0].szSrvPasswd.c_str()) );
-        CString s;s.Format(_T("%d"),m_vecHosts[0].nTcpPort);
-        m_nTcpPort = m_vecHosts[0].nTcpPort;
-        m_wndHostPort.SetWindowText(s);
-        s.Format(_T("%d"),m_vecHosts[0].nUdpPort);
-        m_nUdpPort = m_vecHosts[0].nUdpPort;
-        m_wndHostUdpPort.SetWindowText(s);
-        m_wndChannel.SetWindowText(STR_UTF8(m_vecHosts[0].szChannel.c_str()));
-        m_wndChPasswd.SetWindowText(STR_UTF8(m_vecHosts[0].szChPasswd.c_str()));
-        */
+        m_wndLatestHosts.SetCurSel(0);
+        m_wndLatestHosts.SetFocus();
+    }
+    else
+    {
+        if (m_wndHosts.GetCount())
+            m_wndHosts.SetCurSel(0);
+        m_wndHosts.SetFocus();
+    }
+    UpdateControls();
+
+    return FALSE;  // focus set above
+}
+
+void CHostManagerDlg::ShowLatestHosts()
+{
+    m_latesthosts.clear();
+    m_wndLatestHosts.ResetContent();
+    for (int i=m_pSettings->GetLatestHostEntryCount()-1; i>=0; i--)
+    {
+        HostEntry entry;
+        if (m_pSettings->GetLatestHostEntry(i, entry))
+            m_latesthosts.push_back(entry);
+    }
+    for (size_t i=0;i<m_latesthosts.size();i++)
+    {
+        int index = m_wndLatestHosts.AddString(LatestHostName(m_latesthosts[i]));
+        m_wndLatestHosts.SetItemData(index, i);
     }
 }
 
@@ -297,6 +277,19 @@ void CHostManagerDlg::SortHostList()
 
     if(szSelected.GetLength())
         m_wndHosts.SetCurSel(m_wndHosts.FindStringExact(-1, szSelected));
+    OnSelchangeListHosts();
+}
+
+void CHostManagerDlg::SelectLocalHost(const std::string& szEntryName)
+{
+    int index = m_wndHosts.FindStringExact(-1, STR_UTF8(szEntryName.c_str()));
+    if (index != LB_ERR)
+    {
+        m_wndLatestHosts.SetCurSel(-1);
+        m_wndHosts.SetCurSel(index);
+        OnSelchangeListHosts();
+        m_wndHosts.SetFocus();
+    }
 }
 
 bool CHostManagerDlg::MatchServerFilter(const teamtalk::HostEntry& entry, int nUserCount)
@@ -331,161 +324,169 @@ void CHostManagerDlg::OnEnChangeEditFilter()
     SortHostList();
 }
 
+CHostManagerDlg::HostSelection CHostManagerDlg::GetSelectedHost(teamtalk::HostEntryEx& entry)
+{
+    int index = m_wndLatestHosts.GetCurSel();
+    if (index != LB_ERR)
+    {
+        size_t i = m_wndLatestHosts.GetItemData(index);
+        if (i < m_latesthosts.size())
+        {
+            static_cast<HostEntry&>(entry) = m_latesthosts[i];
+            return HOSTSEL_LATEST;
+        }
+    }
+
+    index = m_wndHosts.GetCurSel();
+    if (index == LB_ERR)
+        return HOSTSEL_NONE;
+
+    DWORD_PTR data = m_wndHosts.GetItemData(index);
+    if (data & PUBSERVER_ITEMDATA)
+    {
+        size_t i = size_t(data & ~PUBSERVER_ITEMDATA);
+        if (i < m_pubservers.size())
+        {
+            entry = m_pubservers[i];
+            return HOSTSEL_PUBLIC;
+        }
+        return HOSTSEL_NONE;
+    }
+
+    CString szName;
+    m_wndHosts.GetText(index, szName);
+    HostEntry local;
+    if (m_pSettings->GetHostManagerEntry(STR_UTF8(szName), local))
+    {
+        static_cast<HostEntry&>(entry) = local;
+        return HOSTSEL_LOCAL;
+    }
+    return HOSTSEL_NONE;
+}
+
+void CHostManagerDlg::UpdateControls()
+{
+    HostEntryEx entry;
+    HostSelection sel = GetSelectedHost(entry);
+    m_wndConnectBtn.EnableWindow(sel != HOSTSEL_NONE);
+    m_wndEditBtn.EnableWindow(sel != HOSTSEL_NONE);
+    m_wndEditBtn.SetWindowText(sel == HOSTSEL_PUBLIC ? LoadText(IDS_HOSTMANAGERVIEWINFO, _T("&View Information")) :
+                               sel == HOSTSEL_LATEST ? LoadText(IDS_HOSTMANAGERMENUADDSAVED, _T("&Add to Saved Hosts")) :
+                               LoadText(IDS_HOSTMANAGERMENUEDIT, _T("&Edit")));
+    m_wndDuplicateBtn.EnableWindow(sel == HOSTSEL_LOCAL || sel == HOSTSEL_PUBLIC);
+    m_wndDelete.EnableWindow(sel == HOSTSEL_LOCAL || sel == HOSTSEL_LATEST);
+    m_wndGenTTBtn.EnableWindow(sel != HOSTSEL_NONE);
+    m_wndPublishBtn.EnableWindow(sel == HOSTSEL_LOCAL);
+}
+
 void CHostManagerDlg::OnContextMenu(CWnd* pWnd, CPoint point)
 {
-    if(pWnd != &m_wndHosts)
+    if(pWnd != &m_wndHosts && pWnd != &m_wndLatestHosts)
     {
         CDialog::OnContextMenu(pWnd, point);
         return;
     }
 
-    if(ShowSortContextMenu(&m_wndHosts, point, HostListSortColumns(), m_szSort, m_bSortAscending))
+    // activated by keyboard
+    if (point.x == -1 && point.y == -1)
     {
-        m_pSettings->SetListSort("hostmanager", m_szSort, m_bSortAscending);
-        SortHostList();
+        CRect rect;
+        pWnd->GetWindowRect(&rect);
+        point.x = rect.left + 15;
+        point.y = rect.top + 8;
     }
-}
 
-void CHostManagerDlg::ShowFieldError()
-{
-    AfxMessageBox(LoadText(IDS_HOSTMANAGERFILLALLFIELDS, _T("Please fill in all the required fields.\r\n- Entry name\r\n- Host address\r\n- TCP port\r\n- UDP port\r\n")));
-}
-
-BOOL CHostManagerDlg::GetHostEntry(teamtalk::HostEntry& entry)
-{
-    CString szName, szAddress, szSrvPasswd, szUsername, szPassword, szChannel, szChPasswd;
-    m_wndEntryName.GetWindowText(szName);
-    entry.szEntryName = STR_UTF8( szName );
-    m_wndHostAddress.GetWindowText(szAddress);
-    entry.szAddress = STR_UTF8( szAddress );
-    entry.bEncrypted = m_wndEncrypted.GetCheck() == BST_CHECKED;
-    if(entry.bEncrypted)
-        entry.encryption = m_encryption;
-    m_wndUsername.GetWindowText(szUsername);
-    entry.szUsername = STR_UTF8(szUsername);
-    m_wndPassword.GetWindowText(szPassword);
-    entry.szPassword = STR_UTF8(szPassword);
-    CString szNickname;
-    m_wndNickname.GetWindowText(szNickname);
-    entry.szNickname = STR_UTF8(szNickname);
-    m_wndChannel.GetWindowText(szChannel);
-    entry.szChannel = STR_UTF8(szChannel);
-    m_wndChPasswd.GetWindowText(szChPasswd);
-    entry.szChPasswd = STR_UTF8(szChPasswd);
-
-    CString tmp;
-    m_wndHostPort.GetWindowText(tmp);
-    entry.nTcpPort = _ttoi(tmp);
-    m_wndHostUdpPort.GetWindowText(tmp);
-    entry.nUdpPort = _ttoi(tmp);
-    if(entry.szEntryName.size()==0 ||
-        entry.szAddress.size()==0 ||
-        (entry.nTcpPort<=0 || entry.nTcpPort>65535) ||
-        (entry.nUdpPort<=0 || entry.nUdpPort>65535))
+    // right-click selects item under cursor
+    CListBox* pList = static_cast<CListBox*>(pWnd);
+    CPoint ptClient = point;
+    pList->ScreenToClient(&ptClient);
+    BOOL bOutside = TRUE;
+    UINT uItem = pList->ItemFromPoint(ptClient, bOutside);
+    if (!bOutside && int(uItem) != pList->GetCurSel())
     {
-        ShowFieldError();
-        return FALSE;
+        pList->SetCurSel(uItem);
+        if (pList == &m_wndHosts)
+            OnSelchangeListHosts();
+        else
+            OnSelchangeListLatestHosts();
     }
-    return TRUE;
-}
 
-void CHostManagerDlg::OnButtonNew() 
-{
-    m_wndEntryName.SetWindowText(_T(""));
-    m_wndHostAddress.SetWindowText(_T(""));
-    CString s;
-    s.Format(_T("%d"),DEFAULT_TEAMTALK_UDPPORT);
-    m_wndHostUdpPort.SetWindowText(s);
-    s.Format(_T("%d"),DEFAULT_TEAMTALK_TCPPORT);
-    m_wndHostPort.SetWindowText(s);
-    m_wndEncrypted.SetCheck(BST_UNCHECKED);
-    OnBnClickedCheckEncrypted();
-    m_encryption = HostEncryption();
-    m_wndUsername.SetWindowText(_T(""));
-    OnCbnEditchangeComboUsername();
-    m_wndPassword.SetWindowText(_T(""));
-    m_wndNickname.SetWindowText(_T(""));
-    m_wndChannel.SetWindowText(_T(""));
-    m_wndChPasswd.SetWindowText(_T(""));
-}
+    HostEntryEx entry;
+    HostSelection sel = GetSelectedHost(entry);
 
-void CHostManagerDlg::OnButtonAdd() 
-{
-    BOOL found = FALSE;
-
-    HostEntry entry;
-    if(!GetHostEntry(entry))
-        return;
-
-    for(int i=0;i<m_wndHosts.GetCount();i++)
+    CMenu menu, sortMenu;
+    menu.CreatePopupMenu();
+    UINT uCmd = 0;
+    if (pWnd == &m_wndLatestHosts)
     {
-        CString szListEntry;
-        CString szEntry;
-        m_wndHosts.GetText(i, szListEntry);
-        m_wndEntryName.GetWindowText(szEntry);
-        if(szListEntry == szEntry)
+        UINT uFlags = MF_STRING | (sel == HOSTSEL_LATEST ? 0 : MF_GRAYED);
+        menu.AppendMenu(uFlags, MENU_CONNECT, LoadText(IDS_HOSTMANAGERMENUCONNECT, _T("&Connect")));
+        menu.AppendMenu(uFlags, MENU_REMOVELATEST, LoadText(IDS_HOSTMANAGERMENUREMOVELATEST, _T("&Remove from Latest Hosts")));
+        menu.AppendMenu(uFlags, MENU_ADDSAVED, LoadText(IDS_HOSTMANAGERMENUADDSAVED, _T("&Add to Saved Hosts")));
+        menu.AppendMenu(MF_STRING | (m_wndLatestHosts.GetCount() ? 0 : MF_GRAYED), MENU_CLEARLATEST,
+                        LoadText(IDS_HOSTMANAGERMENUCLEARLATEST, _T("C&lear Latest Hosts")));
+    }
+    else
+    {
+        bool bSel = sel == HOSTSEL_LOCAL || sel == HOSTSEL_PUBLIC;
+        BuildSortMenu(sortMenu, HostListSortColumns(), m_szSort, m_bSortAscending);
+        menu.AppendMenu(MF_POPUP, UINT_PTR(sortMenu.Detach()), LoadText(IDS_SORTBY, _T("Sort &By")));
+        menu.AppendMenu(MF_STRING | (bSel ? 0 : MF_GRAYED), MENU_CONNECT, LoadText(IDS_HOSTMANAGERMENUCONNECT, _T("&Connect")));
+        menu.AppendMenu(MF_STRING | (sel == HOSTSEL_LOCAL ? 0 : MF_GRAYED), MENU_DELETE, LoadText(IDS_HOSTMANAGERMENUDELETE, _T("&Delete")));
+        menu.AppendMenu(MF_STRING | (bSel ? 0 : MF_GRAYED), MENU_EDIT,
+                        sel == HOSTSEL_PUBLIC ? LoadText(IDS_HOSTMANAGERVIEWINFO, _T("&View Information")) : LoadText(IDS_HOSTMANAGERMENUEDIT, _T("&Edit")));
+        menu.AppendMenu(MF_STRING | (bSel ? 0 : MF_GRAYED), MENU_DUPLICATE, LoadText(IDS_HOSTMANAGERMENUDUPLICATE, _T("D&uplicate")));
+        menu.AppendMenu(MF_SEPARATOR);
+        menu.AppendMenu(MF_STRING | (sel == HOSTSEL_LOCAL ? 0 : MF_GRAYED), MENU_PUBLISH, LoadText(IDS_HOSTMANAGERMENUPUBLISH, _T("&Publish Publicly")));
+        menu.AppendMenu(MF_STRING | (bSel ? 0 : MF_GRAYED), MENU_GENTT, LoadText(IDS_HOSTMANAGERMENUGENTT, _T("&Generate .tt file")));
+    }
+    uCmd = menu.TrackPopupMenu(TPM_RETURNCMD | TPM_LEFTALIGN | TPM_RIGHTBUTTON,
+                               point.x, point.y, this);
+    switch (uCmd)
+    {
+    case 0 :
+        break;
+    case MENU_CONNECT :
+        OnBnClickedConnect();
+        break;
+    case MENU_DELETE :
+    case MENU_REMOVELATEST :
+        OnBnClickedDelete();
+        break;
+    case MENU_EDIT :
+    case MENU_ADDSAVED :
+        OnBnClickedEditServer();
+        break;
+    case MENU_DUPLICATE :
+        OnBnClickedDuplicate();
+        break;
+    case MENU_PUBLISH :
+        OnBnClickedButtonPublishserver();
+        break;
+    case MENU_GENTT :
+        OnBnClickedButtonGentt();
+        break;
+    case MENU_CLEARLATEST :
+        ClearLatestHosts();
+        break;
+    default :
+        if (HandleSortCommand(uCmd, HostListSortColumns(), m_szSort, m_bSortAscending))
         {
-            const TCHAR* t = szEntry;
-            m_pSettings->RemoveHostManagerEntry( STR_UTF8( t ) );
-            found = TRUE;
-            break;
+            m_pSettings->SetListSort("hostmanager", m_szSort, m_bSortAscending);
+            SortHostList();
         }
-    }
-
-    m_pSettings->AddHostManagerEntry(entry);
-    if(!found)
-    {
-        SortHostList();
-        m_wndHosts.SetCurSel(m_wndHosts.FindStringExact(-1, STR_UTF8(entry.szEntryName.c_str())));
-        OnSelchangeListHosts();
-    }
-}
-
-void CHostManagerDlg::OnButtonDelete() 
-{
-    int index = m_wndHosts.GetCurSel();
-    if(m_wndHosts.GetItemData(index) & PUBSERVER_ITEMDATA)
-    {
-        MessageBox(LoadText(IDS_HOSTMANAGERCANNOTDELPUBSERV, _T("Cannot delete public servers")), LoadText(IDS_HOSTMANAGERDELHOST, _T("Delete Host")));
-        return;
-    }
-
-    for(int i=0;i<m_wndHosts.GetCount();i++)
-    {
-        CString szListEntry;
-        CString szEntry;
-        m_wndHosts.GetText(i, szListEntry);
-        m_wndEntryName.GetWindowText(szEntry);
-        if(szListEntry == szEntry)
-        {
-            const TCHAR* t = szListEntry;
-            m_pSettings->RemoveHostManagerEntry( STR_UTF8( t ));
-            m_wndHosts.DeleteString(index);
-            break;
-        }
-    }
-    if(m_wndHosts.GetCount()>0)
-    {
-        m_wndHosts.SetCurSel(index<m_wndHosts.GetCount()? index : m_wndHosts.GetCount()-1);
-        OnSelchangeListHosts();
+        break;
     }
 }
 
 BOOL CHostManagerDlg::PreTranslateMessage(MSG* pMsg)
 {
-    // Delete key in host list deletes the selected server entry
+    // Delete key in host lists deletes the selected server entry
     if(pMsg->message == WM_KEYDOWN && pMsg->wParam == VK_DELETE &&
-       pMsg->hwnd == m_wndHosts.GetSafeHwnd())
+       (pMsg->hwnd == m_wndHosts.GetSafeHwnd() || pMsg->hwnd == m_wndLatestHosts.GetSafeHwnd()))
     {
-        int index = m_wndHosts.GetCurSel();
-        if(index != LB_ERR && m_wndDelete.IsWindowEnabled())
-        {
-            CString szEntry, szMsg;
-            m_wndHosts.GetText(index, szEntry);
-            szMsg.Format(LoadText(IDS_HOSTMANAGERDELHOSTCONFIRM, _T("Delete server named \"%s\"?")), szEntry);
-            if(MessageBox(szMsg, LoadText(IDS_HOSTMANAGERDELHOST, _T("Delete Host")), MB_YESNO | MB_ICONQUESTION) == IDYES)
-                OnButtonDelete();
-        }
+        if (m_wndDelete.IsWindowEnabled())
+            OnBnClickedDelete();
         return TRUE;
     }
     return CDialog::PreTranslateMessage(pMsg);
@@ -493,57 +494,23 @@ BOOL CHostManagerDlg::PreTranslateMessage(MSG* pMsg)
 
 void CHostManagerDlg::OnSelchangeListHosts()
 {
-    int index = m_wndHosts.GetCurSel();
-    if(index != LB_ERR)
-    {
-        BOOL ok = FALSE;
-        CString entryname;
-        m_wndHosts.GetText(index, entryname);
-        HostEntry entry;
-        const TCHAR* t = entryname;
-        if(m_wndHosts.GetItemData(index) & PUBSERVER_ITEMDATA)
-        {
-            index = int(m_wndHosts.GetItemData(index) & ~PUBSERVER_ITEMDATA);
-            ASSERT(index < int(m_pubservers.size()));
-            if(index < int(m_pubservers.size()))
-            {
-                entry = m_pubservers[index];
-                ShowServerInfo(m_pubservers[index]);
-                ok = TRUE;
-            }
-            m_wndDelete.EnableWindow(FALSE);
-        }
-        else if(m_pSettings->GetHostManagerEntry( STR_UTF8( t ), entry))
-        {
-            m_wndServerInfo.SetWindowText(_T(""));
-            ok = TRUE;
-            m_wndDelete.EnableWindow();
-        }
-        else ASSERT(0);
-        if(ok)
-        {
-            m_wndEntryName.SetWindowText( STR_UTF8( entry.szEntryName.c_str() ));
-            m_wndHostAddress.SetWindowText( STR_UTF8( entry.szAddress.c_str() ));
-            CString s;s.Format(_T("%d"),entry.nTcpPort);
-            m_wndHostPort.SetWindowText(s);
-            s.Format(_T("%d"),entry.nUdpPort);
-            m_wndHostUdpPort.SetWindowText(s);
-            m_wndEncrypted.SetCheck(entry.bEncrypted?BST_CHECKED:BST_UNCHECKED);
-            OnBnClickedCheckEncrypted();
-            m_encryption = entry.bEncrypted ? entry.encryption : HostEncryption();
-            m_wndUsername.SetWindowText(STR_UTF8(entry.szUsername.c_str()));
-            OnCbnEditchangeComboUsername();
-            m_wndPassword.SetWindowText(STR_UTF8(entry.szPassword.c_str()));
-            m_wndNickname.SetWindowText(STR_UTF8(entry.szNickname.c_str()));
-            m_wndChannel.SetWindowText(STR_UTF8(entry.szChannel.c_str()));
-            m_wndChPasswd.SetWindowText(STR_UTF8(entry.szChPasswd.c_str()));
-        }
-    }
+    if (m_wndHosts.GetCurSel() != LB_ERR)
+        m_wndLatestHosts.SetCurSel(-1);
+
+    HostEntryEx entry;
+    if (GetSelectedHost(entry) == HOSTSEL_PUBLIC)
+        ShowServerInfo(entry);
     else
-    {
-        m_wndDelete.EnableWindow(FALSE);
         m_wndServerInfo.SetWindowText(_T(""));
-    }
+    UpdateControls();
+}
+
+void CHostManagerDlg::OnSelchangeListLatestHosts()
+{
+    if (m_wndLatestHosts.GetCurSel() != LB_ERR)
+        m_wndHosts.SetCurSel(-1);
+    m_wndServerInfo.SetWindowText(_T(""));
+    UpdateControls();
 }
 
 void CHostManagerDlg::ShowServerInfo(const teamtalk::HostEntryEx& entry)
@@ -561,48 +528,196 @@ void CHostManagerDlg::ShowServerInfo(const teamtalk::HostEntryEx& entry)
     m_wndServerInfo.SetWindowText(szInfo);
 }
 
-void CHostManagerDlg::OnBnClickedOk()
+void CHostManagerDlg::OnOK()
 {
-    if(m_wndHostAddress.GetWindowTextLength() == 0 ||
-        m_wndHostPort.GetWindowTextLength() == 0 ||
-        m_wndHostUdpPort.GetWindowTextLength() == 0)
+    OnBnClickedConnect();
+}
+
+void CHostManagerDlg::OnBnClickedConnect()
+{
+    HostEntryEx entry;
+    if (GetSelectedHost(entry) == HOSTSEL_NONE)
+        return;
+    ConnectToHost(entry);
+}
+
+void CHostManagerDlg::ConnectToHost(const teamtalk::HostEntry& host)
+{
+    HostEntry entry = host;
+    if (entry.szAddress.empty() || entry.nTcpPort <= 0 || entry.nUdpPort <= 0)
     {
-        ShowFieldError();
+        AfxMessageBox(LoadText(IDS_HOSTMANAGERFILLALLFIELDS, _T("Please fill in all the required fields.\r\n- Entry name\r\n- Host address\r\n- TCP port\r\n- UDP port\r\n")));
+        return;
+    }
+
+    CString szUsername = STR_UTF8(entry.szUsername.c_str());
+    szUsername.Trim();
+    if (szUsername == WEBLOGIN_BEARWARE_USERNAME)
+    {
+        std::string username, token;
+        m_pSettings->GetBearWareLogin(username, token);
+
+        if (username.empty())
+        {
+            CBearWareLoginDlg dlg;
+            if (dlg.DoModal() != IDOK)
+                return;
+            m_pSettings->SetBearWareLogin(STR_UTF8(dlg.m_szUsername), STR_UTF8(dlg.m_szToken));
+            m_pSettings->GetBearWareLogin(username, token);
+        }
+        szUsername = STR_UTF8(username);
+        entry.szPassword.clear();
+    }
+    entry.szUsername = STR_UTF8(szUsername);
+
+    m_hostentry = entry;
+    EndDialog(IDOK);
+}
+
+bool CHostManagerDlg::EditServer(int type, const teamtalk::HostEntry& entry)
+{
+    CServerDlg dlg(CServerDlg::ServerDlgType(type), entry, m_pSettings, this);
+    if (dlg.DoModal() == IDOK)
+    {
+        if (type == CServerDlg::SERVER_UPDATE)
+            m_pSettings->RemoveHostManagerEntry(entry.szEntryName);
+        m_pSettings->AddHostManagerEntry(dlg.m_hostentry);
+        SortHostList();
+        SelectLocalHost(dlg.m_hostentry.szEntryName);
+    }
+    if (dlg.m_bConnect)
+    {
+        ConnectToHost(dlg.m_hostentry);
+        return true;
+    }
+    return false;
+}
+
+void CHostManagerDlg::OnBnClickedNewServer()
+{
+    HostEntry entry;
+    entry.nTcpPort = DEFAULT_TEAMTALK_TCPPORT;
+    entry.nUdpPort = DEFAULT_TEAMTALK_UDPPORT;
+    EditServer(CServerDlg::SERVER_CREATE, entry);
+}
+
+void CHostManagerDlg::OnBnClickedEditServer()
+{
+    HostEntryEx entry;
+    switch (GetSelectedHost(entry))
+    {
+    case HOSTSEL_NONE :
+        break;
+    case HOSTSEL_LATEST :
+        // add latest host to saved hosts
+        EditServer(CServerDlg::SERVER_CREATE, entry);
+        break;
+    case HOSTSEL_LOCAL :
+        EditServer(CServerDlg::SERVER_UPDATE, entry);
+        break;
+    case HOSTSEL_PUBLIC :
+        EditServer(CServerDlg::SERVER_READONLY, entry);
+        break;
+    }
+}
+
+void CHostManagerDlg::OnBnClickedDuplicate()
+{
+    HostEntryEx entry;
+    HostSelection sel = GetSelectedHost(entry);
+    if (sel != HOSTSEL_LOCAL && sel != HOSTSEL_PUBLIC)
+        return;
+
+    CString szName;
+    szName.Format(LoadText(IDS_HOSTMANAGERDUPNAME, _T("%s - COPY")), STR_UTF8(entry.szEntryName.c_str()));
+    CInputDlg dlg(LoadText(IDS_HOSTMANAGERDUPTITLE, _T("Duplicate Server Entry")),
+                  LoadText(IDS_HOSTMANAGERENTRYNAME, _T("Entry name")), szName, this);
+    if (dlg.DoModal() != IDOK)
+        return;
+    szName = dlg.GetInputString();
+    szName.Trim();
+    if (szName.IsEmpty())
+        return;
+
+    HostEntry existing;
+    if (m_pSettings->GetHostManagerEntry(STR_UTF8(szName), existing))
+    {
+        MessageBox(LoadText(IDS_SERVERDLGNAMEUSED, _T("Another server with this name already exists. Please use a different name.")),
+                   LoadText(IDS_SERVERDLGNAMEUSEDTITLE, _T("Name already used")), MB_ICONERROR);
+        return;
+    }
+
+    HostEntry copy = entry;
+    copy.szEntryName = STR_UTF8(szName);
+    m_pSettings->AddHostManagerEntry(copy);
+    SortHostList();
+    SelectLocalHost(copy.szEntryName);
+}
+
+void CHostManagerDlg::OnBnClickedDelete()
+{
+    HostEntryEx entry;
+    switch (GetSelectedHost(entry))
+    {
+    case HOSTSEL_LATEST :
+        RemoveLatestHost();
+        break;
+    case HOSTSEL_LOCAL :
+        DeleteSelectedServer(true);
+        break;
+    case HOSTSEL_PUBLIC :
+        MessageBox(LoadText(IDS_HOSTMANAGERCANNOTDELPUBSERV, _T("Cannot delete public servers")), LoadText(IDS_HOSTMANAGERDELHOST, _T("Delete Host")));
+        break;
+    case HOSTSEL_NONE :
+        break;
+    }
+}
+
+void CHostManagerDlg::DeleteSelectedServer(bool bConfirm)
+{
+    int index = m_wndHosts.GetCurSel();
+    HostEntryEx entry;
+    if (GetSelectedHost(entry) != HOSTSEL_LOCAL)
+        return;
+
+    if (bConfirm)
+    {
+        CString szMsg;
+        szMsg.Format(LoadText(IDS_HOSTMANAGERDELHOSTCONFIRM, _T("Delete server named \"%s\"?")), STR_UTF8(entry.szEntryName.c_str()));
+        if (MessageBox(szMsg, LoadText(IDS_HOSTMANAGERDELHOST, _T("Delete Host")), MB_YESNO | MB_ICONQUESTION) != IDYES)
+            return;
+    }
+
+    m_pSettings->RemoveHostManagerEntry(entry.szEntryName);
+    SortHostList();
+    if (m_wndHosts.GetCount() > 0)
+    {
+        m_wndHosts.SetCurSel(index < m_wndHosts.GetCount() ? index : m_wndHosts.GetCount() - 1);
+        OnSelchangeListHosts();
     }
     else
-    {
-        CString szChannel, szUsername;
-        m_wndChannel.GetWindowText(szChannel);
-        m_wndUsername.GetWindowText(szUsername);
+        UpdateControls();
+}
 
-        szUsername.Trim();
-        szChannel.Trim();
-        m_wndUsername.SetWindowText(szUsername);
-        m_wndChannel.SetWindowText(szChannel);
+void CHostManagerDlg::RemoveLatestHost()
+{
+    int index = m_wndLatestHosts.GetCurSel();
+    HostEntryEx entry;
+    if (GetSelectedHost(entry) != HOSTSEL_LATEST)
+        return;
+    m_pSettings->RemoveLatestHostEntry(entry);
+    ShowLatestHosts();
+    if (m_wndLatestHosts.GetCount() > 0)
+        m_wndLatestHosts.SetCurSel(index < m_wndLatestHosts.GetCount() ? index : m_wndLatestHosts.GetCount() - 1);
+    OnSelchangeListLatestHosts();
+}
 
-        if (szUsername == WEBLOGIN_BEARWARE_USERNAME)
-        {
-            std::string username, token;
-            m_pSettings->GetBearWareLogin(username, token);
-
-            if (username.empty())
-            {
-                CBearWareLoginDlg dlg;
-                if (dlg.DoModal() == IDOK)
-                {
-                    szUsername = dlg.m_szUsername;
-                    m_pSettings->SetBearWareLogin(STR_UTF8(dlg.m_szUsername), STR_UTF8(dlg.m_szToken));
-                }
-                else
-                    return;
-            }
-            szUsername = STR_UTF8(username);
-            m_wndUsername.SetWindowText(szUsername);
-            m_wndPassword.SetWindowText(_T(""));
-        }
-
-        OnOK();
-    }
+void CHostManagerDlg::ClearLatestHosts()
+{
+    for (const auto& entry : m_latesthosts)
+        m_pSettings->RemoveLatestHostEntry(entry);
+    ShowLatestHosts();
+    OnSelchangeListLatestHosts();
 }
 
 void CHostManagerDlg::OnTimer(UINT_PTR nIDEvent)
@@ -703,9 +818,10 @@ void CHostManagerDlg::OnBnClickedCheckPublicservers()
         else i++;
     }
     m_pubservers.clear();
+    m_bPubServers = m_btnPubServers.GetCheck() == BST_CHECKED;
+    m_bPrivServers = m_btnPrivServers.GetCheck() == BST_CHECKED;
 
-    if(m_btnPubServers.GetCheck() == BST_CHECKED ||
-       m_btnPrivServers.GetCheck() == BST_CHECKED)
+    if(m_bPubServers || m_bPrivServers)
     {
         ShowPublicServers();
     }
@@ -715,12 +831,13 @@ void CHostManagerDlg::OnBnClickedCheckPublicservers()
         KillTimer(TIMER_HTTPREQUEST_SERVERLIST_TIMEOUT_ID);
         m_HttpPubServers.reset();
     }
+    UpdateControls();
 }
 
 void CHostManagerDlg::OnBnClickedButtonPublishserver()
 {
-    HostEntry entry;
-    if(!GetHostEntry(entry))
+    HostEntryEx entry;
+    if (GetSelectedHost(entry) != HOSTSEL_LOCAL)
         return;
 
     CString szMsg;
@@ -753,54 +870,18 @@ void CHostManagerDlg::OnBnClickedButtonPublishserver()
     SetTimer(TIMER_HTTPREQUEST_PUBLISH_TIMEOUT_ID, 10000, NULL);
 }
 
-void CHostManagerDlg::OnLbnDblclkListHosts()
-{
-    OnBnClickedOk();
-}
-
 void CHostManagerDlg::OnBnClickedButtonGentt()
 {
-    HostEntry entry;
-    if(!GetHostEntry(entry))
+    HostEntryEx entry;
+    if (GetSelectedHost(entry) == HOSTSEL_NONE)
         return;
+
+    if (entry.szEntryName.empty())
+        entry.szEntryName = STR_UTF8(LatestHostName(entry));
 
     CGenerateTTFileDlg dlg(this);
     dlg.m_hostentry = entry;
     dlg.DoModal();
-}
-
-void CHostManagerDlg::OnBnClickedButtonDelentry()
-{
-    int index = m_wndHostAddress.GetCurSel();
-    if(index == CB_ERR)
-        return;
-    if(index < int(m_vecHosts.size()))
-    {
-        m_delHosts.push_back(m_vecHosts[index]);
-        m_vecHosts.erase(m_vecHosts.begin()+index);
-    }
-    DisplayHosts();
-}
-
-void CHostManagerDlg::OnCbnSelchangeComboHostaddress()
-{
-    int index = m_wndHostAddress.GetCurSel();
-    if(index != CB_ERR && index < int(m_vecHosts.size()))
-    {
-        CString s;s.Format(_T("%d"),m_vecHosts[index].nTcpPort);
-        m_wndHostPort.SetWindowText(s);
-        s.Format(_T("%d"),m_vecHosts[index].nUdpPort);
-        m_wndHostUdpPort.SetWindowText(s);
-        m_wndEncrypted.SetCheck(m_vecHosts[index].bEncrypted?BST_CHECKED:BST_UNCHECKED);
-        OnBnClickedCheckEncrypted();
-        m_encryption = m_vecHosts[index].bEncrypted ? m_vecHosts[index].encryption : HostEncryption();
-        m_wndUsername.SetWindowText(STR_UTF8(m_vecHosts[index].szUsername.c_str()));
-        OnCbnEditchangeComboUsername();
-        m_wndPassword.SetWindowText(STR_UTF8(m_vecHosts[index].szPassword.c_str()));
-        m_wndNickname.SetWindowText(STR_UTF8(m_vecHosts[index].szNickname.c_str()));
-        m_wndChannel.SetWindowText(STR_UTF8(m_vecHosts[index].szChannel.c_str()));
-        m_wndChPasswd.SetWindowText(STR_UTF8(m_vecHosts[index].szChPasswd.c_str()));
-    }
 }
 
 void CHostManagerDlg::OnBnClickedButtonImportttile()
@@ -814,14 +895,13 @@ void CHostManagerDlg::OnBnClickedButtonImportttile()
         HostEntry tthost;
 
         TTFile tt(TT_XML_ROOTNAME);
-        if(tt.LoadFile(STR_LOCAL( dlg.GetPathName() )) && 
+        if(tt.LoadFile(STR_LOCAL( dlg.GetPathName() )) &&
             VersionSameOrLater(STR_UTF8(tt.GetFileVersion()), _T("5.0")) &&
             !tt.HasErrors() && tt.GetHostEntry(tthost, 0))
         {
             m_pSettings->AddHostManagerEntry(tthost);
             SortHostList();
-            m_wndHosts.SetCurSel(m_wndHosts.FindStringExact(-1, STR_UTF8( tthost.szEntryName.c_str())));
-            OnSelchangeListHosts();
+            SelectLocalHost(tthost.szEntryName);
         }
         else
         {
@@ -831,53 +911,4 @@ void CHostManagerDlg::OnBnClickedButtonImportttile()
             MessageBox(s, StripAmpersand(szCaption), MB_ICONERROR);
         }
     }
-}
-
-void CHostManagerDlg::OnCbnEditchangeComboUsername()
-{
-    CString szUsername;
-    m_wndUsername.GetWindowText(szUsername);
-    m_wndPassword.EnableWindow(!IsWebLogin(szUsername));
-    m_wndShowPassword.EnableWindow(!IsWebLogin(szUsername));
-    if (IsWebLogin(szUsername))
-        m_wndPassword.SetWindowText(_T(""));
-}
-
-void CHostManagerDlg::OnCbnKillfocusComboUsername()
-{
-    OnCbnEditchangeComboUsername();
-}
-
-void CHostManagerDlg::OnBnClickedCheckShowpassword()
-{
-    m_wndPassword.SetPasswordChar(m_wndShowPassword.GetCheck() == BST_CHECKED ? 0 : m_cPasswordChar);
-    m_wndPassword.Invalidate();
-    m_wndChPasswd.SetPasswordChar(m_wndShowChPassword.GetCheck() == BST_CHECKED ? 0 : m_cPasswordChar);
-    m_wndChPasswd.Invalidate();
-}
-
-void CHostManagerDlg::OnEnSetfocusEditEntryname()
-{
-    CString szName, szHost, szUsername, szPort;
-    m_wndEntryName.GetWindowText(szName);
-    m_wndHostAddress.GetWindowText(szHost);
-    m_wndUsername.GetWindowText(szUsername);
-    m_wndHostPort.GetWindowText(szPort);
-    if (szName.IsEmpty() && szHost.GetLength() && szUsername.GetLength() && szPort.GetLength())
-    {
-        szName.Format(_T("%s@%s:%s"), szUsername, szHost, szPort);
-        m_wndEntryName.SetWindowText(szName);
-    }
-}
-
-void CHostManagerDlg::OnBnClickedCheckEncrypted()
-{
-    m_wndEncSetup.EnableWindow(m_wndEncrypted.GetCheck() == BST_CHECKED);
-}
-
-void CHostManagerDlg::OnBnClickedButtonEncsetup()
-{
-    CEncryptionSetupDlg dlg(m_encryption, this);
-    if(dlg.DoModal() == IDOK)
-        m_encryption = dlg.m_encryption;
 }

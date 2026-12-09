@@ -25,25 +25,16 @@
 #include "afxwin.h"
 
 #include <vector>
-#include "MyTabCtrl.h"
-#include "ChannelOpTab.h"
-#include "CodecLimitTab.h"
-#include "AbuseTab.h"
 
-// CUserAccountsDlg dialog
-
-enum UserAccountsDisplay
-{
-    UAD_READWRITE,
-    UAD_READONLY,
-};
+// CUserAccountsDlg dialog: list of user accounts. Accounts are
+// created, edited or viewed in CUserAccountDlg.
 
 class CUserAccountsDlg : public CDialog
 {
 	DECLARE_DYNAMIC(CUserAccountsDlg)
 
 public:
-	CUserAccountsDlg(CWnd* pParent = NULL, UserAccountsDisplay uad = UAD_READWRITE);   // standard constructor
+	CUserAccountsDlg(CWnd* pParent = NULL);   // standard constructor
 	virtual ~CUserAccountsDlg();
 
 // Dialog Data
@@ -52,8 +43,8 @@ public:
     std::vector<UserAccount> m_accounts;
 
     void UpdateControls();
-    void ShowUserAccount(const UserAccount& useraccount);
-    void ListAccounts();
+    void ShowAccountInfo();
+    void ListAccounts(int nSelectIndex = -1);
 
     // sorting of accounts list
     std::string m_szSort = "username";
@@ -65,61 +56,18 @@ protected:
 
 	DECLARE_MESSAGE_MAP()
 
-    UserAccountsDisplay m_uad;
+    int GetSelectedAccount();
 public:
-    CButton m_btnNew;
     CButton m_btnAdd;
+    CButton m_btnEdit;
     CButton m_btnDel;
-
     CListBox m_wndAccounts;
-    CEdit m_wndUsername;
-    CEdit m_wndPassword;
-    CButton m_wndAdminUser;
-    CButton m_wndDefaultUser;
-    CButton m_wndDisabledUser;
-    afx_msg void OnBnClickedButtonNew();
+    CEdit m_wndAccountInfo;
     afx_msg void OnBnClickedButtonAdd();
+    afx_msg void OnBnClickedButtonEdit();
     afx_msg void OnBnClickedButtonDel();
     afx_msg void OnLbnSelchangeListAccounts();
+    afx_msg void OnLbnDblclkListAccounts();
     virtual BOOL OnInitDialog();
     afx_msg void OnDestroy();
-    afx_msg void OnEnChangeEditUsername();
-    afx_msg void OnEnChangeEditPassword();
-    CComboBox m_wndInitChannel;
-    CEdit m_wndNote;
-    CEdit m_wndLastModified;
-    CEdit m_wndLastLogin;
-
-    CButton m_wndDoubleLogin;
-    CButton m_wndTempChannels;
-    CButton m_wndViewAllUsers;
-    CButton m_wndUserBcast;
-    CButton m_wndTextMsgUser;
-    CButton m_wndTextMsgChannel;
-    CButton m_wndTransmitVoice;
-    CButton m_wndTransmitVideo;
-    CButton m_wndTransmitDesktops;
-    CButton m_wndTransmitDesktopInput;
-    afx_msg void OnBnClickedRadioDefaultuser();
-    afx_msg void OnBnClickedRadioAdmin();
-    CButton m_wndPermChannels;
-    CButton m_wndKickUsers;
-    CButton m_wndBanUsers;
-    CButton m_wndMoveUsers;
-    CButton m_wndChannelOp;
-    CButton m_wndUploadFiles;
-    CButton m_wndDownloadFiles;
-    CButton m_wndSrvProp;
-    CButton m_wndTransmitAudFiles;
-    CButton m_wndTransmitVidFiles;
-    CMyTabCtrl m_wndTabCtrl;
-    CChannelOpTab m_wndChanOpTab;
-    CCodecLimitTab m_wndCodecTab;
-    CAbuseTab m_wndAbuseTab;
-    afx_msg void OnSize(UINT nType, int cx, int cy);
-    BOOL m_bResizeReady;
-    CButton m_wndChangeNickname;
-    CButton m_wndRecordVoice;
-    afx_msg void OnBnClickedRadioDisableduser();
-    CButton m_wndHiddenChan;
 };

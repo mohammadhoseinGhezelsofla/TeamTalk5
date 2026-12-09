@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2005-2018, BearWare.dk
- * 
+ *
  * Contact Information:
  *
  * Bjoern D. Rasmussen
@@ -27,6 +27,7 @@
 #include "stdafx.h"
 #include "../Resource.h"
 #include "UserAccountsDlg.h"
+#include "UserAccountDlg.h"
 #include "AppInfo.h"
 #include <vector>
 #include <algorithm>
@@ -39,12 +40,9 @@ extern TTInstance* ttInst;
 
 IMPLEMENT_DYNAMIC(CUserAccountsDlg, CDialog)
 
-CUserAccountsDlg::CUserAccountsDlg(CWnd* pParent /*=NULL*/, UserAccountsDisplay uad /*= UAD_READWRITE*/)
+CUserAccountsDlg::CUserAccountsDlg(CWnd* pParent /*=NULL*/)
 	: CDialog(CUserAccountsDlg::IDD, pParent)
-    , m_uad(uad)
-    , m_bResizeReady(FALSE)
 {
-
 }
 
 CUserAccountsDlg::~CUserAccountsDlg()
@@ -54,46 +52,12 @@ CUserAccountsDlg::~CUserAccountsDlg()
 void CUserAccountsDlg::DoDataExchange(CDataExchange* pDX)
 {
     CDialog::DoDataExchange(pDX);
-    DDX_Control(pDX, IDC_BUTTON_NEW, m_btnNew);
     DDX_Control(pDX, IDC_BUTTON_ADD, m_btnAdd);
+    DDX_Control(pDX, IDC_BUTTON_EDITACCOUNT, m_btnEdit);
     DDX_Control(pDX, IDC_BUTTON_DEL, m_btnDel);
     DDX_Control(pDX, IDC_LIST_ACCOUNTS, m_wndAccounts);
-    DDX_Control(pDX, IDC_EDIT_USERNAME, m_wndUsername);
-    DDX_Control(pDX, IDC_EDIT_PASSWORD, m_wndPassword);
-    DDX_Control(pDX, IDC_RADIO_ADMIN, m_wndAdminUser);
-    DDX_Control(pDX, IDC_RADIO_DEFAULTUSER, m_wndDefaultUser);
-    DDX_Control(pDX, IDC_RADIO_DISABLEDUSER, m_wndDisabledUser);
-    DDX_Control(pDX, IDC_COMBO_INITCHANNEL, m_wndInitChannel);
-    DDX_Control(pDX, IDC_EDIT_NOTE, m_wndNote);
-    DDX_Control(pDX, IDC_EDIT_LASTMODIFIED, m_wndLastModified);
-    DDX_Control(pDX, IDC_EDIT_LASTLOGIN, m_wndLastLogin);
-    DDX_Control(pDX, IDC_CHECK_DOUBLELOGIN, m_wndDoubleLogin);
-    DDX_Control(pDX, IDC_CHECK_CHANNELSTEMP, m_wndTempChannels);
-    DDX_Control(pDX, IDC_CHECK_VIEWALLUSERS, m_wndViewAllUsers);
-    DDX_Control(pDX, IDC_CHECK_USERBCAST, m_wndUserBcast);
-    DDX_Control(pDX, IDC_CHECK_TEXTMSGUSER, m_wndTextMsgUser);
-    DDX_Control(pDX, IDC_CHECK_TEXTMSGCHANNEL, m_wndTextMsgChannel);
-    DDX_Control(pDX, IDC_CHECK_TRANSMITVOICE, m_wndTransmitVoice);
-    DDX_Control(pDX, IDC_CHECK_TRANSMITVIDEOCAPTURE, m_wndTransmitVideo);
-    DDX_Control(pDX, IDC_CHECK_TRANSMITDESKTOP, m_wndTransmitDesktops);
-    DDX_Control(pDX, IDC_CHECK_TRANSMITDESKTOPINPUT, m_wndTransmitDesktopInput);
-    DDX_Control(pDX, IDC_CHECK_CHANNELSPERMANENT, m_wndPermChannels);
-    DDX_Control(pDX, IDC_CHECK_KICKUSERS, m_wndKickUsers);
-    DDX_Control(pDX, IDC_CHECK_BANUSERS, m_wndBanUsers);
-    DDX_Control(pDX, IDC_CHECK_MOVEUSERS, m_wndMoveUsers);
-    DDX_Control(pDX, IDC_CHECK_CHANNELOP, m_wndChannelOp);
-    DDX_Control(pDX, IDC_CHECK_UPLOADFILES, m_wndUploadFiles);
-    DDX_Control(pDX, IDC_CHECK_DOWNLOADFILES, m_wndDownloadFiles);
-    DDX_Control(pDX, IDC_CHECK_UPDATESERVER, m_wndSrvProp);
-    DDX_Control(pDX, IDC_CHECK_TRANSMITAUDIOFILE, m_wndTransmitAudFiles);
-    DDX_Control(pDX, IDC_CHECK_TRANSMITVIDEOFILE, m_wndTransmitVidFiles);
-    DDX_Control(pDX, IDC_TAB_USERACCOUNT, m_wndTabCtrl);
-    DDX_Control(pDX, IDC_CHECK_CHANGENICKNAME, m_wndChangeNickname);
-    DDX_Control(pDX, IDC_CHECK_RECORDVOICE, m_wndRecordVoice);
-    DDX_Control(pDX, IDC_CHECK_HIDDENCHAN, m_wndHiddenChan);
+    DDX_Control(pDX, IDC_EDIT_ACCOUNTINFO, m_wndAccountInfo);
 }
-
-
 
 void CUserAccountsDlg::OnDestroy()
 {
@@ -106,59 +70,15 @@ BOOL CUserAccountsDlg::OnInitDialog()
     CDialog::OnInitDialog();
     RestoreDialogPlacement(this, "useraccounts");
 
-    m_wndTabCtrl.SetOrientation(e_tabTop);
-    VERIFY(m_wndChanOpTab.Create(IDD_TAB_CHANNELOP, &m_wndTabCtrl));
-    VERIFY(m_wndCodecTab.Create(IDD_TAB_CODECLIMIT, &m_wndTabCtrl));
-    VERIFY(m_wndAbuseTab.Create(IDD_TAB_ABUSE, &m_wndTabCtrl));
-
-    CString szTabTitle = _T("Channel Operator");
-    TRANSLATE_ITEM(IDD_TAB_CHANNELOP, szTabTitle);
-    m_wndTabCtrl.AddTab(&m_wndChanOpTab, szTabTitle, 0);
-    szTabTitle = _T("Codec Limitations");
-    TRANSLATE_ITEM(IDD_TAB_CODECLIMIT, szTabTitle);
-    m_wndTabCtrl.AddTab(&m_wndCodecTab, szTabTitle, 0);
-    szTabTitle = _T("Abuse Prevention");
-    TRANSLATE_ITEM(IDD_TAB_ABUSE, szTabTitle);
-    m_wndTabCtrl.AddTab(&m_wndAbuseTab, szTabTitle, 0);
-
     TRANSLATE(*this, IDD);
 
-    m_wndInitChannel.AddString(_T(""));
-
-    int nCount = 0;
-    TT_GetServerChannels(ttInst, NULL, &nCount);
-    if(nCount)
-    {
-        vector<Channel> channels;
-        channels.resize(nCount);
-        TT_GetServerChannels(ttInst, &channels[0], &nCount);
-        for(int i=0;i<nCount;i++)
-        {
-            TTCHAR szPath[TT_STRLEN];
-            if((channels[i].uChannelType & CHANNEL_PERMANENT) &&
-               TT_GetChannelPath(ttInst, channels[i].nChannelID, szPath))
-            {
-                int index = m_wndChanOpTab.m_wndAvailChannels.AddString(szPath);
-                m_wndChanOpTab.m_wndAvailChannels.SetItemData(index, channels[i].nChannelID);
-                index = m_wndInitChannel.AddString(szPath);
-                m_wndInitChannel.SetItemData(index, channels[i].nChannelID);
-            }
-        }
-    }
-
     ListAccounts();
-
-    if(m_uad == UAD_READONLY && m_accounts.size() == 1)
+    if (m_wndAccounts.GetCount())
     {
         m_wndAccounts.SetCurSel(0);
-        size_t i = m_wndAccounts.GetItemData(0);
-        if (i != CB_ERR)
-            ShowUserAccount(m_accounts[i]);
+        ShowAccountInfo();
     }
-    else
-        OnBnClickedButtonNew();
-
-    m_bResizeReady = TRUE;
+    UpdateControls();
 
     return TRUE;  // return TRUE unless you set the focus to a control
     // EXCEPTION: OCX Property Pages should return FALSE
@@ -166,127 +86,41 @@ BOOL CUserAccountsDlg::OnInitDialog()
 
 BEGIN_MESSAGE_MAP(CUserAccountsDlg, CDialog)
     ON_WM_DESTROY()
-    ON_BN_CLICKED(IDC_BUTTON_NEW, &CUserAccountsDlg::OnBnClickedButtonNew)
     ON_BN_CLICKED(IDC_BUTTON_ADD, &CUserAccountsDlg::OnBnClickedButtonAdd)
+    ON_BN_CLICKED(IDC_BUTTON_EDITACCOUNT, &CUserAccountsDlg::OnBnClickedButtonEdit)
     ON_BN_CLICKED(IDC_BUTTON_DEL, &CUserAccountsDlg::OnBnClickedButtonDel)
     ON_LBN_SELCHANGE(IDC_LIST_ACCOUNTS, &CUserAccountsDlg::OnLbnSelchangeListAccounts)
-    ON_EN_CHANGE(IDC_EDIT_USERNAME, &CUserAccountsDlg::OnEnChangeEditUsername)
-    ON_EN_CHANGE(IDC_EDIT_PASSWORD, &CUserAccountsDlg::OnEnChangeEditPassword)
-    ON_BN_CLICKED(IDC_RADIO_DEFAULTUSER, &CUserAccountsDlg::OnBnClickedRadioDefaultuser)
-    ON_BN_CLICKED(IDC_RADIO_ADMIN, &CUserAccountsDlg::OnBnClickedRadioAdmin)
-    ON_WM_SIZE()
+    ON_LBN_DBLCLK(IDC_LIST_ACCOUNTS, &CUserAccountsDlg::OnLbnDblclkListAccounts)
     ON_WM_CONTEXTMENU()
-    ON_BN_CLICKED(IDC_RADIO_DISABLEDUSER, &CUserAccountsDlg::OnBnClickedRadioDisableduser)
 END_MESSAGE_MAP()
 
 
 // CUserAccountsDlg message handlers
 
-
-void CUserAccountsDlg::OnBnClickedButtonNew()
+int CUserAccountsDlg::GetSelectedAccount()
 {
-    UserAccount useraccount;
-    ZERO_STRUCT(useraccount);
-    useraccount.uUserType = USERTYPE_DEFAULT;
-    useraccount.uUserRights = USERRIGHT_DEFAULT;
-    useraccount.nAudioCodecBpsLimit = DEFAULT_AUDIOCODEC_BPS_LIMIT;
-    ShowUserAccount(useraccount);
+    int index = m_wndAccounts.GetCurSel();
+    if (index == LB_ERR)
+        return -1;
+    size_t i = m_wndAccounts.GetItemData(index);
+    return i < m_accounts.size() ? int(i) : -1;
 }
 
 void CUserAccountsDlg::OnBnClickedButtonAdd()
 {
-    CString szUsername, szChannel;
-    m_wndUsername.GetWindowText(szUsername);
-    szUsername.Trim();
-    m_wndUsername.SetWindowText(szUsername);
-    
-    UserAccount account = {};
-    m_wndUsername.GetWindowText(account.szUsername, TT_STRLEN);
-    m_wndPassword.GetWindowText(account.szPassword, TT_STRLEN);
+    UserAccount useraccount = {};
+    useraccount.uUserType = USERTYPE_DEFAULT;
+    useraccount.uUserRights = USERRIGHT_DEFAULT;
+    useraccount.nAudioCodecBpsLimit = DEFAULT_AUDIOCODEC_BPS_LIMIT;
 
-    if(_tcslen(account.szUsername) == 0 &&
-       MessageBox(LoadText(IDS_USERACCOUNTCREATEANONYMOUS, _T("Create anonymous user account?")), 
-                  LoadText(IDS_USERACCOUNTADDUPDATE, _T("Add/Update User Account")), MB_YESNO) != IDYES)
+    CUserAccountDlg dlg(CUserAccountDlg::USER_CREATE, useraccount, this);
+    if (dlg.DoModal() != IDOK)
         return;
 
-    if (m_wndAdminUser.GetCheck() == BST_CHECKED)
-        account.uUserType = USERTYPE_ADMIN;
-    else if (m_wndDefaultUser.GetCheck() == BST_CHECKED)
-        account.uUserType = USERTYPE_DEFAULT;
-    else // m_wndDisabledUser
-        account.uUserType = USERTYPE_NONE;
-
-    if(m_wndDoubleLogin.GetCheck() == BST_CHECKED)
-        account.uUserRights |= USERRIGHT_MULTI_LOGIN;
-    if(m_wndChangeNickname.GetCheck() == BST_UNCHECKED)
-        account.uUserRights |= USERRIGHT_LOCKED_NICKNAME;
-    if(m_wndViewAllUsers.GetCheck() == BST_CHECKED)
-        account.uUserRights |= USERRIGHT_VIEW_ALL_USERS;
-    if (m_wndHiddenChan.GetCheck() == BST_CHECKED)
-        account.uUserRights |= USERRIGHT_VIEW_HIDDEN_CHANNELS;
-    if(m_wndPermChannels.GetCheck() == BST_CHECKED)
-        account.uUserRights |= USERRIGHT_MODIFY_CHANNELS;
-    if(m_wndTempChannels.GetCheck() == BST_CHECKED)
-        account.uUserRights |= USERRIGHT_CREATE_TEMPORARY_CHANNEL;
-    if(m_wndUserBcast.GetCheck() == BST_CHECKED)
-        account.uUserRights |= USERRIGHT_TEXTMESSAGE_BROADCAST;
-    if(m_wndTextMsgUser.GetCheck() == BST_CHECKED)
-        account.uUserRights |= USERRIGHT_TEXTMESSAGE_USER;
-    if(m_wndTextMsgChannel.GetCheck() == BST_CHECKED)
-        account.uUserRights |= USERRIGHT_TEXTMESSAGE_CHANNEL;
-    if(m_wndKickUsers.GetCheck() == BST_CHECKED)
-        account.uUserRights |= USERRIGHT_KICK_USERS;
-    if(m_wndBanUsers.GetCheck() == BST_CHECKED)
-        account.uUserRights |= USERRIGHT_BAN_USERS;
-    if(m_wndMoveUsers.GetCheck() == BST_CHECKED)
-        account.uUserRights |= USERRIGHT_MOVE_USERS;
-    if(m_wndChannelOp.GetCheck() == BST_CHECKED)
-        account.uUserRights |= USERRIGHT_OPERATOR_ENABLE;
-    if(m_wndUploadFiles.GetCheck() == BST_CHECKED)
-        account.uUserRights |= USERRIGHT_UPLOAD_FILES;
-    if(m_wndDownloadFiles.GetCheck() == BST_CHECKED)
-        account.uUserRights |= USERRIGHT_DOWNLOAD_FILES;
-    if(m_wndSrvProp.GetCheck() == BST_CHECKED)
-        account.uUserRights |= USERRIGHT_UPDATE_SERVERPROPERTIES;
-    if(m_wndTransmitVoice.GetCheck() == BST_CHECKED)
-        account.uUserRights |= USERRIGHT_TRANSMIT_VOICE;
-    if(m_wndTransmitVideo.GetCheck() == BST_CHECKED)
-        account.uUserRights |= USERRIGHT_TRANSMIT_VIDEOCAPTURE;
-    if(m_wndTransmitAudFiles.GetCheck() == BST_CHECKED)
-        account.uUserRights |= USERRIGHT_TRANSMIT_MEDIAFILE_AUDIO;
-    if(m_wndTransmitVidFiles.GetCheck() == BST_CHECKED)
-        account.uUserRights |= USERRIGHT_TRANSMIT_MEDIAFILE_VIDEO;
-    if(m_wndTransmitDesktops.GetCheck() == BST_CHECKED)
-        account.uUserRights |= USERRIGHT_TRANSMIT_DESKTOP;
-    if(m_wndTransmitDesktopInput.GetCheck() == BST_CHECKED)
-        account.uUserRights |= USERRIGHT_TRANSMIT_DESKTOPINPUT;
-    if(m_wndRecordVoice.GetCheck() == BST_CHECKED)
-        account.uUserRights |= USERRIGHT_RECORD_VOICE;
-
-    m_wndInitChannel.GetWindowText(szChannel);
-    szChannel.Trim();
-    m_wndInitChannel.SetWindowText(szChannel);
-    m_wndInitChannel.GetWindowText(account.szInitChannel, TT_STRLEN);
-    
-    m_wndNote.GetWindowText(account.szNote, TT_STRLEN);
-
-    for(int i=0;i<TT_CHANNELS_OPERATOR_MAX;i++)
-    {
-        if(i<m_wndChanOpTab.m_wndSelChannels.GetCount())
-        {
-            ASSERT(m_wndChanOpTab.m_wndSelChannels.GetItemData(i));
-            account.autoOperatorChannels[i] = INT32(m_wndChanOpTab.m_wndSelChannels.GetItemData(i));
-        }
-        else
-            account.autoOperatorChannels[i] = 0;
-    }
-
-    account.nAudioCodecBpsLimit = GetWindowNumber(m_wndCodecTab.m_wndBitrate) * 1000;
-
-    account.abusePrevent = m_wndAbuseTab.m_abuse;
-
+    UserAccount account = dlg.m_account;
     TT_DoNewUserAccount(ttInst, &account);
 
+    // creating an account with an existing username replaces it
     for(size_t i=0;i<m_accounts.size();i++)
     {
         if(CString(m_accounts[i].szUsername) == account.szUsername)
@@ -297,179 +131,135 @@ void CUserAccountsDlg::OnBnClickedButtonAdd()
     }
     m_accounts.push_back(account);
 
-    OnBnClickedButtonNew();
+    ListAccounts(int(m_accounts.size() - 1));
+}
 
-    ListAccounts();
-    UpdateControls();
+void CUserAccountsDlg::OnBnClickedButtonEdit()
+{
+    int i = GetSelectedAccount();
+    if (i < 0)
+        return;
+
+    CUserAccountDlg dlg(CUserAccountDlg::USER_UPDATE, m_accounts[i], this);
+    if (dlg.DoModal() != IDOK)
+        return;
+
+    UserAccount account = dlg.m_account;
+    // username changed so remove old account
+    if (CString(m_accounts[i].szUsername) != account.szUsername)
+        TT_DoDeleteUserAccount(ttInst, m_accounts[i].szUsername);
+    TT_DoNewUserAccount(ttInst, &account);
+
+    m_accounts.erase(m_accounts.begin() + i);
+    for(size_t j=0;j<m_accounts.size();j++)
+    {
+        if(CString(m_accounts[j].szUsername) == account.szUsername)
+        {
+            m_accounts.erase(m_accounts.begin()+j);
+            break;
+        }
+    }
+    m_accounts.push_back(account);
+
+    ListAccounts(int(m_accounts.size() - 1));
 }
 
 void CUserAccountsDlg::OnBnClickedButtonDel()
 {
-    int i = m_wndAccounts.GetCurSel();
-    CString szUsername;
-    m_wndAccounts.GetText(i, szUsername);
-    m_wndUsername.GetWindowText(szUsername);
+    int i = GetSelectedAccount();
+    if (i < 0)
+        return;
+
+    CString szUsername = m_accounts[i].szUsername, szMsg;
+    szMsg.Format(LoadText(IDS_USERACCOUNTDELCONFIRM, _T("Are you sure you want to delete user \"%s\"?")), szUsername);
+    if (MessageBox(szMsg, LoadText(IDS_USERACCOUNTDELTITLE, _T("Delete user")), MB_YESNO | MB_ICONQUESTION) != IDYES)
+        return;
 
     TT_DoDeleteUserAccount(ttInst, szUsername);
 
-    for(size_t i=0;i<m_accounts.size();i++)
-        if(szUsername == m_accounts[i].szUsername)
-        {
-            m_accounts.erase(m_accounts.begin()+i);
-            break;
-        }
+    int nSel = m_wndAccounts.GetCurSel();
+    m_accounts.erase(m_accounts.begin()+i);
     ListAccounts();
+    if (m_wndAccounts.GetCount())
+        m_wndAccounts.SetCurSel(min(nSel, m_wndAccounts.GetCount() - 1));
+    ShowAccountInfo();
     UpdateControls();
 }
 
 BOOL CUserAccountsDlg::PreTranslateMessage(MSG* pMsg)
 {
     // Delete key in accounts list deletes the selected user account
-    if(pMsg->message == WM_KEYDOWN && pMsg->wParam == VK_DELETE &&
-       pMsg->hwnd == m_wndAccounts.GetSafeHwnd())
+    // and Enter edits it
+    if(pMsg->message == WM_KEYDOWN && pMsg->hwnd == m_wndAccounts.GetSafeHwnd())
     {
-        if(m_wndAccounts.GetCurSel() != LB_ERR && m_btnDel.IsWindowEnabled())
-            OnBnClickedButtonDel();
-        return TRUE;
+        if (pMsg->wParam == VK_DELETE)
+        {
+            if(m_wndAccounts.GetCurSel() != LB_ERR)
+                OnBnClickedButtonDel();
+            return TRUE;
+        }
+        if (pMsg->wParam == VK_RETURN)
+        {
+            if(m_wndAccounts.GetCurSel() != LB_ERR)
+                OnBnClickedButtonEdit();
+            return TRUE;
+        }
     }
     return CDialog::PreTranslateMessage(pMsg);
 }
 
 void CUserAccountsDlg::OnLbnSelchangeListAccounts()
 {
-    int index = m_wndAccounts.GetCurSel();
-    if(index == LB_ERR)
-        return;
-
-    size_t i = GetItemData(m_wndAccounts, 0);
-    ShowUserAccount(m_accounts[i]);
-}
-
-void CUserAccountsDlg::OnEnChangeEditUsername()
-{
+    ShowAccountInfo();
     UpdateControls();
 }
 
-void CUserAccountsDlg::OnEnChangeEditPassword()
+void CUserAccountsDlg::OnLbnDblclkListAccounts()
 {
-    UpdateControls();
+    OnBnClickedButtonEdit();
 }
 
 void CUserAccountsDlg::UpdateControls()
 {
-    CString s;
-    m_wndUsername.GetWindowText(s);
-    m_wndPassword.GetWindowText(s);
-
-    CString szUsername;
-    m_wndUsername.GetWindowText(szUsername);
-
-    BOOL bWrite = m_uad == UAD_READWRITE;
-    BOOL bCheck = (m_wndDefaultUser.GetCheck() == BST_CHECKED || m_wndDisabledUser.GetCheck() == BST_CHECKED) && bWrite;
-    m_wndDoubleLogin.EnableWindow(bCheck);
-    m_wndChangeNickname.EnableWindow(bCheck);
-    m_wndViewAllUsers.EnableWindow(bCheck);
-    m_wndHiddenChan.EnableWindow(bCheck);
-    m_wndPermChannels.EnableWindow(bCheck);
-    m_wndTempChannels.EnableWindow(bCheck);
-    m_wndUserBcast.EnableWindow(bCheck);
-    m_wndTextMsgUser.EnableWindow(bCheck);
-    m_wndTextMsgChannel.EnableWindow(bCheck);
-    m_wndKickUsers.EnableWindow(bCheck);
-    m_wndBanUsers.EnableWindow(bCheck);
-    m_wndMoveUsers.EnableWindow(bCheck);
-    m_wndChannelOp.EnableWindow(bCheck);
-    m_wndUploadFiles.EnableWindow(bCheck);
-    m_wndDownloadFiles.EnableWindow(bCheck);
-    m_wndSrvProp.EnableWindow(bCheck);
-    m_wndTransmitVoice.EnableWindow(bCheck);
-    m_wndTransmitVideo.EnableWindow(bCheck);
-    m_wndTransmitAudFiles.EnableWindow(bCheck);
-    m_wndTransmitVidFiles.EnableWindow(bCheck);
-    m_wndTransmitDesktops.EnableWindow(bCheck);
-    m_wndTransmitDesktopInput.EnableWindow(bCheck);
-    m_wndRecordVoice.EnableWindow(bCheck);
-
-    m_wndUsername.SetReadOnly(!bWrite);
-    m_wndPassword.SetReadOnly(!bWrite || IsWebLogin(szUsername));
-    m_wndNote.SetReadOnly(!bWrite);
-    m_wndAdminUser.EnableWindow(bWrite);
-    m_wndDefaultUser.EnableWindow(bWrite);
-    m_wndDisabledUser.EnableWindow(bWrite);
-    m_wndInitChannel.EnableWindow(bWrite);
-    m_wndChanOpTab.m_btnAddChan.EnableWindow(bWrite);
-    m_wndChanOpTab.m_btnRmChan.EnableWindow(bWrite);
-    m_wndCodecTab.m_wndBitrate.EnableWindow(bWrite);
-    m_wndAbuseTab.m_wndCmdLimit.EnableWindow(bWrite);
-
-    m_btnNew.EnableWindow(bWrite);
-    m_btnAdd.EnableWindow(bWrite);
-    m_btnDel.EnableWindow(m_wndAccounts.GetCurSel() >= 0 && bWrite);
+    BOOL bSel = GetSelectedAccount() >= 0;
+    m_btnEdit.EnableWindow(bSel);
+    m_btnDel.EnableWindow(bSel);
 }
 
-void CUserAccountsDlg::ShowUserAccount(const UserAccount& useraccount)
+void CUserAccountsDlg::ShowAccountInfo()
 {
-    m_wndUsername.SetWindowText(useraccount.szUsername);
-    m_wndPassword.SetWindowText(useraccount.szPassword);
-    m_wndAdminUser.SetCheck((useraccount.uUserType & USERTYPE_ADMIN) ? BST_CHECKED : BST_UNCHECKED);
-    m_wndDefaultUser.SetCheck((useraccount.uUserType & USERTYPE_DEFAULT) ? BST_CHECKED : BST_UNCHECKED);
-    m_wndDisabledUser.SetCheck((useraccount.uUserType == USERTYPE_NONE) ? BST_CHECKED : BST_UNCHECKED);
-
-    m_wndDoubleLogin.SetCheck((useraccount.uUserRights & USERRIGHT_MULTI_LOGIN)?BST_CHECKED:BST_UNCHECKED);
-    m_wndChangeNickname.SetCheck((useraccount.uUserRights & USERRIGHT_LOCKED_NICKNAME) ? BST_UNCHECKED : BST_CHECKED);
-    m_wndViewAllUsers.SetCheck((useraccount.uUserRights & USERRIGHT_VIEW_ALL_USERS)?BST_CHECKED:BST_UNCHECKED);
-    m_wndHiddenChan.SetCheck((useraccount.uUserRights & USERRIGHT_VIEW_HIDDEN_CHANNELS) ? BST_CHECKED : BST_UNCHECKED);
-    m_wndPermChannels.SetCheck((useraccount.uUserRights & USERRIGHT_MODIFY_CHANNELS)?BST_CHECKED:BST_UNCHECKED);
-    m_wndTempChannels.SetCheck((useraccount.uUserRights & USERRIGHT_CREATE_TEMPORARY_CHANNEL)?BST_CHECKED:BST_UNCHECKED);
-    m_wndUserBcast.SetCheck((useraccount.uUserRights & USERRIGHT_TEXTMESSAGE_BROADCAST)?BST_CHECKED:BST_UNCHECKED);
-    m_wndTextMsgUser.SetCheck((useraccount.uUserRights & USERRIGHT_TEXTMESSAGE_USER)?BST_CHECKED:BST_UNCHECKED);
-    m_wndTextMsgChannel.SetCheck((useraccount.uUserRights & USERRIGHT_TEXTMESSAGE_CHANNEL)?BST_CHECKED:BST_UNCHECKED);
-    m_wndKickUsers.SetCheck((useraccount.uUserRights & USERRIGHT_KICK_USERS)?BST_CHECKED:BST_UNCHECKED);
-    m_wndBanUsers.SetCheck((useraccount.uUserRights & USERRIGHT_BAN_USERS)?BST_CHECKED:BST_UNCHECKED);
-    m_wndMoveUsers.SetCheck((useraccount.uUserRights & USERRIGHT_MOVE_USERS)?BST_CHECKED:BST_UNCHECKED);
-    m_wndChannelOp.SetCheck((useraccount.uUserRights & USERRIGHT_OPERATOR_ENABLE)?BST_CHECKED:BST_UNCHECKED);
-    m_wndUploadFiles.SetCheck((useraccount.uUserRights & USERRIGHT_UPLOAD_FILES)?BST_CHECKED:BST_UNCHECKED);
-    m_wndDownloadFiles.SetCheck((useraccount.uUserRights & USERRIGHT_DOWNLOAD_FILES)?BST_CHECKED:BST_UNCHECKED);
-    m_wndSrvProp.SetCheck((useraccount.uUserRights & USERRIGHT_UPDATE_SERVERPROPERTIES)?BST_CHECKED:BST_UNCHECKED);
-    m_wndTransmitVoice.SetCheck((useraccount.uUserRights & USERRIGHT_TRANSMIT_VOICE)?BST_CHECKED:BST_UNCHECKED);
-    m_wndTransmitVideo.SetCheck((useraccount.uUserRights & USERRIGHT_TRANSMIT_VIDEOCAPTURE)?BST_CHECKED:BST_UNCHECKED);
-    m_wndTransmitAudFiles.SetCheck((useraccount.uUserRights & USERRIGHT_TRANSMIT_MEDIAFILE_AUDIO)?BST_CHECKED:BST_UNCHECKED);
-    m_wndTransmitVidFiles.SetCheck((useraccount.uUserRights & USERRIGHT_TRANSMIT_MEDIAFILE_VIDEO)?BST_CHECKED:BST_UNCHECKED);
-    m_wndTransmitDesktops.SetCheck((useraccount.uUserRights & USERRIGHT_TRANSMIT_DESKTOP)?BST_CHECKED:BST_UNCHECKED);
-    m_wndTransmitDesktopInput.SetCheck((useraccount.uUserRights & USERRIGHT_TRANSMIT_DESKTOPINPUT) ? BST_CHECKED : BST_UNCHECKED);
-    m_wndRecordVoice.SetCheck((useraccount.uUserRights & USERRIGHT_RECORD_VOICE)?BST_CHECKED:BST_UNCHECKED);
-
-    m_wndNote.SetWindowText(useraccount.szNote);
-    m_wndLastModified.SetWindowText(FormatServerDateTime(useraccount.szLastModified));
-    m_wndLastLogin.SetWindowText(_tcslen(useraccount.szLastLoginTime) ? FormatServerDateTime(useraccount.szLastLoginTime) : CString());
-    int nChan = m_wndInitChannel.FindString(-1, useraccount.szInitChannel);
-    if(nChan>=0)
-        m_wndInitChannel.SetCurSel(nChan);
-    else
-        m_wndInitChannel.SetCurSel(0);
-
-    // Channel Operator - tab control
-    m_wndChanOpTab.m_wndSelChannels.ResetContent();
-    TTCHAR szChannel[TT_STRLEN];
-    for(int i=0;i<TT_CHANNELS_OPERATOR_MAX;i++)
+    // read-only field instead of table columns so screen readers can reach it
+    int i = GetSelectedAccount();
+    if (i < 0)
     {
-        if(TT_GetChannelPath(ttInst,
-                             useraccount.autoOperatorChannels[i], 
-                             szChannel))
-        {
-             int ii = m_wndChanOpTab.m_wndSelChannels.AddString(szChannel);
-             m_wndChanOpTab.m_wndSelChannels.SetItemData(ii, useraccount.autoOperatorChannels[i]);
-        }
+        m_wndAccountInfo.SetWindowText(_T(""));
+        return;
     }
+    const UserAccount& ua = m_accounts[i];
+    CString szType;
+    if (ua.uUserType & USERTYPE_ADMIN)
+        szType = LoadText(IDS_USERTYPEADMIN, _T("Administrator"));
+    else if (ua.uUserType & USERTYPE_DEFAULT)
+        szType = LoadText(IDS_USERTYPEDEFAULT, _T("Default user"));
+    else
+        szType = LoadText(IDS_USERTYPEDISABLED, _T("Disabled"));
 
-    // Audio Codec - tab control
-    SetWindowNumber(m_wndCodecTab.m_wndBitrate, useraccount.nAudioCodecBpsLimit / 1000);
-
-    // Abuse - tab control
-    m_wndAbuseTab.m_abuse = useraccount.abusePrevent;
-    m_wndAbuseTab.ShowAbuseInfo();
-
-    UpdateControls();
+    CString szInfo, szLine;
+    szInfo.Format(LoadText(IDS_USERACCOUNTINFOTYPE, _T("User type: %s")), szType);
+    szLine.Format(LoadText(IDS_USERACCOUNTINFOCHANNEL, _T("Initial channel: %s")), ua.szInitChannel);
+    szInfo += _T("\r\n") + szLine;
+    szLine.Format(LoadText(IDS_USERACCOUNTINFOMODIFIED, _T("Last modified: %s")),
+                  _tcslen(ua.szLastModified) ? FormatServerDateTime(ua.szLastModified) : CString());
+    szInfo += _T("\r\n") + szLine;
+    szLine.Format(LoadText(IDS_USERACCOUNTINFOLOGIN, _T("Last login: %s")),
+                  _tcslen(ua.szLastLoginTime) ? FormatServerDateTime(ua.szLastLoginTime) : CString());
+    szInfo += _T("\r\n") + szLine;
+    CString szNote = ua.szNote;
+    szNote.Replace(_T("\r\n"), _T("\n"));
+    szNote.Replace(_T("\n"), _T("\r\n"));
+    szLine.Format(LoadText(IDS_USERACCOUNTINFONOTE, _T("Note: %s")), szNote);
+    szInfo += _T("\r\n") + szLine;
+    m_wndAccountInfo.SetWindowText(szInfo);
 }
 
 void CUserAccountsDlg::OnContextMenu(CWnd* pWnd, CPoint point)
@@ -480,6 +270,15 @@ void CUserAccountsDlg::OnContextMenu(CWnd* pWnd, CPoint point)
         return;
     }
 
+    // activated by keyboard
+    if (point.x == -1 && point.y == -1)
+    {
+        CRect rect;
+        m_wndAccounts.GetWindowRect(&rect);
+        point.x = rect.left + 15;
+        point.y = rect.top + 8;
+    }
+
     static const sortcolumns_t columns = {
         { IDS_SORTUSERNAME, "username" },
         { IDS_SORTUSERTYPE, "usertype" },
@@ -487,19 +286,38 @@ void CUserAccountsDlg::OnContextMenu(CWnd* pWnd, CPoint point)
         { IDS_SORTMODIFIED, "modified" },
         { IDS_SORTLASTLOGIN, "lastLogin" },
     };
-    if(ShowSortContextMenu(&m_wndAccounts, point, columns, m_szSort, m_bSortAscending))
+
+    enum { MENU_CREATE = 1, MENU_DELETE, MENU_EDIT };
+
+    BOOL bSel = GetSelectedAccount() >= 0;
+    CMenu menu, sortMenu;
+    menu.CreatePopupMenu();
+    BuildSortMenu(sortMenu, columns, m_szSort, m_bSortAscending);
+    menu.AppendMenu(MF_POPUP, UINT_PTR(sortMenu.Detach()), LoadText(IDS_SORTBY, _T("Sort &By")));
+    menu.AppendMenu(MF_STRING, MENU_CREATE, LoadText(IDS_USERACCOUNTMENUCREATE, _T("&Create New User Account")));
+    menu.AppendMenu(MF_STRING | (bSel ? 0 : MF_GRAYED), MENU_DELETE, LoadText(IDS_USERACCOUNTMENUDELETE, _T("&Delete Selected User Account")));
+    menu.AppendMenu(MF_STRING | (bSel ? 0 : MF_GRAYED), MENU_EDIT, LoadText(IDS_USERACCOUNTMENUEDIT, _T("&Edit Selected User Account")));
+    UINT uCmd = menu.TrackPopupMenu(TPM_RETURNCMD | TPM_LEFTALIGN | TPM_RIGHTBUTTON,
+                                    point.x, point.y, this);
+    switch (uCmd)
     {
-        CString szSelected;
-        int nSel = m_wndAccounts.GetCurSel();
-        if(nSel != LB_ERR)
-            m_wndAccounts.GetText(nSel, szSelected);
-        ListAccounts();
-        if(nSel != LB_ERR)
-            m_wndAccounts.SetCurSel(m_wndAccounts.FindStringExact(-1, szSelected));
+    case MENU_CREATE :
+        OnBnClickedButtonAdd();
+        break;
+    case MENU_DELETE :
+        OnBnClickedButtonDel();
+        break;
+    case MENU_EDIT :
+        OnBnClickedButtonEdit();
+        break;
+    default :
+        if (HandleSortCommand(uCmd, columns, m_szSort, m_bSortAscending))
+            ListAccounts(GetSelectedAccount());
+        break;
     }
 }
 
-void CUserAccountsDlg::ListAccounts()
+void CUserAccountsDlg::ListAccounts(int nSelectIndex /*= -1*/)
 {
     CString szAnonymous; szAnonymous.LoadString(IDS_ANONYMOUS);
     TRANSLATE_ITEM(IDS_ANONYMOUS, szAnonymous);
@@ -532,34 +350,13 @@ void CUserAccountsDlg::ListAccounts()
     {
         int pos;
         if(_tcslen(m_accounts[i].szUsername) == 0)
-        {
             pos = m_wndAccounts.AddString(szFmt);
-        }
         else
-        {
             pos = m_wndAccounts.AddString(m_accounts[i].szUsername);
-        }
         m_wndAccounts.SetItemData(pos, i);
+        if (int(i) == nSelectIndex)
+            m_wndAccounts.SetCurSel(pos);
     }
-}
-
-void CUserAccountsDlg::OnBnClickedRadioDefaultuser()
-{
+    ShowAccountInfo();
     UpdateControls();
-}
-
-
-void CUserAccountsDlg::OnBnClickedRadioAdmin()
-{
-    UpdateControls();
-}
-
-void CUserAccountsDlg::OnBnClickedRadioDisableduser()
-{
-    UpdateControls();
-}
-
-void CUserAccountsDlg::OnSize(UINT nType, int cx, int cy)
-{
-    CDialog::OnSize(nType, cx, cy);
 }

@@ -57,6 +57,8 @@ set (TTCLASSIC_SOURCES
   gui/TextToSpeechPage.cpp
   gui/TTAudioPreprocessorDlg.cpp
   gui/UserAccountsDlg.cpp
+  gui/UserAccountDlg.cpp
+  gui/ServerDlg.cpp
   gui/UserButton.cpp
   gui/UserDesktopDlg.cpp
   gui/UserInfoDlg.cpp
@@ -164,6 +166,8 @@ set (TTCLASSIC_HEADERS
   gui/TextToSpeechPage.h
   gui/TTAudioPreprocessorDlg.h
   gui/UserAccountsDlg.h
+  gui/UserAccountDlg.h
+  gui/ServerDlg.h
   gui/UserButton.h
   gui/UserDesktopDlg.h
   gui/UserInfoDlg.h
