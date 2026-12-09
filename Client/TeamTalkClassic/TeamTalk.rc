@@ -296,14 +296,14 @@ BEGIN
     CONTROL         "Start minimized",IDC_CHECK_STARTMINIMIZED,"Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,49,112,10
     CONTROL         "Minimize to tray",IDC_CHECK_TRAY,"Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,66,117,10
     CONTROL         "Always on top",IDC_CHECK_ALWAYSONTOP,"Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,83,117,10
-    CONTROL         "Double-click for joining channels",IDC_CHECK_DBCLICKJOIN,
-                    "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,100,118,10
-    CONTROL         "Enable VU-meter updates",IDC_CHECK_VUMETER,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,15,117,112,10
+    LTEXT           "Double-click on a channel",IDC_STATIC_CHANDBCLICK,15,98,112,8
+    COMBOBOX        IDC_COMBO_CHANDBCLICK,15,108,112,60,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    CONTROL         "Enable VU-meter updates",IDC_CHECK_VUMETER,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,15,127,112,10
     CONTROL         "Show number of users in channels",IDC_CHECK_SHOWUSERCOUNT,
-                    "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,134,114,16
+                    "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,142,114,16
     CONTROL         "Show username instead of nickname",IDC_CHECK_SHOWUSERNAME,
-                    "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,16,157,110,16
-    PUSHBUTTON      "Chat history events...",IDC_BUTTON_CHATHISTORYEVENTS,16,180,112,14
+                    "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,16,163,110,16
+    PUSHBUTTON      "Chat history events...",IDC_BUTTON_CHATHISTORYEVENTS,16,184,112,14
     CONTROL         "Automatically expand all channels",IDC_CHECK_AUTOEXPANDCHANNELS,
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,16,203,112,16
     CONTROL         "Show emojis for user and channel states",IDC_CHECK_EMOJI,
@@ -2614,6 +2614,10 @@ BEGIN
     IDS_CMDERR_FILETRANSFER_NOT_FOUND "File transfer not found"
     IDS_RECORDINGSTARTED    "Recording conversations to disk started"
     IDS_SOUNDPACKMISSING    "Your sound pack %s does not exist, would you like to use the default sound pack?"
+    IDS_DBCLICK_NOTHING     "Do nothing"
+    IDS_DBCLICK_JOIN        "Join only"
+    IDS_DBCLICK_LEAVE       "Leave only"
+    IDS_DBCLICK_JOINLEAVE   "Join or leave"
 END
 
 #endif    // Neutral resources

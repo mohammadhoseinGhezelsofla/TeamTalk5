@@ -1213,6 +1213,18 @@ namespace teamtalk {
         return GetValueBool(true, "window/show-logged-in-out", bDefault);
     }
 
+    void ClientXML::SetChannelDoubleClickAction(DoubleClickChannelAction action)
+    {
+        SetValue("window/channel-dbclick-action", int(action));
+    }
+
+    DoubleClickChannelAction ClientXML::GetChannelDoubleClickAction()
+    {
+        // migrate from the old "join-dbclick" setting
+        int nDefault = GetJoinDoubleClick() ? DBCLICK_CHANNEL_JOIN : DBCLICK_CHANNEL_NOTHING;
+        return DoubleClickChannelAction(GetValue(true, "window/channel-dbclick-action", nDefault));
+    }
+
     void ClientXML::SetChatHistoryEvents(ChatHistoryEvents uEvents)
     {
         SetValue("window/chat-history-events", int(uEvents));

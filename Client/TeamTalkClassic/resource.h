@@ -1126,6 +1126,12 @@
 #define IDC_STATIC_SOUNDPACK            1806
 #define IDC_COMBO_SOUNDPACK             1807
 #define IDS_SOUNDPACKMISSING            1808
+#define IDC_STATIC_CHANDBCLICK          1809
+#define IDC_COMBO_CHANDBCLICK           1810
+#define IDS_DBCLICK_NOTHING             1811
+#define IDS_DBCLICK_JOIN                1812
+#define IDS_DBCLICK_LEAVE               1813
+#define IDS_DBCLICK_JOINLEAVE           1814
 
 // Next default values for new objects
 // 

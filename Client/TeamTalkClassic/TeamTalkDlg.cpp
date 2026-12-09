@@ -3510,7 +3510,7 @@ void CTeamTalkDlg::OnFilePreferences()
     }
     windowpage.m_bAlwaysOnTop = m_xmlSettings.GetAlwaysOnTop();    
     windowpage.m_bShowUserCount = m_xmlSettings.GetShowUserCount();
-    windowpage.m_bDBClickJoin = m_xmlSettings.GetJoinDoubleClick();
+    windowpage.m_nChanDbClick = m_xmlSettings.GetChannelDoubleClickAction();
     windowpage.m_bServnameDisp = m_xmlSettings.GetDisplayServerName();
     windowpage.m_bQuitClearChannels = m_xmlSettings.GetQuitClearChannels();
     windowpage.m_bTimeStamp = m_xmlSettings.GetMessageTimeStamp();
@@ -3736,7 +3736,7 @@ void CTeamTalkDlg::OnFilePreferences()
         m_xmlSettings.SetChatHistoryEvents(windowpage.m_uChatHistoryEvents);
         m_xmlSettings.SetAutoExpandChannels(windowpage.m_bAutoExpand);
         m_wndTree.SetAutoExpand(windowpage.m_bAutoExpand);
-        m_xmlSettings.SetJoinDoubleClick(windowpage.m_bDBClickJoin);
+        m_xmlSettings.SetChannelDoubleClickAction(DoubleClickChannelAction(windowpage.m_nChanDbClick));
         m_xmlSettings.SetDisplayServerName(windowpage.m_bServnameDisp);
         m_xmlSettings.SetQuitClearChannels(windowpage.m_bQuitClearChannels);
         m_xmlSettings.SetMessageTimeStamp(windowpage.m_bTimeStamp);
@@ -5222,8 +5222,18 @@ void CTeamTalkDlg::OnNMDblclkTreeSession(NMHDR *pNMHDR, LRESULT *pResult)
 {
     if( m_wndTree.GetSelectedUser()>0 )
         OnUsersMessages();
-    if( m_wndTree.GetSelectedChannel()>0 && m_xmlSettings.GetJoinDoubleClick())
-        OnChannelsJoinchannel();
+    int nChannelID = m_wndTree.GetSelectedChannel();
+    if(nChannelID > 0)
+    {
+        DoubleClickChannelAction action = m_xmlSettings.GetChannelDoubleClickAction();
+        if(nChannelID == TT_GetMyChannelID(ttInst))
+        {
+            if(action & DBCLICK_CHANNEL_LEAVE)
+                OnChannelsLeavechannel();
+        }
+        else if(action & DBCLICK_CHANNEL_JOIN)
+            OnChannelsJoinchannel();
+    }
     *pResult = 0;
 }
 

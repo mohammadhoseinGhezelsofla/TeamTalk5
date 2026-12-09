@@ -244,6 +244,9 @@ namespace teamtalk {
         void SetShowLoggedInOut(bool bEnable);
         bool GetShowLoggedInOut(bool bDefault = true);
 
+        void SetChannelDoubleClickAction(DoubleClickChannelAction action);
+        DoubleClickChannelAction GetChannelDoubleClickAction();
+
         void SetChatHistoryEvents(ChatHistoryEvents uEvents);
         ChatHistoryEvents GetChatHistoryEvents();
 

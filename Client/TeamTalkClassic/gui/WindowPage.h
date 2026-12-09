@@ -56,7 +56,8 @@ public:
     BOOL m_bPopMsg;
     BOOL m_bAlwaysOnTop;
   BOOL m_bShowUserCount;
-    BOOL m_bDBClickJoin;
+    int m_nChanDbClick;
+    CComboBox m_wndChanDbClick;
     BOOL m_bServnameDisp;
     BOOL m_bQuitClearChannels;
     BOOL m_bTimeStamp;

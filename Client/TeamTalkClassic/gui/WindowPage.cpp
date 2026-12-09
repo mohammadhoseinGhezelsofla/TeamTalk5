@@ -42,7 +42,7 @@ CWindowPage::CWindowPage()
     , m_bPopMsg(FALSE)
     , m_bAlwaysOnTop(FALSE)
   , m_bShowUserCount(FALSE)
-    , m_bDBClickJoin(FALSE)
+    , m_nChanDbClick(DBCLICK_CHANNEL_JOIN)
     , m_bServnameDisp(FALSE)
     , m_bQuitClearChannels(FALSE)
     , m_bTimeStamp(FALSE)
@@ -76,7 +76,9 @@ void CWindowPage::DoDataExchange(CDataExchange* pDX)
     DDX_Check(pDX, IDC_CHECK_POPUPMSG, m_bPopMsg);
     DDX_Check(pDX, IDC_CHECK_ALWAYSONTOP, m_bAlwaysOnTop);
     DDX_Check(pDX, IDC_CHECK_SHOWUSERCOUNT, m_bShowUserCount);
-    DDX_Check(pDX, IDC_CHECK_DBCLICKJOIN, m_bDBClickJoin);
+    DDX_Control(pDX, IDC_COMBO_CHANDBCLICK, m_wndChanDbClick);
+    if(pDX->m_bSaveAndValidate)
+        m_nChanDbClick = int(GetItemData(m_wndChanDbClick, m_nChanDbClick));
     DDX_Check(pDX, IDC_CHECK_SERVNAMEDISP, m_bServnameDisp);
     DDX_Check(pDX, IDC_CHECK_QUITCLEAR, m_bQuitClearChannels);
     DDX_Check(pDX, IDC_CHECK_MSGTIMESTAMP, m_bTimeStamp);
@@ -169,6 +171,12 @@ BOOL CWindowPage::OnInitDialog()
     m_wndSorting.AddString(szAsc);
     m_wndSorting.AddString(szPop);
     m_wndSorting.SetCurSel(m_nSorting);
+
+    m_wndChanDbClick.SetItemData(m_wndChanDbClick.AddString(LoadText(IDS_DBCLICK_NOTHING, _T("Do nothing"))), DBCLICK_CHANNEL_NOTHING);
+    m_wndChanDbClick.SetItemData(m_wndChanDbClick.AddString(LoadText(IDS_DBCLICK_JOIN, _T("Join only"))), DBCLICK_CHANNEL_JOIN);
+    m_wndChanDbClick.SetItemData(m_wndChanDbClick.AddString(LoadText(IDS_DBCLICK_LEAVE, _T("Leave only"))), DBCLICK_CHANNEL_LEAVE);
+    m_wndChanDbClick.SetItemData(m_wndChanDbClick.AddString(LoadText(IDS_DBCLICK_JOINLEAVE, _T("Join or leave"))), DBCLICK_CHANNEL_JOINLEAVE);
+    SetCurSelItemData(m_wndChanDbClick, m_nChanDbClick);
 
     TRANSLATE(*this, IDD);
 

@@ -389,6 +389,15 @@ enum ChatHistoryEvent
 
 typedef UINT ChatHistoryEvents;
 
+// Action when double-clicking a channel (values match Qt client's DoubleClickChannelAction)
+enum DoubleClickChannelAction
+{
+    DBCLICK_CHANNEL_NOTHING     = 0x0,
+    DBCLICK_CHANNEL_JOIN        = 0x1,
+    DBCLICK_CHANNEL_LEAVE       = 0x2,
+    DBCLICK_CHANNEL_JOINLEAVE   = (DBCLICK_CHANNEL_JOIN | DBCLICK_CHANNEL_LEAVE),
+};
+
 enum SoundEvent
 {
     SOUNDEVENT_NONE = 0,
