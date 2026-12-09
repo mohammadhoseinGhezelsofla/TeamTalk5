@@ -2863,6 +2863,8 @@ namespace teamtalk {
         if (stats)
         {
             GetInteger(stats, "user-count", entry.nUserCount);
+            GetString(stats, "country", entry.szCountry);
+            GetString(stats, "motd", entry.szMotd);
         }
         return true;
     }

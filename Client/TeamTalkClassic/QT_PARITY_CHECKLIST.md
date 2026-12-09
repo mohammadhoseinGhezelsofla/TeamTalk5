@@ -109,9 +109,9 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `2bdd8b12d` — Add queue delay (nTransmitUsersQueueDelayMSec) edit to CChannelDlg (gui/ChannelDlg.cpp); no such field exists today
 - [ ] **Q241** `chosen` [M] Publish private TeamTalk server on server list in "Connect to a Server" dialog  
   Qt: `73fab1315 1fb864841 9928d836e` — Add unofficial/private servers checkbox and parse server type in CHostManagerDlg; publishing requires #teamtalkpublish# in server name (server-side config)
-- [ ] **Q240** `chosen` [M] See "Message of the Day" of servers as tooltip in "Connect to a Server" dialog  
+- [x] **Q240** `chosen` [M] See "Message of the Day" of servers as tooltip in "Connect to a Server" dialog  
   Qt: `e1778f350` — Show MOTD of public server as tooltip/accessible hint in CHostManagerDlg list (no MOTD handling there today)
-- [ ] **Q239** `chosen` [M] See location/country of servers in "Connect to a Server" dialog  
+- [x] **Q239** `chosen` [M] See location/country of servers in "Connect to a Server" dialog  
   Qt: `e1778f350 1c3276eef` — Add country column or hint to public servers in CHostManagerDlg (parse country attr from server list XML)
 - [x] **Q238** `chosen` [M] See number of active users on servers in "Connect to a Server" dialog  
   Qt: `cfe401376 1c3276eef` — Classic CHostManagerDlg (gui/HostManagerDlg.cpp) only lists public servers from XML by name; add users-count column/text from server list XML (usercount attr)

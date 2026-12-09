@@ -66,6 +66,7 @@ public:
     CString m_szUsername;
     CString m_szPassword;
     CEdit    m_wndNickname;
+    CEdit    m_wndServerInfo;
     CString m_szNickname;
     CString m_szHostAddress;
     //}}AFX_DATA
@@ -95,6 +96,7 @@ protected:
     BOOL GetHostEntry(teamtalk::HostEntry& entry);
 
     void DisplayHosts();
+    void ShowServerInfo(const teamtalk::HostEntryEx& entry);
 
 private:
     teamtalk::ClientXML* m_pSettings;

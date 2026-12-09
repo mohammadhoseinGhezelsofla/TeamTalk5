@@ -110,6 +110,8 @@ namespace teamtalk {
     struct HostEntryEx : HostEntry
     {
         int nUserCount = 0;
+        std::string szCountry;
+        std::string szMotd;
     };
 
     //used for join channel

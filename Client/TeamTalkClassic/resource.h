@@ -1119,6 +1119,10 @@
 #define IDC_EDIT_LASTMODIFIED           1614
 #define IDS_NEWNNSERVER                 1700
 #define IDS_HOSTMANAGERPUBUSERS         1701
+#define IDC_EDIT_SERVERINFO             1702
+#define IDS_HOSTMANAGERUSERCOUNT        1703
+#define IDS_HOSTMANAGERCOUNTRY          1704
+#define IDS_HOSTMANAGERMOTD             1705
 
 // Next default values for new objects
 // 

@@ -102,6 +102,7 @@ void CHostManagerDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_EDIT_PASSWORD, m_wndPassword);
     DDX_Text(pDX, IDC_EDIT_NICKNAME, m_szNickname);
     DDX_Control(pDX, IDC_EDIT_NICKNAME, m_wndNickname);
+    DDX_Control(pDX, IDC_EDIT_SERVERINFO, m_wndServerInfo);
     DDX_Control(pDX, IDC_CHECK_PUBLICSERVERS, m_btnPubServers);
     DDX_Check(pDX, IDC_CHECK_PUBLICSERVERS, m_bPubServers);
     DDX_Control(pDX, IDC_CHECK_ENCRYPTED, m_wndEncrypted);
@@ -330,12 +331,14 @@ void CHostManagerDlg::OnSelchangeListHosts()
             if(index < int(m_pubservers.size()))
             {
                 entry = m_pubservers[index];
+                ShowServerInfo(m_pubservers[index]);
                 ok = TRUE;
             }
             m_wndDelete.EnableWindow(FALSE);
         }
         else if(m_pSettings->GetHostManagerEntry( STR_UTF8( t ), entry))
         {
+            m_wndServerInfo.SetWindowText(_T(""));
             ok = TRUE;
             m_wndDelete.EnableWindow();
         }
@@ -358,7 +361,25 @@ void CHostManagerDlg::OnSelchangeListHosts()
         }
     }
     else
+    {
         m_wndDelete.EnableWindow(FALSE);
+        m_wndServerInfo.SetWindowText(_T(""));
+    }
+}
+
+void CHostManagerDlg::ShowServerInfo(const teamtalk::HostEntryEx& entry)
+{
+    // read-only field instead of tooltip so screen readers can reach it
+    CString szInfo, szLine;
+    szInfo.Format(LoadText(IDS_HOSTMANAGERUSERCOUNT, _T("Users: %d")), entry.nUserCount);
+    szLine.Format(LoadText(IDS_HOSTMANAGERCOUNTRY, _T("Country: %s")), STR_UTF8(entry.szCountry.c_str()));
+    szInfo += _T("\r\n") + szLine;
+    CString szMotd = STR_UTF8(entry.szMotd.c_str());
+    szMotd.Replace(_T("\r\n"), _T("\n"));
+    szMotd.Replace(_T("\n"), _T("\r\n"));
+    szLine.Format(LoadText(IDS_HOSTMANAGERMOTD, _T("Message of the Day: %s")), szMotd);
+    szInfo += _T("\r\n") + szLine;
+    m_wndServerInfo.SetWindowText(szInfo);
 }
 
 void CHostManagerDlg::OnBnClickedOk()
