@@ -253,12 +253,33 @@ CString GetVersion(const User& user)
     return szVersion;
 }
 
+BOOL CanMyselfTransmitVoice()
+{
+    Channel chan = {};
+    if (!TT_GetChannel(ttInst, TT_GetMyChannelID(ttInst), &chan))
+        return TRUE;
+
+    if ((chan.uChannelType & CHANNEL_CLASSROOM) == CHANNEL_DEFAULT)
+        return TRUE;
+
+    int nMyUserID = TT_GetMyUserID(ttInst);
+    for (int i=0;i<TT_TRANSMITUSERS_MAX && chan.transmitUsers[i][TT_TRANSMITUSERS_USERID_INDEX];++i)
+    {
+        int nUserID = chan.transmitUsers[i][TT_TRANSMITUSERS_USERID_INDEX];
+        if ((nUserID == nMyUserID || nUserID == TT_TRANSMITUSERS_FREEFORALL) &&
+            (chan.transmitUsers[i][TT_TRANSMITUSERS_STREAMTYPE_INDEX] & STREAMTYPE_VOICE))
+            return TRUE;
+    }
+    return FALSE;
+}
+
 BOOL IsMyselfTalking()
 {
     ClientFlags uFlags = TT_GetFlags(ttInst);
-    return (uFlags & CLIENT_TX_VOICE) ||
+    // don't show myself as talking if voice transmission is not allowed in classroom channel
+    return ((uFlags & CLIENT_TX_VOICE) ||
         ((uFlags & CLIENT_SNDINPUT_VOICEACTIVATED) &&
-         (uFlags & CLIENT_SNDINPUT_VOICEACTIVE));
+         (uFlags & CLIENT_SNDINPUT_VOICEACTIVE))) && CanMyselfTransmitVoice();
 }
 
 CString MakeCustomCommand(LPCTSTR szCmd, LPCTSTR szValue)

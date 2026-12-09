@@ -124,7 +124,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `c4292fb6f 739c73acf` — Add Client menu item to speak/show client statistics (TT_GetClientStatistics already used at TeamTalkDlg.cpp:4713).
 - [ ] **Q229** `chosen` [S] Ask to create storage folder for audio files, channel and private messages if does not exist  
   Qt: `2b5074cd0` — MediaStorageDlg.cpp folders chosen via BrowseForFolder only; add prompt to create missing folder (CreateDirectory) when storage starts.
-- [ ] **Q228** `chosen` [S] 🎤 emoji and "Talking" not display for ourself if can't transmit in classroom channel  
+- [x] **Q228** `chosen` [S] 🎤 emoji and "Talking" not display for ourself if can't transmit in classroom channel  
   Qt: `c8bd2d75d` — SessionTreeCtrl.cpp talking icon/state for self should not show talking when user cannot transmit in classroom channel.
 - [ ] **Q227** `chosen` [M] Ability to create a tt:// link to share channel  
   Qt: `b87688839 afb95738b 9a22e3112` — Add "Generate tt:// link" menu item for a channel in TeamTalkDlg.cpp (TTURL defined in AppInfo.h; only parsing exists), copy to clipboard.

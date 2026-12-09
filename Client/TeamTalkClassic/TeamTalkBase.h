@@ -81,6 +81,7 @@ int RefGain(double percent);
 
 CString GetVersion(const User& user);
 
+BOOL CanMyselfTransmitVoice();
 BOOL IsMyselfTalking();
 
 #define SPEEX_MODEID_NB 0
