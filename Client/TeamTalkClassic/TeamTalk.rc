@@ -2779,6 +2779,11 @@ BEGIN
     IDS_SUBNAME_INT_VIDEO   "Intercept video capture"
     IDS_SUBNAME_INT_DESKTOP "Intercept desktop"
     IDS_SUBNAME_INT_MEDIAFILE "Intercept media files"
+    IDS_PROPPAGE_SERVERCONNECTIVITY "Server connectivity"
+    IDS_TTSRECONNECTING     "Trying to reconnect to %s port %d"
+    IDS_TTSDISCONNECTEDFROM "Disconnected from %s"
+    IDS_TTSDISCONNECTED     "Disconnected from server"
+    IDS_TTSCONNECTEDTO      "Connected to %s"
 END
 
 #endif    // Neutral resources

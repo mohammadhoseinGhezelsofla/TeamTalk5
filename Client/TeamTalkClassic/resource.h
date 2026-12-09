@@ -1269,6 +1269,11 @@
 #define IDS_SUBNAME_INT_VIDEO           2115
 #define IDS_SUBNAME_INT_DESKTOP         2116
 #define IDS_SUBNAME_INT_MEDIAFILE       2117
+#define IDS_PROPPAGE_SERVERCONNECTIVITY 2118
+#define IDS_TTSRECONNECTING             2119
+#define IDS_TTSDISCONNECTEDFROM         2120
+#define IDS_TTSDISCONNECTED             2121
+#define IDS_TTSCONNECTEDTO              2122
 
 // Next default values for new objects
 // 

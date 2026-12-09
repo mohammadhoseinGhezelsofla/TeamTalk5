@@ -282,6 +282,7 @@ enum TTSEvent : unsigned __int64
     TTS_USER_TEXTMSG_PRIVATE_TYPING                 = 0x100000000,
     TTS_USER_TEXTMSG_PRIVATE_TYPING_GLOBAL          = 0x200000000,
     TTS_USER_QUESTIONMODE                           = 0x400000000,
+    TTS_SERVER_CONNECTIVITY                         = 0x800000000,
 
     TTS_USER_ALL              = TTS_USER_LOGGEDIN                               |
                                 TTS_USER_LOGGEDOUT                              |
@@ -325,7 +326,8 @@ enum TTSEvent : unsigned __int64
 
     TTS_MENU_ACTIONS_ALL      = TTS_MENU_ACTIONS,
 
-    TTS_ALL                   = TTS_USER_ALL | TTS_SUBSCRIPTIONS_ALL | TTS_CLASSROOM_ALL | TTS_FILE_ALL | TTS_MENU_ACTIONS_ALL
+    TTS_ALL                   = TTS_USER_ALL | TTS_SUBSCRIPTIONS_ALL | TTS_CLASSROOM_ALL | TTS_FILE_ALL | TTS_MENU_ACTIONS_ALL |
+                                TTS_SERVER_CONNECTIVITY
 };
 
 typedef __int64 TTSEvents;

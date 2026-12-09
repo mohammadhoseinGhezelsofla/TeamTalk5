@@ -1109,6 +1109,8 @@ void CTeamTalkDlg::OnConnectionLost(const TTMessage& msg)
     CString s;
     s.Format(LoadText(IDS_CONLOST, _T("Connection lost to %s TCP port %d UDP port %d")), STR_UTF8(m_host.szAddress.c_str()), m_host.nTcpPort, m_host.nUdpPort);
     AddStatusText(s);
+    if (m_xmlSettings.GetEventTTSEvents() & TTS_SERVER_CONNECTIVITY)
+        AddTextToSpeechMessage(s);
 
     //reconnect to latest?
     if(m_xmlSettings.GetReconnectOnDropped())
@@ -1125,6 +1127,14 @@ void CTeamTalkDlg::OnConnectionLost(const TTMessage& msg)
 void CTeamTalkDlg::OnLoggedIn(const TTMessage& msg)
 {
     AddStatusText(LoadText(IDS_CONSUCCESS, _T("Successfully logged in")));
+    if (m_xmlSettings.GetEventTTSEvents() & TTS_SERVER_CONNECTIVITY)
+    {
+        ServerProperties srvprop = {};
+        TT_GetServerProperties(ttInst, &srvprop);
+        CString szConnected;
+        szConnected.Format(LoadText(IDS_TTSCONNECTEDTO, _T("Connected to %s")), LimitText(srvprop.szServerName));
+        AddTextToSpeechMessage(szConnected);
+    }
 
     m_nStatusMode &= ~STATUSMODE_GENDER_MASK;
 
@@ -3532,12 +3542,25 @@ void CTeamTalkDlg::OnFileHostmanager()
         if(m_nReconnectTimerID)
             KillTimer(m_nReconnectTimerID);
         m_nReconnectTimerID = 0;
+
+        CString szDisconnectedTTS;
+        if (TT_GetFlags(ttInst) & CLIENT_AUTHORIZED)
+        {
+            ServerProperties srvprop = {};
+            TT_GetServerProperties(ttInst, &srvprop);
+            szDisconnectedTTS.Format(LoadText(IDS_TTSDISCONNECTEDFROM, _T("Disconnected from %s")), LimitText(srvprop.szServerName));
+        }
+        else
+            szDisconnectedTTS = LoadText(IDS_TTSDISCONNECTED, _T("Disconnected from server"));
+
         Disconnect();
         CString s;
         s.Format(LoadText(IDS_DISCONNECTEDFROM, _T("Disconnected from %s TCP port %d UDP port %d")), 
             STR_UTF8(m_host.szAddress.c_str()), m_host.nTcpPort, 
             m_host.nUdpPort);
         AddStatusText(s);
+        if (m_xmlSettings.GetEventTTSEvents() & TTS_SERVER_CONNECTIVITY)
+            AddTextToSpeechMessage(szDisconnectedTTS);
     }
 }
 
@@ -5326,8 +5349,17 @@ void CTeamTalkDlg::OnTimer(UINT_PTR nIDEvent)
             break;
         }
         if((TT_GetFlags(ttInst) & CLIENT_CONNECTION) == CLIENT_CLOSED)
+        {
+            if (m_xmlSettings.GetEventTTSEvents() & TTS_SERVER_CONNECTIVITY)
+            {
+                CString szReconnect;
+                szReconnect.Format(LoadText(IDS_TTSRECONNECTING, _T("Trying to reconnect to %s port %d")),
+                                   STR_UTF8(m_host.szAddress.c_str()), m_host.nTcpPort);
+                AddTextToSpeechMessage(szReconnect);
+            }
             Connect( STR_UTF8( m_host.szAddress.c_str() ), m_host.nTcpPort, 
                     m_host.nUdpPort, m_host.bEncrypted);
+        }
         break;
     case TIMER_DESKTOPSHARE_ID:
         if((TT_GetFlags(ttInst) & CLIENT_TX_DESKTOP) == CLIENT_CLOSED)

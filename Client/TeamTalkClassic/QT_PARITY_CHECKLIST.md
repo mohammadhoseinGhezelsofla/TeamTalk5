@@ -145,7 +145,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `12dcd8bc5` — Classic has ID_CLIENT_NEWCLIENTINSTANCE with profile list (TeamTalkDlg.cpp ~7224) but no direct launch of new instance with the current profile.
 - [x] **Q213** `chosen` [S] Ability to see input and output device informations using tab key in "Preferences" dialog  
   Qt: `26daad240` — SoundSysPage.cpp lacks device info (channels/sample rates); add read-only edit/labels for selected input/output device in CSoundSysPage.
-- [ ] **Q212** `auto` [S] Text-To-Speech message when trying to reconnect to server  
+- [x] **Q212** `auto` [S] Text-To-Speech message when trying to reconnect to server  
   Qt: `6e703a787` — Add TTS/status text event when auto-reconnect starts (ClientPage m_bReconnect logic in TeamTalkDlg.cpp).
 - [ ] **Q209** `chosen` [S] "Entry name" is now default file name for saving .tt file in "Generate .tt File" dialog  
   Qt: `0e2fc3032` — CGenerateTTFileDlg save dialog should default file name to the host entry name.
@@ -185,7 +185,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `99f9428f8` — Classic uses Prism backend (Helper.cpp AddTextToSpeechMessage); add Speech/Braille/both setting if Prism exposes braille output. Unsure of Prism capability.
 - [ ] **Q172** `auto` [S] Text-to-Speech event for voice transmission toggled also emited when using global hotkey  
   Qt: `1aac5c85c` — Emit AddTextToSpeechMessage when voice activation toggled via global hotkey (TeamTalkDlg.cpp ~2396-2405); sound events exist but no TTS.
-- [ ] **Q171** `auto` [S] Text-to-Speech event when disconnect from server now includes server name  
+- [x] **Q171** `auto` [S] Text-to-Speech event when disconnect from server now includes server name  
   Qt: `9056f85ab` — Disconnect TTS text (TeamTalkDlg.cpp ~1019 IDS_CONLOST) lacks server name; add if desired.
 - [ ] **Q170** `auto` [S] Text-to-Speech event on video transmission and desktop sharing toggled  
   Qt: `8ee11613a,5e9fec3ef` — No TTS flags for video/desktop transmit toggle in TeamTalkBase.h TTS enum; add flags, TextToSpeechPage entries and AddTextToSpeechMessage calls.

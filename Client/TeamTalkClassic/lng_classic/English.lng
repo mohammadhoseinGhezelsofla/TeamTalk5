@@ -925,6 +925,11 @@
     <item id="2115">Intercept video capture</item>
     <item id="2116">Intercept desktop</item>
     <item id="2117">Intercept media files</item>
+    <item id="2118">Server connectivity</item>
+    <item id="2119">Trying to reconnect to %s port %d</item>
+    <item id="2120">Disconnected from %s</item>
+    <item id="2121">Disconnected from server</item>
+    <item id="2122">Connected to %s</item>
     <item id="32791">What is my &amp;IP-address?</item>
     <item id="32798">&amp;Op\tCtrl+O</item>
     <item id="32801">Vie&amp;w Channel Messages\tF10</item>

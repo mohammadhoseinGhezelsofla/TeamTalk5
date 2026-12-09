@@ -157,6 +157,9 @@ BOOL CTextToSpeechPage::OnInitDialog()
     HTREEITEM hMenuActions = m_wndTree.InsertItem(LoadText(IDS_MENUACTIONS));
     SetItemEvents(hMenuActions, TTS_MENU_ACTIONS);
 
+    HTREEITEM hConnectivity = m_wndTree.InsertItem(LoadText(IDS_PROPPAGE_SERVERCONNECTIVITY, _T("Server connectivity")));
+    SetItemEvents(hConnectivity, TTS_SERVER_CONNECTIVITY);
+
     m_wndTree.EnsureVisible(hUser);
     // The MFC tree control stinks so we have to schedule a timer to do updates...
     SetTimer(1, 0, NULL);
