@@ -1406,6 +1406,11 @@
 #define IDC_BUTTON_SOUNDBROWSE          2814
 #define IDC_BUTTON_SOUNDPLAY            2815
 #define IDC_BUTTON_SOUNDDEFAULT         2816
+#define IDC_COMBO_GENDER                2817
+#define IDC_STATIC_SOUNDSYSTEM          2818
+#define IDC_COMBO_SOUNDSYSTEM           2819
+#define IDC_STATIC_STATUSMODE           2820
+#define IDC_COMBO_STATUSMODE            2821
 
 // Next default values for new objects
 // 

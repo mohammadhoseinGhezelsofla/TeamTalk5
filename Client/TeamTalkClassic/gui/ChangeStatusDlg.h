@@ -44,15 +44,10 @@ public:
     CString m_szAwayMessage;
     BOOL m_bStreamingStatus;
     int m_nStatusMode;
-    afx_msg void OnBnClickedRadioOnline();
-    afx_msg void OnBnClickedRadioAway();
     CEdit m_wndMessage;
-    CButton m_wndOnline;
-    CButton m_wndAway;
-    CButton m_wndQuestion;
+    CComboBox m_wndStatusMode;
     virtual BOOL OnInitDialog();
 protected:
     virtual void OnOK();
 public:
-    afx_msg void OnBnClickedRadioQuestion();
 };

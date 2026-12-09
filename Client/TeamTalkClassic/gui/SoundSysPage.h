@@ -51,8 +51,7 @@ public:
 
     CComboBox m_InputDriversCombo;
     CComboBox m_OutputDriversCombo;
-    CButton m_DxButton;
-    CButton m_WasApiButton;
+    CComboBox m_wndSoundSystem;
     BOOL m_bDenoise;
     CButton m_btnDenoiseBtn;
     CButton m_wndDefaultBtn;
@@ -79,7 +78,7 @@ protected:
 
 public:
     virtual BOOL OnInitDialog();
-    afx_msg void OnBnClickedRadioDirectsound();
+    afx_msg void OnCbnSelchangeComboSoundSystem();
     afx_msg void OnCbnSelchangeComboInputdriver();
     afx_msg void OnCbnSelchangeComboOutputdriver();
     afx_msg void OnBnClickedButtonTest();
@@ -99,7 +98,6 @@ public:
     BOOL m_bCommunicationDevice;
     BOOL m_bRestartOnDeviceRemoved;
     CButton m_wndCommunicationDevice;
-    afx_msg void OnBnClickedRadioWasapi();
     BOOL m_bAGC;
     CButton m_wndAGC;
     afx_msg void OnBnClickedButtonRefreshsnd();

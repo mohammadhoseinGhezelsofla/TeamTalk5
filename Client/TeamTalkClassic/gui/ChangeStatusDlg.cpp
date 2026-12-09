@@ -55,38 +55,15 @@ void CChangeStatusDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Text(pDX, IDC_EDIT_AWAYMESSAGE, m_szAwayMessage);
     DDX_Control(pDX, IDC_EDIT_AWAYMESSAGE, m_wndMessage);
     DDX_Check(pDX, IDC_CHECK_STREAMINGSTATUS, m_bStreamingStatus);
-    DDX_Control(pDX, IDC_RADIO_AWAY, m_wndAway);
-    DDX_Control(pDX, IDC_RADIO_ONLINE, m_wndOnline);
-    DDX_Control(pDX, IDC_RADIO_QUESTION, m_wndQuestion);
+    DDX_Control(pDX, IDC_COMBO_STATUSMODE, m_wndStatusMode);
 }
 
 
 BEGIN_MESSAGE_MAP(CChangeStatusDlg, CDialog)
-    ON_BN_CLICKED(IDC_RADIO_ONLINE, OnBnClickedRadioOnline)
-    ON_BN_CLICKED(IDC_RADIO_AWAY, OnBnClickedRadioAway)
-    ON_BN_CLICKED(IDC_RADIO_QUESTION, &CChangeStatusDlg::OnBnClickedRadioQuestion)
 END_MESSAGE_MAP()
 
 
 // CChangeStatus message handlers
-
-void CChangeStatusDlg::OnBnClickedRadioOnline()
-{
-    m_nStatusMode &= ~STATUSMODE_MASK;
-    m_nStatusMode |= STATUSMODE_AVAILABLE;
-}
-
-void CChangeStatusDlg::OnBnClickedRadioAway()
-{
-    m_nStatusMode &= ~STATUSMODE_MASK;
-    m_nStatusMode |= STATUSMODE_AWAY;
-}
-
-void CChangeStatusDlg::OnBnClickedRadioQuestion()
-{
-    m_nStatusMode &= ~STATUSMODE_MASK;
-    m_nStatusMode |= STATUSMODE_QUESTION;
-}
 
 BOOL CChangeStatusDlg::OnInitDialog()
 {
@@ -94,21 +71,12 @@ BOOL CChangeStatusDlg::OnInitDialog()
 
     TRANSLATE(*this, IDD);
 
-    switch(m_nStatusMode & STATUSMODE_MASK)
-    {
-    case STATUSMODE_AVAILABLE : 
-        m_wndOnline.SetCheck(TRUE);
-        OnBnClickedRadioOnline();
-        break;
-    case STATUSMODE_AWAY : 
-        m_wndAway.SetCheck(TRUE);
-        OnBnClickedRadioAway();
-        break;
-    case STATUSMODE_QUESTION :
-        m_wndQuestion.SetCheck(TRUE);
-        OnBnClickedRadioQuestion();
-        break;
-    }
+    AddString(m_wndStatusMode, LoadText(IDC_RADIO_ONLINE, _T("Online")), STATUSMODE_AVAILABLE);
+    AddString(m_wndStatusMode, LoadText(IDC_RADIO_AWAY, _T("Away")), STATUSMODE_AWAY);
+    AddString(m_wndStatusMode, LoadText(IDC_RADIO_QUESTION, _T("Question")), STATUSMODE_QUESTION);
+    SetCurSelItemData(m_wndStatusMode, m_nStatusMode & STATUSMODE_MASK);
+    if (m_wndStatusMode.GetCurSel() < 0)
+        m_wndStatusMode.SetCurSel(0);
 
     return TRUE;  // return TRUE unless you set the focus to a control
     // EXCEPTION: OCX Property Pages should return FALSE
@@ -116,5 +84,7 @@ BOOL CChangeStatusDlg::OnInitDialog()
 
 void CChangeStatusDlg::OnOK()
 {
+    m_nStatusMode &= ~STATUSMODE_MASK;
+    m_nStatusMode |= int(m_wndStatusMode.GetItemData(m_wndStatusMode.GetCurSel()));
     CDialog::OnOK();
 }

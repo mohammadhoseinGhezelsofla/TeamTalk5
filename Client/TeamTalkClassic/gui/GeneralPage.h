@@ -67,9 +67,7 @@ public:
     afx_msg void OnBnClickedCheckPushtotalk();
     virtual BOOL OnInitDialog();
 public:
-    afx_msg void OnBnClickedRadioMale();
-    afx_msg void OnBnClickedRadioFemale();
-    afx_msg void OnBnClickedRadioNeutral();
+    CComboBox m_wndGender;
     afx_msg void OnBnClickedSetupKeys();
     afx_msg void OnEnChangeEditInactivity();
     afx_msg void OnBnClickedButtonSetupbearware();

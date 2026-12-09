@@ -65,8 +65,7 @@ void CSoundSysPage::DoDataExchange(CDataExchange* pDX)
     CPropertyPage::DoDataExchange(pDX);
     DDX_Control(pDX, IDC_COMBO_INPUTDRIVER, m_InputDriversCombo);
     DDX_Control(pDX, IDC_COMBO_OUTPUTDRIVER, m_OutputDriversCombo);
-    DDX_Control(pDX, IDC_RADIO_WASAPI, m_WasApiButton);
-    DDX_Control(pDX, IDC_RADIO_DIRECTSOUND, m_DxButton);
+    DDX_Control(pDX, IDC_COMBO_SOUNDSYSTEM, m_wndSoundSystem);
     DDX_Control(pDX, IDC_BUTTON_TEST, m_wndTestBtn);
     DDX_Control(pDX, IDC_STATIC_INPUT, m_wndInputText);
     DDX_Control(pDX, IDC_STATIC_OUTPUT, m_wndOutputText);
@@ -92,14 +91,13 @@ void CSoundSysPage::DoDataExchange(CDataExchange* pDX)
 
 
 BEGIN_MESSAGE_MAP(CSoundSysPage, CPropertyPage)
-    ON_BN_CLICKED(IDC_RADIO_DIRECTSOUND, OnBnClickedRadioDirectsound)
+    ON_CBN_SELCHANGE(IDC_COMBO_SOUNDSYSTEM, OnCbnSelchangeComboSoundSystem)
     ON_CBN_SELCHANGE(IDC_COMBO_INPUTDRIVER, OnCbnSelchangeComboInputdriver)
     ON_CBN_SELCHANGE(IDC_COMBO_OUTPUTDRIVER, OnCbnSelchangeComboOutputdriver)
     ON_BN_CLICKED(IDC_BUTTON_TEST, OnBnClickedButtonTest)
     ON_BN_CLICKED(IDC_BUTTON_DEFAULT, OnBnClickedDefault)
     ON_BN_CLICKED(IDC_CHECK_ECHOCANCEL, &CSoundSysPage::OnBnClickedCheckEchochannel)
     ON_BN_CLICKED(IDC_CHECK_DENOISE, &CSoundSysPage::OnBnClickedCheckDenoise)
-    ON_BN_CLICKED(IDC_RADIO_WASAPI, &CSoundSysPage::OnBnClickedRadioWasapi)
     ON_BN_CLICKED(IDC_BUTTON_REFRESHSND, &CSoundSysPage::OnBnClickedButtonRefreshsnd)
     ON_BN_CLICKED(IDC_CHECK_AGC, &CSoundSysPage::OnBnClickedCheckAgc)
 END_MESSAGE_MAP()
@@ -111,6 +109,13 @@ BOOL CSoundSysPage::OnInitDialog()
     CPropertyPage::OnInitDialog();
 
     TRANSLATE(*this, IDD);
+
+    CString szSoundSys = _T("Windows Audio Session");
+    TRANSLATE_ITEM(IDC_RADIO_WASAPI, szSoundSys);
+    AddString(m_wndSoundSystem, szSoundSys, SOUNDSYSTEM_WASAPI);
+    szSoundSys = _T("DirectSound");
+    TRANSLATE_ITEM(IDC_RADIO_DIRECTSOUND, szSoundSys);
+    AddString(m_wndSoundSystem, szSoundSys, SOUNDSYSTEM_DSOUND);
 
     m_nOrgInputDevice = m_nInputDevice;
     m_nOrgOutputDevice = m_nOutputDevice;
@@ -124,14 +129,11 @@ BOOL CSoundSysPage::OnInitDialog()
     // EXCEPTION: OCX Property Pages should return FALSE
 }
 
-void CSoundSysPage::OnBnClickedRadioDirectsound()
+void CSoundSysPage::OnCbnSelchangeComboSoundSystem()
 {
-    ShowDrivers(SOUNDSYSTEM_DSOUND);
-}
-
-void CSoundSysPage::OnBnClickedRadioWasapi()
-{
-    ShowDrivers(SOUNDSYSTEM_WASAPI);
+    int nSel = m_wndSoundSystem.GetCurSel();
+    if (nSel >= 0)
+        ShowDrivers(SoundSystem(m_wndSoundSystem.GetItemData(nSel)));
 }
 
 void CSoundSysPage::ShowDrivers(SoundSystem nSoundSystem)
@@ -225,8 +227,7 @@ void CSoundSysPage::ShowDrivers(SoundSystem nSoundSystem)
         m_nInputDevice = int(m_InputDriversCombo.GetItemData(0));
     }
 
-    m_DxButton.SetCheck(nSoundSystem == SOUNDSYSTEM_DSOUND? BST_CHECKED : BST_UNCHECKED);
-    m_WasApiButton.SetCheck(nSoundSystem == SOUNDSYSTEM_WASAPI? BST_CHECKED : BST_UNCHECKED);
+    SetCurSelItemData(m_wndSoundSystem, nSoundSystem);
 
     OnCbnSelchangeComboOutputdriver();
     OnCbnSelchangeComboInputdriver();
@@ -277,8 +278,7 @@ void CSoundSysPage::OnBnClickedButtonTest()
         {
             szTest = LoadText(IDS_STOP, _T("Stop"));
             m_wndTestBtn.SetWindowText(szTest);
-            m_DxButton.EnableWindow(FALSE);
-            m_WasApiButton.EnableWindow(FALSE);
+            m_wndSoundSystem.EnableWindow(FALSE);
             m_OutputDriversCombo.EnableWindow(FALSE);
             m_InputDriversCombo.EnableWindow(FALSE);
         }
@@ -288,8 +288,7 @@ void CSoundSysPage::OnBnClickedButtonTest()
         StopTest();
         szTest = LoadText(IDS_TESTSELECTED, _T("Start"));
         m_wndTestBtn.SetWindowText(szTest);
-        m_DxButton.EnableWindow(TRUE);
-        m_WasApiButton.EnableWindow(TRUE);
+        m_wndSoundSystem.EnableWindow(TRUE);
         m_OutputDriversCombo.EnableWindow(TRUE);
         m_InputDriversCombo.EnableWindow(TRUE);
         m_bTesting = FALSE;

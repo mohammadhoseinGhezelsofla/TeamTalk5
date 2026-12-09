@@ -305,7 +305,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `ab538d1e7` — Classic has URL_APPUPDATE in AppInfo.h for update check but no Check for Update help menu item.
 - [x] **Q083** `chosen` [S] Context menu to move banned/unbanned users to banned/unbanned list in "Banned Users" dialog  
   Qt: `0893aa72b` — Classic BannedDlg has no context menu to move bans between lists.
-- [ ] **Q082** `chosen` [S] Radio buttons for Gender, Sound System and Status mode changed to combo boxes  
+- [x] **Q082** `chosen` [S] Radio buttons for Gender, Sound System and Status mode changed to combo boxes  
   Qt: `88dc45f4f e92b386fe 31a4d9426` — Classic uses radio buttons in ChangeStatusDlg/SoundSysPage; combo boxes are an accessibility tweak.
 - [ ] **Q081** `chosen` [S] Replaced readonly edit fields by labels in "User Info" and "Server Statistics" dialogs  
   Qt: `00ffd9196 073dc5988 45dd68925` — Classic user info/server stats dialogs use edit fields; labels or read-only handling for screen readers.
