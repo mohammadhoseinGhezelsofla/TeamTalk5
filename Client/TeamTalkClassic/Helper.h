@@ -121,4 +121,7 @@ bool ShowSortContextMenu(CWnd* pWnd, CPoint point, const sortcolumns_t& columns,
 // Save/restore position (and size if resizable) of a dialog, if enabled in settings
 void RestoreDialogPlacement(CWnd* pWnd, const char* szName);
 void SaveDialogPlacement(CWnd* pWnd, const char* szName);
+// If 'pMsg' is a printable WM_CHAR sent to 'hHistory' then move focus to
+// 'wndMessage' and type the character there. Returns TRUE if handled.
+BOOL RedirectPrintableChar(const MSG* pMsg, HWND hHistory, CWnd& wndMessage);
 #endif

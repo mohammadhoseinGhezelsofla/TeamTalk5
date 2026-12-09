@@ -243,6 +243,9 @@ void CMessageDlg::OnSize(UINT nType, int cx, int cy)
 
 BOOL CMessageDlg::PreTranslateMessage(MSG* pMsg)
 {
+    if (RedirectPrintableChar(pMsg, m_richHistory.GetSafeHwnd(), m_richMessage))
+        return TRUE;
+
     if (WM_KEYFIRST <= pMsg->message && pMsg->message <= WM_KEYLAST)
         if (m_hAccel && ::TranslateAccelerator(m_hWnd, m_hAccel, pMsg))
             return TRUE;

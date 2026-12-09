@@ -156,7 +156,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 - [ ] **Q199** `auto` [S] Fixed "Channel silent" sound event played out of channel  
   Qt: `dd71e63f9` — TeamTalkDlg.cpp:2154 plays SOUNDEVENT_CHANNEL_SILENT whenever m_Talking empty; guard to only when user is in a channel.
-- [ ] **Q196** `chosen` [S] Press a printable character on history field on "Text Message" dialog or main window now switches to new message field  
+- [x] **Q196** `chosen` [S] Press a printable character on history field on "Text Message" dialog or main window now switches to new message field  
   Qt: `450c86ee8` — In CMessageDlg handle WM_CHAR on history control (and main window text view) to move focus to m_richMessage and insert the char.
 - [ ] **Q193** `chosen` [S] Text message window is not automatically focused anymore  
   Qt: `c5148c988 abe81e8d5` — CMessageDlg (MessageDlg.cpp:158) always SetFocus on message field when opened; only focus if main window active / do not steal focus.

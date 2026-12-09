@@ -676,6 +676,24 @@ void SaveDialogPlacement(CWnd* pWnd, const char* szName)
     g_pClientXML->SetDialogPlacement(szName, rect.left, rect.top, rect.Width(), rect.Height());
 }
 
+BOOL RedirectPrintableChar(const MSG* pMsg, HWND hHistory, CWnd& wndMessage)
+{
+    if (pMsg->message != WM_CHAR || pMsg->hwnd != hHistory || !wndMessage.GetSafeHwnd())
+        return FALSE;
+
+    // control characters (Ctrl+C, Tab, Enter, Escape, etc.) are left to the history field
+    TCHAR c = TCHAR(pMsg->wParam);
+    if (c < 0x20 || c == 0x7F)
+        return FALSE;
+
+    if (!wndMessage.IsWindowEnabled() || (wndMessage.GetStyle() & ES_READONLY))
+        return FALSE;
+
+    wndMessage.SetFocus();
+    wndMessage.SendMessage(WM_CHAR, pMsg->wParam, pMsg->lParam);
+    return TRUE;
+}
+
 void AddTextToSpeechMessage(const CString& szMsg)
 {
 #if defined(ENABLE_PRISM)

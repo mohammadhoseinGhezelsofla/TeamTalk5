@@ -112,6 +112,9 @@ void CChatTab::OnOK()
 
 BOOL CChatTab::PreTranslateMessage(MSG* pMsg)
 {
+    if (RedirectPrintableChar(pMsg, m_wndRichEdit.GetSafeHwnd(), m_wndChanMessage))
+        return TRUE;
+
     if (WM_KEYFIRST <= pMsg->message && pMsg->message <= WM_KEYLAST)
         if (m_hAccel && ::TranslateAccelerator(AfxGetMainWnd()->m_hWnd, m_hAccel, pMsg))
             return TRUE;
