@@ -355,6 +355,8 @@ public:
     afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
     afx_msg void OnUpdateChannelsViewchannelmessages(CCmdUI *pCmdUI);
     afx_msg void OnChannelsViewchannelmessages();
+    afx_msg void OnUpdateChannelsGeneratettUrl(CCmdUI *pCmdUI);
+    afx_msg void OnChannelsGeneratettUrl();
     afx_msg void OnUpdateFileConnect(CCmdUI *pCmdUI);
     afx_msg void OnFileConnect();
     afx_msg void OnFileHostmanager();

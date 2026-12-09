@@ -1491,6 +1491,7 @@ BEGIN
     "Y",            ID_ADVANCED_INCVOLUMEMEDIAFILE, VIRTKEY, SHIFT, CONTROL, NOINVERT
     "H",            ID_ADVANCED_LOWERVOLUMEMEDIAFILE, VIRTKEY, SHIFT, CONTROL, NOINVERT
     "G",            ID_CHANNELINFO_SPEAKCHANNELSTATE, VIRTKEY, SHIFT, CONTROL, NOINVERT
+    "R",            ID_CHANNELS_GENERATETTURL, VIRTKEY, SHIFT, CONTROL, NOINVERT
     "D",            ID_ME_ENABLEDESKTOPSHARING, VIRTKEY, SHIFT, CONTROL, NOINVERT
     "T",            ID_ME_ENABLEHOTKEY,     VIRTKEY, SHIFT, CONTROL, NOINVERT
     "V",            ID_ME_ENABLEVIDEOTRANSMISSION, VIRTKEY, SHIFT, CONTROL, NOINVERT
@@ -1707,6 +1708,8 @@ BEGIN
         MENUITEM "&Stream Media File to Channel\tCtrl+S", ID_CHANNELS_STREAMMEDIAFILETOCHANNEL
         MENUITEM SEPARATOR
         MENUITEM "Vie&w Channel Messages\tF10", ID_CHANNELS_VIEWCHANNELMESSAGES
+        MENUITEM SEPARATOR
+        MENUITEM "&Generate tt:// URL to Clipboard\tCtrl+Shift+R", ID_CHANNELS_GENERATETTURL
     END
     POPUP "&Server"
     BEGIN
@@ -2616,6 +2619,11 @@ BEGIN
     IDS_PUBLISHSERVERCONFIRM "Are you sure you want to publish the server named ""%s""?"
     IDS_PUBLISHSERVERFAILED "Failed to publish server."
     IDS_PUBLISHSERVERCOMPLETED "Update your server's properties so its server name includes the text #teamtalkpublish#.\r\nThis will verify that you're the owner of the server.\r\nOnce the server is verified your server will appear in a couple of minutes.\r\n\r\nThe #teamtalkpublish# notification can be removed once the server has been verified.\r\n\r\nDelete the published user account to unregister your server."
+    IDS_SHARECHANNEL        "Share channel"
+    IDS_SHARECHANNELUSERNAME "Specify user account (leave empty for none)"
+    IDS_SHARECHANNELPASSWORD "Password of user account"
+    IDS_SHARECHANNELCHANPASSWD "Type password of channel"
+    IDS_LINKCOPIEDTOCLIPBOARD "Link copied to clipboard"
 END
 
 #endif    // Neutral resources

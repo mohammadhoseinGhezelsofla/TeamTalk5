@@ -658,6 +658,8 @@ BEGIN_MESSAGE_MAP(CTeamTalkDlg, CDialogExx)
     ON_UPDATE_COMMAND_UI(ID_INDICATOR_STATS, OnUpdateStats)
     ON_UPDATE_COMMAND_UI(ID_CHANNELS_VIEWCHANNELMESSAGES, OnUpdateChannelsViewchannelmessages)
     ON_COMMAND(ID_CHANNELS_VIEWCHANNELMESSAGES, OnChannelsViewchannelmessages)
+    ON_UPDATE_COMMAND_UI(ID_CHANNELS_GENERATETTURL, OnUpdateChannelsGeneratettUrl)
+    ON_COMMAND(ID_CHANNELS_GENERATETTURL, OnChannelsGeneratettUrl)
     ON_UPDATE_COMMAND_UI(ID_FILE_CONNECT, OnUpdateFileConnect)
     ON_COMMAND(ID_FILE_CONNECT, OnFileConnect)
     ON_COMMAND(ID_FILE_EXIT, OnFileExit)
@@ -4684,6 +4686,99 @@ void CTeamTalkDlg::OnUpdateChannelsViewchannelmessages(CCmdUI *pCmdUI)
 {
     pCmdUI->Enable(TRUE);
     pCmdUI->SetCheck(m_bTwoPanes);
+}
+
+// percent-encode a query value (UTF-8, everything but unreserved characters)
+static CString EncodeUrlQueryValue(const CString& szValue)
+{
+    std::string utf8 = STR_UTF8(szValue);
+    CString szResult;
+    for (unsigned char c : utf8)
+    {
+        if (isalnum(c) || c == '-' || c == '_' || c == '.' || c == '~')
+            szResult += TCHAR(c);
+        else
+            szResult.AppendFormat(_T("%%%02X"), c);
+    }
+    return szResult;
+}
+
+void CTeamTalkDlg::OnUpdateChannelsGeneratettUrl(CCmdUI *pCmdUI)
+{
+    pCmdUI->Enable((TT_GetFlags(ttInst) & CLIENT_CONNECTED) != 0);
+}
+
+void CTeamTalkDlg::OnChannelsGeneratettUrl()
+{
+    if ((TT_GetFlags(ttInst) & CLIENT_CONNECTED) == 0)
+        return;
+
+    CString szTitle = LoadText(IDS_SHARECHANNEL, _T("Share channel"));
+    CString szLink;
+    szLink.Format(_T("%s%s?tcpport=%d&udpport=%d&encrypted=%d"), TTURL,
+                  STR_UTF8(m_host.szAddress.c_str()), m_host.nTcpPort,
+                  m_host.nUdpPort, int(m_host.bEncrypted));
+
+    CInputDlg userDlg(szTitle, LoadText(IDS_SHARECHANNELUSERNAME, _T("Specify user account (leave empty for none)")),
+                      STR_UTF8(m_host.szUsername.c_str()), this);
+    if (userDlg.DoModal() != IDOK)
+        return;
+    CString szUsername = userDlg.GetInputString();
+    if (szUsername.GetLength())
+    {
+        szLink += _T("&username=") + EncodeUrlQueryValue(szUsername);
+        CInputDlg passwdDlg(szTitle, LoadText(IDS_SHARECHANNELPASSWORD, _T("Password of user account")),
+                            STR_UTF8(m_host.szPassword.c_str()), this);
+        if (passwdDlg.DoModal() != IDOK)
+            return;
+        if (passwdDlg.GetInputString().GetLength())
+            szLink += _T("&password=") + EncodeUrlQueryValue(passwdDlg.GetInputString());
+    }
+
+    int nChannelID = m_wndTree.GetSelectedChannel(true);
+    Channel chan = {};
+    TTCHAR szChanPath[TT_STRLEN] = _T("");
+    if (nChannelID > 0 && TT_GetChannel(ttInst, nChannelID, &chan) &&
+        TT_GetChannelPath(ttInst, nChannelID, szChanPath))
+    {
+        szLink += _T("&channel=") + EncodeUrlQueryValue(szChanPath);
+        CString szChPasswd;
+        auto ite = m_channelPasswords.find(nChannelID);
+        if (ite != m_channelPasswords.end())
+            szChPasswd = ite->second;
+        if (chan.bPassword)
+        {
+            CInputDlg chpasswdDlg(szTitle, LoadText(IDS_SHARECHANNELCHANPASSWD, _T("Type password of channel")),
+                                  szChPasswd, this);
+            if (chpasswdDlg.DoModal() != IDOK)
+                return;
+            szChPasswd = chpasswdDlg.GetInputString();
+        }
+        if (szChPasswd.GetLength())
+            szLink += _T("&chanpasswd=") + EncodeUrlQueryValue(szChPasswd);
+    }
+
+    if (OpenClipboard())
+    {
+        EmptyClipboard();
+        HGLOBAL hglbCopy = GlobalAlloc(GMEM_MOVEABLE, (szLink.GetLength() + 1) * sizeof(TCHAR));
+        if (hglbCopy)
+        {
+            LPVOID szStr = GlobalLock(hglbCopy);
+            memcpy(szStr, szLink.GetBuffer(), (szLink.GetLength() + 1) * sizeof(TCHAR));
+            GlobalUnlock(hglbCopy);
+#if defined(UNICODE) || defined(_UNICODE)
+            SetClipboardData(CF_UNICODETEXT, hglbCopy);
+#else
+            SetClipboardData(CF_TEXT, hglbCopy);
+#endif
+        }
+        CloseClipboard();
+
+        CString szMsg = LoadText(IDS_LINKCOPIEDTOCLIPBOARD, _T("Link copied to clipboard"));
+        AddStatusText(szMsg);
+        AddTextToSpeechMessage(szMsg);
+    }
 }
 
 void CTeamTalkDlg::OnChannelsViewchannelmessages()
