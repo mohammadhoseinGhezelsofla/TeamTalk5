@@ -418,6 +418,8 @@ public:
     afx_msg void OnUsersOp();
     afx_msg void OnUpdateMeUsespeechonevents(CCmdUI *pCmdUI);
     afx_msg void OnMeUsespeechonevents();
+    afx_msg void OnUpdateMeEnableSoundEvents(CCmdUI *pCmdUI);
+    afx_msg void OnMeEnableSoundEvents();
     afx_msg void OnHelpRunwizard();
     afx_msg void OnUpdateChannelsUploadfile(CCmdUI *pCmdUI);
     afx_msg void OnChannelsUploadfile();

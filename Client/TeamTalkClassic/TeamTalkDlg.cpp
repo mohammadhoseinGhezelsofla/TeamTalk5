@@ -718,6 +718,8 @@ BEGIN_MESSAGE_MAP(CTeamTalkDlg, CDialogExx)
     ON_COMMAND(ID_USERS_OP, OnUsersOp)
     ON_UPDATE_COMMAND_UI(ID_ME_USESPEECHONEVENTS, OnUpdateMeUsespeechonevents)
     ON_COMMAND(ID_ME_USESPEECHONEVENTS, OnMeUsespeechonevents)
+    ON_UPDATE_COMMAND_UI(ID_ME_ENABLESOUNDEVENTS, OnUpdateMeEnableSoundEvents)
+    ON_COMMAND(ID_ME_ENABLESOUNDEVENTS, OnMeEnableSoundEvents)
     ON_COMMAND(ID_HELP_RUNWIZARD, OnHelpRunwizard)
     ON_UPDATE_COMMAND_UI(ID_CHANNELS_UPLOADFILE, OnUpdateChannelsUploadfile)
     ON_COMMAND(ID_CHANNELS_UPLOADFILE, OnChannelsUploadfile)
@@ -5392,6 +5394,24 @@ void CTeamTalkDlg::OnMeUsespeechonevents()
     EnableSpeech(!g_bSpeech);
 }
 
+void CTeamTalkDlg::OnUpdateMeEnableSoundEvents(CCmdUI *pCmdUI)
+{
+    pCmdUI->SetCheck(m_xmlSettings.GetSoundEventsEnabled());
+}
+
+void CTeamTalkDlg::OnMeEnableSoundEvents()
+{
+    bool bEnable = !m_xmlSettings.GetSoundEventsEnabled();
+    m_xmlSettings.SetSoundEventsEnabled(bEnable);
+    if (m_xmlSettings.GetEventTTSEvents() & TTS_MENU_ACTIONS)
+    {
+        if (bEnable)
+            AddTextToSpeechMessage(LoadText(IDS_SOUNDEVENTSENABLED, _T("Sound events enabled")));
+        else
+            AddTextToSpeechMessage(LoadText(IDS_SOUNDEVENTSDISABLED, _T("Sound events disabled")));
+    }
+}
+
 void CTeamTalkDlg::OnHelpRunwizard()
 {
     if(TT_GetFlags(ttInst) & CLIENT_CONNECTION)
@@ -5459,8 +5479,20 @@ void CTeamTalkDlg::Translate()
     sub = menu.GetSubMenu(TEAMTALK_MENU_CHANNELS);
     sub->ModifyMenu(0, MF_BYPOSITION | MF_STRING, 0, szChanInfo);
 
+    // Me -> Notifications
+    sub = menu.GetSubMenu(TEAMTALK_MENU_ME);
+    for (int i = 0; sub && i < sub->GetMenuItemCount(); ++i)
+    {
+        CMenu* pNotify = sub->GetSubMenu(i);
+        if (pNotify && pNotify->GetMenuState(ID_ME_USESPEECHONEVENTS, MF_BYCOMMAND) != UINT(-1))
+        {
+            SetMenuItemText(*sub, i, LoadText(IDS_NOTIFICATIONS, _T("&Notifications")));
+            break;
+        }
+    }
+
     // Client -> Sound Configuration
-    sub = menu.GetSubMenu(0);
+    sub = menu.GetSubMenu(TEAMTALK_MENU_CLIENT);
     for (int i = 0; sub && i < sub->GetMenuItemCount(); ++i)
     {
         CMenu* pSoundCfg = sub->GetSubMenu(i);
@@ -6685,6 +6717,9 @@ void CTeamTalkDlg::ResetDefaultSoundPack()
 
 void CTeamTalkDlg::PlaySoundEvent(SoundEvent event)
 {
+    if (!m_xmlSettings.GetSoundEventsEnabled())
+        return;
+
     SoundEvents events = m_xmlSettings.GetEventSoundsEnabled(SOUNDEVENT_ALL);
     CString szFilename;
     switch(events & event)

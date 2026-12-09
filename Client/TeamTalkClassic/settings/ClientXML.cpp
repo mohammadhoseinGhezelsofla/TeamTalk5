@@ -1786,6 +1786,16 @@ namespace teamtalk {
         return uDefEvents;
     }
 
+    void ClientXML::SetSoundEventsEnabled(bool bEnable)
+    {
+        SetValueBool("events/sound-events-enabled", bEnable);
+    }
+
+    bool ClientXML::GetSoundEventsEnabled()
+    {
+        return GetValueBool(true, "events/sound-events-enabled", true);
+    }
+
     void ClientXML::SetEventNewUser(const std::string& szPath)
     {
         SetValue("events/newuser", szPath);

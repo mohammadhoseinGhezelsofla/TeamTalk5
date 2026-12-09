@@ -815,6 +815,9 @@
     <item id="1818">S&amp;ound Configuration</item>
     <item id="1819">&amp;Input Devices</item>
     <item id="1820">&amp;Output Devices</item>
+    <item id="1821">&amp;Notifications</item>
+    <item id="1822">Sound events enabled</item>
+    <item id="1823">Sound events disabled</item>
     <item id="32791">What is my &amp;IP-address?</item>
     <item id="32798">&amp;Op\tCtrl+O</item>
     <item id="32801">Vie&amp;w Channel Messages\tF10</item>
@@ -930,4 +933,5 @@
     <item id="33103">&amp;Enable Echo Cancellation</item>
     <item id="33104">Enable &amp;Automatic Gain Control</item>
     <item id="33105">Enable &amp;Denoising</item>
+    <item id="33106">Enable &amp;Sound Events\tCtrl+Alt+Z</item>
 </language>

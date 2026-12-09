@@ -1489,6 +1489,7 @@ BEGIN
     "M",            ID_ADVANCED_MOVEUSERDIALOG, VIRTKEY, CONTROL, ALT, NOINVERT
     "X",            ID_ADVANCED_STOREFORMOVE, VIRTKEY, CONTROL, ALT, NOINVERT
     "S",            ID_ME_USESPEECHONEVENTS, VIRTKEY, CONTROL, ALT, NOINVERT
+    "Z",            ID_ME_ENABLESOUNDEVENTS, VIRTKEY, CONTROL, ALT, NOINVERT
     "B",            ID_USERS_KICKANDBAN,    VIRTKEY, CONTROL, ALT, NOINVERT
     "K",            ID_USERS_KICKFROMSERVER, VIRTKEY, CONTROL, ALT, NOINVERT
     "A",            ID_USERS_STORECONVERSATIONSTODISK, VIRTKEY, CONTROL, ALT, NOINVERT
@@ -1636,7 +1637,11 @@ BEGIN
         MENUITEM "Enable V&ideo Transmission\tCtrl+Shift+V", ID_ME_ENABLEVIDEOTRANSMISSION
         MENUITEM "Enable &Desktop Sharing\tCtrl+Shift+D", ID_ME_ENABLEDESKTOPSHARING
         MENUITEM SEPARATOR
-        MENUITEM "Enable Text-To-Speech on Events\tCtrl+Alt+S", ID_ME_USESPEECHONEVENTS
+        POPUP "&Notifications"
+        BEGIN
+            MENUITEM "Enable Text-To-Speech on Events\tCtrl+Alt+S", ID_ME_USESPEECHONEVENTS
+            MENUITEM "Enable &Sound Events\tCtrl+Alt+Z", ID_ME_ENABLESOUNDEVENTS
+        END
     END
     POPUP "&Users"
     BEGIN
@@ -2640,6 +2645,9 @@ BEGIN
     IDS_SOUNDCONFIGURATION  "S&ound Configuration"
     IDS_INPUTDEVICES        "&Input Devices"
     IDS_OUTPUTDEVICES       "&Output Devices"
+    IDS_NOTIFICATIONS       "&Notifications"
+    IDS_SOUNDEVENTSENABLED  "Sound events enabled"
+    IDS_SOUNDEVENTSDISABLED "Sound events disabled"
 END
 
 #endif    // Neutral resources

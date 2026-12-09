@@ -335,6 +335,10 @@ namespace teamtalk {
         void SetEventSoundsEnabled(unsigned uSoundEvents);
         unsigned GetEventSoundsEnabled(unsigned uDefEvents = 0);
 
+        // global on/off for all sound events
+        void SetSoundEventsEnabled(bool bEnable);
+        bool GetSoundEventsEnabled();
+
         void SetEventNewUser(const std::string& szPath);
         std::string GetEventNewUser(std::string szDefPath = DEFAULT_SOUNDEVENT_USERJOINED);
 
