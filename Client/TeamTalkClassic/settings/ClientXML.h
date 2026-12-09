@@ -74,6 +74,8 @@
 #define DEFAULT_SOUNDEVENT_DISABLEMUTEALL           "Sounds\\unmute_all.wav"
 #define DEFAULT_SOUNDEVENT_TRANSMITQUEUE_READY      "Sounds\\txqueue_start.wav"
 #define DEFAULT_SOUNDEVENT_TRANSMITQUEUE_STOP       "Sounds\\txqueue_stop.wav"
+#define DEFAULT_SOUNDEVENT_INTERCEPT                "Sounds\\intercept.wav"
+#define DEFAULT_SOUNDEVENT_INTERCEPTEND             "Sounds\\interceptEnd.wav"
 
 namespace teamtalk {
 
@@ -449,6 +451,12 @@ namespace teamtalk {
 
         void SetEventDisableMuteAll(const std::string& szPath);
         std::string GetEventDisableMuteAll(std::string szDefPath = DEFAULT_SOUNDEVENT_DISABLEMUTEALL);
+
+        void SetEventIntercept(const std::string& szPath);
+        std::string GetEventIntercept(std::string szDefPath = DEFAULT_SOUNDEVENT_INTERCEPT);
+
+        void SetEventInterceptEnd(const std::string& szPath);
+        std::string GetEventInterceptEnd(std::string szDefPath = DEFAULT_SOUNDEVENT_INTERCEPTEND);
 
         void SetEventTransmitQueueHead(std::string szPath);
         std::string GetEventTransmitQueueHead(std::string szDefPath = DEFAULT_SOUNDEVENT_TRANSMITQUEUE_READY);

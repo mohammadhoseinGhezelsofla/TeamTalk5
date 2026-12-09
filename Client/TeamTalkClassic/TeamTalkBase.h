@@ -463,7 +463,10 @@ enum SoundEvent
     SOUNDEVENT_ME_DISABLE_VOICEACTIVATION   = 0x00100000,
 
     SOUNDEVENT_ENABLE_MUTE_ALL              = 0x04000000,
-    SOUNDEVENT_DISABLE_MUTE_ALL             = 0x08000000, // < current max
+    SOUNDEVENT_DISABLE_MUTE_ALL             = 0x08000000,
+
+    SOUNDEVENT_INTERCEPT                    = 0x10000000,
+    SOUNDEVENT_INTERCEPT_END                = 0x20000000, // < current max
 
     SOUNDEVENT_DEFAULT                  = SOUNDEVENT_USER_JOIN |
                                           SOUNDEVENT_USER_LEFT |
@@ -488,6 +491,8 @@ enum SoundEvent
                                           SOUNDEVENT_DISABLE_VOICEACTIVATION |
                                           SOUNDEVENT_ENABLE_MUTE_ALL |
                                           SOUNDEVENT_DISABLE_MUTE_ALL |
+                                          SOUNDEVENT_INTERCEPT |
+                                          SOUNDEVENT_INTERCEPT_END |
                                           SOUNDEVENT_ME_ENABLE_VOICEACTIVATION |
                                           SOUNDEVENT_ME_DISABLE_VOICEACTIVATION,
 

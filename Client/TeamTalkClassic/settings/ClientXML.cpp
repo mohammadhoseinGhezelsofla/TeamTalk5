@@ -2199,6 +2199,26 @@ namespace teamtalk {
         return GetValue(true, "events/disable-mute-all", szDefPath);
     }
 
+    void ClientXML::SetEventIntercept(const std::string& szPath)
+    {
+        SetValue("events/intercept", szPath);
+    }
+
+    std::string ClientXML::GetEventIntercept(std::string szDefPath)
+    {
+        return GetValue(true, "events/intercept", szDefPath);
+    }
+
+    void ClientXML::SetEventInterceptEnd(const std::string& szPath)
+    {
+        SetValue("events/intercept-stopped", szPath);
+    }
+
+    std::string ClientXML::GetEventInterceptEnd(std::string szDefPath)
+    {
+        return GetValue(true, "events/intercept-stopped", szDefPath);
+    }
+
     void ClientXML::SetEventTransmitQueueHead(std::string szPath)
     {
         SetValue("events/transmit-queue-front", szPath);

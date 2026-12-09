@@ -162,7 +162,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `c5148c988 abe81e8d5` — CMessageDlg (MessageDlg.cpp:158) always SetFocus on message field when opened; only focus if main window active / do not steal focus.
 - [x] **Q191** `auto` [S] Text-To-Speech events when voice activation and Push-To-Talk enabled/disabled  
   Qt: `60d990b8b` — TTS tree in TextToSpeechPage.cpp has no vox/PTT toggled events; add TTS_ flags and speak from vox/PTT toggle handlers in TeamTalkDlg.cpp.
-- [ ] **Q190** `auto` [S] Sound event when intercepted  
+- [x] **Q190** `auto` [S] Sound event when intercepted  
   Qt: `7c2eef196` — No intercept sound events in SoundEventsPage.cpp/ClientXML; add SOUNDEVENT_ flag, default wav, and play from TeamTalkDlg intercept handlers.
 - [ ] **Q188** `chosen` [S] Option in "Change status" dialog to display file name as status message when streaming  
   Qt: `5e13c2908` — Add checkbox to CChangeStatusDlg and use file name as nStatusMode message when streaming (TeamTalkDlg.cpp ~455 sets STATUSMODE_STREAM_MEDIAFILE without file name option).
@@ -193,7 +193,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `908628127,575c69797` — HostManagerDlg has no filter; add filter edit/combo for name and user count (needs list of servers incl. user counts).
 - [ ] **Q168** `chosen` [S] Confirmation before auto kick and kick and ban  
   Qt: `b2a703e38` — Classic OnUsersKickandban/kick handlers (TeamTalkDlg.cpp ~4160-4177) call TT_DoKickUser/TT_DoBanUser with no confirmation; add MessageBox.
-- [ ] **Q166** `auto` [S] Sound event when interception stopped  
+- [x] **Q166** `auto` [S] Sound event when interception stopped  
   Qt: `bad0f0ba5` — Add SOUNDEVENT for interception stopped in TeamTalkBase.h, SoundEventsPage tree and TeamTalkDlg subscription-change handler.
 - [ ] **Q162** `auto` [M] Reinitialize sound devices if active sound device is removed using WASAPI sound system  
   Qt: `?` — Classic has no sound device-removal handling (only manual Refresh in SoundSysPage); restart sound system on device removal for WASAPI. Qt commit not located.

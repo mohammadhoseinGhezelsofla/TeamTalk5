@@ -2795,6 +2795,8 @@ BEGIN
     IDS_VIDEOTXDISABLED     "Video transmission disabled"
     IDS_DESKTOPTXENABLED    "Desktop sharing enabled"
     IDS_DESKTOPTXDISABLED   "Desktop sharing disabled"
+    IDS_SNDINTERCEPT        "Interception by another user"
+    IDS_SNDINTERCEPTEND     "End of interception by another user"
 END
 
 #endif    // Neutral resources

@@ -1285,6 +1285,8 @@
 #define IDS_VIDEOTXDISABLED             2131
 #define IDS_DESKTOPTXENABLED            2132
 #define IDS_DESKTOPTXDISABLED           2133
+#define IDS_SNDINTERCEPT                2134
+#define IDS_SNDINTERCEPTEND             2135
 
 // Next default values for new objects
 // 
