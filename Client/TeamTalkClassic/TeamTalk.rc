@@ -2762,6 +2762,7 @@ BEGIN
     IDS_USERLOGFOLDERTITLE  "Folder for private text messages"
     IDS_CREATEFOLDERFAILED  "Failed to create folder %s"
     IDS_HOSTMANAGERDELHOSTCONFIRM "Delete server named ""%s""?"
+    IDS_NEWPROFILECOPYSETTINGS "Copy the settings of the current profile to the new profile?\r\nChoose No to start the new profile with blank settings."
 END
 
 #endif    // Neutral resources

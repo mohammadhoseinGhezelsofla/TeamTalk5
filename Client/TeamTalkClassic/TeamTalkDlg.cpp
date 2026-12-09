@@ -8048,9 +8048,23 @@ void CTeamTalkDlg::OnClientNewclientinstance()
         {
             CString szOldCfg = szIniPath;
             szIniPath.Format(_T("%s.%d"), szOldCfg, freeno);
-            CopyFile(szOldCfg, szIniPath, FALSE);
+            // new profile starts with blank settings unless user wants a copy of the current settings
+            BOOL bLoaded = FALSE;
             ClientXML settings(TT_XML_ROOTNAME);
-            if(settings.LoadFile(STR_LOCAL(szIniPath)))
+            if(MessageBox(LoadText(IDS_NEWPROFILECOPYSETTINGS, _T("Copy the settings of the current profile to the new profile?\r\nChoose No to start the new profile with blank settings.")),
+                          szNewProfile, MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) == IDYES)
+            {
+                bLoaded = CopyFile(szOldCfg, szIniPath, FALSE) && settings.LoadFile(STR_LOCAL(szIniPath));
+            }
+            else
+            {
+                CString szDefPath = GetExecutableFolder() + _T("\\") + _T(SETTINGS_DEFAULT_FILE);
+                if(FileExists(szDefPath) && CopyFile(szDefPath, szIniPath, FALSE))
+                    bLoaded = settings.LoadFile(STR_LOCAL(szIniPath));
+                if(!bLoaded)
+                    bLoaded = settings.CreateFile(STR_LOCAL(szIniPath));
+            }
+            if(bLoaded)
             {
                 settings.SetProfileName(STR_UTF8(newDlg.m_szInput));
                 settings.SaveFile();
