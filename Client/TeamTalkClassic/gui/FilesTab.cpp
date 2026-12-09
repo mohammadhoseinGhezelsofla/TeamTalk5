@@ -127,6 +127,18 @@ void CFilesTab::UpdateFiles(int nChannelID)
     m_nChannelID = nChannelID;
     m_wndFiles.m_nChannelID = nChannelID;
     m_wndFiles.DeleteAllItems();
+
+    // include channel path in files list's name
+    TTCHAR szChanPath[TT_STRLEN] = {};
+    if (nChannelID > 0 && TT_GetChannelPath(ttInst, nChannelID, szChanPath))
+    {
+        CString szName;
+        szName.Format(LoadText(IDS_FILESINCHANNEL, _T("Files in channel: %s")), szChanPath);
+        SetAccessibleName(m_wndFiles, szName);
+    }
+    else
+        SetAccessibleName(m_wndFiles, LoadText(IDS_FILESLISTLAB, _T("Files list")));
+
     int nCount = 0;
     TT_GetChannelFiles(ttInst, nChannelID, NULL, &nCount);
     if(nCount)

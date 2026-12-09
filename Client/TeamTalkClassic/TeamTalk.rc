@@ -2776,6 +2776,7 @@ BEGIN
     IDS_USERLOGFOLDERTITLE  "Folder for private text messages"
     IDS_CREATEFOLDERFAILED  "Failed to create folder %s"
     IDS_CHANNELUSERSCOUNT   "%d users"
+    IDS_FILESINCHANNEL      "Files in channel: %s"
 END
 
 #endif    // Neutral resources
