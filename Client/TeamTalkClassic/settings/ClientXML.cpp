@@ -2493,6 +2493,16 @@ namespace teamtalk {
         return GetValue(true, "events/playback-mode", nDefPbMode);
     }
 
+    void ClientXML::SetSoundEventPlayOnEnable(bool bEnable)
+    {
+        SetValueBool("events/play-on-enable", bEnable);
+    }
+
+    bool ClientXML::GetSoundEventPlayOnEnable(bool bDefEnable)
+    {
+        return GetValueBool(true, "events/play-on-enable", bDefEnable);
+    }
+
     /********* <advanced> ************/
 
     bool ClientXML::SetLowLevelMouseHook(bool bEnable)

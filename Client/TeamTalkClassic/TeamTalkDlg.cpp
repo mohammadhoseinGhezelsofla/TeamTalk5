@@ -4011,6 +4011,7 @@ void CTeamTalkDlg::OnFilePreferences()
     eventspage.m_SoundFiles[SOUNDEVENT_TRANSMITQUEUE_STOP] = STR_UTF8( m_xmlSettings.GetEventTransmitQueueStop().c_str() );
     eventspage.m_nClientSoundsVsVoice = m_xmlSettings.GetClientSoundsVsVoice(DEFAULT_CLIENT_SOUNDS_VS_VOICE);
     eventspage.m_nPlaybackMode = PlaybackMode(m_xmlSettings.GetSoundPlaybackMode(DEFAULT_SOUNDEVENT_PLAYBACKMODE));
+    eventspage.m_bPlayOnEnable = m_xmlSettings.GetSoundEventPlayOnEnable();
 
     ////////////////////////
     // Text to Speech
@@ -4337,6 +4338,7 @@ void CTeamTalkDlg::OnFilePreferences()
         m_xmlSettings.SetEventTransmitQueueStop(STR_UTF8(eventspage.m_SoundFiles[SOUNDEVENT_TRANSMITQUEUE_STOP]));
         m_xmlSettings.SetClientSoundsVsVoice(eventspage.m_nClientSoundsVsVoice);
         m_xmlSettings.SetSoundPlaybackMode(eventspage.m_nPlaybackMode);
+        m_xmlSettings.SetSoundEventPlayOnEnable(eventspage.m_bPlayOnEnable);
 
         ///////////////////////////////////////
         // write settings for Text to speech

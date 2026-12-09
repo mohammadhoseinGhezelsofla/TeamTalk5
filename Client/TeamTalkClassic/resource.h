@@ -1422,6 +1422,7 @@
 #define IDC_BUTTON_CUSTOMMSGALLDEFAULTS 2430
 #define IDS_CMSG_RETRANSLATE            2431
 #define IDS_CMSG_LANGUAGECHANGED        2432
+#define IDC_CHECK_SNDPLAYONENABLE       2433
 
 // Next default values for new objects
 // 

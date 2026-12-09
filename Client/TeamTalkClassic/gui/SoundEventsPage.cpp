@@ -39,6 +39,7 @@ CSoundEventsPage::CSoundEventsPage()
     , m_uSoundEvents(SOUNDEVENT_NONE)
     , m_nClientSoundsVsVoice(DEFAULT_CLIENT_SOUNDS_VS_VOICE)
     , m_nPlaybackMode(PLAYBACKMODE_SYNC)
+    , m_bPlayOnEnable(TRUE)
 {
 }
 
@@ -58,6 +59,7 @@ void CSoundEventsPage::DoDataExchange(CDataExchange* pDX)
     int nVal = int(m_nPlaybackMode);
     DDX_CBIndex(pDX, IDC_COMBO_PLAYBACK_MODE, nVal);
     m_nPlaybackMode = PlaybackMode(nVal);
+    DDX_Check(pDX, IDC_CHECK_SNDPLAYONENABLE, m_bPlayOnEnable);
 }
 
 BOOL CSoundEventsPage::OnInitDialog()
@@ -200,6 +202,8 @@ void CSoundEventsPage::ToggleItem(HTREEITEM hItem)
         {
             m_uSoundEvents |= e;
             m_SoundFiles[e] = szFilePath;
+            if (IsDlgButtonChecked(IDC_CHECK_SNDPLAYONENABLE) == BST_CHECKED)
+                PlayWaveFile(szFilePath, TRUE);
         }
         else
             m_wndTree.SetCheck(hItem, FALSE);

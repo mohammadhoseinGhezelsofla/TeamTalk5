@@ -531,6 +531,8 @@ namespace teamtalk {
 
         void SetSoundPlaybackMode(int pbmode);
         int GetSoundPlaybackMode(int nDefPbMode);
+        void SetSoundEventPlayOnEnable(bool bEnable);
+        bool GetSoundEventPlayOnEnable(bool bDefEnable = true);
         /********* </events> ************/
 
         /********* <advanced> ***********/
