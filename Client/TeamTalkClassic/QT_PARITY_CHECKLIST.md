@@ -133,7 +133,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 ### 5.11
 
-- [ ] **Q221** `chosen` [S] Use "Delete" key to delete server and user accounts in "Connect to a Server" and "User Accounts" dialog  
+- [x] **Q221** `chosen` [S] Use "Delete" key to delete server and user accounts in "Connect to a Server" and "User Accounts" dialog  
   Qt: `729435aae` — Handle VK_DELETE in HostManagerDlg listbox and UserAccountsDlg account listbox to trigger remove/delete.
 - [ ] **Q220** `auto` [S] New profile now starts with blank settings  
   Qt: `45f63d2ee` — TeamTalkDlg.cpp new profile uses CopyFile of old ini; change to start from blank settings (keep profile name).

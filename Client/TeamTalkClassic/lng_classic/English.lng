@@ -907,6 +907,7 @@
     <item id="1837">Folder for channel messages</item>
     <item id="1838">Folder for private text messages</item>
     <item id="1839">Failed to create folder %s</item>
+    <item id="2000">Delete server named "%s"?</item>
     <item id="32791">What is my &amp;IP-address?</item>
     <item id="32798">&amp;Op\tCtrl+O</item>
     <item id="32801">Vie&amp;w Channel Messages\tF10</item>

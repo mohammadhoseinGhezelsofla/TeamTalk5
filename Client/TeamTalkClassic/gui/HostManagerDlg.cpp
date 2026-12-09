@@ -407,7 +407,27 @@ void CHostManagerDlg::OnButtonDelete()
     }
 }
 
-void CHostManagerDlg::OnSelchangeListHosts() 
+BOOL CHostManagerDlg::PreTranslateMessage(MSG* pMsg)
+{
+    // Delete key in host list deletes the selected server entry
+    if(pMsg->message == WM_KEYDOWN && pMsg->wParam == VK_DELETE &&
+       pMsg->hwnd == m_wndHosts.GetSafeHwnd())
+    {
+        int index = m_wndHosts.GetCurSel();
+        if(index != LB_ERR && m_wndDelete.IsWindowEnabled())
+        {
+            CString szEntry, szMsg;
+            m_wndHosts.GetText(index, szEntry);
+            szMsg.Format(LoadText(IDS_HOSTMANAGERDELHOSTCONFIRM, _T("Delete server named \"%s\"?")), szEntry);
+            if(MessageBox(szMsg, LoadText(IDS_HOSTMANAGERDELHOST, _T("Delete Host")), MB_YESNO | MB_ICONQUESTION) == IDYES)
+                OnButtonDelete();
+        }
+        return TRUE;
+    }
+    return CDialog::PreTranslateMessage(pMsg);
+}
+
+void CHostManagerDlg::OnSelchangeListHosts()
 {
     int index = m_wndHosts.GetCurSel();
     if(index != LB_ERR)
