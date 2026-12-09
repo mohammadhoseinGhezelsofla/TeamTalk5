@@ -1117,6 +1117,7 @@
 #define TT_MAX_ID                       0xFFFF
 #define IDC_STATIC_LASTMODIFIED         1612
 #define IDC_EDIT_LASTMODIFIED           1614
+#define IDS_CHANNELFILESCOUNT           1900
 
 // Next default values for new objects
 // 

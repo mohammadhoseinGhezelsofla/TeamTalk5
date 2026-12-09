@@ -505,6 +505,7 @@ public:
     afx_msg void OnUserinfoSpeakuserinfo();
     afx_msg void OnUpdateChannelinfoSpeakchannelinfo(CCmdUI *pCmdUI);
     afx_msg void OnChannelinfoSpeakchannelinfo();
+    void SpeakChannelInfo(int nChannelID);
     afx_msg void OnHelpResetpreferencestodefault();
     afx_msg void OnUpdateAdvancedAllowallvoicetransmission(CCmdUI *pCmdUI);
     afx_msg void OnAdvancedAllowallvoicetransmission();

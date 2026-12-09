@@ -7048,8 +7048,27 @@ void CTeamTalkDlg::OnUserinfoSpeakuserinfo()
     }
     else if((nID = m_wndTree.GetSelectedChannel())>0)
     {
+        SpeakChannelInfo(nID);
+        return;
+    }
+
+    CString szSpeak;
+    for(POSITION pos=szSpeakList.GetHeadPosition();pos!=NULL;)
+    {
+        szSpeak += szSpeakList.GetNext(pos);
+        if(pos != NULL)
+            szSpeak += _T(", ");
+    }
+    if(szSpeak.GetLength())
+        AddTextToSpeechMessage(szSpeak);
+}
+
+void CTeamTalkDlg::SpeakChannelInfo(int nChannelID)
+{
+    CStringList szSpeakList;
+    {
         Channel chan;
-        if(!m_wndTree.GetChannel(nID, chan))
+        if(!m_wndTree.GetChannel(nChannelID, chan))
             return;
 
         CString szChannel, szPasswd, szClassroom, szTopic, szRootChan, szHidden = LoadText(IDS_HIDDEN, _T("Hidden"));
@@ -7082,6 +7101,15 @@ void CTeamTalkDlg::OnUserinfoSpeakuserinfo()
             szSpeakList.AddTail(szPasswd);
         if (_tcslen(chan.szTopic))
             szSpeakList.AddTail(szTopic);
+
+        INT32 nFiles = 0;
+        TT_GetChannelFiles(ttInst, chan.nChannelID, NULL, &nFiles);
+        if (nFiles > 0)
+        {
+            CString szFiles;
+            szFiles.Format(LoadText(IDS_CHANNELFILESCOUNT, _T("%d files")), nFiles);
+            szSpeakList.AddTail(szFiles);
+        }
     }
 
     CString szSpeak;
@@ -7097,12 +7125,12 @@ void CTeamTalkDlg::OnUserinfoSpeakuserinfo()
 
 void CTeamTalkDlg::OnUpdateChannelinfoSpeakchannelinfo(CCmdUI *pCmdUI)
 {
-    pCmdUI->Enable(g_bSpeech && m_wndTree.GetSelectedChannel()>0);
+    pCmdUI->Enable(g_bSpeech && m_wndTree.GetMyChannelID()>0);
 }
 
 void CTeamTalkDlg::OnChannelinfoSpeakchannelinfo()
 {
-    OnUserinfoSpeakuserinfo();
+    SpeakChannelInfo(m_wndTree.GetMyChannelID());
 }
 
 void CTeamTalkDlg::OnUpdateChannelinfoSpeakchannelstate(CCmdUI *pCmdUI)
