@@ -320,6 +320,7 @@ void CTeamTalkDlg::Disconnect()
 
     if (m_bMediaStreamActive)
         StopMediaStream();
+    UpdateMediaTab();
 
     m_nLastRecvBytes = m_nLastSentBytes = 0;
 
@@ -532,6 +533,7 @@ void CTeamTalkDlg::StartMediaStream()
     m_nStatusMode |= STATUSMODE_STREAM_MEDIAFILE;
     TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
     TransmitOn(STREAMTYPE_MEDIAFILE);
+    UpdateMediaTab();
 }
 
 void CTeamTalkDlg::PauseResumeMediaStream()
@@ -562,6 +564,7 @@ void CTeamTalkDlg::PauseResumeMediaStream()
         m_nStatusMode &= ~STATUSMODE_STREAM_MEDIAFILE_PAUSED;
     }
     TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
+    UpdateMediaTab();
 }
 
 static bool UserCanTx(int nUserID, StreamTypes uStreamType, const Channel& chan)
@@ -637,6 +640,7 @@ void CTeamTalkDlg::StopMediaStream()
 
     m_nStatusMode &= ~(STATUSMODE_STREAM_MEDIAFILE | STATUSMODE_STREAM_MEDIAFILE_PAUSED);
     TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
+    UpdateMediaTab();
 }
 
 void CTeamTalkDlg::AddStatusText(LPCTSTR szText)
@@ -1292,11 +1296,13 @@ void CTeamTalkDlg::OnLoggedIn(const TTMessage& msg)
         break;
     }
     TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
+    UpdateMediaTab();
 }
 
 void CTeamTalkDlg::OnLoggedOut(const TTMessage& msg)
 {
     AddStatusText(LoadText(IDS_LOGOUTSUCCESS, _T("Successfully logged out")));
+    UpdateMediaTab();
 }
 
 void CTeamTalkDlg::OnKicked(const TTMessage& msg)
@@ -2739,6 +2745,7 @@ void CTeamTalkDlg::OnStreamMediaFile(const TTMessage& msg)
         StopMediaStream();
         break;
     }
+    UpdateMediaTab();
 }
 
 void CTeamTalkDlg::OnInternalError(const TTMessage& msg)
@@ -3097,8 +3104,13 @@ BOOL CTeamTalkDlg::OnInitDialog()
     CString szFiles = LoadText(IDS_FILES, _T("Files"));
     TRANSLATE_ITEM(IDS_FILES, szFiles);
     m_wndTabCtrl.AddTab(&m_tabFiles, szFiles, 0);
+    m_tabMedia.m_pMainDlg = this;
+    b &= m_tabMedia.Create(IDD_TAB_MEDIA, &m_wndTabCtrl);
+    CString szMedia = LoadText(IDS_MEDIATAB, _T("Media"));
+    m_wndTabCtrl.AddTab(&m_tabMedia, szMedia, 0);
     m_tabChat.m_hAccel = m_hAccel;
     m_tabFiles.m_hAccel = m_hAccel;
+    m_tabMedia.m_hAccel = m_hAccel;
     m_tabFiles.m_wndFiles.m_szSort = m_xmlSettings.GetListSort("fileslist", "", m_tabFiles.m_wndFiles.m_bSortAscending);
     m_wndTabCtrl.SetOrientation(e_tabTop);
 
@@ -6253,6 +6265,10 @@ void CTeamTalkDlg::Translate()
     TRANSLATE_ITEM(IDS_FILES, szFiles);
     item.pszText = szFiles.GetBuffer();
     m_wndTabCtrl.SetItem(1, &item);
+    m_wndTabCtrl.GetItem(2, &item);
+    CString szMedia = LoadText(IDS_MEDIATAB, _T("Media"));
+    item.pszText = szMedia.GetBuffer();
+    m_wndTabCtrl.SetItem(2, &item);
     Invalidate();
 }
 
@@ -7004,24 +7020,114 @@ void CTeamTalkDlg::OnChannelsStreamMediaFileToChannel()
     ClientFlags flags = TT_GetFlags(ttInst);
     if(flags & (CLIENT_STREAM_AUDIO | CLIENT_STREAM_VIDEO))
         StopMediaStream();
-    else
+    else if (OpenStreamMediaDlg())
+        StartMediaStream();
+}
+
+BOOL CTeamTalkDlg::OpenStreamMediaDlg()
+{
+    BOOL bOK = FALSE;
+    m_pStreamMediaDlg.reset(new CStreamMediaDlg(m_xmlSettings, this));
+    auto files = m_xmlSettings.GetLastMediaFiles();
+    for (auto a : files)
+        m_pStreamMediaDlg->m_fileList.AddTail(STR_UTF8(a));
+
+    if (m_pStreamMediaDlg->DoModal() == IDOK)
     {
-        m_pStreamMediaDlg.reset(new CStreamMediaDlg(m_xmlSettings, this));
-        auto files = m_xmlSettings.GetLastMediaFiles();
-        for (auto a : files)
-            m_pStreamMediaDlg->m_fileList.AddTail(STR_UTF8(a));
-
-        if (m_pStreamMediaDlg->DoModal() == IDOK)
-        {
-            files.clear();
-            for(POSITION pos=m_pStreamMediaDlg->m_fileList.GetHeadPosition();pos != nullptr;)
-                files.push_back(STR_UTF8(m_pStreamMediaDlg->m_fileList.GetNext(pos)));
-            m_xmlSettings.SetLastMediaFiles(files);
-
-            StartMediaStream();
-        }
-        m_pStreamMediaDlg.reset();
+        files.clear();
+        for(POSITION pos=m_pStreamMediaDlg->m_fileList.GetHeadPosition();pos != nullptr;)
+            files.push_back(STR_UTF8(m_pStreamMediaDlg->m_fileList.GetNext(pos)));
+        m_xmlSettings.SetLastMediaFiles(files);
+        bOK = TRUE;
     }
+    m_pStreamMediaDlg.reset();
+    return bOK;
+}
+
+void CTeamTalkDlg::MediaPlayPause()
+{
+    if (m_bMediaStreamActive)
+    {
+        if (m_mfi.nStatus == MFS_PLAYING || m_mfi.nStatus == MFS_PAUSED)
+            PauseResumeMediaStream();
+        return;
+    }
+
+    if (m_xmlSettings.GetLastMediaFiles().empty())
+        MediaOpen();
+    else
+        StartMediaStream();
+}
+
+void CTeamTalkDlg::MediaStop()
+{
+    if (m_bMediaStreamActive)
+        StopMediaStream();
+}
+
+void CTeamTalkDlg::MediaOpen()
+{
+    if (!OpenStreamMediaDlg())
+        return;
+
+    if (m_bMediaStreamActive)
+        StopMediaStream();
+    StartMediaStream();
+}
+
+void CTeamTalkDlg::SetMediaFilePosition(UINT32 uOffsetMSec)
+{
+    if (!m_bMediaStreamActive)
+        return;
+
+    m_mfp.uOffsetMSec = uOffsetMSec;
+    BOOL bSuccess = TT_UpdateStreamingMediaFileToChannel(ttInst, &m_mfp, &m_mfpVidCodec);
+    m_mfp.uOffsetMSec = TT_MEDIAPLAYBACK_OFFSET_IGNORE;
+    if (!bSuccess)
+    {
+        MessageBox(LoadText(IDS_STREAMSEEKFAILED, _T("Failed to change playback position")),
+                   LoadText(IDD_DIALOG_STREAMMEDIA, _T("Stream Media File")), MB_OK);
+    }
+}
+
+void CTeamTalkDlg::SetMediaFileVolume(int nGainLevel)
+{
+    if (!m_bMediaStreamActive)
+        return;
+
+    switch (m_mfp.audioPreprocessor.nPreprocessor)
+    {
+    case TEAMTALK_AUDIOPREPROCESSOR :
+        if (m_mfp.audioPreprocessor.ttpreprocessor.nGainLevel == nGainLevel)
+            return;
+        m_mfp.audioPreprocessor.ttpreprocessor.nGainLevel = nGainLevel;
+        m_xmlSettings.SetTTAudioPreprocessor(m_mfp.audioPreprocessor.ttpreprocessor);
+        break;
+    case SPEEXDSP_AUDIOPREPROCESSOR :
+        if (m_mfp.audioPreprocessor.speexdsp.nGainLevel == nGainLevel)
+            return;
+        m_mfp.audioPreprocessor.speexdsp.nGainLevel = nGainLevel;
+        m_xmlSettings.SetSpeexDSPAudioPreprocessor(m_mfp.audioPreprocessor.speexdsp);
+        break;
+    default :
+        return;
+    }
+
+    m_mfp.uOffsetMSec = TT_MEDIAPLAYBACK_OFFSET_IGNORE;
+    if (!TT_UpdateStreamingMediaFileToChannel(ttInst, &m_mfp, &m_mfpVidCodec))
+    {
+        MessageBox(LoadText(IDS_STREAMVOLUMEFAILED, _T("Failed to change volume of the stream")),
+                   LoadText(IDD_DIALOG_STREAMMEDIA, _T("Stream Media File")), MB_OK);
+        StopMediaStream();
+        return;
+    }
+    UpdateMediaTab();
+}
+
+void CTeamTalkDlg::UpdateMediaTab()
+{
+    m_tabMedia.UpdateMediaFile(m_bMediaStreamActive, m_mfi, m_mfp,
+                               (TT_GetFlags(ttInst) & CLIENT_AUTHORIZED) ? TRUE : FALSE);
 }
 
 void CTeamTalkDlg::OnUpdateChannelsPauseResumeStream(CCmdUI *pCmdUI)

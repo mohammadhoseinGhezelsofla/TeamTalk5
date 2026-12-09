@@ -346,7 +346,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `8728387b7` — SessionTreeCtrl.cpp has no desktop-sharing indicator for users; add text/emoji when user has desktop session.
 - [ ] **Q051** `auto` [M] Support "{username}" variable for majority of TTS and status events related to user action  
   Qt: `130b8e626 de1de6643` — Needs customizable TTS/status message templates with {username}; Classic TextToSpeechPage only has per-event toggles (tree of TTS_* flags).
-- [ ] **Q050** `chosen` [M] **(partial)** Media tab in main window for controlling media file streaming  
+- [x] **Q050** `chosen` [M] **(partial)** Media tab in main window for controlling media file streaming  
   Qt: `95b1b8eb6` — Classic has CStreamMediaDlg (gui/StreamMediaDlg.cpp) for stream/pause/stop but no media tab in the main window.
 
 ### 5.19

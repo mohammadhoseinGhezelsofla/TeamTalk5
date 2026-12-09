@@ -1394,6 +1394,29 @@
 #define IDS_USERISMEDIAFILEPAUSED       2701
 #define IDS_STREAMPAUSEFAILED           2702
 #define IDS_STREAMRESUMEFAILED          2703
+#define IDD_TAB_MEDIA                   2704
+#define IDC_BUTTON_MEDIAPLAY            2705
+#define IDC_BUTTON_MEDIASTOP            2706
+#define IDC_BUTTON_MEDIAOPEN            2707
+#define IDC_STATIC_MEDIAPOSITION        2708
+#define IDC_SLIDER_MEDIAPOSITION        2709
+#define IDC_EDIT_MEDIAELAPSED           2710
+#define IDC_STATIC_MEDIAVOLUME          2711
+#define IDC_SLIDER_MEDIAVOLUME          2712
+#define IDC_EDIT_MEDIAVOLUME            2713
+#define IDC_STATIC_MEDIAFILENAME        2714
+#define IDC_EDIT_MEDIAFILENAME          2715
+#define IDC_STATIC_MEDIADURATION        2716
+#define IDC_EDIT_MEDIADURATION          2717
+#define IDC_STATIC_MEDIAAUDIOFMT        2718
+#define IDC_EDIT_MEDIAAUDIOFMT          2719
+#define IDC_STATIC_MEDIAVIDEOFMT        2720
+#define IDC_EDIT_MEDIAVIDEOFMT          2721
+#define IDS_MEDIATAB                    2722
+#define IDS_MEDIAPAUSE                  2723
+#define IDS_MEDIAPLAY                   2724
+#define IDS_STREAMSEEKFAILED            2725
+#define IDS_STREAMVOLUMEFAILED          2726
 
 // Next default values for new objects
 // 

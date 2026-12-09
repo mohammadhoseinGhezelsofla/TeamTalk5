@@ -34,6 +34,7 @@
 #include "gui/MyTabCtrl.h"
 #include "gui/ChatTab.h"
 #include "gui/FilesTab.h"
+#include "gui/MediaTab.h"
 #include "settings/ClientXML.h"
 #include "HttpRequest.h"
 #include "PlaySoundThread.h"
@@ -150,6 +151,14 @@ public:
     MediaFilePlayback m_mfp = {};
     VideoCodec m_mfpVidCodec = {};
     MediaFileInfo m_mfi = {};
+    // media tab controls
+    void MediaPlayPause();
+    void MediaStop();
+    void MediaOpen();
+    void SetMediaFilePosition(UINT32 uOffsetMSec);
+    void SetMediaFileVolume(int nGainLevel);
+    void UpdateMediaTab();
+    BOOL OpenStreamMediaDlg();
     void SwitchFont();
     void ResizeItems();
 
@@ -256,6 +265,7 @@ protected:
     CMyTabCtrl m_wndTabCtrl;
     CChatTab m_tabChat;
     CFilesTab m_tabFiles;
+    CMediaTab m_tabMedia;
     typedef std::map<int, CFileTransferDlg*> mtransferdlg_t;
     mtransferdlg_t m_mTransfers;
 
