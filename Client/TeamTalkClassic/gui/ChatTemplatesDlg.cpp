@@ -421,6 +421,18 @@ BOOL ReplyToChatEntry(const ChatEntry& entry, CWnd* pEdit)
     return TRUE;
 }
 
+CString JoinChatEntries(const chatentries_t& entries)
+{
+    CString szText;
+    for (const auto& entry : entries)
+    {
+        CString szLine = entry.szLine;
+        szLine.Replace(_T("\n"), _T("\r\n"));
+        szText += szLine + _T("\r\n");
+    }
+    return szText;
+}
+
 // CChatTemplatesDlg dialog
 
 IMPLEMENT_DYNAMIC(CChatTemplatesDlg, CDialog)

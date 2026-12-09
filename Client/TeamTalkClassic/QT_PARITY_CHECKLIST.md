@@ -359,9 +359,9 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `370f48e49` — Classic has status message via Me > Change status (F6, ChangeStatusDlg) but not shown in Preferences General page; add edit field to GeneralPage
 - [x] **Q038** `auto` [S] Ctrl+Shift+R to generate tt:// URL for current channel  
   Qt: `5b6a8ed19` — Classic has no tt:// URL generation for current channel (only parses tt:// in OnTeamTalkLink); add menu item/accelerator that builds URL from host + TT_GetChannelPath/password and copies to clipboard
-- [ ] **Q037** `auto` [S] Ctrl+Alt+Shift+C to copy all chat list history  
+- [x] **Q037** `auto` [S] Ctrl+Alt+Shift+C to copy all chat list history  
   Qt: `de97c925d` — Classic has no copy-all-history command; add context menu item/accelerator in ChatRichEditCtrl to copy full chat text
-- [ ] **Q036** `auto` [S] Ctrl+Shift+C to copy only message content in chat list  
+- [x] **Q036** `auto` [S] Ctrl+Shift+C to copy only message content in chat list  
   Qt: `de97c925d` — Classic chat context menu only has Copy of selection (ChatRichEditCtrl::OnPopupCopy); add copy-message-content-only command (strip timestamp/nick) with Ctrl+Shift+C
 
 ### 5.22

@@ -1450,6 +1450,8 @@
 #define IDC_LIST_HISTORY                2558
 #define IDC_CHECK_CHATHISTORYLIST       2559
 #define ID_POPUP_REPLY                  33800
+#define ID_POPUP_COPYCONTENT            33801
+#define ID_POPUP_COPYALL                33802
 
 // Next default values for new objects
 // 

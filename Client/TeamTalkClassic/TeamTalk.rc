@@ -1922,6 +1922,8 @@ BEGIN
         MENUITEM SEPARATOR
         MENUITEM "Cut",                         ID_POPUP_CUT
         MENUITEM "Copy",                        ID_POPUP_COPY
+        MENUITEM "C&opy content only\tCtrl+Shift+C", ID_POPUP_COPYCONTENT
+        MENUITEM "Copy &all\tCtrl+Alt+Shift+C", ID_POPUP_COPYALL
         MENUITEM "Paste",                       ID_POPUP_PASTE
         MENUITEM "Delete",                      ID_POPUP_DELETE
         MENUITEM SEPARATOR

@@ -1210,4 +1210,6 @@
     <item id="33602">&amp;Move Selected to Unbanned List</item>
     <item id="33603">&amp;Move Selected to Banned List</item>
     <item id="33800">&amp;Reply\tCtrl+R</item>
+    <item id="33801">C&amp;opy content only\tCtrl+Shift+C</item>
+    <item id="33802">Copy &amp;all\tCtrl+Alt+Shift+C</item>
 </language>

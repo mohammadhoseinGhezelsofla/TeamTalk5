@@ -61,6 +61,8 @@ BEGIN_MESSAGE_MAP(CChatRichEditCtrl, CRichEditCtrl)
     ON_COMMAND(ID_POPUP_PASTE, OnPopupPaste)
     ON_COMMAND(ID_POPUP_CUT, OnPopupCut)
     ON_COMMAND(ID_POPUP_REPLY, OnPopupReply)
+    ON_COMMAND(ID_POPUP_COPYCONTENT, OnPopupCopyContent)
+    ON_COMMAND(ID_POPUP_COPYALL, OnPopupCopyAll)
     ON_WM_KEYDOWN()
     ON_WM_SIZE()
 END_MESSAGE_MAP()
@@ -137,12 +139,16 @@ void CChatRichEditCtrl::OnContextMenu(CWnd* pWnd, CPoint point)
     {
         const ChatEntry* pEntry = GetEntryAt(m_nMenuPos >= 0 ? m_nMenuPos : n1);
         menu.EnableMenuItem(ID_POPUP_REPLY, (pEntry && pEntry->bMessage) ? MF_ENABLED : MF_DISABLED | MF_GRAYED);
+        menu.EnableMenuItem(ID_POPUP_COPYCONTENT, pEntry ? MF_ENABLED : MF_DISABLED | MF_GRAYED);
+        menu.EnableMenuItem(ID_POPUP_COPYALL, m_lines.size() ? MF_ENABLED : MF_DISABLED | MF_GRAYED);
     }
     else
     {
         // not a chat history
         menu.GetSubMenu(0)->DeleteMenu(0, MF_BYPOSITION); // reply
         menu.GetSubMenu(0)->DeleteMenu(0, MF_BYPOSITION); // separator
+        menu.GetSubMenu(0)->DeleteMenu(ID_POPUP_COPYCONTENT, MF_BYCOMMAND);
+        menu.GetSubMenu(0)->DeleteMenu(ID_POPUP_COPYALL, MF_BYCOMMAND);
     }
 
     menu.GetSubMenu(0)->TrackPopupMenu(TPM_LEFTALIGN,point.x,point.y, this);
@@ -175,6 +181,21 @@ void CChatRichEditCtrl::OnPopupReply()
         ReplyToChatEntry(*pEntry, m_pReplyEdit);
 }
 
+void CChatRichEditCtrl::OnPopupCopyContent()
+{
+    const ChatEntry* pEntry = m_nMenuPos >= 0 ? GetEntryAt(m_nMenuPos) : GetCurrentEntry();
+    if (pEntry)
+        CopyTextToClipboard(this, pEntry->szContent);
+}
+
+void CChatRichEditCtrl::OnPopupCopyAll()
+{
+    chatentries_t entries;
+    for (const auto& line : m_lines)
+        entries.push_back(line.entry);
+    CopyTextToClipboard(this, JoinChatEntries(entries));
+}
+
 BOOL CChatRichEditCtrl::PreTranslateMessage(MSG* pMsg)
 {
     if (m_pReplyEdit && pMsg->message == WM_KEYDOWN && pMsg->hwnd == m_hWnd)
@@ -185,6 +206,16 @@ BOOL CChatRichEditCtrl::PreTranslateMessage(MSG* pMsg)
         if (pMsg->wParam == 'R' && bCtrl && !bShift && !bAlt)
         {
             OnPopupReply();
+            return TRUE;
+        }
+        if (pMsg->wParam == 'C' && bCtrl && bShift && !bAlt)
+        {
+            OnPopupCopyContent();
+            return TRUE;
+        }
+        if (pMsg->wParam == 'C' && bCtrl && bShift && bAlt)
+        {
+            OnPopupCopyAll();
             return TRUE;
         }
     }

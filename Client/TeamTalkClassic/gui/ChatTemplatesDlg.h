@@ -83,6 +83,8 @@ chatentries_t MakeChannelInfoEntries(int nChannelID);
 // quote message as "> sender: content | " at the start of the message
 // edit (replacing a previous quote)
 BOOL ReplyToChatEntry(const ChatEntry& entry, CWnd* pEdit);
+// all entries as text, one line per entry
+CString JoinChatEntries(const chatentries_t& entries);
 
 // CChatTemplatesDlg dialog
 

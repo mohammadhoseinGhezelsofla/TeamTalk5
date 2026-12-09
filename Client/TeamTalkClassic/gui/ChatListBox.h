@@ -54,5 +54,7 @@ public:
     afx_msg void OnContextMenu(CWnd* pWnd, CPoint point);
     afx_msg void OnPopupReply();
     afx_msg void OnPopupCopy();
+    afx_msg void OnPopupCopyContent();
+    afx_msg void OnPopupCopyAll();
     afx_msg void OnPopupClearall();
 };

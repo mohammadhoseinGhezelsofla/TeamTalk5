@@ -47,6 +47,8 @@ BEGIN_MESSAGE_MAP(CChatListBox, CListBox)
     ON_WM_CONTEXTMENU()
     ON_COMMAND(ID_POPUP_REPLY, OnPopupReply)
     ON_COMMAND(ID_POPUP_COPY, OnPopupCopy)
+    ON_COMMAND(ID_POPUP_COPYCONTENT, OnPopupCopyContent)
+    ON_COMMAND(ID_POPUP_COPYALL, OnPopupCopyAll)
     ON_COMMAND(ID_POPUP_CLEARALL, OnPopupClearall)
 END_MESSAGE_MAP()
 
@@ -110,6 +112,16 @@ BOOL CChatListBox::PreTranslateMessage(MSG* pMsg)
             OnPopupReply();
             return TRUE;
         }
+        if (pMsg->wParam == 'C' && bCtrl && bShift && !bAlt)
+        {
+            OnPopupCopyContent();
+            return TRUE;
+        }
+        if (pMsg->wParam == 'C' && bCtrl && bShift && bAlt)
+        {
+            OnPopupCopyAll();
+            return TRUE;
+        }
         if (pMsg->wParam == 'C' && bCtrl && !bShift && !bAlt)
         {
             OnPopupCopy();
@@ -158,7 +170,9 @@ void CChatListBox::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
     if (m_pReplyEdit)
         menu.AppendMenu(MF_STRING | ((pEntry && pEntry->bMessage) ? 0 : MF_GRAYED), ID_POPUP_REPLY, menuString(ID_POPUP_REPLY));
     menu.AppendMenu(MF_STRING | (bItem ? 0 : MF_GRAYED), ID_POPUP_COPY, menuString(ID_POPUP_COPY));
+    menu.AppendMenu(MF_STRING | (bItem ? 0 : MF_GRAYED), ID_POPUP_COPYCONTENT, menuString(ID_POPUP_COPYCONTENT));
     menu.AppendMenu(MF_SEPARATOR);
+    menu.AppendMenu(MF_STRING | (m_entries.size() ? 0 : MF_GRAYED), ID_POPUP_COPYALL, menuString(ID_POPUP_COPYALL));
     menu.AppendMenu(MF_STRING, ID_POPUP_CLEARALL, menuString(ID_POPUP_CLEARALL));
     menu.TrackPopupMenu(TPM_LEFTALIGN, point.x, point.y, this);
 }
@@ -178,6 +192,18 @@ void CChatListBox::OnPopupCopy()
     CString szText = pEntry->szLine;
     szText.Replace(_T("\n"), _T("\r\n"));
     CopyTextToClipboard(this, szText);
+}
+
+void CChatListBox::OnPopupCopyContent()
+{
+    const ChatEntry* pEntry = GetCurrentEntry();
+    if (pEntry)
+        CopyTextToClipboard(this, pEntry->szContent);
+}
+
+void CChatListBox::OnPopupCopyAll()
+{
+    CopyTextToClipboard(this, JoinChatEntries(m_entries));
 }
 
 void CChatListBox::OnPopupClearall()
