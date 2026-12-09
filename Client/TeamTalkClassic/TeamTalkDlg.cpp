@@ -2466,6 +2466,8 @@ void CTeamTalkDlg::OnUserMessage(const TTMessage& msg)
             CMessageDlg* pMsgDlg = GetUsersMessageSession(textmsg.nFromUserID, FALSE);
             if(pMsgDlg && tokens.GetNext(pos) == _T("1"))
             {
+                if (CWnd::GetActiveWindow() == pMsgDlg)
+                    PlaySoundEvent(SOUNDEVENT_USER_TYPING);
                 TTSEvents uEvent = (CWnd::GetActiveWindow() == pMsgDlg) ?
                     TTS_USER_TEXTMSG_PRIVATE_TYPING : TTS_USER_TEXTMSG_PRIVATE_TYPING_GLOBAL;
                 if(m_xmlSettings.GetEventTTSEvents() & uEvent)
@@ -4007,6 +4009,7 @@ void CTeamTalkDlg::OnFilePreferences()
     eventspage.m_SoundFiles[SOUNDEVENT_DISABLE_MUTE_ALL] = STR_UTF8(m_xmlSettings.GetEventDisableMuteAll().c_str());
     eventspage.m_SoundFiles[SOUNDEVENT_INTERCEPT] = STR_UTF8(m_xmlSettings.GetEventIntercept().c_str());
     eventspage.m_SoundFiles[SOUNDEVENT_INTERCEPT_END] = STR_UTF8(m_xmlSettings.GetEventInterceptEnd().c_str());
+    eventspage.m_SoundFiles[SOUNDEVENT_USER_TYPING] = STR_UTF8(m_xmlSettings.GetEventUserTyping().c_str());
     eventspage.m_SoundFiles[SOUNDEVENT_TRANSMITQUEUE_HEAD] = STR_UTF8( m_xmlSettings.GetEventTransmitQueueHead().c_str() );
     eventspage.m_SoundFiles[SOUNDEVENT_TRANSMITQUEUE_STOP] = STR_UTF8( m_xmlSettings.GetEventTransmitQueueStop().c_str() );
     eventspage.m_nClientSoundsVsVoice = m_xmlSettings.GetClientSoundsVsVoice(DEFAULT_CLIENT_SOUNDS_VS_VOICE);
@@ -4334,6 +4337,7 @@ void CTeamTalkDlg::OnFilePreferences()
         m_xmlSettings.SetEventDisableMuteAll(STR_UTF8(eventspage.m_SoundFiles[SOUNDEVENT_DISABLE_MUTE_ALL]));
         m_xmlSettings.SetEventIntercept(STR_UTF8(eventspage.m_SoundFiles[SOUNDEVENT_INTERCEPT]));
         m_xmlSettings.SetEventInterceptEnd(STR_UTF8(eventspage.m_SoundFiles[SOUNDEVENT_INTERCEPT_END]));
+        m_xmlSettings.SetEventUserTyping(STR_UTF8(eventspage.m_SoundFiles[SOUNDEVENT_USER_TYPING]));
         m_xmlSettings.SetEventTransmitQueueHead(STR_UTF8(eventspage.m_SoundFiles[SOUNDEVENT_TRANSMITQUEUE_HEAD]));
         m_xmlSettings.SetEventTransmitQueueStop(STR_UTF8(eventspage.m_SoundFiles[SOUNDEVENT_TRANSMITQUEUE_STOP]));
         m_xmlSettings.SetClientSoundsVsVoice(eventspage.m_nClientSoundsVsVoice);
@@ -7663,6 +7667,7 @@ void CTeamTalkDlg::ResetDefaultSoundPack()
     m_xmlSettings.SetEventDisableMuteAll(DEFAULT_SOUNDEVENT_DISABLEMUTEALL);
     m_xmlSettings.SetEventIntercept(DEFAULT_SOUNDEVENT_INTERCEPT);
     m_xmlSettings.SetEventInterceptEnd(DEFAULT_SOUNDEVENT_INTERCEPTEND);
+    m_xmlSettings.SetEventUserTyping(DEFAULT_SOUNDEVENT_USERTYPING);
     m_xmlSettings.SetEventTransmitQueueHead(DEFAULT_SOUNDEVENT_TRANSMITQUEUE_READY);
     m_xmlSettings.SetEventTransmitQueueStop(DEFAULT_SOUNDEVENT_TRANSMITQUEUE_STOP);
     m_xmlSettings.SetSoundPack("");
@@ -7760,6 +7765,9 @@ void CTeamTalkDlg::PlaySoundEvent(SoundEvent event)
         break;
     case SOUNDEVENT_INTERCEPT_END:
         szFilename = STR_UTF8(m_xmlSettings.GetEventInterceptEnd());
+        break;
+    case SOUNDEVENT_USER_TYPING:
+        szFilename = STR_UTF8(m_xmlSettings.GetEventUserTyping());
         break;
     case SOUNDEVENT_TRANSMITQUEUE_HEAD :
         szFilename = STR_UTF8(m_xmlSettings.GetEventTransmitQueueHead());

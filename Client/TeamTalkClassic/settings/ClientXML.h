@@ -76,6 +76,7 @@
 #define DEFAULT_SOUNDEVENT_TRANSMITQUEUE_STOP       "Sounds\\txqueue_stop.wav"
 #define DEFAULT_SOUNDEVENT_INTERCEPT                "Sounds\\intercept.wav"
 #define DEFAULT_SOUNDEVENT_INTERCEPTEND             "Sounds\\interceptEnd.wav"
+#define DEFAULT_SOUNDEVENT_USERTYPING               "Sounds\\typing.wav"
 
 namespace teamtalk {
 
@@ -504,6 +505,9 @@ namespace teamtalk {
 
         void SetEventInterceptEnd(const std::string& szPath);
         std::string GetEventInterceptEnd(std::string szDefPath = DEFAULT_SOUNDEVENT_INTERCEPTEND);
+
+        void SetEventUserTyping(const std::string& szPath);
+        std::string GetEventUserTyping(std::string szDefPath = DEFAULT_SOUNDEVENT_USERTYPING);
 
         void SetEventTransmitQueueHead(std::string szPath);
         std::string GetEventTransmitQueueHead(std::string szDefPath = DEFAULT_SOUNDEVENT_TRANSMITQUEUE_READY);

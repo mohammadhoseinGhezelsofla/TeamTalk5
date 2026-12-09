@@ -2399,6 +2399,16 @@ namespace teamtalk {
         return GetValue(true, "events/intercept-stopped", szDefPath);
     }
 
+    void ClientXML::SetEventUserTyping(const std::string& szPath)
+    {
+        SetValue("events/user-typing", szPath);
+    }
+
+    std::string ClientXML::GetEventUserTyping(std::string szDefPath)
+    {
+        return GetValue(true, "events/user-typing", szDefPath);
+    }
+
     void ClientXML::SetEventTransmitQueueHead(std::string szPath)
     {
         SetValue("events/transmit-queue-front", szPath);

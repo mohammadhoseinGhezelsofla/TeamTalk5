@@ -157,6 +157,7 @@ void CSoundEventsPage::ApplySoundPack()
         { SOUNDEVENT_TRANSMITQUEUE_STOP, _T(DEFAULT_SOUNDEVENT_TRANSMITQUEUE_STOP) },
         { SOUNDEVENT_INTERCEPT, _T(DEFAULT_SOUNDEVENT_INTERCEPT) },
         { SOUNDEVENT_INTERCEPT_END, _T(DEFAULT_SOUNDEVENT_INTERCEPTEND) },
+        { SOUNDEVENT_USER_TYPING, _T(DEFAULT_SOUNDEVENT_USERTYPING) },
     };
 
     // use default sounds and replace those which the sound pack provides
@@ -307,6 +308,11 @@ void CSoundEventsPage::OnTimer(UINT_PTR nIDEvent)
     hItem = m_wndTree.InsertItem(szText);
     m_wndTree.SetItemData(hItem, SOUNDEVENT_USER_BROADCAST_TEXTMSG);
     m_wndTree.SetCheck(hItem, (m_uSoundEvents & SOUNDEVENT_USER_BROADCAST_TEXTMSG) != 0);
+
+    szText = LoadText(IDS_SNDUSERTYPING, _T("User is typing a private text message in focused window"));
+    hItem = m_wndTree.InsertItem(szText);
+    m_wndTree.SetItemData(hItem, SOUNDEVENT_USER_TYPING);
+    m_wndTree.SetCheck(hItem, (m_uSoundEvents & SOUNDEVENT_USER_TYPING) != 0);
 
     szText = LoadText(IDS_USER_QUESTIONMODE);
     hItem = m_wndTree.InsertItem(szText);

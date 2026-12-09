@@ -2962,6 +2962,7 @@ BEGIN
     IDS_CMSG_DISABLED       "Disabled"
     IDS_CMSG_RETRANSLATE    "The language has been changed. Should the custom Text-To-Speech and chat history messages be restored to their default values? This ensures all messages are translated, but your custom messages will be lost."
     IDS_CMSG_LANGUAGECHANGED "Language configuration changed"
+    IDS_SNDUSERTYPING       "User is typing a private text message in focused window"
 END
 
 #endif    // Neutral resources
