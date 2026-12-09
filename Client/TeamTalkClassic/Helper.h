@@ -135,4 +135,6 @@ BOOL RedirectPrintableChar(const MSG* pMsg, HWND hHistory, CWnd& wndMessage);
 CString FormatServerDateTime(LPCTSTR szDateTime);
 // "Show file sizes and dates in local format" option (Q119/Q174)
 BOOL IsLocalFormatEnabled();
+// Size in bytes as bytes, KB, MB or GB in user's locale (StrFormatByteSize)
+CString FormatByteSize(INT64 nBytes);
 #endif

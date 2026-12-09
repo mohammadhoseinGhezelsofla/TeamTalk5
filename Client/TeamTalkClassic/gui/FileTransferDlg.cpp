@@ -118,7 +118,9 @@ BOOL CFileTransferDlg::OnInitDialog()
     if(TT_GetFileTransferInfo(ttInst, m_nTransferID, &transfer))
     {
         CString szTotalSize;
-        if(m_nTotalSize>1024)
+        if (IsLocalFormatEnabled())
+            szTotalSize = FormatByteSize(transfer.nFileSize);
+        else if(transfer.nFileSize>1024)
             szTotalSize.Format(LoadText(IDS_FILETRANSFERKBYTES, _T("%I64d KBytes")), transfer.nFileSize/(INT64)1024);
         else
             szTotalSize.Format(LoadText(IDS_FILETRANSFERBYTES, _T("%I64d bytes")), transfer.nFileSize);
@@ -154,7 +156,11 @@ BOOL CFileTransferDlg::UpdateTransferInfo()
             percent = 100.0f;
 
         CString szProgress;
-        szProgress.Format(_T("%I64d/%I64d - %.2f %%"), transfer.nTransferred, m_nTotalSize, percent);
+        if (IsLocalFormatEnabled())
+            szProgress.Format(_T("%s/%s - %.2f %%"), FormatByteSize(transfer.nTransferred).GetString(),
+                              FormatByteSize(m_nTotalSize).GetString(), percent);
+        else
+            szProgress.Format(_T("%I64d/%I64d - %.2f %%"), transfer.nTransferred, m_nTotalSize, percent);
         m_wndTransferred.SetWindowText(szProgress);
         m_wndProgressBar.SetPos(int(percent));
 
@@ -180,7 +186,11 @@ BOOL CFileTransferDlg::UpdateTransferInfo()
         if(m_bCompleted)
         {
             CString szProgress;
-            szProgress.Format(_T("%I64d/%I64d - %.2f %%"), m_nTotalSize, m_nTotalSize, 100.0f);
+            if (IsLocalFormatEnabled())
+                szProgress.Format(_T("%s/%s - %.2f %%"), FormatByteSize(m_nTotalSize).GetString(),
+                                  FormatByteSize(m_nTotalSize).GetString(), 100.0f);
+            else
+                szProgress.Format(_T("%I64d/%I64d - %.2f %%"), m_nTotalSize, m_nTotalSize, 100.0f);
             m_wndTransferred.SetWindowText(szProgress);
             m_wndProgressBar.SetPos(100);
         }
