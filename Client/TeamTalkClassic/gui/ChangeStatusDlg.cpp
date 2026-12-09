@@ -40,7 +40,8 @@ IMPLEMENT_DYNAMIC(CChangeStatusDlg, CDialog)
 CChangeStatusDlg::CChangeStatusDlg(CWnd* pParent /*=NULL*/)
     : CDialog(CChangeStatusDlg::IDD, pParent)
     , m_szAwayMessage(_T("")),
-    m_nStatusMode(STATUSMODE_AVAILABLE)
+    m_nStatusMode(STATUSMODE_AVAILABLE),
+    m_bStreamingStatus(FALSE)
 {
 }
 
@@ -53,6 +54,7 @@ void CChangeStatusDlg::DoDataExchange(CDataExchange* pDX)
     CDialog::DoDataExchange(pDX);
     DDX_Text(pDX, IDC_EDIT_AWAYMESSAGE, m_szAwayMessage);
     DDX_Control(pDX, IDC_EDIT_AWAYMESSAGE, m_wndMessage);
+    DDX_Check(pDX, IDC_CHECK_STREAMINGSTATUS, m_bStreamingStatus);
     DDX_Control(pDX, IDC_RADIO_AWAY, m_wndAway);
     DDX_Control(pDX, IDC_RADIO_ONLINE, m_wndOnline);
     DDX_Control(pDX, IDC_RADIO_QUESTION, m_wndQuestion);

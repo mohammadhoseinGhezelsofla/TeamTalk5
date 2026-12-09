@@ -229,6 +229,9 @@ protected:
     UINT_PTR m_nStatusTimerID;
     int m_nStatusMode;
     CString m_szAwayMessage;
+    CString m_szStreamFileName; // media file currently being streamed
+    // status message to send to server (may differ from m_szAwayMessage)
+    CString GetMyStatusMessage();
     BOOL m_bResizeReady;
     BOOL m_bHotKey;
     CString m_szHotKey;

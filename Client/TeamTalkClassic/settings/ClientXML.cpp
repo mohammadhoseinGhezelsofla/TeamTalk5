@@ -473,6 +473,16 @@ namespace teamtalk {
         return GetValue(true, "general/status-message", def_statusmsg);
     }
 
+    void ClientXML::SetStreamingStatusMessage(bool bEnable)
+    {
+        SetValueBool("general/streaming-status", bEnable);
+    }
+
+    bool ClientXML::GetStreamingStatusMessage(bool bDefault)
+    {
+        return GetValueBool(true, "general/streaming-status", bDefault);
+    }
+
     void ClientXML::SetBearWareLogin(const std::string& szUsername, const std::string& szToken)
     {
         SetValue("general/bearwareid/username", szUsername);

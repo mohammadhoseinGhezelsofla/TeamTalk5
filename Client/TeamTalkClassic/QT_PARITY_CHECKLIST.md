@@ -164,7 +164,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `60d990b8b` — TTS tree in TextToSpeechPage.cpp has no vox/PTT toggled events; add TTS_ flags and speak from vox/PTT toggle handlers in TeamTalkDlg.cpp.
 - [ ] **Q190** `auto` [S] Sound event when intercepted  
   Qt: `7c2eef196` — No intercept sound events in SoundEventsPage.cpp/ClientXML; add SOUNDEVENT_ flag, default wav, and play from TeamTalkDlg intercept handlers.
-- [ ] **Q188** `chosen` [S] Option in "Change status" dialog to display file name as status message when streaming  
+- [x] **Q188** `chosen` [S] Option in "Change status" dialog to display file name as status message when streaming  
   Qt: `5e13c2908` — Add checkbox to CChangeStatusDlg and use file name as nStatusMode message when streaming (TeamTalkDlg.cpp ~455 sets STATUSMODE_STREAM_MEDIAFILE without file name option).
 - [ ] **Q187** `chosen` [S] Option to change status message when idle  
   Qt: `dcdc60a36` — Add idle status-message option in ClientXML + Preferences General page (CGeneralPage) and apply on idle timer in TeamTalkDlg.cpp (~line 4750 where m_bIdledOut is handled).

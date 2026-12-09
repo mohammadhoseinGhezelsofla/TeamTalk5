@@ -42,6 +42,7 @@ protected:
     DECLARE_MESSAGE_MAP()
 public:
     CString m_szAwayMessage;
+    BOOL m_bStreamingStatus;
     int m_nStatusMode;
     afx_msg void OnBnClickedRadioOnline();
     afx_msg void OnBnClickedRadioAway();

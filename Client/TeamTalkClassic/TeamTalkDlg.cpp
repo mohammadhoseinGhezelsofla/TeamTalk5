@@ -456,8 +456,9 @@ void CTeamTalkDlg::StartMediaStream()
         return;
     }
 
+    m_szStreamFileName = szFileName;
     m_nStatusMode |= STATUSMODE_STREAM_MEDIAFILE;
-    TT_DoChangeStatus(ttInst, m_nStatusMode, m_szAwayMessage);
+    TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
     TransmitOn(STREAMTYPE_MEDIAFILE);
 }
 
@@ -507,12 +508,22 @@ void CTeamTalkDlg::TransmitOn(StreamTypes uStreamType)
         AddStatusText(szMsg);
 }
 
+CString CTeamTalkDlg::GetMyStatusMessage()
+{
+    if ((m_nStatusMode & STATUSMODE_STREAM_MEDIAFILE) && m_szStreamFileName.GetLength() &&
+        m_xmlSettings.GetStreamingStatusMessage())
+    {
+        return CString(::PathFindFileName(m_szStreamFileName));
+    }
+    return m_szAwayMessage;
+}
+
 void CTeamTalkDlg::StopMediaStream()
 {
     TT_StopStreamingMediaFileToChannel(ttInst);
 
     m_nStatusMode &= ~STATUSMODE_STREAM_MEDIAFILE;
-    TT_DoChangeStatus(ttInst, m_nStatusMode, m_szAwayMessage);
+    TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
 }
 
 void CTeamTalkDlg::AddStatusText(LPCTSTR szText)
@@ -1141,7 +1152,7 @@ void CTeamTalkDlg::OnLoggedIn(const TTMessage& msg)
         m_nStatusMode |= STATUSMODE_NEUTRAL;
         break;
     }
-    TT_DoChangeStatus(ttInst, m_nStatusMode, m_szAwayMessage);
+    TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
 }
 
 void CTeamTalkDlg::OnLoggedOut(const TTMessage& msg)
@@ -3820,7 +3831,7 @@ void CTeamTalkDlg::OnFilePreferences()
         }
 
         if( TT_GetFlags(ttInst) & CLIENT_AUTHORIZED )
-            TT_DoChangeStatus(ttInst, m_nStatusMode, m_szAwayMessage);
+            TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
 
         //////////////////////////////////////////////////
         //    write settings for General Page to ini file
@@ -4164,11 +4175,13 @@ void CTeamTalkDlg::OnMeChangestatus()
     CChangeStatusDlg dlg;
     dlg.m_nStatusMode = m_nStatusMode;
     dlg.m_szAwayMessage = m_szAwayMessage;
+    dlg.m_bStreamingStatus = m_xmlSettings.GetStreamingStatusMessage();
     if(dlg.DoModal() == IDOK)
     {
         m_nStatusMode = dlg.m_nStatusMode;
         m_szAwayMessage = dlg.m_szAwayMessage;
-        TT_DoChangeStatus(ttInst, m_nStatusMode, m_szAwayMessage);
+        m_xmlSettings.SetStreamingStatusMessage(dlg.m_bStreamingStatus);
+        TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
         m_xmlSettings.SetStatusMessage(STR_UTF8(m_szAwayMessage));
     }
 }
@@ -4187,7 +4200,7 @@ void CTeamTalkDlg::OnMeTogglequestionmode()
     BOOL bQuestion = (m_nStatusMode & STATUSMODE_MASK) != STATUSMODE_QUESTION;
     m_nStatusMode &= ~STATUSMODE_MASK;
     m_nStatusMode |= bQuestion ? STATUSMODE_QUESTION : STATUSMODE_AVAILABLE;
-    TT_DoChangeStatus(ttInst, m_nStatusMode, m_szAwayMessage);
+    TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
 
     if (m_xmlSettings.GetEventTTSEvents() & TTS_MENU_ACTIONS)
     {
@@ -5260,7 +5273,7 @@ void CTeamTalkDlg::OnTimer(UINT_PTR nIDEvent)
                     if ((user.nStatusMode & STATUSMODE_MASK) == STATUSMODE_AVAILABLE)
                     {
                         m_nStatusMode |= STATUSMODE_AWAY;
-                        TT_DoChangeStatus(ttInst, m_nStatusMode, m_szAwayMessage);
+                        TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
                         if(m_xmlSettings.GetDisableVadOnIdle() && m_xmlSettings.GetVoiceActivated())
                             EnableVoiceActivation(FALSE);
                         m_bIdledOut = TRUE;
@@ -5269,7 +5282,7 @@ void CTeamTalkDlg::OnTimer(UINT_PTR nIDEvent)
                 else if (m_bIdledOut)
                 {
                     m_nStatusMode &= ~STATUSMODE_AWAY;
-                    TT_DoChangeStatus(ttInst, m_nStatusMode, m_szAwayMessage);
+                    TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
                     m_bIdledOut = FALSE;
                     if(m_xmlSettings.GetDisableVadOnIdle() && m_xmlSettings.GetVoiceActivated())
                         EnableVoiceActivation(TRUE);
@@ -7527,7 +7540,7 @@ void CTeamTalkDlg::OnMeEnablevideotransmission()
         TT_CloseVideoCaptureDevice(ttInst);
 
         m_nStatusMode &= ~STATUSMODE_VIDEOTX;
-        TT_DoChangeStatus(ttInst, m_nStatusMode, m_szAwayMessage);
+        TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
         m_xmlSettings.SetVideoCaptureEnabled(false);
         return;
     }
@@ -7606,7 +7619,7 @@ void CTeamTalkDlg::OnMeEnablevideotransmission()
     }
 
     m_nStatusMode |= STATUSMODE_VIDEOTX;
-    TT_DoChangeStatus(ttInst, m_nStatusMode, m_szAwayMessage);
+    TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
 
     m_xmlSettings.SetVideoCaptureEnabled(true);
     TransmitOn(STREAMTYPE_VIDEOCAPTURE);
@@ -7626,7 +7639,7 @@ void CTeamTalkDlg::OnMeEnabledesktopsharing()
         KillTimer(TIMER_DESKTOPSHARE_ID);
 
         m_nStatusMode &= ~STATUSMODE_DESKTOP;
-        TT_DoChangeStatus(ttInst, m_nStatusMode, m_szAwayMessage);
+        TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
         return;
     }
 
@@ -7674,7 +7687,7 @@ void CTeamTalkDlg::OnMeEnabledesktopsharing()
         RestartSendDesktopWindowTimer();
 
     m_nStatusMode |= STATUSMODE_DESKTOP;
-    TT_DoChangeStatus(ttInst, m_nStatusMode, m_szAwayMessage);
+    TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
     TransmitOn(STREAMTYPE_DESKTOP);
 }
 

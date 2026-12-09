@@ -1254,6 +1254,7 @@
 #define IDC_STATIC_GRPCHANLIST          2200
 #define IDC_STATIC_GRPMESSAGES          2201
 #define IDC_CHECK_ACTIVATEMSGDLG        2202
+#define IDC_CHECK_STREAMINGSTATUS       2203
 
 // Next default values for new objects
 // 
