@@ -372,12 +372,43 @@ namespace teamtalk {
             PutString(element, "password", entry.szPassword);
             if(entry.szNickname.size())
                 PutString(element, "nickname", entry.szNickname);
+            if(entry.szStatusMsg.size())
+                PutString(element, "statusmsg", entry.szStatusMsg);
             PutString(element, "channel", entry.szChannel);
             PutString(element, "cpassword", entry.szChPasswd);
+            if(entry.uChannelType)
+                PutInteger(element, "channel-type", int(entry.uChannelType));
+            if(entry.bJoinLastChannel)
+                PutBoolean(element, "join-last-channel", entry.bJoinLastChannel);
             return true;
         }
         else
             return false;
+    }
+
+    bool ClientXML::UpdateHostManagerEntry(const std::string& entryname, const HostEntry& entry)
+    {
+        XMLElement* parent = GetHostManagerElement();
+        if(!parent)
+            return false;
+        for(XMLElement* child = parent->FirstChildElement("host");
+            child;
+            child = child->NextSiblingElement("host"))
+        {
+            const char* attr = child->Attribute("name");
+            if(attr && entryname == attr)
+            {
+                if(!AddHostManagerEntry(entry))
+                    return false;
+                // move new element (last) to position of old element
+                XMLElement* newElement = parent->LastChildElement("host");
+                if(newElement && newElement != child)
+                    parent->InsertAfterChild(child, newElement);
+                parent->DeleteChild(child);
+                return true;
+            }
+        }
+        return AddHostManagerEntry(entry);
     }
 
     bool ClientXML::GetHostManagerEntry(const std::string& entryname, HostEntry& entry)
@@ -469,8 +500,13 @@ namespace teamtalk {
                     found &= GetString(child, "username", tmp.szUsername);
                     found &= GetString(child, "password", tmp.szPassword);
                     GetString(child, "nickname", tmp.szNickname);
+                    GetString(child, "statusmsg", tmp.szStatusMsg);
                     found &= GetString(child, "channel", tmp.szChannel);
                     found &= GetString(child, "cpassword", tmp.szChPasswd);
+                    int chantype = 0;
+                    if(GetInteger(child, "channel-type", chantype))
+                        tmp.uChannelType = UINT32(chantype);
+                    GetBoolean(child, "join-last-channel", tmp.bJoinLastChannel);
                     if(found)
                         entry = tmp;
                 }
@@ -3023,8 +3059,12 @@ namespace teamtalk {
             PutString(element, "password", entry.szPassword);
             if(entry.szNickname.size())
                 PutString(element, "nickname", entry.szNickname);
+            if(entry.szStatusMsg.size())
+                PutString(element, "statusmsg", entry.szStatusMsg);
             PutString(element, "channel", entry.szChannel);
             PutString(element, "cpassword", entry.szChPasswd);
+            if(entry.uChannelType)
+                PutInteger(element, "channel-type", int(entry.uChannelType));
             return true;
         }
         else
@@ -3116,8 +3156,12 @@ namespace teamtalk {
                 found &= GetString(child, "username", tmp.szUsername);
                 found &= GetString(child, "password", tmp.szPassword);
                 GetString(child, "nickname", tmp.szNickname);
+                GetString(child, "statusmsg", tmp.szStatusMsg);
                 found &= GetString(child, "channel", tmp.szChannel);
                 found &= GetString(child, "cpassword", tmp.szChPasswd);
+                int chantype = 0;
+                if(GetInteger(child, "channel-type", chantype))
+                    tmp.uChannelType = UINT32(chantype);
 
                 if(found)
                     entry = tmp;
@@ -3356,10 +3400,15 @@ namespace teamtalk {
         PutString(auth, "password", entry.szPassword);
         if(entry.szNickname.size())
             PutString(auth, "nickname", entry.szNickname);
+        if(entry.szStatusMsg.size())
+            PutString(auth, "statusmsg", entry.szStatusMsg);
 
         XMLElement* join = AppendElement(hostElement, "join");
         PutString(join, "channel", entry.szChannel);
         PutString(join, "password", entry.szChPasswd);
+        PutBoolean(join, "join-last-channel", entry.bJoinLastChannel);
+        if(entry.uChannelType)
+            PutInteger(join, "channel-type", int(entry.uChannelType));
 
         bool hasClientSetup = entry.szNickname.size() || entry.nGender ||
                               entry.hotkey.size() || entry.capformat.nWidth ||
@@ -3410,7 +3459,10 @@ namespace teamtalk {
         if(item)
         {
             item = item->FirstChildElement("host");
-            while(item && i >= 0)
+            // only parse the i'th host element
+            for(;item && i > 0;--i)
+                item = item->NextSiblingElement("host");
+            if(item)
             {
                 bool ok = true;
                 ok &= GetString(item, "name", entry.szEntryName);
@@ -3419,6 +3471,7 @@ namespace teamtalk {
                 ok &= GetInteger(item, "udpport", entry.nUdpPort);
                 GetBoolean(item, "encrypted", entry.bEncrypted);
                 GetTrustedCertificate(item, entry.encryption);
+                GetString(item, "joincode", entry.szJoinCode);
 
                 //check auth settings
                 XMLElement* auth = item->FirstChildElement("auth");
@@ -3427,12 +3480,20 @@ namespace teamtalk {
                     GetString(auth, "username", entry.szUsername);
                     GetString(auth, "password", entry.szPassword);
                     GetString(auth, "nickname", entry.szNickname);
+                    GetString(auth, "statusmsg", entry.szStatusMsg);
                 }
                 XMLElement* join = item->FirstChildElement("join");
                 if(join)
                 {
                     GetString(join, "channel", entry.szChannel);
                     GetString(join, "password", entry.szChPasswd);
+                    GetBoolean(join, "join-last-channel", entry.bJoinLastChannel);
+                    int chantype = 0;
+                    if(GetInteger(join, "channel-type", chantype))
+                        entry.uChannelType = UINT32(chantype) & (CHANNEL_PERMANENT | CHANNEL_SOLO_TRANSMIT |
+                                                                 CHANNEL_CLASSROOM | CHANNEL_OPERATOR_RECVONLY |
+                                                                 CHANNEL_NO_VOICEACTIVATION | CHANNEL_NO_RECORDING |
+                                                                 CHANNEL_HIDDEN);
                 }
                 XMLElement* client = item->FirstChildElement("clientsetup");
                 if(client)
@@ -3484,9 +3545,7 @@ namespace teamtalk {
                     }
                 }
                 
-                found = ok && i == 0;
-                item = item->NextSiblingElement("host");
-                i--;
+                found = ok;
             }
         }
         return found;

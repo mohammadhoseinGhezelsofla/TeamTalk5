@@ -102,12 +102,20 @@ namespace teamtalk {
         int nUdpPort;
         bool bEncrypted;
         HostEncryption encryption;
+        // join code of server published with join code (read-only)
+        std::string szJoinCode;
         std::string szUsername;
         std::string szPassword;
         std::string szChannel;
         std::string szChPasswd;
+        // store last joined channel in szChannel on disconnect
+        bool bJoinLastChannel = false;
+        // channel type used when creating channel szChannel
+        UINT32 uChannelType = 0;
 
         std::string szNickname;
+        // status message for this server (empty = general status message)
+        std::string szStatusMsg;
         int nGender;
         HotKey hotkey;
         int nVoiceAct; // < 0 = disabled
@@ -630,6 +638,8 @@ namespace teamtalk {
 
         /********** <hostmanager> **********/
         bool AddHostManagerEntry(const HostEntry& entry);
+        // replace entry named 'entryname' while keeping its position
+        bool UpdateHostManagerEntry(const std::string& entryname, const HostEntry& entry);
         bool RemoveHostManagerEntry(const std::string entryname);
         int GetHostManagerEntryCount();
         bool GetHostManagerEntry(int index, HostEntry& entry);

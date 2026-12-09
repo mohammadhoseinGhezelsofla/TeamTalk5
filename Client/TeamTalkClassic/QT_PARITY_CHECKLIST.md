@@ -271,13 +271,13 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `f79a760ab` — Depends on Q090; Classic has no Announce server name option to remove, so low priority.
 - [x] **Q105** `auto` [S] Reset label of files list when disconnected from server  
   Qt: `bbdafc0b9` — Reset files tab label/state on disconnect in FilesTab/TeamTalkDlg; check Classic behaviour.
-- [ ] **Q101** `chosen` [M] **(partial)** Support for Import/Export entire Server List in "Connect to a Server" dialog  
+- [x] **Q101** `chosen` [M] **(partial)** Support for Import/Export entire Server List in "Connect to a Server" dialog  
   Qt: `a55e3ee7e` — Classic HostManagerDlg imports a single .tt file (OnBnClickedButtonImportttile); no export/import of the entire list.
-- [ ] **Q100** `chosen` [M] Single dialog to enter username and password on login error and channel share  
+- [x] **Q100** `chosen` [M] Single dialog to enter username and password on login error and channel share  
   Qt: `?` — Combined username/password dialog for login error and channel share; Classic prompts separately.
 - [x] **Q099** `chosen` [S] **(partial)** Ability to pause Media File streams  
   Qt: `a1e3dbb92 0d3802025 cd3c1305c` — Classic StreamMediaDlg pauses locally on Stop button (m_mfp.bPaused) but has no separate pause/resume and no paused status emoji.
-- [ ] **Q098** `chosen` [S] Ability to show password on login error, channel password, channel operator password, and channel share  
+- [x] **Q098** `chosen` [S] Ability to show password on login error, channel password, channel operator password, and channel share  
   Qt: `?` — Classic password edits are not show-able (ES_PASSWORD only in login); add show password checkbox to login error/channel pwd dialogs.
 - [x] **Q097** `chosen` [M] Ability to search by IP or username in "Banned Users" dialog  
   Qt: `decb69391 355dd31f5` — Add filter edit to BannedDlg.
@@ -295,13 +295,13 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `de99da736` — Classic uses IDS_TIMELOCALE fixed format in ChatRichEditCtrl; add setting for date/time format.
 - [x] **Q090** `chosen` [L] Ability to customize some Text-To-Speech and status bar messages  
   Qt: `f79a760ab c7c3c9765 3f46a046f` — Classic TextToSpeechPage only toggles events; customizable TTS/status message text needs a new editor and message engine.
-- [ ] **Q088** `chosen` [M] Ability to "join last joined channel" for each server  
+- [x] **Q088** `chosen` [M] Ability to "join last joined channel" for each server  
   Qt: `f1f748cee` — Classic has no join-last-channel per server; store last channel in host settings and rejoin on login.
 - [x] **Q087** `chosen` [S] Menu to insert MOTD variables in "Server Properties" dialog  
   Qt: `070186282 d865a6873` — ServerPropertiesDlg has MOTD edit; add menu to insert MOTD variables.
 - [x] **Q086** `auto` [S] Playback mode "Default" for sound events now also use TeamTalk selected sound device  
   Qt: `c6c5af8f3 618fa4df2` — Same as Q055: sound events should play on TeamTalk-selected output device (PlaySoundThread).
-- [ ] **Q085** `chosen` [S] **(partial)** "Check for Update" in "Help" menu  
+- [x] **Q085** `chosen` [S] **(partial)** "Check for Update" in "Help" menu  
   Qt: `ab538d1e7` — Classic has URL_APPUPDATE in AppInfo.h for update check but no Check for Update help menu item.
 - [x] **Q083** `chosen` [S] Context menu to move banned/unbanned users to banned/unbanned list in "Banned Users" dialog  
   Qt: `0893aa72b` — Classic BannedDlg has no context menu to move bans between lists.
@@ -313,7 +313,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `ab96099c5` — Classic UserAccountsDlg rights are checkboxes (IDC_CHECK_*); screen reader already sees checked state, low value.
 - [x] **Q076** `chosen` [M] Redesigned "Sound Events" and "Shortcuts" tabs in "Preferences" dialog  
   Qt: `27638ef65 632f95ac0` — Redesign Sound Events and Shortcuts pages in Classic preferences (SoundEventsPage tree); accessibility/usability.
-- [ ] **Q075** `chosen` [L] "Connect to a Server" and "User Accounts" dialog simplified with multiple sub dialogs  
+- [x] **Q075** `chosen` [L] "Connect to a Server" and "User Accounts" dialog simplified with multiple sub dialogs  
   Qt: `a001bf312 40c5cb633` — Qt split Connect and User Accounts into sub dialogs; Classic HostManagerDlg/UserAccountsDlg are single large dialogs; a UX redesign.
 
 ### 5.18
@@ -324,7 +324,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `fdc064f93` — Classic still has IDC_CHECK_MSGTIMESTAMP checkbox (WindowPage); replace with templates once Q066 exists.
 - [x] **Q066** `chosen` [L] Ability to custom chat templates  
   Qt: `fdc064f93 b2235d63d e9f3127d8` — New dialog and template engine for chat message formats; Classic only has fixed formats in ChatRichEditCtrl.
-- [ ] **Q062** `auto` [S] Nickname and Last Joined Channel are now stored in .tt file  
+- [x] **Q062** `auto` [S] Nickname and Last Joined Channel are now stored in .tt file  
   Qt: `2afbb7a46 6fb77c8bc` — Classic .tt generation (GenerateTTFileDlg/HostManagerDlg) has no nickname or last-channel fields; add to .tt read/write.
 - [x] **Q061** `chosen` [S] Improved "Server Properties" and "Channel" dialog accessibility  
   Qt: `720a28b1d 42bd8a964` — Accessibility labels/tab order for ServerPropertiesDlg and ChannelDlg in .rc; improvement of dialog definitions.
@@ -353,9 +353,9 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 - [x] **Q042** `chosen` [S] Option to ask confirmation on exit  
   Qt: `89b71f680` — Classic OnClose/OnFileExit call Exit() with no confirmation; add confirm MessageBox + setting checkbox in a Preferences page
-- [ ] **Q041** `chosen` [M] Ability to define status message for each server  
+- [x] **Q041** `chosen` [M] Ability to define status message for each server  
   Qt: `370f48e49 a09c9e0f7 86bdae164` — Classic stores a single global StatusMessage (ClientXML Get/SetStatusMessage); add per-host status message in HostEntry/HostManagerDlg and apply on login
-- [ ] **Q040** `chosen` [S] **(partial)** Status message shown in "Preferences" dialog  
+- [x] **Q040** `chosen` [S] **(partial)** Status message shown in "Preferences" dialog  
   Qt: `370f48e49` — Classic has status message via Me > Change status (F6, ChangeStatusDlg) but not shown in Preferences General page; add edit field to GeneralPage
 - [x] **Q038** `auto` [S] Ctrl+Shift+R to generate tt:// URL for current channel  
   Qt: `5b6a8ed19` — Classic has no tt:// URL generation for current channel (only parses tt:// in OnTeamTalkLink); add menu item/accelerator that builds URL from host + TT_GetChannelPath/password and copies to clipboard
@@ -366,7 +366,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 ### 5.22
 
-- [ ] **Q021** `chosen` [M] Easy log on to server using Join Code  
+- [x] **Q021** `chosen` [M] Easy log on to server using Join Code  
   Qt: `533e25c12` — Classic has no join code support; add join-code field/generation in HostManagerDlg/Connect flow using TT_ library join code API and BearWare login (check library support)
 - [x] **Q020** `auto` [S] Speak Client Statistics now refreshes network latency on Ctrl+T  
   Qt: `63d644f57 b9fe0cb58` — Classic has no Speak Client Statistics (Ctrl+T) command at all; add menu item/accelerator in TeamTalk.rc + handler in TeamTalkDlg.cpp using TT_GetClientStatistics (ping/rx/tx) and Prism speech
@@ -379,7 +379,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `e66b84514` — Classic main shortcuts are a fixed accelerator table (TeamTalk.rc IDR_ACCELERATOR2/3) and ShortcutsPage only covers global hotkeys; need configurable accelerator table with persistence and editor UI
 - [x] **Q008** `chosen` [L] Ability to reply to chat messages from the message history  
   Qt: `f71c32b97` — Classic chat is a RichEdit (gui/ChatRichEditCtrl.cpp, ChatTab.cpp) with no per-message selection or reply/quote; needs message-level selection model and context menu action to insert quote into message box
-- [ ] **Q007** `auto` [M] Channel types can now be specified in .tt files  
+- [x] **Q007** `auto` [M] Channel types can now be specified in .tt files  
   Qt: `dd64e5d56` — Classic .tt load (OnTeamTalkFile / TTFile in settings/ClientXML.cpp) and GenerateTTFileDlg ignore channel types; add chantype read/write in HostEntry plus channel-type options when creating the channel on join
 - [x] **Q006** `auto` [S] Play sound event when the sound event is enabled  
   Qt: `04d0a5243` — Classic SoundEventsPage should call PlaySoundEvent/PlaySound preview when a sound event checkbox is toggled on (gui/SoundEventsPage.cpp)

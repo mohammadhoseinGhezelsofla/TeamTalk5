@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2005-2018, BearWare.dk
- * 
+ *
  * Contact Information:
  *
  * Bjoern D. Rasmussen
@@ -39,7 +39,8 @@
 #include "afxwin.h"
 
 /////////////////////////////////////////////////////////////////////////////
-// CHostManagerDlg dialog
+// CHostManagerDlg dialog ("Connect to a Server"). Server entries are
+// added, edited and viewed in CServerDlg.
 
 class CHostManagerDlg : public CDialog
 {
@@ -48,107 +49,91 @@ public:
     CHostManagerDlg(teamtalk::ClientXML* xmlSettings, CWnd* pParent = NULL);   // standard constructor
     ~CHostManagerDlg();
 
-    std::vector<teamtalk::HostEntry> m_vecHosts, m_delHosts;
-    // certificates of current host entry
-    teamtalk::HostEncryption m_encryption;
+    // the server to connect to when dialog returns IDOK
+    teamtalk::HostEntry m_hostentry;
 
 // Dialog Data
-    //{{AFX_DATA(CHostManagerDlg)
     enum { IDD = IDD_DIALOG_HOSTMANAGER };
-    CButton    m_wndDelete;
-    CListBox    m_wndHosts;
-    CEdit    m_wndHostUdpPort;
-    CEdit    m_wndHostPort;
-    CEdit    m_wndEntryName;
-    CString    m_szEntryName;
-    UINT    m_nTcpPort;
-    UINT    m_nUdpPort;
-    CComboBox    m_wndUsername;
-    CEdit    m_wndPassword;
-    CString m_szUsername;
-    CString m_szPassword;
-    CEdit    m_wndNickname;
-    CEdit    m_wndServerInfo;
-    CString m_szNickname;
-    CString m_szHostAddress;
-    //}}AFX_DATA
-
 
 // Overrides
-    // ClassWizard generated virtual function overrides
-    //{{AFX_VIRTUAL(CHostManagerDlg)
-    protected:
+protected:
     virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
     virtual BOOL PreTranslateMessage(MSG* pMsg);
-    //}}AFX_VIRTUAL
+    virtual BOOL OnInitDialog();
+    virtual void OnOK();
 
 // Implementation
 protected:
-
-    // Generated message map functions
-    //{{AFX_MSG(CHostManagerDlg)
-    afx_msg void OnButtonNew();
-    afx_msg void OnButtonAdd();
-    afx_msg void OnButtonDelete();
-    afx_msg void OnSelchangeListHosts();
-    virtual BOOL OnInitDialog();
-    //}}AFX_MSG
     DECLARE_MESSAGE_MAP()
 
-    void ShowPublicServers();
-    BOOL GetHostEntry(teamtalk::HostEntry& entry);
+    enum HostSelection
+    {
+        HOSTSEL_NONE,
+        HOSTSEL_LATEST,
+        HOSTSEL_LOCAL,
+        HOSTSEL_PUBLIC,
+    };
+    HostSelection GetSelectedHost(teamtalk::HostEntryEx& entry);
 
-    void DisplayHosts();
-    void ShowServerInfo(const teamtalk::HostEntryEx& entry);
+    void ShowPublicServers();
+    void ShowLatestHosts();
     void SortHostList();
+    void SelectLocalHost(const std::string& szEntryName);
+    void ShowServerInfo(const teamtalk::HostEntryEx& entry);
+    void UpdateControls();
+    void ConnectToHost(const teamtalk::HostEntry& entry);
+    // returns true if dialog should close and connect
+    bool EditServer(int type, const teamtalk::HostEntry& entry);
+    void RemoveLatestHost();
+    void ClearLatestHosts();
+    void DeleteSelectedServer(bool bConfirm);
+
     afx_msg void OnContextMenu(CWnd* pWnd, CPoint point);
+    afx_msg void OnSelchangeListHosts();
+    afx_msg void OnSelchangeListLatestHosts();
+    afx_msg void OnBnClickedConnect();
+    afx_msg void OnBnClickedNewServer();
+    afx_msg void OnBnClickedEditServer();
+    afx_msg void OnBnClickedDuplicate();
+    afx_msg void OnBnClickedDelete();
+    afx_msg void OnTimer(UINT_PTR nIDEvent);
+    afx_msg void OnBnClickedCheckPublicservers();
+    afx_msg void OnBnClickedButtonPublishserver();
+    afx_msg void OnBnClickedButtonGentt();
+    afx_msg void OnBnClickedButtonJoinCode();
+    void GenerateJoinCode(const teamtalk::HostEntry& entry);
+    afx_msg void OnBnClickedButtonImportttile();
+    afx_msg void OnBnClickedButtonExport();
+    afx_msg void OnEnChangeEditFilter();
 
 private:
     teamtalk::ClientXML* m_pSettings;
-    std::unique_ptr<CHttpRequest> m_HttpPubServers, m_HttpBearWareAuth, m_HttpPublish;
+    std::unique_ptr<CHttpRequest> m_HttpPubServers, m_HttpPublish, m_HttpJoinCode, m_HttpGenJoinCode;
     CString m_szPublishXml;
     std::string m_szSort;
     bool m_bSortAscending = true;
     std::vector<teamtalk::HostEntryEx> m_pubservers;
-    void ShowFieldError();
+    // latest hosts, most recent first
+    std::vector<teamtalk::HostEntry> m_latesthosts;
+    bool MatchServerFilter(const teamtalk::HostEntry& entry, int nUserCount);
 
 public:
-    afx_msg void OnBnClickedOk();
-    CString m_szChannel;
-    CString m_szChPassword;
-    CEdit m_wndChannel;
-    CEdit m_wndChPasswd;
-    afx_msg void OnTimer(UINT_PTR nIDEvent);
+    CListBox m_wndLatestHosts;
+    CListBox m_wndHosts;
+    CEdit m_wndServerInfo;
     CButton m_btnPubServers;
-    BOOL m_bPubServers;
-    afx_msg void OnBnClickedCheckPublicservers();
     CButton m_btnPrivServers;
+    BOOL m_bPubServers;
     BOOL m_bPrivServers;
-    afx_msg void OnBnClickedButtonPublishserver();
-    afx_msg void OnLbnDblclkListHosts();
-    afx_msg void OnBnClickedButtonGentt();
-    CButton m_wndEncrypted;
-    BOOL m_bEncrypted;
-    afx_msg void OnBnClickedButtonDelentry();
-    CComboBox m_wndHostAddress;
-    afx_msg void OnCbnSelchangeComboHostaddress();
-    afx_msg void OnBnClickedButtonImportttile();
-    CButton m_wndImportBtn;
-    afx_msg void OnCbnEditchangeComboUsername();
-    afx_msg void OnCbnKillfocusComboUsername();
-    afx_msg void OnEnSetfocusEditEntryname();
-    CButton m_wndShowPassword;
-    CButton m_wndShowChPassword;
-    TCHAR m_cPasswordChar = 0;
-    afx_msg void OnBnClickedCheckShowpassword();
     CEdit m_wndFilterName;
     CEdit m_wndFilterUsers;
-    afx_msg void OnEnChangeEditFilter();
-    CButton m_wndEncSetup;
-    afx_msg void OnBnClickedCheckEncrypted();
-    afx_msg void OnBnClickedButtonEncsetup();
-private:
-    bool MatchServerFilter(const teamtalk::HostEntry& entry, int nUserCount);
+    CButton m_wndConnectBtn;
+    CButton m_wndEditBtn;
+    CButton m_wndDuplicateBtn;
+    CButton m_wndDelete;
+    CButton m_wndImportBtn;
+    CButton m_wndGenTTBtn;
+    CButton m_wndPublishBtn;
 };
 
 //{{AFX_INSERT_LOCATION}}

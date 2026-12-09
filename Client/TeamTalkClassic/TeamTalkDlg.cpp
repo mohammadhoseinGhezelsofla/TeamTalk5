@@ -49,6 +49,8 @@
 #include "gui/UserVideoDlg.h"
 #include "gui/ServerPropertiesDlg.h"
 #include "gui/UserAccountsDlg.h"
+#include "gui/UserAccountDlg.h"
+#include "gui/LoginInfoDlg.h"
 #include "gui/BannedDlg.h"
 #include "gui/MoveToChannelDlg.h"
 #include "gui/ServerStatisticsDlg.h"
@@ -320,6 +322,28 @@ void CTeamTalkDlg::Disconnect()
     {
         if (!UserCacheID(um.second).IsEmpty())
             m_UserCache[UserCacheID(um.second)] = UserCached(um.second);
+    }
+
+    // store last joined channel in saved server entry with "join last channel"
+    int nMyChannelID = TT_GetMyChannelID(ttInst);
+    HostEntry savedEntry;
+    if (nMyChannelID > 0 && m_host.szEntryName.size() &&
+        m_xmlSettings.GetHostManagerEntry(m_host.szEntryName, savedEntry) &&
+        savedEntry.bJoinLastChannel && savedEntry.szAddress == m_host.szAddress &&
+        savedEntry.nTcpPort == m_host.nTcpPort)
+    {
+        TTCHAR szChannelPath[TT_STRLEN] = _T("");
+        TT_GetChannelPath(ttInst, nMyChannelID, szChannelPath);
+        savedEntry.szChannel = STR_UTF8(szChannelPath);
+        auto ite = m_channelPasswords.find(nMyChannelID);
+        if (savedEntry.szChannel == m_host.szChannel)
+            savedEntry.szChPasswd = m_host.szChPasswd;
+        else if (ite != m_channelPasswords.end())
+            savedEntry.szChPasswd = STR_UTF8(ite->second);
+        else
+            savedEntry.szChPasswd.clear();
+        m_xmlSettings.UpdateHostManagerEntry(savedEntry.szEntryName, savedEntry);
+        m_xmlSettings.SaveFile();
     }
 
     TT_Disconnect(ttInst);
@@ -653,6 +677,9 @@ CString CTeamTalkDlg::GetMyStatusMessage()
     {
         return CString(::PathFindFileName(m_szStreamFileName));
     }
+    // status message specified for the server takes precedence
+    if ((TT_GetFlags(ttInst) & CLIENT_CONNECTION) && m_host.szStatusMsg.size())
+        return CString(STR_UTF8(m_host.szStatusMsg.c_str()));
     return m_szAwayMessage;
 }
 
@@ -917,6 +944,7 @@ BEGIN_MESSAGE_MAP(CTeamTalkDlg, CDialogExx)
     ON_NOTIFY(NM_CUSTOMDRAW, IDC_SLIDER_VOLUME, OnNMCustomdrawSliderVolume)
     ON_COMMAND(ID_HELP_ABOUT, OnHelpAbout)
     ON_COMMAND(ID_HELP_WEBSITE, OnHelpWebsite)
+    ON_COMMAND(ID_HELP_CHECKFORUPDATE, OnHelpCheckForUpdate)
     ON_COMMAND(ID_HELP_MANUAL, OnHelpManual)
     ON_WM_SHOWWINDOW()
     ON_WM_ENDSESSION()
@@ -1560,13 +1588,58 @@ void CTeamTalkDlg::OnCommandError(const TTMessage& msg)
         break;
     }
 
-    if (szError.GetLength())
+    // ask for username and password again on login error
+    // and channel password again on incorrect channel password
+    int cmdFailed = CMD_COMPLETE_NONE;
+    auto iCmd = m_commands.find(msg.nSource);
+    if (iCmd != m_commands.end())
+        cmdFailed = iCmd->second;
+    bool bRetryLogin = msg.clienterrormsg.nErrorNo == CMDERR_INVALID_ACCOUNT && cmdFailed == CMD_COMPLETE_LOGIN;
+    bool bRetryJoin = msg.clienterrormsg.nErrorNo == CMDERR_INCORRECT_CHANNEL_PASSWORD &&
+                      cmdFailed == CMD_COMPLETE_JOIN && m_nLastJoinChannelID > 0;
+
+    if (szError.GetLength() && !bRetryLogin && !bRetryJoin)
     {
         AfxMessageBox(szError);
     }
 
     // remove command complete notification, since the command failed
     m_commands.erase(msg.nSource);
+
+    if (bRetryLogin)
+    {
+        CLoginInfoDlg dlg(LoadText(IDS_LOGINERROR, _T("Login error")),
+                          LoadText(IDS_LOGINERRORRETRY, _T("Incorrect username or password. Try again.")),
+                          STR_UTF8(m_host.szUsername.c_str()), STR_UTF8(m_host.szPassword.c_str()), false, this);
+        if (dlg.DoModal() == IDOK && (TT_GetFlags(ttInst) & CLIENT_CONNECTED))
+        {
+            m_xmlSettings.RemoveLatestHostEntry(m_host);
+            m_host.szUsername = STR_UTF8(dlg.m_szUsername);
+            m_host.szPassword = STR_UTF8(dlg.m_szPassword);
+            m_xmlSettings.AddLatestHostEntry(m_host);
+            Login();
+        }
+    }
+    else if (bRetryJoin)
+    {
+        int nChannelID = m_nLastJoinChannelID;
+        CLoginInfoDlg dlg(LoadText(IDS_JOINCHANNELERROR, _T("Join channel error")),
+                          LoadText(IDS_JOINCHANNELERRORRETRY, _T("Incorrect channel password. Try again.")),
+                          _T(""), m_channelPasswords[nChannelID], true, this);
+        if (dlg.DoModal() == IDOK)
+        {
+            m_channelPasswords[nChannelID] = dlg.m_szPassword;
+            TTCHAR szChannelPath[TT_STRLEN] = _T("");
+            if (TT_GetChannelPath(ttInst, nChannelID, szChannelPath))
+            {
+                m_host.szChannel = STR_UTF8(szChannelPath);
+                m_host.szChPasswd = STR_UTF8(dlg.m_szPassword);
+            }
+            int nCmdID = TT_DoJoinChannelByID(ttInst, nChannelID, dlg.m_szPassword);
+            if (nCmdID > 0)
+                m_commands[nCmdID] = CMD_COMPLETE_JOIN;
+        }
+    }
 }
 
 void CTeamTalkDlg::OnCommandProc(const TTMessage& msg)
@@ -1622,7 +1695,7 @@ void CTeamTalkDlg::OnCommandProc(const TTMessage& msg)
     }
     case CMD_COMPLETE_LISTACCOUNTS :
     {
-        CUserAccountsDlg dlg(this, UAD_READWRITE);
+        CUserAccountsDlg dlg(this);
         dlg.m_accounts = m_useraccounts;
         dlg.m_szSort = m_xmlSettings.GetListSort("useraccounts", "username", dlg.m_bSortAscending);
         dlg.DoModal();
@@ -3866,38 +3939,29 @@ void CTeamTalkDlg::OnFileHostmanager()
     if( (TT_GetFlags(ttInst) & CLIENT_CONNECTION) == CLIENT_CLOSED)
     {
         CHostManagerDlg dlg(&m_xmlSettings, this);
-        for(int i=m_xmlSettings.GetLatestHostEntryCount()-1; i>=0; i--)
-        {
-            HostEntry entry;
-            m_xmlSettings.GetLatestHostEntry(i,entry);
-            dlg.m_vecHosts.push_back(entry);
-        }
-        if(m_xmlSettings.GetLatestHostEntryCount()==0)
-        {
-            dlg.m_nTcpPort = DEFAULT_TEAMTALK_TCPPORT;
-            dlg.m_nUdpPort = DEFAULT_TEAMTALK_UDPPORT;
-        }
         if(dlg.DoModal() == IDOK)
         {
             if(TT_GetFlags(ttInst) & CLIENT_CONNECTION)
                 Disconnect();
 
-            m_host.szAddress = STR_UTF8( dlg.m_szHostAddress.GetBuffer() );
-            m_host.nTcpPort = dlg.m_nTcpPort;
-            m_host.nUdpPort = dlg.m_nUdpPort;
-            m_host.bEncrypted = dlg.m_bEncrypted;
-            m_host.encryption = dlg.m_bEncrypted ? dlg.m_encryption : HostEncryption();
-            m_host.szUsername = STR_UTF8(dlg.m_szUsername.GetBuffer());
-            m_host.szPassword = STR_UTF8(dlg.m_szPassword.GetBuffer());
-            m_host.szNickname = STR_UTF8(dlg.m_szNickname.GetBuffer());
-            m_host.szChannel = STR_UTF8(dlg.m_szChannel.GetBuffer());
-            m_host.szChPasswd = STR_UTF8(dlg.m_szChPassword.GetBuffer());
+            const HostEntry& host = dlg.m_hostentry;
+            m_host.szEntryName = host.szEntryName;
+            m_host.szAddress = host.szAddress;
+            m_host.nTcpPort = host.nTcpPort;
+            m_host.nUdpPort = host.nUdpPort;
+            m_host.bEncrypted = host.bEncrypted;
+            m_host.encryption = host.bEncrypted ? host.encryption : HostEncryption();
+            m_host.szUsername = host.szUsername;
+            m_host.szPassword = host.szPassword;
+            m_host.szNickname = host.szNickname;
+            m_host.szStatusMsg = host.szStatusMsg;
+            m_host.szChannel = host.szChannel;
+            m_host.szChPasswd = host.szChPasswd;
+            m_host.bJoinLastChannel = host.bJoinLastChannel;
+            m_host.uChannelType = host.uChannelType;
 
             m_xmlSettings.RemoveLatestHostEntry(m_host);
             m_xmlSettings.AddLatestHostEntry(m_host);
-
-            for(size_t i=0;i<dlg.m_delHosts.size();i++)
-                m_xmlSettings.RemoveLatestHostEntry(dlg.m_delHosts[i]);
 
             //remove lastly used
             if(m_xmlSettings.GetLatestHostEntryCount()>10)
@@ -3909,7 +3973,7 @@ void CTeamTalkDlg::OnFileHostmanager()
 
             m_xmlSettings.SaveFile();
 
-            Connect(dlg.m_szHostAddress, dlg.m_nTcpPort, dlg.m_nUdpPort, dlg.m_bEncrypted);
+            Connect(STR_UTF8(m_host.szAddress.c_str()), m_host.nTcpPort, m_host.nUdpPort, m_host.bEncrypted);
         }
     }
     else
@@ -4036,6 +4100,7 @@ void CTeamTalkDlg::OnFilePreferences()
     m_xmlSettings.GetBearWareLogin(szBearWareID, szToken);
 
     generalpage.m_sNickname = STR_UTF8( m_xmlSettings.GetNickname().c_str() );
+    generalpage.m_szStatusMessage = m_szAwayMessage;
     generalpage.m_szBearWareID = STR_UTF8(szBearWareID);
     generalpage.m_szBearWareToken = STR_UTF8(szToken);
     generalpage.m_bRestoreUser = m_xmlSettings.GetRestoreUserFromWebLogin();
@@ -4229,6 +4294,9 @@ void CTeamTalkDlg::OnFilePreferences()
                                        STR_UTF8(generalpage.m_szBearWareToken));
         m_xmlSettings.SetRestoreUserFromWebLogin(generalpage.m_bRestoreUser);
         m_xmlSettings.SetConfirmExit(generalpage.m_bConfirmExit);
+
+        m_szAwayMessage = generalpage.m_szStatusMessage;
+        m_xmlSettings.SetStatusMessage(STR_UTF8(m_szAwayMessage));
 
         m_nStatusMode &= ~STATUSMODE_GENDER_MASK;
         switch (generalpage.m_nGender)
@@ -4627,17 +4695,54 @@ void CTeamTalkDlg::OnUpdateMeChangestatus(CCmdUI *pCmdUI)
 
 void CTeamTalkDlg::OnMeChangestatus()
 {
+    // change status message specified for the current server
+    bool bServerStatusMsg = m_host.szStatusMsg.size() > 0;
     CChangeStatusDlg dlg;
     dlg.m_nStatusMode = m_nStatusMode;
-    dlg.m_szAwayMessage = m_szAwayMessage;
+    dlg.m_szAwayMessage = bServerStatusMsg ? CString(STR_UTF8(m_host.szStatusMsg.c_str())) : m_szAwayMessage;
     dlg.m_bStreamingStatus = m_xmlSettings.GetStreamingStatusMessage();
     if(dlg.DoModal() == IDOK)
     {
         m_nStatusMode = dlg.m_nStatusMode;
-        m_szAwayMessage = dlg.m_szAwayMessage;
         m_xmlSettings.SetStreamingStatusMessage(dlg.m_bStreamingStatus);
+        if (bServerStatusMsg)
+        {
+            HostEntry oldhost = m_host;
+            m_host.szStatusMsg = STR_UTF8(dlg.m_szAwayMessage);
+            // update the stored entries of the current server
+            for (int i = 0; i < m_xmlSettings.GetHostManagerEntryCount(); i++)
+            {
+                HostEntry entry;
+                if (m_xmlSettings.GetHostManagerEntry(i, entry) &&
+                    entry.szAddress == oldhost.szAddress && entry.nTcpPort == oldhost.nTcpPort &&
+                    entry.nUdpPort == oldhost.nUdpPort && entry.szUsername == oldhost.szUsername &&
+                    entry.szStatusMsg == oldhost.szStatusMsg)
+                {
+                    entry.szStatusMsg = m_host.szStatusMsg;
+                    m_xmlSettings.UpdateHostManagerEntry(entry.szEntryName, entry);
+                    break;
+                }
+            }
+            for (int i = 0; i < m_xmlSettings.GetLatestHostEntryCount(); i++)
+            {
+                HostEntry entry;
+                if (m_xmlSettings.GetLatestHostEntry(i, entry) &&
+                    entry.szAddress == oldhost.szAddress && entry.nTcpPort == oldhost.nTcpPort &&
+                    entry.nUdpPort == oldhost.nUdpPort && entry.szUsername == oldhost.szUsername &&
+                    entry.szStatusMsg == oldhost.szStatusMsg)
+                {
+                    m_xmlSettings.RemoveLatestHostEntry(entry);
+                    m_xmlSettings.AddLatestHostEntry(m_host);
+                    break;
+                }
+            }
+        }
+        else
+        {
+            m_szAwayMessage = dlg.m_szAwayMessage;
+            m_xmlSettings.SetStatusMessage(STR_UTF8(m_szAwayMessage));
+        }
         TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
-        m_xmlSettings.SetStatusMessage(STR_UTF8(m_szAwayMessage));
     }
 }
 
@@ -5013,9 +5118,9 @@ void CTeamTalkDlg::OnUsersOp()
         {
             CString szTitle = LoadText(IDS_OPPSW, _T("Operator password"));
             TRANSLATE_ITEM(IDC_STATIC_OPPASSWD, szTitle);
-            CInputDlg dlg(szTitle, LoadText(IDS_ENTERPSW, _T("Enter password")), _T(""), this);
+            CLoginInfoDlg dlg(szTitle, LoadText(IDS_ENTERPSW, _T("Enter password")), _T(""), _T(""), true, this);
             if(dlg.DoModal() == IDOK)
-                TT_DoChannelOpEx(ttInst, i->nUserID, i->nChannelID, dlg.m_szInput, bNewState);
+                TT_DoChannelOpEx(ttInst, i->nUserID, i->nChannelID, dlg.m_szPassword, bNewState);
         }
     }
 }
@@ -5403,6 +5508,7 @@ void CTeamTalkDlg::OnChannelsCreatechannel()
             TT_DoMakeChannel(ttInst, &chan);
         else
         {
+            m_nLastJoinChannelID = 0;
             int nCmdID = TT_DoJoinChannel(ttInst, &chan);
             m_commands[nCmdID] = CMD_COMPLETE_JOIN;
         }
@@ -5523,13 +5629,14 @@ void CTeamTalkDlg::OnChannelsJoinchannel()
     {
         TTCHAR szChannelPath[TT_STRLEN] = _T("");
         TT_GetChannelPath(ttInst, nChannelID, szChannelPath);
+        m_nLastJoinChannelID = nChannelID;
         if(chan.bPassword)
         {
-            CInputDlg dlg(LoadText(IDS_CHANPSW, _T("Channel password")), LoadText(IDS_ENTERPSW, _T("Enter password")), _T(""), this);
-            dlg.m_szInput = m_channelPasswords[nChannelID];
+            CLoginInfoDlg dlg(LoadText(IDS_CHANPSW, _T("Channel password")), LoadText(IDS_ENTERPSW, _T("Enter password")),
+                              _T(""), m_channelPasswords[nChannelID], true, this);
             if(dlg.DoModal() == IDOK)
             {
-                CString password = dlg.GetInputString();
+                CString password = dlg.m_szPassword;
                 m_channelPasswords[nChannelID] = password;
 
                 //store the channel in case the user's connection is dropped
@@ -5632,20 +5739,16 @@ void CTeamTalkDlg::OnChannelsGeneratettUrl()
                   STR_UTF8(m_host.szAddress.c_str()), m_host.nTcpPort,
                   m_host.nUdpPort, int(m_host.bEncrypted));
 
-    CInputDlg userDlg(szTitle, LoadText(IDS_SHARECHANNELUSERNAME, _T("Specify user account (leave empty for none)")),
-                      STR_UTF8(m_host.szUsername.c_str()), this);
+    CLoginInfoDlg userDlg(szTitle, LoadText(IDS_SHARECHANNELUSERNAME, _T("Specify user account (leave empty for none)")),
+                          STR_UTF8(m_host.szUsername.c_str()), STR_UTF8(m_host.szPassword.c_str()), false, this);
     if (userDlg.DoModal() != IDOK)
         return;
-    CString szUsername = userDlg.GetInputString();
+    CString szUsername = userDlg.m_szUsername;
     if (szUsername.GetLength())
     {
         szLink += _T("&username=") + EncodeUrlQueryValue(szUsername);
-        CInputDlg passwdDlg(szTitle, LoadText(IDS_SHARECHANNELPASSWORD, _T("Password of user account")),
-                            STR_UTF8(m_host.szPassword.c_str()), this);
-        if (passwdDlg.DoModal() != IDOK)
-            return;
-        if (passwdDlg.GetInputString().GetLength())
-            szLink += _T("&password=") + EncodeUrlQueryValue(passwdDlg.GetInputString());
+        if (userDlg.m_szPassword.GetLength())
+            szLink += _T("&password=") + EncodeUrlQueryValue(userDlg.m_szPassword);
     }
 
     int nChannelID = m_wndTree.GetSelectedChannel(true);
@@ -5661,11 +5764,11 @@ void CTeamTalkDlg::OnChannelsGeneratettUrl()
             szChPasswd = ite->second;
         if (chan.bPassword)
         {
-            CInputDlg chpasswdDlg(szTitle, LoadText(IDS_SHARECHANNELCHANPASSWD, _T("Type password of channel")),
-                                  szChPasswd, this);
+            CLoginInfoDlg chpasswdDlg(szTitle, LoadText(IDS_SHARECHANNELCHANPASSWD, _T("Type password of channel")),
+                                      _T(""), szChPasswd, true, this);
             if (chpasswdDlg.DoModal() != IDOK)
                 return;
-            szChPasswd = chpasswdDlg.GetInputString();
+            szChPasswd = chpasswdDlg.m_szPassword;
         }
         if (szChPasswd.GetLength())
             szLink += _T("&chanpasswd=") + EncodeUrlQueryValue(szChPasswd);
@@ -5917,38 +6020,65 @@ void CTeamTalkDlg::OnTimer(UINT_PTR nIDEvent)
         else if(m_httpUpdate->ResponseReady())
         {
             CString szResponse = m_httpUpdate->GetResponse();
+            // stop before showing message boxes so response isn't processed twice
+            KillTimer(TIMER_HTTPREQUEST_APPUPDATE_UPDATE_ID);
+            KillTimer(TIMER_HTTPREQUEST_APPUPDATE_TIMEOUT_ID);
+            m_httpUpdate.reset();
             string xml = STR_UTF8(szResponse, szResponse.GetLength()*4);
             teamtalk::XMLDocument xmlDoc(TT_XML_ROOTNAME, TEAMTALK_XML_VERSION);
+            BOOL bManualCheck = m_bManualUpdateCheck;
+            m_bManualUpdateCheck = FALSE;
+            bool bUpdateFound = false;
             if(xmlDoc.Parse(xml))
             {
                 CString updname = STR_UTF8(xmlDoc.GetValue(false, "teamtalk/update/name", "").c_str());
-                if(!updname.IsEmpty() && m_xmlSettings.GetCheckApplicationUpdates())
+                if(!updname.IsEmpty() && (m_xmlSettings.GetCheckApplicationUpdates() || bManualCheck))
                 {
+                    bUpdateFound = true;
                     CString str;
                     str.Format(LoadText(IDS_NEWUPDATEAVAILABLE, _T("New update available: %s")), updname);
                     AddStatusText(str);
+                    CString szUrl = STR_UTF8(xmlDoc.GetValue(false, "teamtalk/update/download-url", "").c_str());
+                    if (bManualCheck && szUrl.GetLength())
+                    {
+                        str.Format(LoadText(IDS_NEWVERSIONOPEN, _T("A new version of %s is available: %s. Do you wish to open the download page now?")), APPNAME, updname);
+                        if (MessageBox(str, LoadText(IDS_CHECKFORUPDATE, _T("Check for Update")), MB_YESNO | MB_ICONQUESTION) == IDYES)
+                            ShellExecute(m_hWnd, _T("open"), szUrl, NULL, NULL, SW_SHOW);
+                    }
                 }
                 CString betaname = STR_UTF8(xmlDoc.GetValue(false, "teamtalk/beta/name", "").c_str());
                 if(!betaname.IsEmpty() && m_xmlSettings.GetCheckBetaUpdates())
                 {
+                    bUpdateFound = true;
                     CString str;
                     str.Format(LoadText(IDS_NEWBETAUPDATEAVAILABLE, _T("New beta version available: %s")), betaname);
                     AddStatusText(str);
+                    CString szUrl = STR_UTF8(xmlDoc.GetValue(false, "teamtalk/beta/download-url", "").c_str());
+                    if (bManualCheck && szUrl.GetLength())
+                    {
+                        str.Format(LoadText(IDS_NEWBETAVERSIONOPEN, _T("A new beta version of %s is available: %s. Do you wish to open the download page now?")), APPNAME, betaname);
+                        if (MessageBox(str, LoadText(IDS_CHECKFORUPDATE, _T("Check for Update")), MB_YESNO | MB_ICONQUESTION) == IDYES)
+                            ShellExecute(m_hWnd, _T("open"), szUrl, NULL, NULL, SW_SHOW);
+                    }
                 }
                 CString szRegisterUrl = STR_UTF8(xmlDoc.GetValue(false, "teamtalk/bearware/register-url", "").c_str());
                 if (!szRegisterUrl.IsEmpty())
                     CBearWareLoginDlg::szBearWareRegisterUrl = szRegisterUrl;
             }
 
-            KillTimer(TIMER_HTTPREQUEST_APPUPDATE_UPDATE_ID);
-            KillTimer(TIMER_HTTPREQUEST_APPUPDATE_TIMEOUT_ID);
-            m_httpUpdate.reset();
+            if (bManualCheck && !bUpdateFound)
+            {
+                CString str;
+                str.Format(LoadText(IDS_APPUPTODATE, _T("%s is up to date.")), APPNAME);
+                MessageBox(str, LoadText(IDS_CHECKFORUPDATE, _T("Check for Update")), MB_ICONINFORMATION);
+            }
         }
         break;
     case TIMER_HTTPREQUEST_APPUPDATE_TIMEOUT_ID :
         KillTimer(TIMER_HTTPREQUEST_APPUPDATE_UPDATE_ID);
         KillTimer(TIMER_HTTPREQUEST_APPUPDATE_TIMEOUT_ID);
         m_httpUpdate.reset();
+        m_bManualUpdateCheck = FALSE;
         break;
     case TIMER_APPUPDATE_ID :
         RunAppUpdate();
@@ -7499,12 +7629,10 @@ void CTeamTalkDlg::OnServerListuseraccounts()
     }
     else
     {
-        CUserAccountsDlg dlg(this, UAD_READONLY);
-
         UserAccount ua;
         ZERO_STRUCT(ua);
         TT_GetMyUserAccount(ttInst, &ua);
-        dlg.m_accounts.push_back(ua);
+        CUserAccountDlg dlg(CUserAccountDlg::USER_READONLY, ua, this);
         dlg.DoModal();
     }
 }
@@ -8206,8 +8334,10 @@ void CTeamTalkDlg::OnSoundDeviceRemoved(const TTMessage& msg)
 void CTeamTalkDlg::JoinInitialChannel()
 {
     int nChannelID = TT_GetChannelIDFromPath(ttInst, STR_UTF8(m_host.szChannel.c_str()));
+    m_nLastJoinChannelID = nChannelID > 0 ? nChannelID : 0;
     if (nChannelID > 0) //join existing channel
     {
+        m_channelPasswords[nChannelID] = STR_UTF8(m_host.szChPasswd.c_str());
         int nCmdID = TT_DoJoinChannelByID(ttInst, nChannelID,
             STR_UTF8(m_host.szChPasswd.c_str()));
         m_commands[nCmdID] = CMD_COMPLETE_JOIN;
@@ -8241,9 +8371,23 @@ void CTeamTalkDlg::JoinInitialChannel()
         newchan.audiocfg.nGainLevel = DEFAULT_CHANNEL_AUDIOCONFIG_LEVEL;
 
         newchan.nMaxUsers = srvprop.nMaxUsers;
+        newchan.uChannelType = m_host.uChannelType;
         int nCmdID = TT_DoJoinChannel(ttInst, &newchan);
         m_commands[nCmdID] = CMD_COMPLETE_JOIN;
     }
+}
+
+void CTeamTalkDlg::OnHelpCheckForUpdate()
+{
+    // check even if automatic update checks are disabled
+    CString szUrl = URL_APPUPDATE;
+    szUrl.AppendFormat(_T("&beta=%d"), int(m_xmlSettings.GetCheckBetaUpdates()));
+    m_bManualUpdateCheck = TRUE;
+    KillTimer(TIMER_HTTPREQUEST_APPUPDATE_UPDATE_ID);
+    KillTimer(TIMER_HTTPREQUEST_APPUPDATE_TIMEOUT_ID);
+    m_httpUpdate.reset(new CHttpRequest(szUrl));
+    SetTimer(TIMER_HTTPREQUEST_APPUPDATE_UPDATE_ID, 500, NULL);
+    SetTimer(TIMER_HTTPREQUEST_APPUPDATE_TIMEOUT_ID, 5000, NULL);
 }
 
 void CTeamTalkDlg::RunAppUpdate()

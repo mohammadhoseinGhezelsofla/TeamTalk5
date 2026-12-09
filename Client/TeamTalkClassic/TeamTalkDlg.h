@@ -253,6 +253,8 @@ protected:
     //store used channel passwords
     typedef std::map<int, CString> chanpasswd_t;
     chanpasswd_t m_channelPasswords;
+    // channel of last join by ID (to retry on incorrect channel password)
+    int m_nLastJoinChannelID = 0;
 
     std::queue<CString> m_qStatusMsgs;
     UINT_PTR m_nStatusTimerID;
@@ -306,6 +308,8 @@ protected:
     BOOL m_bIdledOut;
     BOOL m_bPreferencesOpen;
     std::unique_ptr<CHttpRequest> m_httpUpdate, m_httpWebLogin;
+    // update check requested from Help menu
+    BOOL m_bManualUpdateCheck = FALSE;
     CFile m_logChan;
 
     //from tt instance
@@ -452,6 +456,7 @@ public:
     afx_msg void OnNMCustomdrawSliderVolume(NMHDR *pNMHDR, LRESULT *pResult);
     afx_msg void OnHelpAbout();
     afx_msg void OnHelpWebsite();
+    afx_msg void OnHelpCheckForUpdate();
     afx_msg void OnHelpManual();
     afx_msg void OnShowWindow(BOOL bShow, UINT nStatus);
     afx_msg void OnEndSession(BOOL bEnding);
