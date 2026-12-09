@@ -307,9 +307,9 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `0893aa72b` — Classic BannedDlg has no context menu to move bans between lists.
 - [x] **Q082** `chosen` [S] Radio buttons for Gender, Sound System and Status mode changed to combo boxes  
   Qt: `88dc45f4f e92b386fe 31a4d9426` — Classic uses radio buttons in ChangeStatusDlg/SoundSysPage; combo boxes are an accessibility tweak.
-- [ ] **Q081** `chosen` [S] Replaced readonly edit fields by labels in "User Info" and "Server Statistics" dialogs  
+- [x] **Q081** `chosen` [S] Replaced readonly edit fields by labels in "User Info" and "Server Statistics" dialogs   — kept read-only edit fields: Win32 standard, reachable by Tab and read by screen readers (Qt switched to labels because QLineEdit read-only was noisy)
   Qt: `00ffd9196 073dc5988 45dd68925` — Classic user info/server stats dialogs use edit fields; labels or read-only handling for screen readers.
-- [ ] **Q078** `chosen` [S] Use Qt checkable flag in user rights list of "User Accounts" dialog to allow screenreader to see if an item is checked  
+- [x] **Q078** `chosen` [S] Use Qt checkable flag in user rights list of "User Accounts" dialog to allow screenreader to see if an item is checked   — no change needed: User Accounts rights are standard checkboxes, screen readers announce checked/unchecked
   Qt: `ab96099c5` — Classic UserAccountsDlg rights are checkboxes (IDC_CHECK_*); screen reader already sees checked state, low value.
 - [x] **Q076** `chosen` [M] Redesigned "Sound Events" and "Shortcuts" tabs in "Preferences" dialog  
   Qt: `27638ef65 632f95ac0` — Redesign Sound Events and Shortcuts pages in Classic preferences (SoundEventsPage tree); accessibility/usability.
