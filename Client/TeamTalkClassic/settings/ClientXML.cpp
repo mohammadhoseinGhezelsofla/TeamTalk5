@@ -1213,6 +1213,16 @@ namespace teamtalk {
         return GetValueBool(true, "window/show-logged-in-out", bDefault);
     }
 
+    void ClientXML::SetKeepDisconnectedUsers(bool bEnable)
+    {
+        SetValueBool("window/keep-disconnected-users", bEnable);
+    }
+
+    bool ClientXML::GetKeepDisconnectedUsers(bool bDefault)
+    {
+        return GetValueBool(true, "window/keep-disconnected-users", bDefault);
+    }
+
     /***********************************/
     /*********** <client> **************/
     /***********************************/

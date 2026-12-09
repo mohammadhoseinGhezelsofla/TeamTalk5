@@ -63,7 +63,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `450266846 b82a7c23e f6e0c7a0c f1fceeab9` — Add beta-updates checkbox in WindowPage and pass beta flag in URL_APPUPDATE (AppInfo.h) plus server-side response handling in TeamTalkDlg update check
 - [ ] **Q286** `chosen` [S] **(partial)** Option in Display-tab to choose the behavior of double-click/activate on a channel  
   Qt: `3a69ea855` — Classic only has GetJoinDoubleClick boolean (WindowPage m_bDBClickJoin); missing choice of other activate actions (e.g. view info/none)
-- [ ] **Q285** `chosen` [M] Option to keep disconnected users in Online Users dialog  
+- [x] **Q285** `chosen` [M] Option to keep disconnected users in Online Users dialog  
   Qt: `bdee4b439` — Keep logged-out users in OnlineUsersDlg (mark as offline) instead of removing on CLIENTEVENT_CMD_USER_LOGGEDOUT; add setting in WindowPage
 - [ ] **Q283** `auto` [M] Press Shift+Enter now inserts a new line in channel chat  
   Qt: `eff611f8c` — Classic chat input IDC_EDIT_CHANMESSAGE (TeamTalk.rc IDD_TAB_CHAT) is single-line ES_AUTOHSCROLL and Enter sends; would need multiline edit plus Shift+Enter handling in ChatTab.cpp

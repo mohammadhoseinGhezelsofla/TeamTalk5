@@ -241,6 +241,9 @@ namespace teamtalk {
 
         void SetShowLoggedInOut(bool bEnable);
         bool GetShowLoggedInOut(bool bDefault = true);
+
+        void SetKeepDisconnectedUsers(bool bEnable);
+        bool GetKeepDisconnectedUsers(bool bDefault = false);
         /******** </window> *******/
 
 

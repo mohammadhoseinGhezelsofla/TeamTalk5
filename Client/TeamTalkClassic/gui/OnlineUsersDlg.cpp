@@ -38,9 +38,10 @@ extern TTInstance* ttInst;
 
 IMPLEMENT_DYNAMIC(COnlineUsersDlg, CDialog)
 
-COnlineUsersDlg::COnlineUsersDlg(CTeamTalkDlg* pParent /*=NULL*/)
+COnlineUsersDlg::COnlineUsersDlg(CTeamTalkDlg* pParent, teamtalk::ClientXML& xmlSettings)
 	: CDialog(COnlineUsersDlg::IDD, pParent)
     , m_pParent(pParent)
+    , m_xmlSettings(xmlSettings)
 {
 #ifndef _WIN32_WCE
 	EnableActiveAccessibility();
@@ -126,6 +127,8 @@ BOOL COnlineUsersDlg::OnInitDialog()
     m_wndUsers.SetColumnWidth(COLUMN_IPADDRESS, 100);
     m_wndUsers.InsertColumn(COLUMN_VERSION_, LoadText(IDS_ONLINEDLGVERS, _T("Version")));
     m_wndUsers.SetColumnWidth(COLUMN_VERSION_, 100);
+
+    m_wndDisconnectUsers.SetCheck(m_xmlSettings.GetKeepDisconnectedUsers() ? BST_CHECKED : BST_UNCHECKED);
 
     m_wndUsers.SetFocus();
 
@@ -371,6 +374,7 @@ void COnlineUsersDlg::OnCancel()
 void COnlineUsersDlg::OnBnClickedCheckShowdisconnected()
 {
     BOOL bEraseItem = m_wndDisconnectUsers.GetCheck() != BST_CHECKED;
+    m_xmlSettings.SetKeepDisconnectedUsers(!bEraseItem);
 
     auto ite = m_users.begin();
     while ((ite = std::find_if(m_users.begin(), m_users.end(), [](User u) { return u.nUserID == DISCONNECTED_USERID; })) != m_users.end())

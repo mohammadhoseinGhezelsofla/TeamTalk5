@@ -5932,7 +5932,7 @@ void CTeamTalkDlg::OnServerOnlineusers()
 {
     if (!m_pOnlineUsersDlg)
     {
-        m_pOnlineUsersDlg = new COnlineUsersDlg(this);
+        m_pOnlineUsersDlg = new COnlineUsersDlg(this, m_xmlSettings);
         m_pOnlineUsersDlg->Create(COnlineUsersDlg::IDD, GetDesktopWindow());
 
         auto users = m_wndTree.GetUsers();
