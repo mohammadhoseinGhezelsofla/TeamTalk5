@@ -1137,6 +1137,27 @@
 #define IDS_SHARECHANNELPASSWORD        1716
 #define IDS_SHARECHANNELCHANPASSWD      1717
 #define IDS_LINKCOPIEDTOCLIPBOARD       1718
+#define ID_SORT_ITEM1                   33001
+#define ID_SORT_ITEM2                   33002
+#define ID_SORT_ITEM3                   33003
+#define ID_SORT_ITEM4                   33004
+#define ID_SORT_ITEM5                   33005
+#define IDS_SORTBY                      1719
+#define IDS_SORTITEM                    1720
+#define IDS_SORTASCENDING               1721
+#define IDS_SORTDESCENDING              1722
+#define IDS_SORTDEFAULT                 1723
+#define IDS_SORTNAME                    1724
+#define IDS_SORTUSERCOUNT               1725
+#define IDS_SORTCOUNTRY                 1726
+#define IDS_SORTUSERNAME                1727
+#define IDS_SORTUSERTYPE                1728
+#define IDS_SORTCHANNEL                 1729
+#define IDS_SORTMODIFIED                1730
+#define IDS_SORTLASTLOGIN               1731
+#define IDS_SORTSIZE                    1732
+#define IDS_SORTOWNER                   1733
+#define IDS_SORTUPLOADDATE              1734
 
 // Next default values for new objects
 // 

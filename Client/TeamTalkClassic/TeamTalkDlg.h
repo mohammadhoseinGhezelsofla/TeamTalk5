@@ -357,6 +357,7 @@ public:
     afx_msg void OnChannelsViewchannelmessages();
     afx_msg void OnUpdateChannelsGeneratettUrl(CCmdUI *pCmdUI);
     afx_msg void OnChannelsGeneratettUrl();
+    afx_msg void OnUpdateSortItem(CCmdUI *pCmdUI);
     afx_msg void OnUpdateFileConnect(CCmdUI *pCmdUI);
     afx_msg void OnFileConnect();
     afx_msg void OnFileHostmanager();

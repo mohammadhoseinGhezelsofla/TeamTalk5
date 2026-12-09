@@ -660,6 +660,7 @@ BEGIN_MESSAGE_MAP(CTeamTalkDlg, CDialogExx)
     ON_COMMAND(ID_CHANNELS_VIEWCHANNELMESSAGES, OnChannelsViewchannelmessages)
     ON_UPDATE_COMMAND_UI(ID_CHANNELS_GENERATETTURL, OnUpdateChannelsGeneratettUrl)
     ON_COMMAND(ID_CHANNELS_GENERATETTURL, OnChannelsGeneratettUrl)
+    ON_UPDATE_COMMAND_UI_RANGE(ID_SORT_ITEM1, ID_SORT_ITEM5, OnUpdateSortItem)
     ON_UPDATE_COMMAND_UI(ID_FILE_CONNECT, OnUpdateFileConnect)
     ON_COMMAND(ID_FILE_CONNECT, OnFileConnect)
     ON_COMMAND(ID_FILE_EXIT, OnFileExit)
@@ -1308,7 +1309,9 @@ void CTeamTalkDlg::OnCommandProc(const TTMessage& msg)
     {
         CUserAccountsDlg dlg(this, UAD_READWRITE);
         dlg.m_accounts = m_useraccounts;
+        dlg.m_szSort = m_xmlSettings.GetListSort("useraccounts", "username", dlg.m_bSortAscending);
         dlg.DoModal();
+        m_xmlSettings.SetListSort("useraccounts", dlg.m_szSort, dlg.m_bSortAscending);
         m_useraccounts.clear();
     }
     break;
@@ -2718,6 +2721,7 @@ BOOL CTeamTalkDlg::OnInitDialog()
     m_wndTabCtrl.AddTab(&m_tabFiles, szFiles, 0);
     m_tabChat.m_hAccel = m_hAccel;
     m_tabFiles.m_hAccel = m_hAccel;
+    m_tabFiles.m_wndFiles.m_szSort = m_xmlSettings.GetListSort("fileslist", "", m_tabFiles.m_wndFiles.m_bSortAscending);
     m_wndTabCtrl.SetOrientation(e_tabTop);
 
     //set splitter panes
@@ -2993,6 +2997,7 @@ void CTeamTalkDlg::Exit()
 	}
 
 	m_xmlSettings.SetWindowExtended(m_bTwoPanes);
+	m_xmlSettings.SetListSort("fileslist", m_tabFiles.m_wndFiles.m_szSort, m_tabFiles.m_wndFiles.m_bSortAscending);
 
 	CloseLogFile(m_logChan);
 
@@ -4701,6 +4706,12 @@ static CString EncodeUrlQueryValue(const CString& szValue)
             szResult.AppendFormat(_T("%%%02X"), c);
     }
     return szResult;
+}
+
+void CTeamTalkDlg::OnUpdateSortItem(CCmdUI *pCmdUI)
+{
+    // "Sort By" items in files list's context menu
+    pCmdUI->Enable(TRUE);
 }
 
 void CTeamTalkDlg::OnUpdateChannelsGeneratettUrl(CCmdUI *pCmdUI)

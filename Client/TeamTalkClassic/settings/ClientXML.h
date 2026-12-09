@@ -109,6 +109,7 @@ namespace teamtalk {
     // host entry from public server list including live data
     struct HostEntryEx : HostEntry
     {
+        int nId = 0; // order in server list
         int nUserCount = 0;
         std::string szCountry;
         std::string szMotd;
@@ -242,6 +243,10 @@ namespace teamtalk {
         bool GetShowPublicServers();
         bool SetShowPrivateServers(bool bEnable);
         bool GetShowPrivateServers();
+
+        // sorting of lists, e.g. "hostmanager", "useraccounts", "fileslist"
+        bool SetListSort(const std::string& szList, const std::string& szColumn, bool bAscending);
+        std::string GetListSort(const std::string& szList, const std::string& szDefColumn, bool& bAscending);
 
         // must match SortOrder in channel's tree
         bool SetSortOrder(int nSorting);

@@ -108,4 +108,14 @@ BOOL IsSoundDeviceEchoCapable(const SoundDevice& indev, const SoundDevice& outde
 BOOL InitSoundSystem(teamtalk::ClientXML& xmlSettings, SoundDevice& indev, SoundDevice& outdev);
 
 void AddTextToSpeechMessage(const CString& szMsg);
+
+// "Sort By" context menu for lists. 'columns' are pairs of
+// string-ID of menu text and column key (max 5)
+typedef std::vector< std::pair<int, std::string> > sortcolumns_t;
+// fill 'sortMenu' with sort items (command IDs ID_SORT_ITEM1...)
+void BuildSortMenu(CMenu& sortMenu, const sortcolumns_t& columns, const std::string& szColumn, bool bAscending);
+// returns true if 'nCmd' was a sort command. Selecting the current column toggles sort order
+bool HandleSortCommand(UINT nCmd, const sortcolumns_t& columns, std::string& szColumn, bool& bAscending);
+// show popup menu containing only "Sort By" submenu. Returns true if sorting changed
+bool ShowSortContextMenu(CWnd* pWnd, CPoint point, const sortcolumns_t& columns, std::string& szColumn, bool& bAscending);
 #endif

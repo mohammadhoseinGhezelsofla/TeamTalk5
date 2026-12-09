@@ -29,6 +29,7 @@
 #include "UserAccountsDlg.h"
 #include "AppInfo.h"
 #include <vector>
+#include <algorithm>
 
 using namespace std;
 
@@ -163,6 +164,7 @@ BEGIN_MESSAGE_MAP(CUserAccountsDlg, CDialog)
     ON_BN_CLICKED(IDC_RADIO_DEFAULTUSER, &CUserAccountsDlg::OnBnClickedRadioDefaultuser)
     ON_BN_CLICKED(IDC_RADIO_ADMIN, &CUserAccountsDlg::OnBnClickedRadioAdmin)
     ON_WM_SIZE()
+    ON_WM_CONTEXTMENU()
     ON_BN_CLICKED(IDC_RADIO_DISABLEDUSER, &CUserAccountsDlg::OnBnClickedRadioDisableduser)
 END_MESSAGE_MAP()
 
@@ -437,13 +439,63 @@ void CUserAccountsDlg::ShowUserAccount(const UserAccount& useraccount)
     UpdateControls();
 }
 
+void CUserAccountsDlg::OnContextMenu(CWnd* pWnd, CPoint point)
+{
+    if(pWnd != &m_wndAccounts)
+    {
+        CDialog::OnContextMenu(pWnd, point);
+        return;
+    }
+
+    static const sortcolumns_t columns = {
+        { IDS_SORTUSERNAME, "username" },
+        { IDS_SORTUSERTYPE, "usertype" },
+        { IDS_SORTCHANNEL, "channel" },
+        { IDS_SORTMODIFIED, "modified" },
+        { IDS_SORTLASTLOGIN, "lastLogin" },
+    };
+    if(ShowSortContextMenu(&m_wndAccounts, point, columns, m_szSort, m_bSortAscending))
+    {
+        CString szSelected;
+        int nSel = m_wndAccounts.GetCurSel();
+        if(nSel != LB_ERR)
+            m_wndAccounts.GetText(nSel, szSelected);
+        ListAccounts();
+        if(nSel != LB_ERR)
+            m_wndAccounts.SetCurSel(m_wndAccounts.FindStringExact(-1, szSelected));
+    }
+}
+
 void CUserAccountsDlg::ListAccounts()
 {
     CString szAnonymous; szAnonymous.LoadString(IDS_ANONYMOUS);
     TRANSLATE_ITEM(IDS_ANONYMOUS, szAnonymous);
     CString szFmt; szFmt.Format(_T("<%s>"), szAnonymous);
     m_wndAccounts.ResetContent();
-    for(size_t i=0;i<m_accounts.size();i++)
+
+    std::vector<size_t> order(m_accounts.size());
+    for(size_t i=0;i<order.size();i++)
+        order[i] = i;
+    const bool asc = m_bSortAscending;
+    std::stable_sort(order.begin(), order.end(), [this, asc](size_t ia, size_t ib)
+    {
+        const UserAccount& a = m_accounts[ia];
+        const UserAccount& b = m_accounts[ib];
+        int cmp = 0;
+        if(m_szSort == "usertype")
+            cmp = int(a.uUserType) - int(b.uUserType);
+        else if(m_szSort == "channel")
+            cmp = lstrcmpi(a.szInitChannel, b.szInitChannel);
+        else if(m_szSort == "modified")
+            cmp = _tcscmp(a.szLastModified, b.szLastModified);
+        else if(m_szSort == "lastLogin")
+            cmp = _tcscmp(a.szLastLoginTime, b.szLastLoginTime);
+        if(cmp == 0)
+            cmp = lstrcmpi(a.szUsername, b.szUsername);
+        return asc ? cmp < 0 : cmp > 0;
+    });
+
+    for(size_t i : order)
     {
         int pos;
         if(_tcslen(m_accounts[i].szUsername) == 0)

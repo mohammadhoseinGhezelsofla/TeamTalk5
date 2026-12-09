@@ -103,7 +103,7 @@ CAPTION "User Accounts"
 FONT 8, "MS Shell Dlg", 0, 0, 0x0
 BEGIN
     GROUPBOX        "Active Accounts",IDC_STATIC_ACTACCOUNTS,7,7,126,311
-    LISTBOX         IDC_LIST_ACCOUNTS,14,17,111,199,LBS_SORT | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_TABSTOP
+    LISTBOX         IDC_LIST_ACCOUNTS,14,17,111,199,LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_TABSTOP
     PUSHBUTTON      "&Delete",IDC_BUTTON_DEL,14,218,42,14,WS_DISABLED
     LTEXT           "Last modified",IDC_STATIC_LASTMODIFIED,14,240,111,8
     EDITTEXT        IDC_EDIT_LASTMODIFIED,14,250,111,14,ES_AUTOHSCROLL | ES_READONLY
@@ -2624,6 +2624,22 @@ BEGIN
     IDS_SHARECHANNELPASSWORD "Password of user account"
     IDS_SHARECHANNELCHANPASSWD "Type password of channel"
     IDS_LINKCOPIEDTOCLIPBOARD "Link copied to clipboard"
+    IDS_SORTBY              "Sort &By"
+    IDS_SORTITEM            "%s (%s)"
+    IDS_SORTASCENDING       "Ascending"
+    IDS_SORTDESCENDING      "Descending"
+    IDS_SORTDEFAULT         "De&fault"
+    IDS_SORTNAME            "&Name"
+    IDS_SORTUSERCOUNT       "&User Count"
+    IDS_SORTCOUNTRY         "&Country"
+    IDS_SORTUSERNAME        "&Username"
+    IDS_SORTUSERTYPE        "User &Type"
+    IDS_SORTCHANNEL         "&Channel"
+    IDS_SORTMODIFIED        "&Modified"
+    IDS_SORTLASTLOGIN       "&Last Login Time"
+    IDS_SORTSIZE            "&Size"
+    IDS_SORTOWNER           "&Owner"
+    IDS_SORTUPLOADDATE      "&Upload Date"
 END
 
 #endif    // Neutral resources

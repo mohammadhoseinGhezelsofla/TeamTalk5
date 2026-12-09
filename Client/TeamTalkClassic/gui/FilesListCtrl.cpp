@@ -29,6 +29,8 @@
 #include ".\fileslistctrl.h"
 #include <afxole.h>
 
+extern TTInstance* ttInst;
+
 // CFilesListCtrl
 
 IMPLEMENT_DYNAMIC(CFilesListCtrl, CListCtrl)
@@ -53,6 +55,32 @@ END_MESSAGE_MAP()
 
 
 // CFilesListCtrl message handlers
+
+static int CALLBACK CompareFiles(LPARAM lParam1, LPARAM lParam2, LPARAM lParamSort)
+{
+    const CFilesListCtrl* pList = reinterpret_cast<const CFilesListCtrl*>(lParamSort);
+    RemoteFile a = {}, b = {};
+    TT_GetChannelFile(ttInst, pList->m_nChannelID, INT32(lParam1), &a);
+    TT_GetChannelFile(ttInst, pList->m_nChannelID, INT32(lParam2), &b);
+
+    int cmp = 0;
+    if (pList->m_szSort == "size")
+        cmp = a.nFileSize < b.nFileSize ? -1 : (a.nFileSize > b.nFileSize ? 1 : 0);
+    else if (pList->m_szSort == "owner")
+        cmp = lstrcmpi(a.szUsername, b.szUsername);
+    else if (pList->m_szSort == "upload")
+        cmp = _tcscmp(a.szUploadTime, b.szUploadTime);
+    if (cmp == 0)
+        cmp = lstrcmpi(a.szFileName, b.szFileName);
+    return pList->m_bSortAscending ? cmp : -cmp;
+}
+
+void CFilesListCtrl::SortFiles()
+{
+    if (m_szSort.empty())
+        return;
+    SortItems(CompareFiles, reinterpret_cast<DWORD_PTR>(this));
+}
 
 
 void CFilesListCtrl::OnDropFiles(HDROP hDropInfo)
@@ -135,6 +163,18 @@ void CFilesListCtrl::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
         point.y = rect.top + 8;
     }
 
+    // add "Sort By" submenu temporarily to the Channels menu
+    static const sortcolumns_t columns = {
+        { IDS_SORTNAME, "name" },
+        { IDS_SORTSIZE, "size" },
+        { IDS_SORTOWNER, "owner" },
+        { IDS_SORTUPLOADDATE, "upload" },
+    };
+    CMenu sortMenu;
+    BuildSortMenu(sortMenu, columns, m_szSort, m_bSortAscending);
+    pop->InsertMenu(0, MF_BYPOSITION | MF_SEPARATOR);
+    pop->InsertMenu(0, MF_BYPOSITION | MF_POPUP, UINT_PTR(sortMenu.GetSafeHmenu()), LoadText(IDS_SORTBY, _T("Sort &By")));
+
     /* To ensure that commands and menu update handling is done
      * properly, make the parent of the menu the main frame window
      */
@@ -142,6 +182,16 @@ void CFilesListCtrl::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
     UINT uCmd = pop->TrackPopupMenu(TPM_RETURNCMD | TPM_LEFTALIGN |
         TPM_RIGHTBUTTON, point.x, point.y,
         pMenuParent, NULL);
+
+    pop->RemoveMenu(0, MF_BYPOSITION); // submenu is destroyed by 'sortMenu'
+    pop->RemoveMenu(0, MF_BYPOSITION); // separator
+
+    if (HandleSortCommand(uCmd, columns, m_szSort, m_bSortAscending))
+    {
+        SortFiles();
+        return;
+    }
+
     /* Menu item chosen ? */
     if (uCmd != 0)
     {

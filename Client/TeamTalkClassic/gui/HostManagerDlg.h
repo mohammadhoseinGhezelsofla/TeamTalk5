@@ -97,11 +97,15 @@ protected:
 
     void DisplayHosts();
     void ShowServerInfo(const teamtalk::HostEntryEx& entry);
+    void SortHostList();
+    afx_msg void OnContextMenu(CWnd* pWnd, CPoint point);
 
 private:
     teamtalk::ClientXML* m_pSettings;
     std::unique_ptr<CHttpRequest> m_HttpPubServers, m_HttpBearWareAuth, m_HttpPublish;
     CString m_szPublishXml;
+    std::string m_szSort;
+    bool m_bSortAscending = true;
     std::vector<teamtalk::HostEntryEx> m_pubservers;
     void ShowFieldError();
 

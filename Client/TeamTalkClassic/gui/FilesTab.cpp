@@ -97,6 +97,7 @@ void CFilesTab::AddFile(int nChannelID, int nFileID)
         m_wndFiles.SetItem(itemIndex, 2, LVIF_TEXT, remotefile.szUsername, 0, 0, 0, 0, 0);
         m_wndFiles.SetItem(itemIndex, 3, LVIF_TEXT, remotefile.szUploadTime, 0, 0, 0, 0, 0);
         m_wndFiles.SetItemData(itemIndex, nFileID);
+        m_wndFiles.SortFiles();
     }
 }
 
@@ -126,6 +127,7 @@ int CFilesTab::GetIndexFromFileID(int nFileID)
 void CFilesTab::UpdateFiles(int nChannelID)
 {
     m_nChannelID = nChannelID;
+    m_wndFiles.m_nChannelID = nChannelID;
     m_wndFiles.DeleteAllItems();
     int nCount = 0;
     TT_GetChannelFiles(ttInst, nChannelID, NULL, &nCount);

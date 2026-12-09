@@ -32,6 +32,8 @@
 #include "BearWareLoginDlg.h"
 #include "AppInfo.h"
 
+#include <algorithm>
+
 #ifdef _DEBUG
 #define new DEBUG_NEW
 #undef THIS_FILE
@@ -75,6 +77,7 @@ CHostManagerDlg::CHostManagerDlg(ClientXML* xmlSettings, CWnd* pParent /*=NULL*/
     
     m_bPubServers = m_pSettings->GetShowPublicServers();
     m_bPrivServers = m_pSettings->GetShowPrivateServers();
+    m_szSort = m_pSettings->GetListSort("hostmanager", "default", m_bSortAscending);
 }
 
 CHostManagerDlg::~CHostManagerDlg()
@@ -130,6 +133,7 @@ BEGIN_MESSAGE_MAP(CHostManagerDlg, CDialog)
     //}}AFX_MSG_MAP
     ON_BN_CLICKED(IDC_BUTTON_CONNECT, OnBnClickedOk)
     ON_WM_TIMER()
+    ON_WM_CONTEXTMENU()
     ON_BN_CLICKED(IDC_CHECK_PUBLICSERVERS, &CHostManagerDlg::OnBnClickedCheckPublicservers)
     ON_BN_CLICKED(IDC_CHECK_PRIVATESERVERS, &CHostManagerDlg::OnBnClickedCheckPublicservers)
     ON_BN_CLICKED(IDC_BUTTON_PUBLISHSERVER, &CHostManagerDlg::OnBnClickedButtonPublishserver)
@@ -168,15 +172,9 @@ BOOL CHostManagerDlg::OnInitDialog()
 void CHostManagerDlg::DisplayHosts()
 {
     m_wndHostAddress.ResetContent();
-    m_wndHosts.ResetContent();
 
-    for(int i=0;i<m_pSettings->GetHostManagerEntryCount();i++)
-    {
-        HostEntry entry;
-        m_pSettings->GetHostManagerEntry(i, entry);
-        m_wndHosts.AddString( STR_UTF8( entry.szEntryName.c_str() ));
-    }
-    
+    SortHostList();
+
     if(m_wndHosts.GetCount()==0)
         OnButtonNew();
 
@@ -198,6 +196,93 @@ void CHostManagerDlg::DisplayHosts()
         m_wndChannel.SetWindowText(STR_UTF8(m_vecHosts[0].szChannel.c_str()));
         m_wndChPasswd.SetWindowText(STR_UTF8(m_vecHosts[0].szChPasswd.c_str()));
         */
+    }
+}
+
+static const sortcolumns_t& HostListSortColumns()
+{
+    static const sortcolumns_t columns = {
+        { IDS_SORTDEFAULT, "default" },
+        { IDS_SORTNAME, "name" },
+        { IDS_SORTUSERCOUNT, "usercount" },
+        { IDS_SORTCOUNTRY, "country" },
+    };
+    return columns;
+}
+
+void CHostManagerDlg::SortHostList()
+{
+    CString szSelected;
+    int nSel = m_wndHosts.GetCurSel();
+    if(nSel != LB_ERR)
+        m_wndHosts.GetText(nSel, szSelected);
+
+    const bool asc = m_bSortAscending;
+    std::vector<HostEntry> local;
+    for(int i=0;i<m_pSettings->GetHostManagerEntryCount();i++)
+    {
+        HostEntry entry;
+        if(m_pSettings->GetHostManagerEntry(i, entry))
+            local.push_back(entry);
+    }
+
+    // local entries have no user count or country so they keep their order
+    if(m_szSort == "name")
+    {
+        std::stable_sort(local.begin(), local.end(), [asc](const HostEntry& a, const HostEntry& b)
+        {
+            int cmp = CString(STR_UTF8(a.szEntryName.c_str())).CompareNoCase(STR_UTF8(b.szEntryName.c_str()));
+            return asc ? cmp < 0 : cmp > 0;
+        });
+    }
+    else if(m_szSort == "default" && !asc)
+        std::reverse(local.begin(), local.end());
+
+    std::stable_sort(m_pubservers.begin(), m_pubservers.end(), [this, asc](const HostEntryEx& a, const HostEntryEx& b)
+    {
+        int cmp = 0;
+        if(m_szSort == "name")
+            cmp = CString(STR_UTF8(a.szEntryName.c_str())).CompareNoCase(STR_UTF8(b.szEntryName.c_str()));
+        else if(m_szSort == "usercount")
+            cmp = a.nUserCount - b.nUserCount;
+        else if(m_szSort == "country")
+            cmp = CString(STR_UTF8(a.szCountry.c_str())).CompareNoCase(STR_UTF8(b.szCountry.c_str()));
+        if(cmp == 0)
+            cmp = a.nId - b.nId;
+        return asc ? cmp < 0 : cmp > 0;
+    });
+
+    m_wndHosts.ResetContent();
+    for(const auto& entry : local)
+        m_wndHosts.AddString(STR_UTF8(entry.szEntryName.c_str()));
+
+    for(const auto& entry : m_pubservers)
+    {
+        CString szName;
+        szName.Format(LoadText(IDS_HOSTMANAGERPUBUSERS, _T("%s (%d users)")),
+            STR_UTF8(entry.szEntryName.c_str()), entry.nUserCount);
+        CString szPrefix = (entry.szListing == "private") ?
+            LoadText(IDS_HOSTMANAGERPRIVATE, _T("Private: ")) : LoadText(IDS_HOSTMANAGERPUBLIC, _T("Public: "));
+        int newindex = m_wndHosts.AddString(szPrefix + szName);
+        m_wndHosts.SetItemData(newindex, PUBSERVER_ITEMDATA);
+    }
+
+    if(szSelected.GetLength())
+        m_wndHosts.SetCurSel(m_wndHosts.FindStringExact(-1, szSelected));
+}
+
+void CHostManagerDlg::OnContextMenu(CWnd* pWnd, CPoint point)
+{
+    if(pWnd != &m_wndHosts)
+    {
+        CDialog::OnContextMenu(pWnd, point);
+        return;
+    }
+
+    if(ShowSortContextMenu(&m_wndHosts, point, HostListSortColumns(), m_szSort, m_bSortAscending))
+    {
+        m_pSettings->SetListSort("hostmanager", m_szSort, m_bSortAscending);
+        SortHostList();
     }
 }
 
@@ -286,9 +371,9 @@ void CHostManagerDlg::OnButtonAdd()
     m_pSettings->AddHostManagerEntry(entry);
     if(!found)
     {
-        int index = 0;
-        while((m_wndHosts.GetItemData(index) & PUBSERVER_ITEMDATA) == 0)index++;
-        m_wndHosts.InsertString(index, STR_UTF8( entry.szEntryName.c_str() ) );
+        SortHostList();
+        m_wndHosts.SetCurSel(m_wndHosts.FindStringExact(-1, STR_UTF8(entry.szEntryName.c_str())));
+        OnSelchangeListHosts();
     }
 }
 
@@ -463,17 +548,12 @@ void CHostManagerDlg::OnTimer(UINT_PTR nIDEvent)
                 HostEntryEx entry;
                 while(ttfile.GetHostEntryEx(entry, i++))
                 {
+                    entry.nId = int(m_pubservers.size());
                     m_pubservers.push_back(entry);
-                    CString szName;
-                    szName.Format(LoadText(IDS_HOSTMANAGERPUBUSERS, _T("%s (%d users)")),
-                        STR_UTF8(entry.szEntryName.c_str()), entry.nUserCount);
-                    CString szPrefix = (entry.szListing == "private") ?
-                        LoadText(IDS_HOSTMANAGERPRIVATE, _T("Private: ")) : LoadText(IDS_HOSTMANAGERPUBLIC, _T("Public: "));
-                    int newindex = m_wndHosts.AddString(szPrefix + szName);
                     entry = HostEntryEx();
-                    m_wndHosts.SetItemData(newindex, PUBSERVER_ITEMDATA);
                 }
             }
+            SortHostList();
 
             KillTimer(TIMER_HTTPREQUEST_SERVERLIST_UPDATE_ID);
             KillTimer(TIMER_HTTPREQUEST_SERVERLIST_TIMEOUT_ID);
@@ -653,8 +733,8 @@ void CHostManagerDlg::OnBnClickedButtonImportttile()
             !tt.HasErrors() && tt.GetHostEntry(tthost, 0))
         {
             m_pSettings->AddHostManagerEntry(tthost);
-            int i = m_wndHosts.AddString(STR_UTF8( tthost.szEntryName.c_str()));
-            m_wndHosts.SetCurSel(i);
+            SortHostList();
+            m_wndHosts.SetCurSel(m_wndHosts.FindStringExact(-1, STR_UTF8( tthost.szEntryName.c_str())));
             OnSelchangeListHosts();
         }
         else

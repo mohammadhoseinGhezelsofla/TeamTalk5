@@ -653,3 +653,56 @@ void AddTextToSpeechMessage(const CString& szMsg)
     }
 #endif
 }
+
+void BuildSortMenu(CMenu& sortMenu, const sortcolumns_t& columns, const std::string& szColumn, bool bAscending)
+{
+    sortMenu.CreatePopupMenu();
+    CString szOrder = bAscending ? LoadText(IDS_SORTASCENDING, _T("Ascending")) : LoadText(IDS_SORTDESCENDING, _T("Descending"));
+    for (size_t i = 0; i < columns.size() && i <= ID_SORT_ITEM5 - ID_SORT_ITEM1; ++i)
+    {
+        CString szText;
+        szText.Format(LoadText(IDS_SORTITEM, _T("%s (%s)")), LoadText(columns[i].first), szOrder);
+        UINT uFlags = MF_STRING;
+        if (columns[i].second == szColumn)
+            uFlags |= MF_CHECKED;
+        sortMenu.AppendMenu(uFlags, ID_SORT_ITEM1 + UINT(i), szText);
+    }
+}
+
+bool HandleSortCommand(UINT nCmd, const sortcolumns_t& columns, std::string& szColumn, bool& bAscending)
+{
+    if (nCmd < ID_SORT_ITEM1 || nCmd > ID_SORT_ITEM5)
+        return false;
+    size_t i = nCmd - ID_SORT_ITEM1;
+    if (i >= columns.size())
+        return false;
+
+    if (columns[i].second == szColumn)
+        bAscending = !bAscending;
+    else
+    {
+        szColumn = columns[i].second;
+        bAscending = true;
+    }
+    return true;
+}
+
+bool ShowSortContextMenu(CWnd* pWnd, CPoint point, const sortcolumns_t& columns, std::string& szColumn, bool& bAscending)
+{
+    // activated by keyboard
+    if (point.x == -1 && point.y == -1)
+    {
+        CRect rect;
+        pWnd->GetWindowRect(&rect);
+        point.x = rect.left + 15;
+        point.y = rect.top + 8;
+    }
+
+    CMenu menu, sortMenu;
+    menu.CreatePopupMenu();
+    BuildSortMenu(sortMenu, columns, szColumn, bAscending);
+    menu.AppendMenu(MF_POPUP, UINT_PTR(sortMenu.Detach()), LoadText(IDS_SORTBY, _T("Sort &By")));
+    UINT uCmd = menu.TrackPopupMenu(TPM_RETURNCMD | TPM_LEFTALIGN | TPM_RIGHTBUTTON,
+                                    point.x, point.y, pWnd);
+    return HandleSortCommand(uCmd, columns, szColumn, bAscending);
+}

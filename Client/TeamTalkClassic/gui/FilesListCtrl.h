@@ -36,6 +36,12 @@ public:
     virtual ~CFilesListCtrl();
     CStringList m_Files;
 
+    // sorting ("" = order received from server)
+    std::string m_szSort;
+    bool m_bSortAscending = true;
+    int m_nChannelID = 0;
+    void SortFiles();
+
 protected:
     DECLARE_MESSAGE_MAP()
 public:

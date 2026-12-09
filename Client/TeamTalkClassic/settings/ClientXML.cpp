@@ -1201,6 +1201,32 @@ namespace teamtalk {
         return bEnabled;
     }
 
+    bool ClientXML::SetListSort(const std::string& szList, const std::string& szColumn, bool bAscending)
+    {
+        XMLElement* pParent = GetWindowElement();
+        if(pParent)
+        {
+            PutString(pParent, szList + "-sort", szColumn);
+            PutBoolean(pParent, szList + "-sort-ascending", bAscending);
+            return true;
+        }
+        else
+            return false;
+    }
+
+    std::string ClientXML::GetListSort(const std::string& szList, const std::string& szDefColumn, bool& bAscending)
+    {
+        std::string szColumn = szDefColumn;
+        bAscending = true;
+        XMLElement* child = GetWindowElement();
+        if(child)
+        {
+            GetString(child, szList + "-sort", szColumn);
+            GetBoolean(child, szList + "-sort-ascending", bAscending);
+        }
+        return szColumn;
+    }
+
     bool ClientXML::SetSortOrder(int nSorting)
     {
         XMLElement* pParent = GetWindowElement();
