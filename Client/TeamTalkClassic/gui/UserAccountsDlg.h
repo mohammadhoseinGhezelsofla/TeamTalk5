@@ -81,6 +81,7 @@ public:
     afx_msg void OnBnClickedButtonDel();
     afx_msg void OnLbnSelchangeListAccounts();
     virtual BOOL OnInitDialog();
+    afx_msg void OnDestroy();
     afx_msg void OnEnChangeEditUsername();
     afx_msg void OnEnChangeEditPassword();
     CComboBox m_wndInitChannel;

@@ -47,7 +47,7 @@ class COnlineUsersDlg : public CDialog
 	DECLARE_DYNAMIC(COnlineUsersDlg)
 
 public:
-	COnlineUsersDlg(class CTeamTalkDlg* pParent = NULL);   // standard constructor
+	COnlineUsersDlg(class CTeamTalkDlg* pParent, teamtalk::ClientXML& xmlSettings);
 	virtual ~COnlineUsersDlg();
 
 // Dialog Data
@@ -69,11 +69,13 @@ protected:
 
     void MenuCommand(UINT uCmd);
     class CTeamTalkDlg* m_pParent;
+    teamtalk::ClientXML& m_xmlSettings;
 
     std::vector<User> m_users;
 public:
     CListCtrl m_wndUsers;
     virtual BOOL OnInitDialog();
+    afx_msg void OnDestroy();
     afx_msg void OnContextMenu(CWnd* /*pWnd*/, CPoint /*point*/);
     virtual BOOL PreTranslateMessage(MSG* pMsg);
     afx_msg void OnPopupKick();

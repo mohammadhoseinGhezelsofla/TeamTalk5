@@ -253,12 +253,33 @@ CString GetVersion(const User& user)
     return szVersion;
 }
 
+BOOL CanMyselfTransmitVoice()
+{
+    Channel chan = {};
+    if (!TT_GetChannel(ttInst, TT_GetMyChannelID(ttInst), &chan))
+        return TRUE;
+
+    if ((chan.uChannelType & CHANNEL_CLASSROOM) == CHANNEL_DEFAULT)
+        return TRUE;
+
+    int nMyUserID = TT_GetMyUserID(ttInst);
+    for (int i=0;i<TT_TRANSMITUSERS_MAX && chan.transmitUsers[i][TT_TRANSMITUSERS_USERID_INDEX];++i)
+    {
+        int nUserID = chan.transmitUsers[i][TT_TRANSMITUSERS_USERID_INDEX];
+        if ((nUserID == nMyUserID || nUserID == TT_TRANSMITUSERS_FREEFORALL) &&
+            (chan.transmitUsers[i][TT_TRANSMITUSERS_STREAMTYPE_INDEX] & STREAMTYPE_VOICE))
+            return TRUE;
+    }
+    return FALSE;
+}
+
 BOOL IsMyselfTalking()
 {
     ClientFlags uFlags = TT_GetFlags(ttInst);
-    return (uFlags & CLIENT_TX_VOICE) ||
+    // don't show myself as talking if voice transmission is not allowed in classroom channel
+    return ((uFlags & CLIENT_TX_VOICE) ||
         ((uFlags & CLIENT_SNDINPUT_VOICEACTIVATED) &&
-         (uFlags & CLIENT_SNDINPUT_VOICEACTIVE));
+         (uFlags & CLIENT_SNDINPUT_VOICEACTIVE))) && CanMyselfTransmitVoice();
 }
 
 CString MakeCustomCommand(LPCTSTR szCmd, LPCTSTR szValue)
@@ -273,6 +294,49 @@ void GetCustomCommand(const CString& szMessage, CStringList& result)
     int i = 0;
     while(i >= 0 && i < szMessage.GetLength())
         result.AddTail(szMessage.Tokenize(_T("\r\n"), i));
+}
+
+std::vector<TextMessage> BuildTextMessages(const TextMessage& msg, const CString& szContent)
+{
+    std::vector<TextMessage> result;
+    int nStart = 0, nUtf8Len = 0;
+    for (int i = 0; i <= szContent.GetLength(); )
+    {
+        // length of next code point (surrogate pairs are kept together)
+        int nChars = 1, nBytes = 0;
+        if (i < szContent.GetLength())
+        {
+            TCHAR c = szContent[i];
+            if (IS_HIGH_SURROGATE(c) && i + 1 < szContent.GetLength() && IS_LOW_SURROGATE(szContent[i + 1]))
+                nChars = 2, nBytes = 4;
+            else
+                nBytes = c < 0x80 ? 1 : (c < 0x800 ? 2 : 3);
+        }
+
+        if (i == szContent.GetLength() || nUtf8Len + nBytes > TT_STRLEN - 1)
+        {
+            TextMessage part = msg;
+            CString szPart = szContent.Mid(nStart, i - nStart);
+            _tcsncpy_s(part.szMessage, szPart, _TRUNCATE);
+            part.bMore = i < szContent.GetLength();
+            result.push_back(part);
+            if (i == szContent.GetLength())
+                break;
+            nStart = i;
+            nUtf8Len = 0;
+        }
+        nUtf8Len += nBytes;
+        i += nChars;
+    }
+    return result;
+}
+
+BOOL SendTextMessage(const TextMessage& msg, const CString& szContent)
+{
+    BOOL bSent = TRUE;
+    for (const auto& m : BuildTextMessages(msg, szContent))
+        bSent = bSent && TT_DoTextMessage(ttInst, &m) > 0;
+    return bSent;
 }
 
 BOOL IsValid(const VideoFormat& capfmt)

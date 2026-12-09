@@ -121,6 +121,7 @@ void CStreamMediaDlg::DoDataExchange(CDataExchange* pDX)
 
 BEGIN_MESSAGE_MAP(CStreamMediaDlg, CDialog)
     ON_BN_CLICKED(IDC_BUTTON_AUDIOBROWSE, &CStreamMediaDlg::OnBnClickedButtonBrowse)
+    ON_BN_CLICKED(IDC_BUTTON_DELETEMEDIAFILE, &CStreamMediaDlg::OnBnClickedButtonDeleteMediaFile)
     ON_BN_CLICKED(IDC_BUTTON_AUDIOSETUP, &CStreamMediaDlg::OnBnClickedButtonAudiosetup)
     ON_NOTIFY(NM_CUSTOMDRAW, IDC_SLIDER_OFFSET, &CStreamMediaDlg::OnNMCustomdrawSliderOffset)
     ON_BN_CLICKED(IDC_BUTTON_STOP, &CStreamMediaDlg::OnBnClickedButtonStop)
@@ -273,6 +274,37 @@ void CStreamMediaDlg::OnBnClickedButtonBrowse()
     }
 
     SetCurrentDirectory(s);
+}
+
+void CStreamMediaDlg::OnBnClickedButtonDeleteMediaFile()
+{
+    int nIndex = m_wndFilename.GetCurSel();
+    if (nIndex == CB_ERR)
+    {
+        CString szFilename;
+        m_wndFilename.GetWindowText(szFilename);
+        nIndex = m_wndFilename.FindStringExact(-1, szFilename);
+    }
+    if (nIndex == CB_ERR)
+        return;
+
+    m_wndFilename.DeleteString(nIndex);
+
+    std::vector<std::string> files;
+    for (int i=0;i<m_wndFilename.GetCount();++i)
+    {
+        CString s;
+        m_wndFilename.GetLBText(i, s);
+        files.push_back(STR_UTF8(s));
+    }
+    m_xmlSettings.SetLastMediaFiles(files);
+
+    if (m_wndFilename.GetCount())
+        m_wndFilename.SetCurSel(min(nIndex, m_wndFilename.GetCount() - 1));
+    else
+        m_wndFilename.SetWindowText(_T(""));
+    OnCbnSelchangeComboFilename();
+    m_wndFilename.SetFocus();
 }
 
 

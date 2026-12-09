@@ -118,4 +118,7 @@ void BuildSortMenu(CMenu& sortMenu, const sortcolumns_t& columns, const std::str
 bool HandleSortCommand(UINT nCmd, const sortcolumns_t& columns, std::string& szColumn, bool& bAscending);
 // show popup menu containing only "Sort By" submenu. Returns true if sorting changed
 bool ShowSortContextMenu(CWnd* pWnd, CPoint point, const sortcolumns_t& columns, std::string& szColumn, bool& bAscending);
+// Save/restore position (and size if resizable) of a dialog, if enabled in settings
+void RestoreDialogPlacement(CWnd* pWnd, const char* szName);
+void SaveDialogPlacement(CWnd* pWnd, const char* szName);
 #endif

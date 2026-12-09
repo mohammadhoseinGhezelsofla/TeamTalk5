@@ -300,6 +300,8 @@ protected:
     void OnBannedUser(const TTMessage& msg);
     
     void OnUserMessage(const TTMessage& msg);
+    // text message parts with 'bMore' waiting for the final part
+    std::map<std::pair<int, int>, CString> m_mergeMessages;
     
     void OnUserStateChange(const TTMessage& msg);
     void OnUserVideoCaptureFrame(const TTMessage& msg);
@@ -366,6 +368,8 @@ public:
     afx_msg void OnUpdateMeChangenick(CCmdUI *pCmdUI);
     afx_msg void OnMeChangestatus();
     afx_msg void OnUpdateMeChangestatus(CCmdUI *pCmdUI);
+    afx_msg void OnMeTogglequestionmode();
+    afx_msg void OnUpdateMeTogglequestionmode(CCmdUI *pCmdUI);
     afx_msg void OnMeEnablehotkey();
     afx_msg void OnUpdateMeEnablehotkey(CCmdUI *pCmdUI);
     afx_msg void OnMeEnablevoiceactivation();
@@ -437,6 +441,14 @@ public:
     afx_msg void OnUsersStoreconversationstodisk();
     afx_msg void OnUpdateAdvancedMoveuserdialog(CCmdUI *pCmdUI);
     afx_msg void OnAdvancedMoveuserdialog();
+    afx_msg void OnUpdateAdvancedRelayvoicestream(CCmdUI *pCmdUI);
+    afx_msg void OnAdvancedRelayvoicestream();
+    afx_msg void OnUpdateAdvancedRelaymediafilestream(CCmdUI *pCmdUI);
+    afx_msg void OnAdvancedRelaymediafilestream();
+    // relay another user's audio stream as own microphone input
+    int m_nRelayVoiceUserID = 0, m_nRelayMediaFileUserID = 0;
+    void RelayAudioStream(int nUserID, StreamType nStreamType, BOOL bEnable);
+    void ToggleRelayAudioStream(StreamType nStreamType);
     afx_msg void OnUpdateSubscriptionsUsermessages(CCmdUI *pCmdUI);
     afx_msg void OnSubscriptionsUsermessages();
     afx_msg void OnUpdateSubscriptionsChannelmessages(CCmdUI *pCmdUI);
@@ -508,6 +520,7 @@ public:
     afx_msg void OnUserinfoSpeakuserinfo();
     afx_msg void OnUpdateChannelinfoSpeakchannelinfo(CCmdUI *pCmdUI);
     afx_msg void OnChannelinfoSpeakchannelinfo();
+    void SpeakChannelInfo(int nChannelID);
     afx_msg void OnHelpResetpreferencestodefault();
     afx_msg void OnUpdateAdvancedAllowallvoicetransmission(CCmdUI *pCmdUI);
     afx_msg void OnAdvancedAllowallvoicetransmission();

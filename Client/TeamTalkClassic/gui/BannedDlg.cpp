@@ -88,9 +88,16 @@ void CBannedDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_LIST_UNBANNED, m_wndUnbanned);
 }
 
+void CBannedDlg::OnDestroy()
+{
+    SaveDialogPlacement(this, "bannedusers");
+    CDialog::OnDestroy();
+}
+
 BOOL CBannedDlg::OnInitDialog()
 {
     CDialog::OnInitDialog();
+    RestoreDialogPlacement(this, "bannedusers");
 
     TRANSLATE(*this, IDD);
 
@@ -135,6 +142,7 @@ void CBannedDlg::Update()
 }
 
 BEGIN_MESSAGE_MAP(CBannedDlg, CDialog)
+    ON_WM_DESTROY()
     ON_BN_CLICKED(IDOK, OnBnClickedOk)
     ON_BN_CLICKED(IDC_BUTTON_UNBAN, OnBnClickedButtonUnban)
     ON_BN_CLICKED(IDC_BUTTON_BAN, OnBnClickedButtonBan)

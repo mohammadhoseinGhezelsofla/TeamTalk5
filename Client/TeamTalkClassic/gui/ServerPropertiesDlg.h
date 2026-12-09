@@ -54,6 +54,7 @@ public:
     CButton m_btnOk;
     CButton m_btnCancel;
     virtual BOOL OnInitDialog();
+    afx_msg void OnDestroy();
     CEdit m_wndSrvName;
     CEdit m_wndMaxUsers;
     CEdit m_wndMOTD;
@@ -80,4 +81,8 @@ public:
     int m_nLoginsBan;
     CEdit m_wndLoginBan;
     CEdit m_wndIPLogins;
+    ServerLogEvents m_uServerLogEvents;
+    BOOL m_bServerLogEvents;
+    CListCtrl m_wndServerLogEvents;
+    CStatic m_wndServerLogGroup;
 };

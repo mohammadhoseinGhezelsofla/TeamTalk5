@@ -42,7 +42,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `2739053d0` — FilesTab.cpp has no Enter/NM_RETURN handler; add to trigger ID_CHANNELS_DOWNLOADFILE
 - [ ] **Q309** `chosen` [S] **(partial)** Press Ctrl+C in online users dialog now copy user information to clipboard  
   Qt: `fdaaa7ed5` — OnlineUsersDlg has Copy User Information context menu (ID_POPUP_COPYUSERINFORMATION) but no Ctrl+C key shortcut in its accelerator/PreTranslateMessage
-- [ ] **Q306** `auto` [S] **(partial)** Ctrl+Alt+G to hear information on current channel  
+- [x] **Q306** `auto` [S] **(partial)** Ctrl+Alt+G to hear information on current channel  
   Qt: `60f7b33c4` — ID_CHANNELINFO_SPEAKCHANNELINFO menu item exists but has no Ctrl+Alt+G accelerator in IDR_ACCELERATOR2
 - [ ] **Q303** `chosen` [S] New option in Display-tab to automatically expand all channels in channels tree  
   Qt: `7ad09f498` — CSessionTreeCtrl::ExpandAll exists but is never called; add checkbox in WindowPage and call after channel updates
@@ -50,7 +50,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `59e05c825` — Classic only has Show logged in/out checkbox (WindowPage IDC_CHECK_LOGGEDINOUT); missing per-event selection for what goes in chat/status history
 - [x] **Q300** `chosen` [S] **(partial)** Ability to specify nickname for each server  
   Qt: `2f6e40fab` — HostEntry has szNickname (ClientXML.h) used for .tt files only; HostManagerDlg has no nickname field
-- [ ] **Q299** `chosen` [S] Ability to delete items from Stream Media File dialog  
+- [x] **Q299** `chosen` [S] Ability to delete items from Stream Media File dialog  
   Qt: `2c1c54342` — StreamMediaDlg has no delete button for recent files combobox (IDC_COMBO_FILENAME); add button and remove entry from ClientXML media file list
 - [ ] **Q298** `chosen` [M] Create a folder in Sounds-folder to create your own Sound Pack  
   Qt: `cbb57e371 0757ecad6` — Sound packs: scan Sounds subfolders and add pack selector to SoundEventsPage; no sound pack concept in Classic
@@ -63,9 +63,9 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `450266846 b82a7c23e f6e0c7a0c f1fceeab9` — Add beta-updates checkbox in WindowPage and pass beta flag in URL_APPUPDATE (AppInfo.h) plus server-side response handling in TeamTalkDlg update check
 - [ ] **Q286** `chosen` [S] **(partial)** Option in Display-tab to choose the behavior of double-click/activate on a channel  
   Qt: `3a69ea855` — Classic only has GetJoinDoubleClick boolean (WindowPage m_bDBClickJoin); missing choice of other activate actions (e.g. view info/none)
-- [ ] **Q285** `chosen` [M] Option to keep disconnected users in Online Users dialog  
+- [x] **Q285** `chosen` [M] Option to keep disconnected users in Online Users dialog  
   Qt: `bdee4b439` — Keep logged-out users in OnlineUsersDlg (mark as offline) instead of removing on CLIENTEVENT_CMD_USER_LOGGEDOUT; add setting in WindowPage
-- [ ] **Q283** `auto` [M] Press Shift+Enter now inserts a new line in channel chat  
+- [x] **Q283** `auto` [M] Press Shift+Enter now inserts a new line in channel chat  
   Qt: `eff611f8c` — Classic chat input IDC_EDIT_CHANMESSAGE (TeamTalk.rc IDD_TAB_CHAT) is single-line ES_AUTOHSCROLL and Enter sends; would need multiline edit plus Shift+Enter handling in ChatTab.cpp
 
 ### 5.8.3
@@ -89,23 +89,23 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 ### 5.9
 
-- [ ] **Q260** `chosen` [S] Fixed ability to send empty broadcast messages  
+- [x] **Q260** `chosen` [S] Fixed ability to send empty broadcast messages  
   Qt: `cdf3888ad` — Classic OnServerBroadcastmessage (TeamTalkDlg.cpp:6752) sends without checking empty text; add IsEmpty check
 - [ ] **Q256** `auto` [S] **(partial)** TTS event when an user set Question Mode  
   Qt: `c76166bd5` — Classic plays SOUNDEVENT_USER_QUESTIONMODE sound (TeamTalkDlg.cpp:1491) but no spoken/status text; add AddStatusText when user sets question mode
-- [ ] **Q255** `auto` [S] Shortcut to toggle Question Mode  
+- [x] **Q255** `auto` [S] Shortcut to toggle Question Mode  
   Qt: `c76166bd5` — Add accelerator/menu item toggling STATUSMODE_QUESTION in Me menu (TeamTalk.rc); only status dialog radio exists (IDC_RADIO_QUESTION)
-- [ ] **Q253** `auto` [M] **(partial)** Text messages can exceed 512 characters  
+- [x] **Q253** `auto` [M] **(partial)** Text messages can exceed 512 characters  
   Qt: `f4e9e2c67 84d479eb4` — Classic only shows a limit-exceeded alert (TT_STRLEN) in TeamTalkDlg.cpp and gui/MessageDlg.cpp; missing splitting long text into multiple messages (bMore)
-- [ ] **Q252** `chosen` [M] Restore window position and size in commonly used dialogs  
+- [x] **Q252** `chosen` [M] Restore window position and size in commonly used dialogs  
   Qt: `c080918a2` — Only main window placement is saved in Classic (ClientXML SetWindowPlacement); add save/restore for common dialogs
 - [x] **Q247** `chosen` [M] Context menu to sort list in "User Accounts" dialog, "Connect to a Server" dialog, and files list of main window  
   Qt: `8bb252e22 8b37aa513 238448fd9 ce5215acc be7fc1b1f 8ee6be279` — Add sort options (and persisted sort) to HostManager list, user accounts list and CFilesListCtrl; none sort today
 - [ ] **Q246** `chosen` [S] Added "Hear Myself" menu item to "Me" menu  
   Qt: `9605f7cd1` — Add Hear Myself item to Me menu in TeamTalk.rc/TeamTalkDlg.cpp; toggle subscription to own voice (TT_DoSubscribe self); no equivalent present
-- [ ] **Q244** `chosen` [M] Modify server logging events from "Server Properties" dialog  
+- [x] **Q244** `chosen` [M] Modify server logging events from "Server Properties" dialog  
   Qt: `76c0ceb2d` — Add server log event checkboxes (uServerLogEvents) to CServerPropertiesDlg (gui/ServerPropertiesDlg.cpp); none present
-- [ ] **Q243** `chosen` [M] Duration for voice transfer can now be set on "No Interruptions" channels  
+- [x] **Q243** `chosen` [M] Duration for voice transfer can now be set on "No Interruptions" channels  
   Qt: `2bdd8b12d` — Add queue delay (nTransmitUsersQueueDelayMSec) edit to CChannelDlg (gui/ChannelDlg.cpp); no such field exists today
 - [x] **Q241** `chosen` [M] Publish private TeamTalk server on server list in "Connect to a Server" dialog  
   Qt: `73fab1315 1fb864841 9928d836e` — Add unofficial/private servers checkbox and parse server type in CHostManagerDlg; publishing requires #teamtalkpublish# in server name (server-side config)
@@ -118,13 +118,13 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 ### 5.10
 
-- [ ] **Q235** `chosen` [M] Relay other user's voice stream or media file stream as own microphone input  
+- [x] **Q235** `chosen` [M] Relay other user's voice stream or media file stream as own microphone input  
   Qt: `16f69991e a1a6b2b34 e5a461687` — Add Advanced menu item to relay selected user's voice/media stream as own mic input in TeamTalkDlg.cpp (TT_EnableAudioBlockEvent plus TT_InsertAudioBlock or TT_StartStreaming); no relay code in Classic.
 - [ ] **Q230** `chosen` [S] Option in "Client menu" to speak client statistics  
   Qt: `c4292fb6f 739c73acf` — Add Client menu item to speak/show client statistics (TT_GetClientStatistics already used at TeamTalkDlg.cpp:4713).
 - [ ] **Q229** `chosen` [S] Ask to create storage folder for audio files, channel and private messages if does not exist  
   Qt: `2b5074cd0` — MediaStorageDlg.cpp folders chosen via BrowseForFolder only; add prompt to create missing folder (CreateDirectory) when storage starts.
-- [ ] **Q228** `chosen` [S] 🎤 emoji and "Talking" not display for ourself if can't transmit in classroom channel  
+- [x] **Q228** `chosen` [S] 🎤 emoji and "Talking" not display for ourself if can't transmit in classroom channel  
   Qt: `c8bd2d75d` — SessionTreeCtrl.cpp talking icon/state for self should not show talking when user cannot transmit in classroom channel.
 - [x] **Q227** `chosen` [M] Ability to create a tt:// link to share channel  
   Qt: `b87688839 afb95738b 9a22e3112` — Add "Generate tt:// link" menu item for a channel in TeamTalkDlg.cpp (TTURL defined in AppInfo.h; only parsing exists), copy to clipboard.

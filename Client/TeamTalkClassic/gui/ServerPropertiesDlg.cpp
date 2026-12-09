@@ -52,6 +52,8 @@ CServerPropertiesDlg::CServerPropertiesDlg(BOOL bReadOnly, CWnd* pParent /*=NULL
     , m_nMediaFileTx(0)
     , m_nMaxIPLogins(0)
     , m_nLoginsBan(0)
+    , m_uServerLogEvents(SERVERLOGEVENT_NONE)
+    , m_bServerLogEvents(FALSE)
 {
 }
 
@@ -101,19 +103,39 @@ void CServerPropertiesDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Text(pDX, IDC_EDIT_LOGINBAN, m_nLoginsBan);
     DDX_Control(pDX, IDC_EDIT_LOGINBAN, m_wndLoginBan);
     DDX_Control(pDX, IDC_EDIT_IPLOGINS, m_wndIPLogins);
+    DDX_Control(pDX, IDC_LIST_SERVERLOGEVENTS, m_wndServerLogEvents);
+    DDX_Control(pDX, IDC_STATIC_SERVERLOGGRP, m_wndServerLogGroup);
+
+    if (pDX->m_bSaveAndValidate && m_bServerLogEvents)
+    {
+        m_uServerLogEvents = SERVERLOGEVENT_NONE;
+        for (int i=0;i<m_wndServerLogEvents.GetItemCount();++i)
+        {
+            if (m_wndServerLogEvents.GetCheck(i))
+                m_uServerLogEvents |= ServerLogEvents(m_wndServerLogEvents.GetItemData(i));
+        }
+    }
 }
 
 
 BEGIN_MESSAGE_MAP(CServerPropertiesDlg, CDialog)
+    ON_WM_DESTROY()
     ON_BN_CLICKED(IDC_CHECK_SHOWMOTD, &CServerPropertiesDlg::OnBnClickedCheckShowmotd)
 END_MESSAGE_MAP()
 
 
 // CServerPropertiesDlg message handlers
 
+void CServerPropertiesDlg::OnDestroy()
+{
+    SaveDialogPlacement(this, "serverproperties");
+    CDialog::OnDestroy();
+}
+
 BOOL CServerPropertiesDlg::OnInitDialog()
 {
     CDialog::OnInitDialog();
+    RestoreDialogPlacement(this, "serverproperties");
 
     TRANSLATE(*this, IDD);
     CString ANameLoginBan = LoadText(IDC_STATIC_MAXLOGINSBAN, _T("Max login attempts before ban")) + _T(" (") + LoadText(IDC_STATIC_DISABLED0, _T("0=disabled")) + _T(")");
@@ -136,6 +158,53 @@ BOOL CServerPropertiesDlg::OnInitDialog()
     m_wndTotalTX.SetReadOnly(m_bReadOnly);
     m_wndIPLogins.SetReadOnly(m_bReadOnly);
     m_wndLoginBan.SetReadOnly(m_bReadOnly);
+
+    m_wndServerLogGroup.ShowWindow(m_bServerLogEvents ? SW_SHOW : SW_HIDE);
+    m_wndServerLogEvents.ShowWindow(m_bServerLogEvents ? SW_SHOW : SW_HIDE);
+    if (m_bServerLogEvents)
+    {
+        const std::pair<ServerLogEvent, UINT> logevents[] = {
+            { SERVERLOGEVENT_USER_CONNECTED, IDS_SRVLOG_USER_CONNECTED },
+            { SERVERLOGEVENT_USER_DISCONNECTED, IDS_SRVLOG_USER_DISCONNECTED },
+            { SERVERLOGEVENT_USER_LOGGEDIN, IDS_SRVLOG_USER_LOGGEDIN },
+            { SERVERLOGEVENT_USER_LOGGEDOUT, IDS_SRVLOG_USER_LOGGEDOUT },
+            { SERVERLOGEVENT_USER_LOGINFAILED, IDS_SRVLOG_USER_LOGINFAILED },
+            { SERVERLOGEVENT_USER_TIMEDOUT, IDS_SRVLOG_USER_TIMEDOUT },
+            { SERVERLOGEVENT_USER_KICKED, IDS_SRVLOG_USER_KICKED },
+            { SERVERLOGEVENT_USER_BANNED, IDS_SRVLOG_USER_BANNED },
+            { SERVERLOGEVENT_USER_UNBANNED, IDS_SRVLOG_USER_UNBANNED },
+            { SERVERLOGEVENT_USER_UPDATED, IDS_SRVLOG_USER_UPDATED },
+            { SERVERLOGEVENT_USER_JOINEDCHANNEL, IDS_SRVLOG_USER_JOINEDCHANNEL },
+            { SERVERLOGEVENT_USER_LEFTCHANNEL, IDS_SRVLOG_USER_LEFTCHANNEL },
+            { SERVERLOGEVENT_USER_MOVED, IDS_SRVLOG_USER_MOVED },
+            { SERVERLOGEVENT_USER_TEXTMESSAGE_PRIVATE, IDS_SRVLOG_USER_TEXTMSG_PRIVATE },
+            { SERVERLOGEVENT_USER_TEXTMESSAGE_CUSTOM, IDS_SRVLOG_USER_TEXTMSG_CUSTOM },
+            { SERVERLOGEVENT_USER_TEXTMESSAGE_CHANNEL, IDS_SRVLOG_USER_TEXTMSG_CHANNEL },
+            { SERVERLOGEVENT_USER_TEXTMESSAGE_BROADCAST, IDS_SRVLOG_USER_TEXTMSG_BROADCAST },
+            { SERVERLOGEVENT_CHANNEL_CREATED, IDS_SRVLOG_CHANNEL_CREATED },
+            { SERVERLOGEVENT_CHANNEL_UPDATED, IDS_SRVLOG_CHANNEL_UPDATED },
+            { SERVERLOGEVENT_CHANNEL_REMOVED, IDS_SRVLOG_CHANNEL_REMOVED },
+            { SERVERLOGEVENT_FILE_UPLOADED, IDS_SRVLOG_FILE_UPLOADED },
+            { SERVERLOGEVENT_FILE_DOWNLOADED, IDS_SRVLOG_FILE_DOWNLOADED },
+            { SERVERLOGEVENT_FILE_DELETED, IDS_SRVLOG_FILE_DELETED },
+            { SERVERLOGEVENT_SERVER_UPDATED, IDS_SRVLOG_SERVER_UPDATED },
+            { SERVERLOGEVENT_SERVER_SAVECONFIG, IDS_SRVLOG_SERVER_SAVECONFIG },
+        };
+
+        m_wndServerLogEvents.SetExtendedStyle(m_wndServerLogEvents.GetExtendedStyle() | LVS_EX_CHECKBOXES | LVS_EX_FULLROWSELECT);
+        CRect rc;
+        m_wndServerLogEvents.GetClientRect(&rc);
+        m_wndServerLogEvents.InsertColumn(0, LoadText(IDC_STATIC_SERVERLOGGRP, _T("Server Logging")), LVCFMT_LEFT, rc.Width() - ::GetSystemMetrics(SM_CXVSCROLL));
+        for (const auto& e : logevents)
+        {
+            int i = m_wndServerLogEvents.InsertItem(m_wndServerLogEvents.GetItemCount(), LoadText(e.second));
+            m_wndServerLogEvents.SetItemData(i, e.first);
+            m_wndServerLogEvents.SetCheck(i, (m_uServerLogEvents & e.first) ? TRUE : FALSE);
+        }
+        m_wndServerLogEvents.SetItemState(0, LVIS_FOCUSED | LVIS_SELECTED, LVIS_FOCUSED | LVIS_SELECTED);
+        m_wndServerLogEvents.EnableWindow(!m_bReadOnly);
+        SetAccessibleName(m_wndServerLogEvents, LoadText(IDC_STATIC_SERVERLOGGRP, _T("Server Logging")));
+    }
 
     if(m_szMOTDRaw.GetLength() && !m_bReadOnly)
     {

@@ -1286,6 +1286,55 @@ namespace teamtalk {
         return GetValueBool(true, "window/show-logged-in-out", bDefault);
     }
 
+    void ClientXML::SetKeepDisconnectedUsers(bool bEnable)
+    {
+        SetValueBool("window/keep-disconnected-users", bEnable);
+    }
+
+    bool ClientXML::GetKeepDisconnectedUsers(bool bDefault)
+    {
+        return GetValueBool(true, "window/keep-disconnected-users", bDefault);
+    }
+
+    void ClientXML::SetShiftEnterNewLine(bool bEnable)
+    {
+        SetValueBool("window/shift-enter-newline", bEnable);
+    }
+
+    bool ClientXML::GetShiftEnterNewLine(bool bDefault)
+    {
+        return GetValueBool(true, "window/shift-enter-newline", bDefault);
+    }
+
+    void ClientXML::SetRestoreDialogPlacement(bool bEnable)
+    {
+        SetValueBool("window/restore-dialog-placement", bEnable);
+    }
+
+    bool ClientXML::GetRestoreDialogPlacement(bool bDefault)
+    {
+        return GetValueBool(true, "window/restore-dialog-placement", bDefault);
+    }
+
+    void ClientXML::SetDialogPlacement(const std::string& name, int x, int y, int cx, int cy)
+    {
+        std::string path = "window/dialog-placement/" + name + "/";
+        SetValue(path + "left", x);
+        SetValue(path + "top", y);
+        SetValue(path + "width", cx);
+        SetValue(path + "height", cy);
+    }
+
+    bool ClientXML::GetDialogPlacement(const std::string& name, int& x, int& y, int& cx, int& cy)
+    {
+        std::string path = "window/dialog-placement/" + name + "/";
+        x = GetValue(true, path + "left", 0);
+        y = GetValue(true, path + "top", 0);
+        cx = GetValue(true, path + "width", 0);
+        cy = GetValue(true, path + "height", 0);
+        return cx > 0 && cy > 0;
+    }
+
     /***********************************/
     /*********** <client> **************/
     /***********************************/

@@ -40,6 +40,10 @@ public:
 
   void AddLastMessage(CString szLastMsg);
 
+  // Shift+Enter inserts a new line (requires ES_MULTILINE)
+  BOOL m_bShiftEnterNewLine;
+  virtual BOOL PreTranslateMessage(MSG* pMsg);
+
 protected:
     DECLARE_MESSAGE_MAP()
 
@@ -49,6 +53,7 @@ protected:
   int m_nLastIndex;
 public:
   afx_msg void OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags);
+  afx_msg UINT OnGetDlgCode();
 };
 
 #endif

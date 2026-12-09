@@ -69,6 +69,7 @@ void CMessageDlg::DoDataExchange(CDataExchange* pDX)
 
 
 BEGIN_MESSAGE_MAP(CMessageDlg, CDialog)
+    ON_WM_DESTROY()
     //{{AFX_MSG_MAP(CSendMessageDlg)
     ON_BN_CLICKED(IDC_BUTTON_SEND, OnButtonSend)
     //}}AFX_MSG_MAP
@@ -83,6 +84,12 @@ void CMessageDlg::OnCancel()
     CDialog::OnCancel();
     CloseLogFile(m_logFile);
     DestroyWindow();
+}
+
+void CMessageDlg::OnDestroy()
+{
+    SaveDialogPlacement(this, "messages");
+    CDialog::OnDestroy();
 }
 
 BOOL CMessageDlg::OnInitDialog() 
@@ -155,6 +162,8 @@ BOOL CMessageDlg::OnInitDialog()
         m_richMessage.SetFont(&m_Font);
     }
 
+    RestoreDialogPlacement(this, "messages");
+
     m_richMessage.SetFocus();
 
     return FALSE;  // return TRUE unless you set the focus to a control
@@ -172,28 +181,20 @@ void CMessageDlg::OnButtonSend()
         usermsg.nMsgType = MSGTYPE_USER;
         usermsg.nFromUserID = m_myself.nUserID;
         usermsg.nToUserID = m_user.nUserID;
-        _tcsncpy(usermsg.szMessage, msg.GetBuffer(), TT_STRLEN - 1);
+        usermsg.szContent = msg;
 
-        int utf8_len = WideCharToMultiByte(CP_UTF8, 0, msg, -1, NULL, 0, NULL, NULL);
-        if (utf8_len < TT_STRLEN) {
-            if (TT_DoTextMessage(ttInst, &usermsg) > 0) {
-                m_richMessage.SetWindowText(_T(""));
-                AppendMessage(usermsg, TRUE);
-                m_pParent->PlaySoundEvent(SOUNDEVENT_USER_TEXTMSGSENT);
-                if (m_xmlSettings.GetEventTTSEvents() & TTS_SUBSCRIPTIONS_TEXTMSG_PRIVATE) {
-                    CString szMsg;
-                    szMsg.Format(LoadText(IDS_MPSEND, _T("Private message sent: %s")), usermsg.szMessage);
-                    AddTextToSpeechMessage(szMsg);
-                }
-            }
-            else {
-                AfxMessageBox(LoadText(IDS_MSGDLGFAILEDTOSEND, _T("Failed to send message!")));
+        if (SendTextMessage(usermsg, msg)) {
+            m_richMessage.SetWindowText(_T(""));
+            AppendMessage(usermsg, TRUE);
+            m_pParent->PlaySoundEvent(SOUNDEVENT_USER_TEXTMSGSENT);
+            if (m_xmlSettings.GetEventTTSEvents() & TTS_SUBSCRIPTIONS_TEXTMSG_PRIVATE) {
+                CString szMsg;
+                szMsg.Format(LoadText(IDS_MPSEND, _T("Private message sent: %s")), (LPCTSTR)usermsg.szContent);
+                AddTextToSpeechMessage(szMsg);
             }
         }
         else {
-            CString szError;
-                szError.Format(LoadText(IDS_MSGCHARSLIMIT, _T("Your message has exceeded the limit by %d characters. Please reduce it and try again.")), utf8_len - TT_STRLEN + 1);
-                MessageBox(szError, LoadText(IDS_MSGCHARSLIMITTITLE, _T("Character limit exceeded")), MB_OK);
+            AfxMessageBox(LoadText(IDS_MSGDLGFAILEDTOSEND, _T("Failed to send message!")));
         }
 
     }
@@ -230,7 +231,7 @@ void CMessageDlg::AppendMessage(const MyTextMessage& msg, BOOL bStore/* = TRUE*/
     m_richHistory.AddMessage(szName, msg);
 
     if(bStore)
-        WriteLogMsg(m_logFile, szName + msg.szMessage + _T("\r\n"));
+        WriteLogMsg(m_logFile, szName + msg.szContent + _T("\r\n"));
 }
 
 void CMessageDlg::OnSize(UINT nType, int cx, int cy)

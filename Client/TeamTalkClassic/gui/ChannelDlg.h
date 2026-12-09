@@ -52,6 +52,7 @@ protected:
     virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
     virtual void OnOK();
     virtual BOOL OnInitDialog();
+    afx_msg void OnDestroy();
     afx_msg void OnCbnSelchangeComboAudiochannels();
     afx_msg void OnNMCustomdrawSliderGainlevel(NMHDR *pNMHDR, LRESULT *pResult);
     afx_msg void OnBnClickedCheckForceagc();
@@ -132,4 +133,8 @@ public:
     CButton m_wndJoinChannel;
     CButton m_wndHiddenChannel;
     BOOL m_bHiddenChannel;
+    int m_nTransmitQueueDelay;
+    CEdit m_wndTransmitQueueDelay;
+    CStatic m_wndTransmitQueueDelayLabel;
+    afx_msg void OnBnClickedCheckSingletxchannel();
 };

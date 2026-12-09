@@ -60,6 +60,7 @@ protected:
 
 public:
     afx_msg void OnBnClickedButtonBrowse();
+    afx_msg void OnBnClickedButtonDeleteMediaFile();
     CComboBox m_wndVidCodec;
     int m_nVidCodecBitrate;
     CSpinButtonCtrl m_wndVidBitrateSpinCtrl;

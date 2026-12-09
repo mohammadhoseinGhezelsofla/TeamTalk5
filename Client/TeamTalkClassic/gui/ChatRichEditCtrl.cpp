@@ -233,11 +233,11 @@ CString CChatRichEditCtrl::AddMessage(CString szNick, const MyTextMessage& msg)
 
     //insert msg
     SetSel(GetTextLength(), GetTextLength());
-    ReplaceSel(msg.szMessage);
+    ReplaceSel(msg.szContent);
 
     ScrollDown(nOldLineCount);
     SetSel(nStartChar, nStartChar);
-    return name + msg.szMessage;
+    return name + msg.szContent;
 }
 
 void CChatRichEditCtrl::AddBroadcastMessage(CString szNick, const MyTextMessage& msg)
@@ -257,11 +257,11 @@ void CChatRichEditCtrl::AddBroadcastMessage(CString szNick, const MyTextMessage&
     CString szMsg, szTimeStamp = (m_bShowTimeStamp ? GetChatTime(msg.receiveTime) + _T(" ") : _T(""));
     if (GetLineCount() <= 1)
     {
-        szMsg.Format(szTimeStamp + _T("<%s->BROADCAST>\r\n%s\r\n"), szNick, msg.szMessage);
+        szMsg.Format(szTimeStamp + _T("<%s->BROADCAST>\r\n%s\r\n"), szNick, (LPCTSTR)msg.szContent);
     }
     else
     {
-        szMsg.Format(_T("\r\n") + szTimeStamp + _T("<%s>->BROADCAST>\r\n%s"), szNick, msg.szMessage);
+        szMsg.Format(_T("\r\n") + szTimeStamp + _T("<%s>->BROADCAST>\r\n%s"), szNick, (LPCTSTR)msg.szContent);
     }
 
     SetSel(GetTextLength(),GetTextLength());

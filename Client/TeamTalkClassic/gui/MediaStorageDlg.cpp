@@ -75,6 +75,7 @@ void CMediaStorageDlg::DoDataExchange(CDataExchange* pDX)
 
 
 BEGIN_MESSAGE_MAP(CMediaStorageDlg, CDialog)
+    ON_WM_DESTROY()
     ON_BN_CLICKED(IDC_BUTTON_AUDIOBROWSE, &CMediaStorageDlg::OnBnClickedButtonBrowse)
     ON_BN_CLICKED(IDOK, &CMediaStorageDlg::OnBnClickedOk)
     ON_BN_CLICKED(IDC_BUTTON_CHANLOGBROWSE, &CMediaStorageDlg::OnBnClickedButtonChanlogbrowse)
@@ -89,9 +90,16 @@ END_MESSAGE_MAP()
 
 // CMediaStorageDlg message handlers
 
+void CMediaStorageDlg::OnDestroy()
+{
+    SaveDialogPlacement(this, "mediastorage");
+    CDialog::OnDestroy();
+}
+
 BOOL CMediaStorageDlg::OnInitDialog()
 {
     CDialog::OnInitDialog();
+    RestoreDialogPlacement(this, "mediastorage");
 
     TRANSLATE(*this, IDD);
 

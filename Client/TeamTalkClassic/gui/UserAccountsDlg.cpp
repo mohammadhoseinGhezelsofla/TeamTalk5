@@ -92,9 +92,16 @@ void CUserAccountsDlg::DoDataExchange(CDataExchange* pDX)
 
 
 
+void CUserAccountsDlg::OnDestroy()
+{
+    SaveDialogPlacement(this, "useraccounts");
+    CDialog::OnDestroy();
+}
+
 BOOL CUserAccountsDlg::OnInitDialog()
 {
     CDialog::OnInitDialog();
+    RestoreDialogPlacement(this, "useraccounts");
 
     m_wndTabCtrl.SetOrientation(e_tabTop);
     VERIFY(m_wndChanOpTab.Create(IDD_TAB_CHANNELOP, &m_wndTabCtrl));
@@ -155,6 +162,7 @@ BOOL CUserAccountsDlg::OnInitDialog()
 }
 
 BEGIN_MESSAGE_MAP(CUserAccountsDlg, CDialog)
+    ON_WM_DESTROY()
     ON_BN_CLICKED(IDC_BUTTON_NEW, &CUserAccountsDlg::OnBnClickedButtonNew)
     ON_BN_CLICKED(IDC_BUTTON_ADD, &CUserAccountsDlg::OnBnClickedButtonAdd)
     ON_BN_CLICKED(IDC_BUTTON_DEL, &CUserAccountsDlg::OnBnClickedButtonDel)
