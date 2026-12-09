@@ -278,6 +278,8 @@ namespace teamtalk {
 
         // sorting of lists, e.g. "hostmanager", "useraccounts", "fileslist"
         bool SetListSort(const std::string& szList, const std::string& szColumn, bool bAscending);
+        bool SetListColumnOrder(const std::string& szList, const std::vector<int>& order);
+        std::vector<int> GetListColumnOrder(const std::string& szList);
         std::string GetListSort(const std::string& szList, const std::string& szDefColumn, bool& bAscending);
 
         // must match SortOrder in channel's tree

@@ -1321,6 +1321,38 @@ namespace teamtalk {
             return false;
     }
 
+    bool ClientXML::SetListColumnOrder(const std::string& szList, const std::vector<int>& order)
+    {
+        XMLElement* pParent = GetWindowElement();
+        if(!pParent)
+            return false;
+        std::string szOrder;
+        for (size_t i = 0; i < order.size(); ++i)
+            szOrder += (i ? "," : "") + i2str(order[i]);
+        PutString(pParent, szList + "-column-order", szOrder);
+        return true;
+    }
+
+    std::vector<int> ClientXML::GetListColumnOrder(const std::string& szList)
+    {
+        std::vector<int> order;
+        std::string szOrder;
+        XMLElement* child = GetWindowElement();
+        if(child && GetString(child, szList + "-column-order", szOrder))
+        {
+            size_t pos = 0;
+            while (pos < szOrder.size())
+            {
+                size_t end = szOrder.find(',', pos);
+                if (end == std::string::npos)
+                    end = szOrder.size();
+                order.push_back(atoi(szOrder.substr(pos, end - pos).c_str()));
+                pos = end + 1;
+            }
+        }
+        return order;
+    }
+
     std::string ClientXML::GetListSort(const std::string& szList, const std::string& szDefColumn, bool& bAscending)
     {
         std::string szColumn = szDefColumn;

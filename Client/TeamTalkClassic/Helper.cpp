@@ -24,6 +24,7 @@
 #include "stdafx.h"
 #include <Mmsystem.h>
 #include <queue>
+#include <algorithm>
 #include <WinInet.h>
 
 extern TTInstance* ttInst;
@@ -502,6 +503,38 @@ void SetAccessibleName(CWnd& wnd, LPCTSTR szHint)
         hr = pAccPropServices->SetHwndPropStr(wnd, OBJID_CLIENT, CHILDID_SELF, PROPID_ACC_NAME, szHint);
         pAccPropServices->Release();
     }
+}
+
+extern teamtalk::ClientXML* g_pClientXML;
+
+void RestoreListColumnOrder(CListCtrl& list, const char* szName)
+{
+    list.SetExtendedStyle(list.GetExtendedStyle() | LVS_EX_HEADERDRAGDROP);
+    if (!g_pClientXML)
+        return;
+    std::vector<int> order = g_pClientXML->GetListColumnOrder(szName);
+    int nColumns = list.GetHeaderCtrl() ? list.GetHeaderCtrl()->GetItemCount() : 0;
+    if (int(order.size()) != nColumns)
+        return;
+    // must be a permutation of the columns
+    std::vector<int> sorted = order;
+    std::sort(sorted.begin(), sorted.end());
+    for (int i = 0; i < nColumns; ++i)
+    {
+        if (sorted[i] != i)
+            return;
+    }
+    list.SetColumnOrderArray(nColumns, order.data());
+}
+
+void SaveListColumnOrder(CListCtrl& list, const char* szName)
+{
+    if (!g_pClientXML || !list.GetHeaderCtrl())
+        return;
+    int nColumns = list.GetHeaderCtrl()->GetItemCount();
+    std::vector<int> order(nColumns);
+    if (nColumns && list.GetColumnOrderArray(order.data(), nColumns))
+        g_pClientXML->SetListColumnOrder(szName, order);
 }
 
 void SetAccessibleLabelSuffix(CWnd& dlg, UINT nCtrlID, UINT nLabelID, UINT nSuffixID)

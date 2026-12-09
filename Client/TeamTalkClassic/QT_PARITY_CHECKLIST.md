@@ -281,7 +281,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `?` — Classic password edits are not show-able (ES_PASSWORD only in login); add show password checkbox to login error/channel pwd dialogs.
 - [x] **Q097** `chosen` [M] Ability to search by IP or username in "Banned Users" dialog  
   Qt: `decb69391 355dd31f5` — Add filter edit to BannedDlg.
-- [ ] **Q096** `chosen` [S] Ability to reorder column of "User Accounts" and "Online Users" dialog  
+- [x] **Q096** `chosen` [S] Ability to reorder column of "User Accounts" and "Online Users" dialog  
   Qt: `9d2d6b199 37cb37c93` — Classic OnlineUsersDlg/UserAccountsDlg use list controls; enable header drag reorder (LVS_EX_HEADERDRAGDROP).
 - [ ] **Q095** `chosen` [M] Ability to hide some elements of main window  
   Qt: `?` — Hide main-window elements option; Classic has fixed layout with splitter, add show/hide options in WindowPage.

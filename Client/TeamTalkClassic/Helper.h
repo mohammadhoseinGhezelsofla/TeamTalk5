@@ -130,6 +130,9 @@ bool HandleSortCommand(UINT nCmd, const sortcolumns_t& columns, std::string& szC
 bool ShowSortContextMenu(CWnd* pWnd, CPoint point, const sortcolumns_t& columns, std::string& szColumn, bool& bAscending);
 // Save/restore position (and size if resizable) of a dialog, if enabled in settings
 void RestoreDialogPlacement(CWnd* pWnd, const char* szName);
+// save/restore the order of list view columns (reordered by dragging the header)
+void RestoreListColumnOrder(CListCtrl& list, const char* szName);
+void SaveListColumnOrder(CListCtrl& list, const char* szName);
 void SaveDialogPlacement(CWnd* pWnd, const char* szName);
 // If 'pMsg' is a printable WM_CHAR sent to 'hHistory' then move focus to
 // 'wndMessage' and type the character there. Returns TRUE if handled.
