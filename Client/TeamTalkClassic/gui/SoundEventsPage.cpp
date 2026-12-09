@@ -55,6 +55,7 @@ void CSoundEventsPage::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_SLIDER_CLIENTSOUNDS_VOL, m_wndClientSoundsVsVoice);
     DDX_Control(pDX, IDC_COMBO_PLAYBACK_MODE, m_wndPlaybackMode);
     DDX_Control(pDX, IDC_COMBO_SOUNDPACK, m_wndSoundPack);
+    DDX_Control(pDX, IDC_EDIT_SOUNDFILE, m_wndSoundFile);
     int nVal = int(m_nPlaybackMode);
     DDX_CBIndex(pDX, IDC_COMBO_PLAYBACK_MODE, nVal);
     m_nPlaybackMode = PlaybackMode(nVal);
@@ -193,6 +194,8 @@ void CSoundEventsPage::ToggleItem(HTREEITEM hItem)
     SoundEvent e = SoundEvent(m_wndTree.GetItemData(hItem));
     if(m_wndTree.GetCheck(hItem))
         m_uSoundEvents &= ~e;
+    else if(m_SoundFiles[e].GetLength())
+        m_uSoundEvents |= e; // file is chosen with the Browse button
     else
     {
         CString szFilePath = GetEventFilePath(m_SoundFiles[e]);
@@ -205,7 +208,10 @@ void CSoundEventsPage::ToggleItem(HTREEITEM hItem)
             m_wndTree.SetCheck(hItem, FALSE);
     }
 
+    // only update the toggled item, rebuilding the tree confuses screen readers
+    m_hPendingCheckItem = hItem;
     SetTimer(1, 0, NULL);
+    UpdateSoundFile();
 }
 
 BEGIN_MESSAGE_MAP(CSoundEventsPage, CPropertyPage)
@@ -214,6 +220,10 @@ BEGIN_MESSAGE_MAP(CSoundEventsPage, CPropertyPage)
     ON_CBN_SELCHANGE(IDC_COMBO_PLAYBACK_MODE, OnCbnSelchangeComboPBMode)
     ON_CBN_SELCHANGE(IDC_COMBO_SOUNDPACK, OnCbnSelchangeComboSoundPack)
     ON_WM_TIMER()
+    ON_NOTIFY(TVN_SELCHANGED, IDC_TREE_SOUNDEVENTS, &CSoundEventsPage::OnTvnSelchangedTreeSoundevents)
+    ON_BN_CLICKED(IDC_BUTTON_SOUNDBROWSE, &CSoundEventsPage::OnBnClickedButtonSoundBrowse)
+    ON_BN_CLICKED(IDC_BUTTON_SOUNDPLAY, &CSoundEventsPage::OnBnClickedButtonSoundPlay)
+    ON_BN_CLICKED(IDC_BUTTON_SOUNDDEFAULT, &CSoundEventsPage::OnBnClickedButtonSoundDefault)
 END_MESSAGE_MAP()
 
 
@@ -251,6 +261,16 @@ void CSoundEventsPage::OnTimer(UINT_PTR nIDEvent)
 {
     CPropertyPage::OnTimer(nIDEvent);
     KillTimer(nIDEvent);
+
+    if(m_hPendingCheckItem)
+    {
+        HTREEITEM hPending = m_hPendingCheckItem;
+        m_hPendingCheckItem = NULL;
+        SoundEvent e = SoundEvent(m_wndTree.GetItemData(hPending));
+        m_wndTree.SetCheck(hPending, (m_uSoundEvents & e) != 0);
+        UpdateSoundFile();
+        return;
+    }
 
     DWORD_PTR dwItemData = SOUNDEVENT_NONE;
     if(m_wndTree.GetSelectedItem())
@@ -412,6 +432,70 @@ void CSoundEventsPage::OnTimer(UINT_PTR nIDEvent)
     hItem = GetItemDataItem(m_wndTree, dwItemData);
     if(hItem)
         m_wndTree.SelectItem(hItem);
+    UpdateSoundFile();
+}
+
+SoundEvent CSoundEventsPage::GetSelectedEvent()
+{
+    HTREEITEM hItem = m_wndTree.GetSelectedItem();
+    if(!hItem)
+        return SOUNDEVENT_NONE;
+    return SoundEvent(m_wndTree.GetItemData(hItem));
+}
+
+void CSoundEventsPage::UpdateSoundFile()
+{
+    SoundEvent e = GetSelectedEvent();
+    CString szFile = e != SOUNDEVENT_NONE ? m_SoundFiles[e] : CString();
+    CString szCurrent;
+    m_wndSoundFile.GetWindowText(szCurrent);
+    if(szCurrent != szFile)
+        m_wndSoundFile.SetWindowText(szFile);
+    GetDlgItem(IDC_BUTTON_SOUNDBROWSE)->EnableWindow(e != SOUNDEVENT_NONE);
+    GetDlgItem(IDC_BUTTON_SOUNDPLAY)->EnableWindow(!szFile.IsEmpty());
+    GetDlgItem(IDC_BUTTON_SOUNDDEFAULT)->EnableWindow(e != SOUNDEVENT_NONE);
+}
+
+void CSoundEventsPage::OnTvnSelchangedTreeSoundevents(NMHDR *pNMHDR, LRESULT *pResult)
+{
+    UpdateSoundFile();
+    *pResult = 0;
+}
+
+void CSoundEventsPage::OnBnClickedButtonSoundBrowse()
+{
+    HTREEITEM hItem = m_wndTree.GetSelectedItem();
+    SoundEvent e = GetSelectedEvent();
+    if(!hItem || e == SOUNDEVENT_NONE)
+        return;
+    CString szFilePath = GetEventFilePath(m_SoundFiles[e]);
+    if(szFilePath.IsEmpty())
+        return;
+    m_SoundFiles[e] = szFilePath;
+    m_uSoundEvents |= e;
+    m_wndTree.SetCheck(hItem, TRUE);
+    UpdateSoundFile();
+}
+
+void CSoundEventsPage::OnBnClickedButtonSoundPlay()
+{
+    SoundEvent e = GetSelectedEvent();
+    if(e != SOUNDEVENT_NONE && m_SoundFiles[e].GetLength())
+        PlayWaveFile(m_SoundFiles[e], TRUE);
+}
+
+void CSoundEventsPage::OnBnClickedButtonSoundDefault()
+{
+    SoundEvent e = GetSelectedEvent();
+    if(e == SOUNDEVENT_NONE)
+        return;
+    // get the default (or sound pack's) file of this event only
+    std::map<SoundEvent, CString> files = m_SoundFiles;
+    ApplySoundPack();
+    CString szDefault = m_SoundFiles[e];
+    m_SoundFiles = files;
+    m_SoundFiles[e] = szDefault;
+    UpdateSoundFile();
 }
 
 void CSoundEventsPage::OnCbnSelchangeComboPBMode()

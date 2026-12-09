@@ -311,7 +311,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `00ffd9196 073dc5988 45dd68925` — Classic user info/server stats dialogs use edit fields; labels or read-only handling for screen readers.
 - [ ] **Q078** `chosen` [S] Use Qt checkable flag in user rights list of "User Accounts" dialog to allow screenreader to see if an item is checked  
   Qt: `ab96099c5` — Classic UserAccountsDlg rights are checkboxes (IDC_CHECK_*); screen reader already sees checked state, low value.
-- [ ] **Q076** `chosen` [M] Redesigned "Sound Events" and "Shortcuts" tabs in "Preferences" dialog  
+- [x] **Q076** `chosen` [M] Redesigned "Sound Events" and "Shortcuts" tabs in "Preferences" dialog  
   Qt: `27638ef65 632f95ac0` — Redesign Sound Events and Shortcuts pages in Classic preferences (SoundEventsPage tree); accessibility/usability.
 - [ ] **Q075** `chosen` [L] "Connect to a Server" and "User Accounts" dialog simplified with multiple sub dialogs  
   Qt: `a001bf312 40c5cb633` — Qt split Connect and User Accounts into sub dialogs; Classic HostManagerDlg/UserAccountsDlg are single large dialogs; a UX redesign.

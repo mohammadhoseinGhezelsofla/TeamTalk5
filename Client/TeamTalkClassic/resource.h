@@ -1401,6 +1401,11 @@
 #define IDS_SHORTCUTKEYS                2809
 #define IDS_SHORTCUTINUSE               2810
 #define IDS_SHORTCUTNONE                2811
+#define IDC_STATIC_SOUNDFILE            2812
+#define IDC_EDIT_SOUNDFILE              2813
+#define IDC_BUTTON_SOUNDBROWSE          2814
+#define IDC_BUTTON_SOUNDPLAY            2815
+#define IDC_BUTTON_SOUNDDEFAULT         2816
 
 // Next default values for new objects
 // 

@@ -1038,6 +1038,10 @@
     <item id="2809">Shortcut</item>
     <item id="2810">The shortcut %s is already used by "%s". Assign it to "%s" instead?</item>
     <item id="2811">None</item>
+    <item id="2812">Sound file</item>
+    <item id="2814">&amp;Browse...</item>
+    <item id="2815">&amp;Play</item>
+    <item id="2816">&amp;Default</item>
     <item id="32791">What is my &amp;IP-address?</item>
     <item id="32798">&amp;Op\tCtrl+O</item>
     <item id="32801">Vie&amp;w Channel Messages\tF10</item>
