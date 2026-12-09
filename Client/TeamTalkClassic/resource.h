@@ -1135,6 +1135,15 @@
 #define IDC_STATIC_REINITSOUND          1815
 #define IDC_EDIT_HKREINITSOUND          1816
 #define IDC_BUTTON_HKREINITSOUND        1817
+#define ID_SOUNDCONFIG_INPUTDEVS        33100
+#define ID_SOUNDCONFIG_OUTPUTDEVS       33101
+#define ID_SOUNDCONFIG_REFRESH          33102
+#define ID_SOUNDCONFIG_ECHOCANCEL       33103
+#define ID_SOUNDCONFIG_AGC              33104
+#define ID_SOUNDCONFIG_DENOISE          33105
+#define IDS_SOUNDCONFIGURATION          1818
+#define IDS_INPUTDEVICES                1819
+#define IDS_OUTPUTDEVICES               1820
 
 // Next default values for new objects
 // 

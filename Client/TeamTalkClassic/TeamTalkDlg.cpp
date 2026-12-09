@@ -688,6 +688,12 @@ BEGIN_MESSAGE_MAP(CTeamTalkDlg, CDialogExx)
     ON_UPDATE_COMMAND_UI(ID_USERS_KICKCHANNEL, &CTeamTalkDlg::OnUpdateUsersKickchannel)
     ON_COMMAND(ID_USERS_MUTEALL, OnUsersMuteVoiceall)
     ON_UPDATE_COMMAND_UI(ID_USERS_MUTEALL, OnUpdateUsersMuteVoiceall)
+    ON_WM_INITMENUPOPUP()
+    ON_COMMAND_RANGE(ID_SOUNDCONFIG_INPUTDEV_FIRST, ID_SOUNDCONFIG_INPUTDEV_LAST, OnSoundConfigInputDevice)
+    ON_COMMAND_RANGE(ID_SOUNDCONFIG_OUTPUTDEV_FIRST, ID_SOUNDCONFIG_OUTPUTDEV_LAST, OnSoundConfigOutputDevice)
+    ON_COMMAND(ID_SOUNDCONFIG_REFRESH, OnSoundConfigRefresh)
+    ON_COMMAND_RANGE(ID_SOUNDCONFIG_ECHOCANCEL, ID_SOUNDCONFIG_DENOISE, OnSoundConfigAudioEffect)
+    ON_UPDATE_COMMAND_UI_RANGE(ID_SOUNDCONFIG_ECHOCANCEL, ID_SOUNDCONFIG_DENOISE, OnUpdateSoundConfigAudioEffect)
     ON_COMMAND(ID_USERS_POSITIONUSERS, OnUsersPositionusers)
     ON_UPDATE_COMMAND_UI(ID_USERS_POSITIONUSERS, OnUpdateUsersPositionusers)
     ON_COMMAND(ID_CHANNELS_CREATECHANNEL, OnChannelsCreatechannel)
@@ -4286,6 +4292,132 @@ void CTeamTalkDlg::OnUsersMuteVoiceall()
     }
 }
 
+void CTeamTalkDlg::OnInitMenuPopup(CMenu* pPopupMenu, UINT nIndex, BOOL bSysMenu)
+{
+    if (!bSysMenu && pPopupMenu->GetMenuItemCount() > 0)
+    {
+        UINT nFirstID = pPopupMenu->GetMenuItemID(0);
+        if (nFirstID == ID_SOUNDCONFIG_INPUTDEVS ||
+            (nFirstID >= ID_SOUNDCONFIG_INPUTDEV_FIRST && nFirstID <= ID_SOUNDCONFIG_INPUTDEV_LAST))
+            FillSoundDevicesMenu(pPopupMenu, TRUE);
+        else if (nFirstID == ID_SOUNDCONFIG_OUTPUTDEVS ||
+            (nFirstID >= ID_SOUNDCONFIG_OUTPUTDEV_FIRST && nFirstID <= ID_SOUNDCONFIG_OUTPUTDEV_LAST))
+            FillSoundDevicesMenu(pPopupMenu, FALSE);
+    }
+
+    CDialogExx::OnInitMenuPopup(pPopupMenu, nIndex, bSysMenu);
+}
+
+static void SetMenuItemText(CMenu& menu, UINT nPos, const CString& szText)
+{
+    MENUITEMINFO mii = {};
+    mii.cbSize = sizeof(mii);
+    mii.fMask = MIIM_STRING;
+    mii.dwTypeData = const_cast<LPTSTR>(LPCTSTR(szText));
+    menu.SetMenuItemInfo(nPos, &mii, TRUE);
+}
+
+void CTeamTalkDlg::FillSoundDevicesMenu(CMenu* pMenu, BOOL bInput)
+{
+    while (pMenu->GetMenuItemCount() > 0)
+        pMenu->DeleteMenu(0, MF_BYPOSITION);
+
+    // devices are only listed for the sound system currently in use
+    SoundSystem nSoundSystem = m_SoundDeviceOut.nSoundSystem;
+    if (nSoundSystem == SOUNDSYSTEM_NONE)
+        nSoundSystem = m_SoundDeviceIn.nSoundSystem;
+
+    INT32 nCount = 0;
+    TT_GetSoundDevices(NULL, &nCount);
+    m_menuSoundDevices.resize(nCount);
+    if (nCount)
+        TT_GetSoundDevices(&m_menuSoundDevices[0], &nCount);
+    m_menuSoundDevices.resize(nCount);
+
+    UINT nFirstID = bInput ? ID_SOUNDCONFIG_INPUTDEV_FIRST : ID_SOUNDCONFIG_OUTPUTDEV_FIRST;
+    UINT nLastID = bInput ? ID_SOUNDCONFIG_INPUTDEV_LAST : ID_SOUNDCONFIG_OUTPUTDEV_LAST;
+    int nCurrentID = bInput ? m_SoundDeviceIn.nDeviceID : m_SoundDeviceOut.nDeviceID;
+    for (size_t i = 0; i < m_menuSoundDevices.size() && nFirstID + i <= nLastID; ++i)
+    {
+        const SoundDevice& dev = m_menuSoundDevices[i];
+        if (dev.nSoundSystem != SOUNDSYSTEM_NONE && dev.nSoundSystem != nSoundSystem)
+            continue;
+        if ((bInput ? dev.nMaxInputChannels : dev.nMaxOutputChannels) <= 0)
+            continue;
+
+        CString szName = dev.szDeviceName;
+        if (dev.nSoundSystem == SOUNDSYSTEM_NONE)
+            szName = LoadText(IDS_NOSOUNDDEVICE, _T("No Sound Device"));
+        UINT uFlags = MF_STRING | (dev.nDeviceID == nCurrentID ? MF_CHECKED : MF_UNCHECKED);
+        pMenu->AppendMenu(uFlags, nFirstID + UINT(i), szName);
+    }
+}
+
+void CTeamTalkDlg::OnSoundConfigInputDevice(UINT nID)
+{
+    size_t i = nID - ID_SOUNDCONFIG_INPUTDEV_FIRST;
+    if (i >= m_menuSoundDevices.size())
+        return;
+
+    m_xmlSettings.SetSoundInputDevice(m_menuSoundDevices[i].nDeviceID);
+    m_xmlSettings.SetSoundInputDevice(STR_UTF8(m_menuSoundDevices[i].szDeviceID));
+    InitSound();
+    UpdateAudioConfig();
+}
+
+void CTeamTalkDlg::OnSoundConfigOutputDevice(UINT nID)
+{
+    size_t i = nID - ID_SOUNDCONFIG_OUTPUTDEV_FIRST;
+    if (i >= m_menuSoundDevices.size())
+        return;
+
+    m_xmlSettings.SetSoundOutputDevice(m_menuSoundDevices[i].nDeviceID);
+    m_xmlSettings.SetSoundOutputDevice(STR_UTF8(m_menuSoundDevices[i].szDeviceID));
+    InitSound();
+    UpdateAudioConfig();
+}
+
+void CTeamTalkDlg::OnSoundConfigRefresh()
+{
+    InitSound();
+    UpdateAudioConfig();
+}
+
+void CTeamTalkDlg::OnSoundConfigAudioEffect(UINT nID)
+{
+    switch (nID)
+    {
+    case ID_SOUNDCONFIG_ECHOCANCEL :
+        m_xmlSettings.SetEchoCancel(!m_xmlSettings.GetEchoCancel(DEFAULT_ECHO_ENABLE));
+        break;
+    case ID_SOUNDCONFIG_AGC :
+        m_xmlSettings.SetAGC(!m_xmlSettings.GetAGC(DEFAULT_AGC_ENABLE));
+        break;
+    case ID_SOUNDCONFIG_DENOISE :
+        m_xmlSettings.SetDenoise(!m_xmlSettings.GetDenoise(DEFAULT_DENOISE_ENABLE));
+        break;
+    }
+    // same as when changed in Preferences
+    InitSound();
+    UpdateAudioConfig();
+}
+
+void CTeamTalkDlg::OnUpdateSoundConfigAudioEffect(CCmdUI *pCmdUI)
+{
+    switch (pCmdUI->m_nID)
+    {
+    case ID_SOUNDCONFIG_ECHOCANCEL :
+        pCmdUI->SetCheck(m_xmlSettings.GetEchoCancel(DEFAULT_ECHO_ENABLE));
+        break;
+    case ID_SOUNDCONFIG_AGC :
+        pCmdUI->SetCheck(m_xmlSettings.GetAGC(DEFAULT_AGC_ENABLE));
+        break;
+    case ID_SOUNDCONFIG_DENOISE :
+        pCmdUI->SetCheck(m_xmlSettings.GetDenoise(DEFAULT_DENOISE_ENABLE));
+        break;
+    }
+}
+
 void CTeamTalkDlg::OnUpdateUsersPositionusers(CCmdUI *pCmdUI)
 {
     pCmdUI->Enable((TT_GetFlags(ttInst) & CLIENT_CONNECTED) != CLIENT_CLOSED);
@@ -5326,6 +5458,20 @@ void CTeamTalkDlg::Translate()
 
     sub = menu.GetSubMenu(TEAMTALK_MENU_CHANNELS);
     sub->ModifyMenu(0, MF_BYPOSITION | MF_STRING, 0, szChanInfo);
+
+    // Client -> Sound Configuration
+    sub = menu.GetSubMenu(0);
+    for (int i = 0; sub && i < sub->GetMenuItemCount(); ++i)
+    {
+        CMenu* pSoundCfg = sub->GetSubMenu(i);
+        if (pSoundCfg && pSoundCfg->GetMenuState(ID_SOUNDCONFIG_REFRESH, MF_BYCOMMAND) != UINT(-1))
+        {
+            SetMenuItemText(*sub, i, LoadText(IDS_SOUNDCONFIGURATION, _T("S&ound Configuration")));
+            SetMenuItemText(*pSoundCfg, 0, LoadText(IDS_INPUTDEVICES, _T("&Input Devices")));
+            SetMenuItemText(*pSoundCfg, 1, LoadText(IDS_OUTPUTDEVICES, _T("&Output Devices")));
+            break;
+        }
+    }
 
     //redraw
     DrawMenuBar();

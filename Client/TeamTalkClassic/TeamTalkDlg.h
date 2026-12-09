@@ -76,6 +76,12 @@ enum
     HOTKEY_REINIT_SOUNDDEVS = 9,
 };
 
+// dynamic menu items in Client -> Sound Configuration
+#define ID_SOUNDCONFIG_INPUTDEV_FIRST   0xD000
+#define ID_SOUNDCONFIG_INPUTDEV_LAST    0xD0FF
+#define ID_SOUNDCONFIG_OUTPUTDEV_FIRST  0xD100
+#define ID_SOUNDCONFIG_OUTPUTDEV_LAST   0xD1FF
+
 enum CommmandComplete
 {
     CMD_COMPLETE_NONE,
@@ -379,6 +385,14 @@ public:
     afx_msg void OnUpdateUsersVolume(CCmdUI *pCmdUI);
     afx_msg void OnUsersKickFromChannel();
     afx_msg void OnUsersMuteVoiceall();
+    afx_msg void OnInitMenuPopup(CMenu* pPopupMenu, UINT nIndex, BOOL bSysMenu);
+    afx_msg void OnSoundConfigInputDevice(UINT nID);
+    afx_msg void OnSoundConfigOutputDevice(UINT nID);
+    afx_msg void OnSoundConfigRefresh();
+    afx_msg void OnSoundConfigAudioEffect(UINT nID);
+    afx_msg void OnUpdateSoundConfigAudioEffect(CCmdUI *pCmdUI);
+    void FillSoundDevicesMenu(CMenu* pMenu, BOOL bInput);
+    std::vector<SoundDevice> m_menuSoundDevices;
     afx_msg void OnUpdateUsersMuteVoiceall(CCmdUI *pCmdUI);
     afx_msg void OnUsersPositionusers();
     afx_msg void OnUpdateUsersPositionusers(CCmdUI *pCmdUI);

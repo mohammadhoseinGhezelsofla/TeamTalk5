@@ -1606,6 +1606,22 @@ BEGIN
         MENUITEM "&Connect\tF2",                ID_FILE_CONNECT
         MENUITEM SEPARATOR
         MENUITEM "&Preferences\tF4",            ID_FILE_PREFERENCES
+        POPUP "S&ound Configuration"
+        BEGIN
+            POPUP "&Input Devices"
+            BEGIN
+                MENUITEM "-",                           ID_SOUNDCONFIG_INPUTDEVS
+            END
+            POPUP "&Output Devices"
+            BEGIN
+                MENUITEM "-",                           ID_SOUNDCONFIG_OUTPUTDEVS
+            END
+            MENUITEM "&Refresh Sound Devices",      ID_SOUNDCONFIG_REFRESH
+            MENUITEM SEPARATOR
+            MENUITEM "&Enable Echo Cancellation",   ID_SOUNDCONFIG_ECHOCANCEL
+            MENUITEM "Enable &Automatic Gain Control", ID_SOUNDCONFIG_AGC
+            MENUITEM "Enable &Denoising",           ID_SOUNDCONFIG_DENOISE
+        END
         MENUITEM "Recor&d Conversations\tCtrl+Alt+A", ID_USERS_STORECONVERSATIONSTODISK
         MENUITEM SEPARATOR
         MENUITEM "E&xit\tAlt-F4",               ID_FILE_EXIT
@@ -2621,6 +2637,9 @@ BEGIN
     IDS_DBCLICK_JOIN        "Join only"
     IDS_DBCLICK_LEAVE       "Leave only"
     IDS_DBCLICK_JOINLEAVE   "Join or leave"
+    IDS_SOUNDCONFIGURATION  "S&ound Configuration"
+    IDS_INPUTDEVICES        "&Input Devices"
+    IDS_OUTPUTDEVICES       "&Output Devices"
 END
 
 #endif    // Neutral resources
