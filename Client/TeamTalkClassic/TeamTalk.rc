@@ -2643,6 +2643,8 @@ BEGIN
     IDS_SORTOWNER           "&Owner"
     IDS_SORTUPLOADDATE      "&Upload Date"
     IDS_NEWBETAUPDATEAVAILABLE "New beta version available: %s"
+    IDS_CMDERR_MAX_FILETRANSFERS_EXCEEDED "Maximum number of file transfers exceeded"
+    IDS_CMDERR_CHANNEL_CANNOT_BE_HIDDEN "This channel cannot be hidden"
 END
 
 #endif    // Neutral resources

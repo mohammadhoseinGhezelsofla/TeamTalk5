@@ -1229,6 +1229,12 @@ void CTeamTalkDlg::OnCommandError(const TTMessage& msg)
     case CMDERR_LOGINSERVICE_UNAVAILABLE :
         szError += LoadText(IDS_CMDERR_LOGINSERVICE_UNAVAILABLE, msg.clienterrormsg.szErrorMsg);
         break;
+    case CMDERR_MAX_FILETRANSFERS_EXCEEDED :
+        szError += LoadText(IDS_CMDERR_MAX_FILETRANSFERS_EXCEEDED, msg.clienterrormsg.szErrorMsg);
+        break;
+    case CMDERR_CHANNEL_CANNOT_BE_HIDDEN :
+        szError += LoadText(IDS_CMDERR_CHANNEL_CANNOT_BE_HIDDEN, msg.clienterrormsg.szErrorMsg);
+        break;
     case CMDERR_USER_NOT_FOUND :
         //just ignore if reply to unsubscribe. It's used for closing streams
         if(m_commands[m_nCurrentCmdID] == CMD_COMPLETE_UNSUBSCRIBE)
