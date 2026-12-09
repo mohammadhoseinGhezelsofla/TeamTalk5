@@ -75,6 +75,7 @@ protected:
 public:
     CListCtrl m_wndUsers;
     virtual BOOL OnInitDialog();
+    afx_msg void OnDestroy();
     afx_msg void OnContextMenu(CWnd* /*pWnd*/, CPoint /*point*/);
     virtual BOOL PreTranslateMessage(MSG* pMsg);
     afx_msg void OnPopupKick();

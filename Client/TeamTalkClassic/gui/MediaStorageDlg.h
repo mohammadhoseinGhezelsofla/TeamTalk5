@@ -54,6 +54,7 @@ public:
     UINT m_uAFF;
     afx_msg void OnBnClickedButtonBrowse();
     virtual BOOL OnInitDialog();
+    afx_msg void OnDestroy();
     afx_msg void OnBnClickedOk();
     afx_msg void OnBnClickedButtonChanlogbrowse();
     afx_msg void OnBnClickedButtonUser2userbrowse();

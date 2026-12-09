@@ -132,6 +132,7 @@ void CChannelDlg::DoDataExchange(CDataExchange* pDX)
 
 
 BEGIN_MESSAGE_MAP(CChannelDlg, CDialog)
+    ON_WM_DESTROY()
     ON_NOTIFY(NM_CUSTOMDRAW, IDC_SLIDER_QUALITY, OnNMCustomdrawSliderQuality)
     ON_CBN_SELCHANGE(IDC_COMBO_AUDIOCHANNELS, &CChannelDlg::OnCbnSelchangeComboAudiochannels)
     ON_BN_CLICKED(IDC_CHECK_FORCEAGC, &CChannelDlg::OnBnClickedCheckForceagc)
@@ -148,9 +149,16 @@ END_MESSAGE_MAP()
 
 // CCreateChannelDlg message handlers
 
+void CChannelDlg::OnDestroy()
+{
+    SaveDialogPlacement(this, "channel");
+    CDialog::OnDestroy();
+}
+
 BOOL CChannelDlg::OnInitDialog()
 {
     CDialog::OnInitDialog();
+    RestoreDialogPlacement(this, "channel");
 
     TRANSLATE(*this, IDD);
 

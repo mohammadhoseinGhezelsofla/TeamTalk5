@@ -54,6 +54,7 @@ public:
     CButton m_btnOk;
     CButton m_btnCancel;
     virtual BOOL OnInitDialog();
+    afx_msg void OnDestroy();
     CEdit m_wndSrvName;
     CEdit m_wndMaxUsers;
     CEdit m_wndMOTD;

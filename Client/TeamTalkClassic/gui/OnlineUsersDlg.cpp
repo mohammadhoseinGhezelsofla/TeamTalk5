@@ -62,6 +62,7 @@ void COnlineUsersDlg::DoDataExchange(CDataExchange* pDX)
 
 
 BEGIN_MESSAGE_MAP(COnlineUsersDlg, CDialog)
+    ON_WM_DESTROY()
     ON_WM_CONTEXTMENU()
     ON_COMMAND(ID_POPUP_KICK, &COnlineUsersDlg::OnPopupKick)
     ON_COMMAND(ID_POPUP_KICKANDBAN, &COnlineUsersDlg::OnPopupKickandban)
@@ -75,6 +76,12 @@ END_MESSAGE_MAP()
 
 
 // COnlineUsersDlg message handlers
+
+void COnlineUsersDlg::OnDestroy()
+{
+    SaveDialogPlacement(this, "onlineusers");
+    CDialog::OnDestroy();
+}
 
 BOOL COnlineUsersDlg::OnInitDialog()
 {
@@ -129,6 +136,8 @@ BOOL COnlineUsersDlg::OnInitDialog()
     m_wndUsers.SetColumnWidth(COLUMN_VERSION_, 100);
 
     m_wndDisconnectUsers.SetCheck(m_xmlSettings.GetKeepDisconnectedUsers() ? BST_CHECKED : BST_UNCHECKED);
+
+    RestoreDialogPlacement(this, "onlineusers");
 
     m_wndUsers.SetFocus();
 

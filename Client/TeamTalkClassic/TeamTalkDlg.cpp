@@ -78,6 +78,7 @@ using namespace teamtalk;
 
 TTInstance* ttInst = NULL;
 BOOL g_bSpeech = FALSE;
+teamtalk::ClientXML* g_pClientXML = nullptr;
 
 //Limit text lengths for nickname, etc.
 extern int nTextLimit;
@@ -2540,6 +2541,8 @@ BOOL CTeamTalkDlg::OnInitDialog()
 {
     CDialogExx::OnInitDialog();
 
+    g_pClientXML = &m_xmlSettings;
+
     //load toolbar & statusbar
     UINT indicators[] = {ID_INDICATOR_STATS/*, ID_SEPARATOR*/};
     InitDialogEx(TRUE, TRUE, indicators, 1, IDR_TOOLBAR1);
@@ -3492,6 +3495,7 @@ void CTeamTalkDlg::OnFilePreferences()
     windowpage.m_bEmoji = m_xmlSettings.GetShowEmojis();
     windowpage.m_bLoggedinout = m_xmlSettings.GetShowLoggedInOut();
     windowpage.m_bShiftEnterNewLine = m_xmlSettings.GetShiftEnterNewLine();
+    windowpage.m_bRestoreDlgPlacement = m_xmlSettings.GetRestoreDialogPlacement();
 
     ///////////////////////
     // client settings
@@ -3703,6 +3707,7 @@ void CTeamTalkDlg::OnFilePreferences()
 
         m_xmlSettings.SetShowLoggedInOut(windowpage.m_bLoggedinout);
         m_xmlSettings.SetShiftEnterNewLine(windowpage.m_bShiftEnterNewLine);
+        m_xmlSettings.SetRestoreDialogPlacement(windowpage.m_bRestoreDlgPlacement);
         m_tabChat.m_wndChanMessage.m_bShiftEnterNewLine = windowpage.m_bShiftEnterNewLine;
         m_xmlSettings.SetJoinDoubleClick(windowpage.m_bDBClickJoin);
         m_xmlSettings.SetDisplayServerName(windowpage.m_bServnameDisp);

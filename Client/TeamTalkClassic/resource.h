@@ -1123,6 +1123,7 @@
 #define ID_ME_TOGGLEQUESTIONMODE        33200
 #define IDS_QUESTIONMODEENABLED         1903
 #define IDS_QUESTIONMODEDISABLED        1904
+#define IDC_CHECK_RESTOREDLGPLACEMENT   1905
 
 // Next default values for new objects
 // 

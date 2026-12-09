@@ -52,6 +52,7 @@ protected:
     virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
     virtual void OnOK();
     virtual BOOL OnInitDialog();
+    afx_msg void OnDestroy();
     afx_msg void OnCbnSelchangeComboAudiochannels();
     afx_msg void OnNMCustomdrawSliderGainlevel(NMHDR *pNMHDR, LRESULT *pResult);
     afx_msg void OnBnClickedCheckForceagc();

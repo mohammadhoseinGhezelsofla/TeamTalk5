@@ -105,15 +105,23 @@ void CServerPropertiesDlg::DoDataExchange(CDataExchange* pDX)
 
 
 BEGIN_MESSAGE_MAP(CServerPropertiesDlg, CDialog)
+    ON_WM_DESTROY()
     ON_BN_CLICKED(IDC_CHECK_SHOWMOTD, &CServerPropertiesDlg::OnBnClickedCheckShowmotd)
 END_MESSAGE_MAP()
 
 
 // CServerPropertiesDlg message handlers
 
+void CServerPropertiesDlg::OnDestroy()
+{
+    SaveDialogPlacement(this, "serverproperties");
+    CDialog::OnDestroy();
+}
+
 BOOL CServerPropertiesDlg::OnInitDialog()
 {
     CDialog::OnInitDialog();
+    RestoreDialogPlacement(this, "serverproperties");
 
     TRANSLATE(*this, IDD);
     CString ANameLoginBan = LoadText(IDC_STATIC_MAXLOGINSBAN, _T("Max login attempts before ban")) + _T(" (") + LoadText(IDC_STATIC_DISABLED0, _T("0=disabled")) + _T(")");

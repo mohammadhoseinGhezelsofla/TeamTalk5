@@ -247,6 +247,12 @@ namespace teamtalk {
 
         void SetShiftEnterNewLine(bool bEnable);
         bool GetShiftEnterNewLine(bool bDefault = false);
+
+        void SetRestoreDialogPlacement(bool bEnable);
+        bool GetRestoreDialogPlacement(bool bDefault = false);
+
+        void SetDialogPlacement(const std::string& name, int x, int y, int cx, int cy);
+        bool GetDialogPlacement(const std::string& name, int& x, int& y, int& cx, int& cy);
         /******** </window> *******/
 
 

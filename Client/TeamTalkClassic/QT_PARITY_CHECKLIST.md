@@ -97,7 +97,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `c76166bd5` — Add accelerator/menu item toggling STATUSMODE_QUESTION in Me menu (TeamTalk.rc); only status dialog radio exists (IDC_RADIO_QUESTION)
 - [x] **Q253** `auto` [M] **(partial)** Text messages can exceed 512 characters  
   Qt: `f4e9e2c67 84d479eb4` — Classic only shows a limit-exceeded alert (TT_STRLEN) in TeamTalkDlg.cpp and gui/MessageDlg.cpp; missing splitting long text into multiple messages (bMore)
-- [ ] **Q252** `chosen` [M] Restore window position and size in commonly used dialogs  
+- [x] **Q252** `chosen` [M] Restore window position and size in commonly used dialogs  
   Qt: `c080918a2` — Only main window placement is saved in Classic (ClientXML SetWindowPlacement); add save/restore for common dialogs
 - [ ] **Q247** `chosen` [M] Context menu to sort list in "User Accounts" dialog, "Connect to a Server" dialog, and files list of main window  
   Qt: `8bb252e22 8b37aa513 238448fd9 ce5215acc be7fc1b1f 8ee6be279` — Add sort options (and persisted sort) to HostManager list, user accounts list and CFilesListCtrl; none sort today

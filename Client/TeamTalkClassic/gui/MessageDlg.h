@@ -79,6 +79,7 @@ protected:
     virtual void OnCancel();
 //    virtual void OnOK();
     virtual BOOL OnInitDialog();
+    afx_msg void OnDestroy();
     afx_msg void OnButtonSend();
     //}}AFX_MSG
 

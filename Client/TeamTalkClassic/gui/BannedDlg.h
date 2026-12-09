@@ -56,6 +56,7 @@ public:
     afx_msg void OnBnClickedButtonUnban();
     afx_msg void OnBnClickedButtonBan();
     virtual BOOL OnInitDialog();
+    afx_msg void OnDestroy();
     CExListBox m_wndBanned;
     CExListBox m_wndUnbanned;
     afx_msg void OnSize(UINT nType, int cx, int cy);

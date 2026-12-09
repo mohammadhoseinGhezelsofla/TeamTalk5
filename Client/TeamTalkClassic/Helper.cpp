@@ -641,6 +641,40 @@ BOOL InitSoundSystem(teamtalk::ClientXML& xmlSettings, SoundDevice& indev, Sound
 }
 
 extern BOOL g_bSpeech;
+extern teamtalk::ClientXML* g_pClientXML;
+
+void RestoreDialogPlacement(CWnd* pWnd, const char* szName)
+{
+    if (!g_pClientXML || !g_pClientXML->GetRestoreDialogPlacement())
+        return;
+
+    int x, y, cx, cy;
+    if (!g_pClientXML->GetDialogPlacement(szName, x, y, cx, cy))
+        return;
+
+    // don't place dialog outside the visible screen area
+    CRect rect(x, y, x + cx, y + cy);
+    if (!::MonitorFromRect(&rect, MONITOR_DEFAULTTONULL))
+        return;
+
+    UINT uFlags = SWP_NOZORDER | SWP_NOACTIVATE;
+    if ((pWnd->GetStyle() & WS_THICKFRAME) == 0)
+        uFlags |= SWP_NOSIZE;
+    pWnd->SetWindowPos(NULL, x, y, cx, cy, uFlags);
+}
+
+void SaveDialogPlacement(CWnd* pWnd, const char* szName)
+{
+    if (!g_pClientXML || !g_pClientXML->GetRestoreDialogPlacement())
+        return;
+
+    if (pWnd->IsIconic() || pWnd->IsZoomed())
+        return;
+
+    CRect rect;
+    pWnd->GetWindowRect(&rect);
+    g_pClientXML->SetDialogPlacement(szName, rect.left, rect.top, rect.Width(), rect.Height());
+}
 
 void AddTextToSpeechMessage(const CString& szMsg)
 {

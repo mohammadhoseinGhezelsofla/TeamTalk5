@@ -71,4 +71,5 @@ public:
     BOOL m_bEmoji;
     BOOL m_bLoggedinout;
     BOOL m_bShiftEnterNewLine;
+    BOOL m_bRestoreDlgPlacement;
  };

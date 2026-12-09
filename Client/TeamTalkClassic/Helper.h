@@ -108,4 +108,8 @@ BOOL IsSoundDeviceEchoCapable(const SoundDevice& indev, const SoundDevice& outde
 BOOL InitSoundSystem(teamtalk::ClientXML& xmlSettings, SoundDevice& indev, SoundDevice& outdev);
 
 void AddTextToSpeechMessage(const CString& szMsg);
+
+// Save/restore position (and size if resizable) of a dialog, if enabled in settings
+void RestoreDialogPlacement(CWnd* pWnd, const char* szName);
+void SaveDialogPlacement(CWnd* pWnd, const char* szName);
 #endif

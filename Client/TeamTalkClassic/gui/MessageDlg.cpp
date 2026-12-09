@@ -69,6 +69,7 @@ void CMessageDlg::DoDataExchange(CDataExchange* pDX)
 
 
 BEGIN_MESSAGE_MAP(CMessageDlg, CDialog)
+    ON_WM_DESTROY()
     //{{AFX_MSG_MAP(CSendMessageDlg)
     ON_BN_CLICKED(IDC_BUTTON_SEND, OnButtonSend)
     //}}AFX_MSG_MAP
@@ -83,6 +84,12 @@ void CMessageDlg::OnCancel()
     CDialog::OnCancel();
     CloseLogFile(m_logFile);
     DestroyWindow();
+}
+
+void CMessageDlg::OnDestroy()
+{
+    SaveDialogPlacement(this, "messages");
+    CDialog::OnDestroy();
 }
 
 BOOL CMessageDlg::OnInitDialog() 
@@ -154,6 +161,8 @@ BOOL CMessageDlg::OnInitDialog()
         m_richHistory.SetFont(&m_Font);
         m_richMessage.SetFont(&m_Font);
     }
+
+    RestoreDialogPlacement(this, "messages");
 
     m_richMessage.SetFocus();
 
