@@ -136,5 +136,13 @@ public:
     int m_nTransmitQueueDelay;
     CEdit m_wndTransmitQueueDelay;
     CStatic m_wndTransmitQueueDelayLabel;
+    // stream time-out timers in seconds
+    double m_dVoiceTimeOut;
+    double m_dMediaFileTimeOut;
+    CEdit m_wndVoiceTimeOut;
+    CEdit m_wndMediaFileTimeOut;
+    CStatic m_wndStreamTimeOutGrp;
+    CStatic m_wndVoiceTimeOutLabel;
+    CStatic m_wndMediaFileTimeOutLabel;
     afx_msg void OnBnClickedCheckSingletxchannel();
 };

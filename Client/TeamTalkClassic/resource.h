@@ -1262,6 +1262,11 @@
 #define IDC_CHECK_SHOWTREEICONS         2208
 #define IDC_CHECK_SHOWCHANTOPIC         2209
 #define IDS_FILESINCHANNEL              2210
+#define IDC_STATIC_GRPSTREAMTOT         2211
+#define IDC_STATIC_VOICETOT             2212
+#define IDC_EDIT_VOICETOT               2213
+#define IDC_STATIC_MEDIAFILETOT         2214
+#define IDC_EDIT_MEDIAFILETOT           2215
 
 // Next default values for new objects
 // 

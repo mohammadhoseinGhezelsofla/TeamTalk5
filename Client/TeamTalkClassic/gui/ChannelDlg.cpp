@@ -58,6 +58,8 @@ CChannelDlg::CChannelDlg(CChannelDlg::ChannelDlgType dlgType, CWnd* pParent /*=N
 , m_bJoinChannel(FALSE)
 , m_bHiddenChannel(FALSE)
 , m_nTransmitQueueDelay(0)
+, m_dVoiceTimeOut(0)
+, m_dMediaFileTimeOut(0)
 {
     InitDefaultAudioCodec(m_codec);
 }
@@ -132,6 +134,15 @@ void CChannelDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Text(pDX, IDC_EDIT_TXQUEUEDELAY, m_nTransmitQueueDelay);
     DDX_Control(pDX, IDC_EDIT_TXQUEUEDELAY, m_wndTransmitQueueDelay);
     DDX_Control(pDX, IDC_STATIC_TXQUEUEDELAY, m_wndTransmitQueueDelayLabel);
+    DDX_Text(pDX, IDC_EDIT_VOICETOT, m_dVoiceTimeOut);
+    DDV_MinMaxDouble(pDX, m_dVoiceTimeOut, 0, INT32_MAX / 1000);
+    DDX_Text(pDX, IDC_EDIT_MEDIAFILETOT, m_dMediaFileTimeOut);
+    DDV_MinMaxDouble(pDX, m_dMediaFileTimeOut, 0, INT32_MAX / 1000);
+    DDX_Control(pDX, IDC_EDIT_VOICETOT, m_wndVoiceTimeOut);
+    DDX_Control(pDX, IDC_EDIT_MEDIAFILETOT, m_wndMediaFileTimeOut);
+    DDX_Control(pDX, IDC_STATIC_GRPSTREAMTOT, m_wndStreamTimeOutGrp);
+    DDX_Control(pDX, IDC_STATIC_VOICETOT, m_wndVoiceTimeOutLabel);
+    DDX_Control(pDX, IDC_STATIC_MEDIAFILETOT, m_wndMediaFileTimeOutLabel);
 }
 
 
@@ -181,6 +192,13 @@ BOOL CChannelDlg::OnInitDialog()
     BOOL bQueueDelay = VersionSameOrLater(prop.szServerProtocolVersion, _T("5.10"));
     m_wndTransmitQueueDelayLabel.ShowWindow(bQueueDelay ? SW_SHOW : SW_HIDE);
     m_wndTransmitQueueDelay.ShowWindow(bQueueDelay ? SW_SHOW : SW_HIDE);
+    // stream time-out timers require protocol 5.12
+    int nShowTimeOut = VersionSameOrLater(prop.szServerProtocolVersion, _T("5.12")) ? SW_SHOW : SW_HIDE;
+    m_wndStreamTimeOutGrp.ShowWindow(nShowTimeOut);
+    m_wndVoiceTimeOutLabel.ShowWindow(nShowTimeOut);
+    m_wndVoiceTimeOut.ShowWindow(nShowTimeOut);
+    m_wndMediaFileTimeOutLabel.ShowWindow(nShowTimeOut);
+    m_wndMediaFileTimeOut.ShowWindow(nShowTimeOut);
 
     AddString(m_wndCodec, LoadText(IDS_CHANDLGNOAUDIO, _T("No Audio")), NO_CODEC);
     AddString(m_wndCodec, _T("Speex"), SPEEX_CODEC);
@@ -238,6 +256,8 @@ BOOL CChannelDlg::OnInitDialog()
         m_btnStaticChannel.EnableWindow(FALSE);
         m_btnSingleChannel.EnableWindow(FALSE);
         m_wndTransmitQueueDelay.SetReadOnly(TRUE);
+        m_wndVoiceTimeOut.SetReadOnly(TRUE);
+        m_wndMediaFileTimeOut.SetReadOnly(TRUE);
         m_btnClassRoom.EnableWindow(FALSE);
         m_wndAudioChannels.EnableWindow(FALSE);
         m_wndHiddenChannel.EnableWindow(FALSE);

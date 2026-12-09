@@ -4866,6 +4866,8 @@ void CTeamTalkDlg::OnChannelsCreatechannel()
         if (dlg.m_bHiddenChannel)
             chan.uChannelType |= CHANNEL_HIDDEN;
         chan.nTransmitUsersQueueDelayMSec = dlg.m_nTransmitQueueDelay;
+        chan.nTimeOutTimerVoiceMSec = INT32(dlg.m_dVoiceTimeOut * 1000 + .5);
+        chan.nTimeOutTimerMediaFileMSec = INT32(dlg.m_dMediaFileTimeOut * 1000 + .5);
 
         chan.audiocodec = dlg.m_codec;
         chan.audiocfg.bEnableAGC = dlg.m_bEnableAGC;
@@ -4917,6 +4919,8 @@ void CTeamTalkDlg::OnChannelsUpdatechannel()
     dlg.m_bNoRecord = (chan.uChannelType & CHANNEL_NO_RECORDING) != CHANNEL_DEFAULT;
     dlg.m_bHiddenChannel = (chan.uChannelType & CHANNEL_HIDDEN) != CHANNEL_DEFAULT;
     dlg.m_nTransmitQueueDelay = chan.nTransmitUsersQueueDelayMSec;
+    dlg.m_dVoiceTimeOut = chan.nTimeOutTimerVoiceMSec / 1000.;
+    dlg.m_dMediaFileTimeOut = chan.nTimeOutTimerMediaFileMSec / 1000.;
 
     dlg.m_codec = chan.audiocodec;
     dlg.m_bEnableAGC = chan.audiocfg.bEnableAGC;
@@ -4958,6 +4962,8 @@ void CTeamTalkDlg::OnChannelsUpdatechannel()
         else
             chan.uChannelType &= ~CHANNEL_HIDDEN;
         chan.nTransmitUsersQueueDelayMSec = dlg.m_nTransmitQueueDelay;
+        chan.nTimeOutTimerVoiceMSec = INT32(dlg.m_dVoiceTimeOut * 1000 + .5);
+        chan.nTimeOutTimerMediaFileMSec = INT32(dlg.m_dMediaFileTimeOut * 1000 + .5);
 
         chan.audiocodec = dlg.m_codec;
         
@@ -5057,6 +5063,8 @@ void CTeamTalkDlg::OnChannelsViewchannelinfo()
         dlg.m_bNoRecord = (chan.uChannelType & CHANNEL_NO_RECORDING)?TRUE:FALSE;
         dlg.m_bHiddenChannel = (chan.uChannelType & CHANNEL_HIDDEN) ? TRUE : FALSE;
         dlg.m_nTransmitQueueDelay = chan.nTransmitUsersQueueDelayMSec;
+        dlg.m_dVoiceTimeOut = chan.nTimeOutTimerVoiceMSec / 1000.;
+        dlg.m_dMediaFileTimeOut = chan.nTimeOutTimerMediaFileMSec / 1000.;
 
         dlg.m_codec = chan.audiocodec;
         dlg.m_bEnableAGC = chan.audiocfg.bEnableAGC;
