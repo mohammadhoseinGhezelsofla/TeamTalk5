@@ -87,6 +87,7 @@ public:
     CComboBox m_wndInitChannel;
     CEdit m_wndNote;
     CEdit m_wndLastModified;
+    CEdit m_wndLastLogin;
 
     CButton m_wndDoubleLogin;
     CButton m_wndTempChannels;

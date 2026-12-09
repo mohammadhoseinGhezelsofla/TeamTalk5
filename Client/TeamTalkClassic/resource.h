@@ -1276,6 +1276,8 @@
 #define ID_POPUP_MOVETOUNBANNED         33602
 #define ID_POPUP_MOVETOBANNED           33603
 #define IDC_BUTTON_COPYUSERINFO         2320
+#define IDC_STATIC_LASTLOGIN            2321
+#define IDC_EDIT_LASTLOGIN              2322
 
 // Next default values for new objects
 // 

@@ -336,7 +336,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `bfb80ffd0` — No toast notification support in Classic; add Windows toast for events with a Preferences option.
 - [ ] **Q058** `chosen` [S] Ability to sort by "Last Login Time" in "User Accounts" dialog  
   Qt: `370d0f4a6` — Add sort by last login time in UserAccountsDlg list; depends on Q057.
-- [ ] **Q057** `chosen` [S] Last login time shown in "User Accounts" dialog  
+- [x] **Q057** `chosen` [S] Last login time shown in "User Accounts" dialog  
   Qt: `ec5037f7c` — UserAccountsDlg has no last login column; UserAccount.tmLastLoginTime from SDK could be displayed.
 - [ ] **Q055** `chosen` [S] Option to use TeamTalk Sound Output device for default sound event playback mode  
   Qt: `618fa4df2 c6c5af8f3` — Classic PlaySoundThread uses default device; add option to play sound events on the selected TeamTalk output device.
