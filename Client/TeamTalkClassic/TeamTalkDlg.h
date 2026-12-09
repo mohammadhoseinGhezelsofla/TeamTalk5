@@ -156,6 +156,7 @@ public:
     void RestartSendDesktopWindowTimer();
     void ToggleTransmitUsers(int nUserID, StreamTypes uStreamTypes);
     void PlaySoundEvent(SoundEvent event);
+    void ResetDefaultSoundPack();
     BOOL InitSound();
     void JoinInitialChannel();
     void RunAppUpdate();

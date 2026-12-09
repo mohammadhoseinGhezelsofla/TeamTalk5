@@ -54,6 +54,7 @@ void CSoundEventsPage::DoDataExchange(CDataExchange* pDX)
     DDX_Slider(pDX, IDC_SLIDER_CLIENTSOUNDS_VOL, m_nClientSoundsVsVoice);
     DDX_Control(pDX, IDC_SLIDER_CLIENTSOUNDS_VOL, m_wndClientSoundsVsVoice);
     DDX_Control(pDX, IDC_COMBO_PLAYBACK_MODE, m_wndPlaybackMode);
+    DDX_Control(pDX, IDC_COMBO_SOUNDPACK, m_wndSoundPack);
     int nVal = int(m_nPlaybackMode);
     DDX_CBIndex(pDX, IDC_COMBO_PLAYBACK_MODE, nVal);
     m_nPlaybackMode = PlaybackMode(nVal);
@@ -75,6 +76,22 @@ BOOL CSoundEventsPage::OnInitDialog()
 
     // Hack for refresh in CTreeCtrl
     SetTimer(1, 0, NULL);
+
+    // sound packs are sub-folders of the Sounds folder
+    m_wndSoundPack.AddString(LoadText(IDS_DEFAULT, _T("Default")));
+    CFileFind ff;
+    BOOL bFound = ff.FindFile(SOUNDSFOLDER _T("\\*"));
+    while(bFound)
+    {
+        bFound = ff.FindNextFile();
+        if(ff.IsDirectory() && !ff.IsDots())
+            m_wndSoundPack.SetItemData(m_wndSoundPack.AddString(ff.GetFileName()), 1);
+    }
+    ff.Close();
+    int nPack = m_szSoundPack.IsEmpty() ? -1 : m_wndSoundPack.FindStringExact(-1, m_szSoundPack);
+    if(nPack < 0 || m_wndSoundPack.GetItemData(nPack) == 0)
+        nPack = 0;
+    m_wndSoundPack.SetCurSel(nPack);
 
     int nPos = m_wndPlaybackMode.AddString(LoadText(IDS_FULLY, _T("One by one")));
     ASSERT(nPos == PLAYBACKMODE_SYNC);
@@ -106,6 +123,69 @@ CString CSoundEventsPage::GetEventFilePath(const CString& szInitFile)
     return szFilePath;
 }
 
+void CSoundEventsPage::ApplySoundPack()
+{
+    static const std::map<SoundEvent, LPCTSTR> defaults = {
+        { SOUNDEVENT_USER_JOIN, _T(DEFAULT_SOUNDEVENT_USERJOINED) },
+        { SOUNDEVENT_USER_LEFT, _T(DEFAULT_SOUNDEVENT_USERLEFT) },
+        { SOUNDEVENT_USER_LOGGED_IN, _T(DEFAULT_SOUNDEVENT_USERLOGGEDIN) },
+        { SOUNDEVENT_USER_LOGGED_OUT, _T(DEFAULT_SOUNDEVENT_USERLOGGEDOUT) },
+        { SOUNDEVENT_USER_TEXTMSG, _T(DEFAULT_SOUNDEVENT_PRIVTEXTMSG) },
+        { SOUNDEVENT_USER_TEXTMSGSENT, _T(DEFAULT_SOUNDEVENT_PRIVTEXTMSGSENT) },
+        { SOUNDEVENT_USER_CHANNEL_TEXTMSG, _T(DEFAULT_SOUNDEVENT_CHANTEXTMSG) },
+        { SOUNDEVENT_USER_CHANNEL_TEXTMSGSENT, _T(DEFAULT_SOUNDEVENT_CHANTEXTMSGSENT) },
+        { SOUNDEVENT_USER_BROADCAST_TEXTMSG, _T(DEFAULT_SOUNDEVENT_BCASTTEXTMSG) },
+        { SOUNDEVENT_USER_QUESTIONMODE, _T(DEFAULT_SOUNDEVENT_QUESTIONMODE) },
+        { SOUNDEVENT_USER_DESKTOP_ACCESS, _T(DEFAULT_SOUNDEVENT_DESKTOPACCESS) },
+        { SOUNDEVENT_USER_VIDEOSESSION_NEW, _T(DEFAULT_SOUNDEVENT_VIDEOSESSION) },
+        { SOUNDEVENT_USER_DESKTOPSESSION_NEW, _T(DEFAULT_SOUNDEVENT_DESKTOPSESSION) },
+        { SOUNDEVENT_CONNECTION_LOST, _T(DEFAULT_SOUNDEVENT_SERVERLOST) },
+        { SOUNDEVENT_PUSHTOTALK, _T(DEFAULT_SOUNDEVENT_PTTHOTKEY) },
+        { SOUNDEVENT_FILES_UPDATED, _T(DEFAULT_SOUNDEVENT_FILESUPDATE) },
+        { SOUNDEVENT_FILETX_COMPLETE, _T(DEFAULT_SOUNDEVENT_FILETXCOMPLETE) },
+        { SOUNDEVENT_VOICEACTIVATED, _T(DEFAULT_SOUNDEVENT_VOICEACTIVATED) },
+        { SOUNDEVENT_VOICEDEACTIVATED, _T(DEFAULT_SOUNDEVENT_VOICEDEACTIVATED) },
+        { SOUNDEVENT_ENABLE_VOICEACTIVATION, _T(DEFAULT_SOUNDEVENT_ENABLEVOICEACT) },
+        { SOUNDEVENT_DISABLE_VOICEACTIVATION, _T(DEFAULT_SOUNDEVENT_DISABLEVOICEACT) },
+        { SOUNDEVENT_ME_ENABLE_VOICEACTIVATION, _T(DEFAULT_SOUNDEVENT_ME_ENABLEVOICEACT) },
+        { SOUNDEVENT_ME_DISABLE_VOICEACTIVATION, _T(DEFAULT_SOUNDEVENT_ME_DISABLEVOICEACT) },
+        { SOUNDEVENT_ENABLE_MUTE_ALL, _T(DEFAULT_SOUNDEVENT_ENABLEMUTEALL) },
+        { SOUNDEVENT_DISABLE_MUTE_ALL, _T(DEFAULT_SOUNDEVENT_DISABLEMUTEALL) },
+        { SOUNDEVENT_TRANSMITQUEUE_HEAD, _T(DEFAULT_SOUNDEVENT_TRANSMITQUEUE_READY) },
+        { SOUNDEVENT_TRANSMITQUEUE_STOP, _T(DEFAULT_SOUNDEVENT_TRANSMITQUEUE_STOP) },
+    };
+
+    // use default sounds and replace those which the sound pack provides
+    for(auto i = defaults.begin(); i != defaults.end(); ++i)
+    {
+        CString szDefault = i->second;
+        m_SoundFiles[i->first] = szDefault;
+        if(m_szSoundPack.IsEmpty())
+            continue;
+
+        CString szFileName = szDefault.Mid(szDefault.ReverseFind('\\') + 1);
+        CString szPackFile = SOUNDSFOLDER _T("\\") + m_szSoundPack + _T("\\") + szFileName;
+        DWORD dwAttr = GetFileAttributes(szPackFile);
+        if(dwAttr != INVALID_FILE_ATTRIBUTES && (dwAttr & FILE_ATTRIBUTE_DIRECTORY) == 0)
+            m_SoundFiles[i->first] = szPackFile;
+    }
+}
+
+void CSoundEventsPage::OnCbnSelchangeComboSoundPack()
+{
+    int nSel = m_wndSoundPack.GetCurSel();
+    if(nSel < 0)
+        return;
+
+    if(m_wndSoundPack.GetItemData(nSel))
+        m_wndSoundPack.GetLBText(nSel, m_szSoundPack);
+    else
+        m_szSoundPack.Empty();
+
+    ApplySoundPack();
+    SetTimer(1, 0, NULL);
+}
+
 void CSoundEventsPage::ToggleItem(HTREEITEM hItem)
 {
     SoundEvent e = SoundEvent(m_wndTree.GetItemData(hItem));
@@ -130,6 +210,7 @@ BEGIN_MESSAGE_MAP(CSoundEventsPage, CPropertyPage)
     ON_NOTIFY(TVN_KEYDOWN, IDC_TREE_SOUNDEVENTS, &CSoundEventsPage::OnTvnKeydownTreeSoundevents)
     ON_NOTIFY(NM_CLICK, IDC_TREE_SOUNDEVENTS, &CSoundEventsPage::OnNMClickTreeSoundevents)
     ON_CBN_SELCHANGE(IDC_COMBO_PLAYBACK_MODE, OnCbnSelchangeComboPBMode)
+    ON_CBN_SELCHANGE(IDC_COMBO_SOUNDPACK, OnCbnSelchangeComboSoundPack)
     ON_WM_TIMER()
 END_MESSAGE_MAP()
 

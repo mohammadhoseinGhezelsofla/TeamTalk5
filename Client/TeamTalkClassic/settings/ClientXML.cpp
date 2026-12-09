@@ -2054,6 +2054,16 @@ namespace teamtalk {
         return GetValue(true, "events/transmit-queue-stop", szDefPath);
     }
 
+    void ClientXML::SetSoundPack(const std::string& szPack)
+    {
+        SetValue("events/sound-pack", szPack);
+    }
+
+    std::string ClientXML::GetSoundPack()
+    {
+        return GetValue(true, "events/sound-pack", std::string());
+    }
+
     void ClientXML::SetEventTTSEvents(TTSEvents uEvents)
     {
         SetValue("events/text-to-speech-events", int(uEvents));

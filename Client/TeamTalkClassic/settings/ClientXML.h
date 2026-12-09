@@ -44,6 +44,8 @@
 #define DEFAULT_SOUNDEVENT_PLAYBACKMODE             PLAYBACKMODE_SYNC
 #define DEFAULT_MEDIASTORAGE_STREAMTYPES            STREAMTYPE_VOICE
 
+#define SOUNDSFOLDER                                _T("Sounds")
+
 #define DEFAULT_SOUNDEVENT_USERJOINED               "Sounds\\newuser.wav"
 #define DEFAULT_SOUNDEVENT_USERLEFT                 "Sounds\\removeuser.wav"
 #define DEFAULT_SOUNDEVENT_USERLOGGEDIN               "Sounds\\logged_on.wav"
@@ -413,6 +415,9 @@ namespace teamtalk {
 
         void SetEventTransmitQueueStop(std::string szPath);
         std::string GetEventTransmitQueueStop(std::string szDefPath = DEFAULT_SOUNDEVENT_TRANSMITQUEUE_STOP);
+
+        void SetSoundPack(const std::string& szPack);
+        std::string GetSoundPack();
 
         void SetEventTTSEvents(TTSEvents uEvents);
         TTSEvents GetEventTTSEvents();

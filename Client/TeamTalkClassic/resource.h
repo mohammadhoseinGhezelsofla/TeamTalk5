@@ -1123,6 +1123,9 @@
 #define IDC_TREE_CHATHISTORYEVENTS      1803
 #define IDC_BUTTON_CHATHISTORYEVENTS    1804
 #define IDS_RECORDINGSTARTED            1805
+#define IDC_STATIC_SOUNDPACK            1806
+#define IDC_COMBO_SOUNDPACK             1807
+#define IDS_SOUNDPACKMISSING            1808
 
 // Next default values for new objects
 // 

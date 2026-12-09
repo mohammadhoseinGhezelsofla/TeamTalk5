@@ -2786,6 +2786,20 @@ BOOL CTeamTalkDlg::OnInitDialog()
     m_wndTree.ShowEmojis(m_xmlSettings.GetShowEmojis());
     m_wndTree.SetAutoExpand(m_xmlSettings.GetAutoExpandChannels());
 
+    // check that the selected sound pack still exists
+    CString szSoundPack = STR_UTF8(m_xmlSettings.GetSoundPack());
+    if (szSoundPack.GetLength())
+    {
+        DWORD dwAttr = GetFileAttributes(SOUNDSFOLDER _T("\\") + szSoundPack);
+        if (dwAttr == INVALID_FILE_ATTRIBUTES || (dwAttr & FILE_ATTRIBUTE_DIRECTORY) == 0)
+        {
+            CString szMsg;
+            szMsg.Format(LoadText(IDS_SOUNDPACKMISSING, _T("Your sound pack %s does not exist, would you like to use the default sound pack?")), szSoundPack);
+            if (AfxMessageBox(szMsg, MB_YESNO | MB_ICONQUESTION) == IDYES)
+                ResetDefaultSoundPack();
+        }
+    }
+
     // initialize sound devices so sound events can play initially
     InitSound();
 
@@ -3546,6 +3560,7 @@ void CTeamTalkDlg::OnFilePreferences()
     // sound events
     ///////////////////////
     eventspage.m_uSoundEvents = m_xmlSettings.GetEventSoundsEnabled(SOUNDEVENT_DEFAULT);
+    eventspage.m_szSoundPack = STR_UTF8(m_xmlSettings.GetSoundPack());
     eventspage.m_SoundFiles[SOUNDEVENT_USER_JOIN] = STR_UTF8( m_xmlSettings.GetEventNewUser().c_str() );
     eventspage.m_SoundFiles[SOUNDEVENT_USER_LEFT] = STR_UTF8( m_xmlSettings.GetEventRemovedUser().c_str() );
     eventspage.m_SoundFiles[SOUNDEVENT_USER_LOGGED_IN] = STR_UTF8( m_xmlSettings.GetEventUserLoggedIn().c_str() );
@@ -3835,6 +3850,7 @@ void CTeamTalkDlg::OnFilePreferences()
         //    write settings for events
         ////////////////////////////////////////
         m_xmlSettings.SetEventSoundsEnabled(eventspage.m_uSoundEvents);
+        m_xmlSettings.SetSoundPack(STR_UTF8(eventspage.m_szSoundPack));
         m_xmlSettings.SetEventNewUser(STR_UTF8(eventspage.m_SoundFiles[SOUNDEVENT_USER_JOIN]));
         m_xmlSettings.SetEventRemovedUser(STR_UTF8(eventspage.m_SoundFiles[SOUNDEVENT_USER_LEFT]));
         m_xmlSettings.SetEventUserLoggedIn(STR_UTF8(eventspage.m_SoundFiles[SOUNDEVENT_USER_LOGGED_IN]));
@@ -6464,6 +6480,38 @@ void CTeamTalkDlg::ToggleTransmitUsers(int nUserID, StreamTypes uStreamTypes)
     }
 
     TT_DoUpdateChannel(ttInst, &chan);
+}
+
+void CTeamTalkDlg::ResetDefaultSoundPack()
+{
+    m_xmlSettings.SetEventNewUser(DEFAULT_SOUNDEVENT_USERJOINED);
+    m_xmlSettings.SetEventRemovedUser(DEFAULT_SOUNDEVENT_USERLEFT);
+    m_xmlSettings.SetEventUserLoggedIn(DEFAULT_SOUNDEVENT_USERLOGGEDIN);
+    m_xmlSettings.SetEventUserLoggedOut(DEFAULT_SOUNDEVENT_USERLOGGEDOUT);
+    m_xmlSettings.SetEventNewMessage(DEFAULT_SOUNDEVENT_PRIVTEXTMSG);
+    m_xmlSettings.SetEventNewMessageSent(DEFAULT_SOUNDEVENT_PRIVTEXTMSGSENT);
+    m_xmlSettings.SetEventServerLost(DEFAULT_SOUNDEVENT_SERVERLOST);
+    m_xmlSettings.SetEventHotKey(DEFAULT_SOUNDEVENT_PTTHOTKEY);
+    m_xmlSettings.SetEventChannelMsg(DEFAULT_SOUNDEVENT_CHANTEXTMSG);
+    m_xmlSettings.SetEventChannelMsgSent(DEFAULT_SOUNDEVENT_CHANTEXTMSGSENT);
+    m_xmlSettings.SetEventBroadcastMsg(DEFAULT_SOUNDEVENT_BCASTTEXTMSG);
+    m_xmlSettings.SetEventFilesUpd(DEFAULT_SOUNDEVENT_FILESUPDATE);
+    m_xmlSettings.SetEventTransferEnd(DEFAULT_SOUNDEVENT_FILETXCOMPLETE);
+    m_xmlSettings.SetEventVideoSession(DEFAULT_SOUNDEVENT_VIDEOSESSION);
+    m_xmlSettings.SetEventDesktopSession(DEFAULT_SOUNDEVENT_DESKTOPSESSION);
+    m_xmlSettings.SetEventQuestionMode(DEFAULT_SOUNDEVENT_QUESTIONMODE);
+    m_xmlSettings.SetEventDesktopAccessReq(DEFAULT_SOUNDEVENT_DESKTOPACCESS);
+    m_xmlSettings.SetEventVoiceActivated(DEFAULT_SOUNDEVENT_VOICEACTIVATED);
+    m_xmlSettings.SetEventVoiceDeactivated(DEFAULT_SOUNDEVENT_VOICEDEACTIVATED);
+    m_xmlSettings.SetEventEnableVoiceActivation(DEFAULT_SOUNDEVENT_ENABLEVOICEACT);
+    m_xmlSettings.SetEventDisableVoiceActivation(DEFAULT_SOUNDEVENT_DISABLEVOICEACT);
+    m_xmlSettings.SetEventMeEnableVoiceActivation(DEFAULT_SOUNDEVENT_ME_ENABLEVOICEACT);
+    m_xmlSettings.SetEventMeDisableVoiceActivation(DEFAULT_SOUNDEVENT_ME_DISABLEVOICEACT);
+    m_xmlSettings.SetEventEnableMuteAll(DEFAULT_SOUNDEVENT_ENABLEMUTEALL);
+    m_xmlSettings.SetEventDisableMuteAll(DEFAULT_SOUNDEVENT_DISABLEMUTEALL);
+    m_xmlSettings.SetEventTransmitQueueHead(DEFAULT_SOUNDEVENT_TRANSMITQUEUE_READY);
+    m_xmlSettings.SetEventTransmitQueueStop(DEFAULT_SOUNDEVENT_TRANSMITQUEUE_STOP);
+    m_xmlSettings.SetSoundPack("");
 }
 
 void CTeamTalkDlg::PlaySoundEvent(SoundEvent event)

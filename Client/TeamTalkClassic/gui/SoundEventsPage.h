@@ -46,6 +46,7 @@ protected:
     DECLARE_MESSAGE_MAP()
 
     CString GetEventFilePath(const CString& szInitFile);
+    void ApplySoundPack();
     void ToggleItem(HTREEITEM hItem);
 public:
     virtual BOOL OnInitDialog();
@@ -57,6 +58,9 @@ public:
 
     SoundEvents m_uSoundEvents;
     std::map<SoundEvent, CString> m_SoundFiles;
+    CComboBox m_wndSoundPack;
+    CString m_szSoundPack; // empty means default sounds
+    afx_msg void OnCbnSelchangeComboSoundPack();
     afx_msg void OnTvnKeydownTreeSoundevents(NMHDR *pNMHDR, LRESULT *pResult);
     afx_msg void OnNMClickTreeSoundevents(NMHDR *pNMHDR, LRESULT *pResult);
     afx_msg void OnTimer(UINT_PTR nIDEvent);

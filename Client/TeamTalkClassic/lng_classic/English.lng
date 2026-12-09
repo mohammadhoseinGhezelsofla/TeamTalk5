@@ -803,6 +803,8 @@
     <item id="1802">Events shown in chat history</item>
     <item id="1804">Chat history events...</item>
     <item id="1805">Recording conversations to disk started</item>
+    <item id="1806">Sound pack</item>
+    <item id="1808">Your sound pack %s does not exist, would you like to use the default sound pack?</item>
     <item id="32791">What is my &amp;IP-address?</item>
     <item id="32798">&amp;Op\tCtrl+O</item>
     <item id="32801">Vie&amp;w Channel Messages\tF10</item>
