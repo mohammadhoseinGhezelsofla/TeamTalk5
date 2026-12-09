@@ -281,6 +281,11 @@ enum TTSEvent : unsigned __int64
     // events above 32 bits are stored separately in settings
     TTS_USER_TEXTMSG_PRIVATE_TYPING                 = 0x100000000,
     TTS_USER_TEXTMSG_PRIVATE_TYPING_GLOBAL          = 0x200000000,
+    TTS_USER_QUESTIONMODE                           = 0x400000000,
+    TTS_SERVER_CONNECTIVITY                         = 0x800000000,
+    TTS_TOGGLE_VOICETRANSMISSION                    = 0x1000000000,
+    TTS_TOGGLE_VIDEOTRANSMISSION                    = 0x2000000000,
+    TTS_TOGGLE_DESKTOPTRANSMISSION                  = 0x4000000000,
 
     TTS_USER_ALL              = TTS_USER_LOGGEDIN                               |
                                 TTS_USER_LOGGEDOUT                              |
@@ -292,7 +297,8 @@ enum TTSEvent : unsigned __int64
                                 TTS_USER_TEXTMSG_PRIVATE_TYPING                 |
                                 TTS_USER_TEXTMSG_PRIVATE_TYPING_GLOBAL          |
                                 TTS_USER_TEXTMSG_CHANNEL                        |
-                                TTS_USER_TEXTMSG_BROADCAST,
+                                TTS_USER_TEXTMSG_BROADCAST                      |
+                                TTS_USER_QUESTIONMODE,
 
 
     TTS_SUBSCRIPTIONS_ALL     = TTS_SUBSCRIPTIONS_TEXTMSG_PRIVATE               |
@@ -323,10 +329,20 @@ enum TTSEvent : unsigned __int64
 
     TTS_MENU_ACTIONS_ALL      = TTS_MENU_ACTIONS,
 
-    TTS_ALL                   = TTS_USER_ALL | TTS_SUBSCRIPTIONS_ALL | TTS_CLASSROOM_ALL | TTS_FILE_ALL | TTS_MENU_ACTIONS_ALL
+    TTS_ALL                   = TTS_USER_ALL | TTS_SUBSCRIPTIONS_ALL | TTS_CLASSROOM_ALL | TTS_FILE_ALL | TTS_MENU_ACTIONS_ALL |
+                                TTS_SERVER_CONNECTIVITY | TTS_TOGGLE_VOICETRANSMISSION | TTS_TOGGLE_VIDEOTRANSMISSION |
+                                TTS_TOGGLE_DESKTOPTRANSMISSION
 };
 
 typedef __int64 TTSEvents;
+
+// How text-to-speech events are output (values match Qt client's TextToSpeechOutputMode)
+enum TTSOutputMode
+{
+    TTSOUTPUTMODE_SPEECH            = 0x1,
+    TTSOUTPUTMODE_BRAILLE           = 0x2,
+    TTSOUTPUTMODE_SPEECHBRAILLE     = TTSOUTPUTMODE_SPEECH | TTSOUTPUTMODE_BRAILLE,
+};
 
 // Events shown in status bar and chat history (values match Qt client's StatusBarEvent)
 enum ChatHistoryEvent
@@ -455,7 +471,10 @@ enum SoundEvent
     SOUNDEVENT_ME_DISABLE_VOICEACTIVATION   = 0x00100000,
 
     SOUNDEVENT_ENABLE_MUTE_ALL              = 0x04000000,
-    SOUNDEVENT_DISABLE_MUTE_ALL             = 0x08000000, // < current max
+    SOUNDEVENT_DISABLE_MUTE_ALL             = 0x08000000,
+
+    SOUNDEVENT_INTERCEPT                    = 0x10000000,
+    SOUNDEVENT_INTERCEPT_END                = 0x20000000, // < current max
 
     SOUNDEVENT_DEFAULT                  = SOUNDEVENT_USER_JOIN |
                                           SOUNDEVENT_USER_LEFT |
@@ -480,6 +499,8 @@ enum SoundEvent
                                           SOUNDEVENT_DISABLE_VOICEACTIVATION |
                                           SOUNDEVENT_ENABLE_MUTE_ALL |
                                           SOUNDEVENT_DISABLE_MUTE_ALL |
+                                          SOUNDEVENT_INTERCEPT |
+                                          SOUNDEVENT_INTERCEPT_END |
                                           SOUNDEVENT_ME_ENABLE_VOICEACTIVATION |
                                           SOUNDEVENT_ME_DISABLE_VOICEACTIVATION,
 

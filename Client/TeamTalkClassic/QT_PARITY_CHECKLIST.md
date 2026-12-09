@@ -91,7 +91,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 - [x] **Q260** `chosen` [S] Fixed ability to send empty broadcast messages  
   Qt: `cdf3888ad` — Classic OnServerBroadcastmessage (TeamTalkDlg.cpp:6752) sends without checking empty text; add IsEmpty check
-- [ ] **Q256** `auto` [S] **(partial)** TTS event when an user set Question Mode  
+- [x] **Q256** `auto` [S] **(partial)** TTS event when an user set Question Mode  
   Qt: `c76166bd5` — Classic plays SOUNDEVENT_USER_QUESTIONMODE sound (TeamTalkDlg.cpp:1491) but no spoken/status text; add AddStatusText when user sets question mode
 - [x] **Q255** `auto` [S] Shortcut to toggle Question Mode  
   Qt: `c76166bd5` — Add accelerator/menu item toggling STATUSMODE_QUESTION in Me menu (TeamTalk.rc); only status dialog radio exists (IDC_RADIO_QUESTION)
@@ -137,15 +137,15 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `729435aae` — Handle VK_DELETE in HostManagerDlg listbox and UserAccountsDlg account listbox to trigger remove/delete.
 - [ ] **Q220** `auto` [S] New profile now starts with blank settings  
   Qt: `45f63d2ee` — TeamTalkDlg.cpp new profile uses CopyFile of old ini; change to start from blank settings (keep profile name).
-- [ ] **Q218** `chosen` [S] Status bar and TTS event when changing subscription  
+- [x] **Q218** `chosen` [S] Status bar and TTS event when changing subscription  
   Qt: `4e53161e0` — SubscribeToggle in TeamTalkDlg.cpp gives no status text or TTS event; add AddStatusText + TTS_SUBSCRIPTIONS speak.
 - [ ] **Q215** `chosen` [S] Ability to connect to latest host in new profile  
   Qt: `5b9e6f7ac` — New profile in TeamTalkDlg.cpp copies old ini; also set auto-connect/latest host so new instance connects to last host.
 - [ ] **Q214** `chosen` [S] **(partial)** Ability to start new client instance using the same profile  
   Qt: `12dcd8bc5` — Classic has ID_CLIENT_NEWCLIENTINSTANCE with profile list (TeamTalkDlg.cpp ~7224) but no direct launch of new instance with the current profile.
-- [ ] **Q213** `chosen` [S] Ability to see input and output device informations using tab key in "Preferences" dialog  
+- [x] **Q213** `chosen` [S] Ability to see input and output device informations using tab key in "Preferences" dialog  
   Qt: `26daad240` — SoundSysPage.cpp lacks device info (channels/sample rates); add read-only edit/labels for selected input/output device in CSoundSysPage.
-- [ ] **Q212** `auto` [S] Text-To-Speech message when trying to reconnect to server  
+- [x] **Q212** `auto` [S] Text-To-Speech message when trying to reconnect to server  
   Qt: `6e703a787` — Add TTS/status text event when auto-reconnect starts (ClientPage m_bReconnect logic in TeamTalkDlg.cpp).
 - [ ] **Q209** `chosen` [S] "Entry name" is now default file name for saving .tt file in "Generate .tt File" dialog  
   Qt: `0e2fc3032` — CGenerateTTFileDlg save dialog should default file name to the host entry name.
@@ -154,15 +154,15 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 ### 5.12
 
-- [ ] **Q199** `auto` [S] Fixed "Channel silent" sound event played out of channel  
+- [x] **Q199** `auto` [S] Fixed "Channel silent" sound event played out of channel  
   Qt: `dd71e63f9` — TeamTalkDlg.cpp:2154 plays SOUNDEVENT_CHANNEL_SILENT whenever m_Talking empty; guard to only when user is in a channel.
 - [x] **Q196** `chosen` [S] Press a printable character on history field on "Text Message" dialog or main window now switches to new message field  
   Qt: `450c86ee8` — In CMessageDlg handle WM_CHAR on history control (and main window text view) to move focus to m_richMessage and insert the char.
 - [x] **Q193** `chosen` [S] Text message window is not automatically focused anymore  
   Qt: `c5148c988 abe81e8d5` — CMessageDlg (MessageDlg.cpp:158) always SetFocus on message field when opened; only focus if main window active / do not steal focus.
-- [ ] **Q191** `auto` [S] Text-To-Speech events when voice activation and Push-To-Talk enabled/disabled  
+- [x] **Q191** `auto` [S] Text-To-Speech events when voice activation and Push-To-Talk enabled/disabled  
   Qt: `60d990b8b` — TTS tree in TextToSpeechPage.cpp has no vox/PTT toggled events; add TTS_ flags and speak from vox/PTT toggle handlers in TeamTalkDlg.cpp.
-- [ ] **Q190** `auto` [S] Sound event when intercepted  
+- [x] **Q190** `auto` [S] Sound event when intercepted  
   Qt: `7c2eef196` — No intercept sound events in SoundEventsPage.cpp/ClientXML; add SOUNDEVENT_ flag, default wav, and play from TeamTalkDlg intercept handlers.
 - [x] **Q188** `chosen` [S] Option in "Change status" dialog to display file name as status message when streaming  
   Qt: `5e13c2908` — Add checkbox to CChangeStatusDlg and use file name as nStatusMode message when streaming (TeamTalkDlg.cpp ~455 sets STATUSMODE_STREAM_MEDIAFILE without file name option).
@@ -181,28 +181,28 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `331ad5df4` — Add 'show password' checkbox in HostManagerDlg toggling EM_SETPASSWORDCHAR on IDC_EDIT_PASSWORD.
 - [x] **Q174** `auto` [S] File size is now converted to KBytes/MBytes/GBytes (Qt 5.10 and later)  
   Qt: `?` — FilesTab.cpp AddFile shows only '%u KB'; format as KB/MB/GB.
-- [ ] **Q173** `chosen` [S] Option to choose if Text-to-Speech events should be sent using Speech, Braille, or both Speech and Braille (only on Windows with Tolk)  
+- [x] **Q173** `chosen` [S] Option to choose if Text-to-Speech events should be sent using Speech, Braille, or both Speech and Braille (only on Windows with Tolk)  
   Qt: `99f9428f8` — Classic uses Prism backend (Helper.cpp AddTextToSpeechMessage); add Speech/Braille/both setting if Prism exposes braille output. Unsure of Prism capability.
-- [ ] **Q172** `auto` [S] Text-to-Speech event for voice transmission toggled also emited when using global hotkey  
+- [x] **Q172** `auto` [S] Text-to-Speech event for voice transmission toggled also emited when using global hotkey  
   Qt: `1aac5c85c` — Emit AddTextToSpeechMessage when voice activation toggled via global hotkey (TeamTalkDlg.cpp ~2396-2405); sound events exist but no TTS.
-- [ ] **Q171** `auto` [S] Text-to-Speech event when disconnect from server now includes server name  
+- [x] **Q171** `auto` [S] Text-to-Speech event when disconnect from server now includes server name  
   Qt: `9056f85ab` — Disconnect TTS text (TeamTalkDlg.cpp ~1019 IDS_CONLOST) lacks server name; add if desired.
-- [ ] **Q170** `auto` [S] Text-to-Speech event on video transmission and desktop sharing toggled  
+- [x] **Q170** `auto` [S] Text-to-Speech event on video transmission and desktop sharing toggled  
   Qt: `8ee11613a,5e9fec3ef` — No TTS flags for video/desktop transmit toggle in TeamTalkBase.h TTS enum; add flags, TextToSpeechPage entries and AddTextToSpeechMessage calls.
 - [ ] **Q169** `chosen` [M] Filter servers by name or number of users in "Server List Dialog"  
   Qt: `908628127,575c69797` — HostManagerDlg has no filter; add filter edit/combo for name and user count (needs list of servers incl. user counts).
 - [ ] **Q168** `chosen` [S] Confirmation before auto kick and kick and ban  
   Qt: `b2a703e38` — Classic OnUsersKickandban/kick handlers (TeamTalkDlg.cpp ~4160-4177) call TT_DoKickUser/TT_DoBanUser with no confirmation; add MessageBox.
-- [ ] **Q166** `auto` [S] Sound event when interception stopped  
+- [x] **Q166** `auto` [S] Sound event when interception stopped  
   Qt: `bad0f0ba5` — Add SOUNDEVENT for interception stopped in TeamTalkBase.h, SoundEventsPage tree and TeamTalkDlg subscription-change handler.
-- [ ] **Q162** `auto` [M] Reinitialize sound devices if active sound device is removed using WASAPI sound system  
+- [x] **Q162** `auto` [M] Reinitialize sound devices if active sound device is removed using WASAPI sound system  
   Qt: `?` — Classic has no sound device-removal handling (only manual Refresh in SoundSysPage); restart sound system on device removal for WASAPI. Qt commit not located.
 
 ### 5.14
 
 - [x] **Q158** `chosen` [M] Ability to specify max duration of voice and media file streams (time out timer) in "Channel" dialog  
   Qt: `b895e8724,dc072b7b0,2197f28ea` — ChannelDlg.cpp has no time-out fields; add voice/mediafile TOT edits mapped to Channel.nTimeOutTimerVoiceMSec/MediaFileMSec.
-- [ ] **Q156** `chosen` [S] Selected communication sound device is now default in Windows  
+- [x] **Q156** `chosen` [S] Selected communication sound device is now default in Windows  
   Qt: `6c0ea2aab` — Qt chooses Windows default communication device; Classic uses TT_GetDefaultSoundDevices (Helper.cpp:511-525) - verify/choose communication device. Unsure.
 - [ ] **Q155** `auto` [S] Initial support for inclusive writing in some status and events  
   Qt: `65e6b4f50` — Inclusive wording for admin/operator in status strings; mostly string changes in TeamTalkDlg.cpp/lng files; low priority.
@@ -233,7 +233,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `814d502da,2843b441a` — BannedUser.szOwner not shown in BannedDlg.cpp Update() list strings; add it.
 - [ ] **Q137** `chosen` [S] **(partial)** Support for banning IP-address as subnet, e.g. 192.168.0.0/24 or 2a02:09b0:402b:eed8::/63  
   Qt: `844e775d4,a27192b60,f7120b369` — Library supports subnets; Classic BanTypeDlg takes free-text IP but offline-ban/online-user paths use plain IPs; verify input accepted and display.
-- [ ] **Q136** `chosen` [S] Support for 320 KBit MP3 recording (Windows only)  
+- [x] **Q136** `chosen` [S] Support for 320 KBit MP3 recording (Windows only)  
   Qt: `31b438ab7` — MediaStorageDlg.cpp lists MP3 16/32/64/128 only (no AFF_MP3_320KBIT_FORMAT); add entry and string, handle in TeamTalkDlg.cpp ~5446 file-extension switch.
 - [ ] **Q133** `chosen` [S] User right to prevent channel text messages  
   Qt: `33ae858c8` — Add 'channel text message' right checkbox to UserAccountsDlg for USERRIGHT_TEXTMESSAGE_CHANNEL; not present.
@@ -244,7 +244,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 - [x] **Q122** `chosen` [S] Option to show channel topic in channel list  
   Qt: `ca8966851` — Add option in WindowPage and append chan.szTopic in CSessionTreeCtrl channel label (SessionTreeCtrl.cpp ~1060); no topic handling there now.
-- [ ] **Q121** `chosen` [S] Option to announce server name on some server related Text-To-Speech events  
+- [x] **Q121** `chosen` [S] Option to announce server name on some server related Text-To-Speech events  
   Qt: `a3c6912d4,0f2be715d` — Add setting and TTS-event checkbox; include server name in AddTextToSpeechMessage strings for server events (TeamTalkDlg.cpp CLIENTEVENT_CON_* handlers).
 - [ ] **Q120** `chosen` [S] Option to show server's message of the day in a welcome dialog box  
   Qt: `57fae9049` — Classic only prints MOTD in chat (ChatRichEditCtrl::SetServerInfo); add Preferences option (Window/General page) and MessageBox on login.

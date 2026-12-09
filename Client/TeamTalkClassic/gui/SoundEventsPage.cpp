@@ -153,6 +153,8 @@ void CSoundEventsPage::ApplySoundPack()
         { SOUNDEVENT_DISABLE_MUTE_ALL, _T(DEFAULT_SOUNDEVENT_DISABLEMUTEALL) },
         { SOUNDEVENT_TRANSMITQUEUE_HEAD, _T(DEFAULT_SOUNDEVENT_TRANSMITQUEUE_READY) },
         { SOUNDEVENT_TRANSMITQUEUE_STOP, _T(DEFAULT_SOUNDEVENT_TRANSMITQUEUE_STOP) },
+        { SOUNDEVENT_INTERCEPT, _T(DEFAULT_SOUNDEVENT_INTERCEPT) },
+        { SOUNDEVENT_INTERCEPT_END, _T(DEFAULT_SOUNDEVENT_INTERCEPTEND) },
     };
 
     // use default sounds and replace those which the sound pack provides
@@ -371,6 +373,16 @@ void CSoundEventsPage::OnTimer(UINT_PTR nIDEvent)
     hItem = m_wndTree.InsertItem(szText);
     m_wndTree.SetItemData(hItem, SOUNDEVENT_DISABLE_MUTE_ALL);
     m_wndTree.SetCheck(hItem, (m_uSoundEvents & SOUNDEVENT_DISABLE_MUTE_ALL) != 0);
+
+    szText = LoadText(IDS_SNDINTERCEPT, _T("Interception by another user"));
+    hItem = m_wndTree.InsertItem(szText);
+    m_wndTree.SetItemData(hItem, SOUNDEVENT_INTERCEPT);
+    m_wndTree.SetCheck(hItem, (m_uSoundEvents & SOUNDEVENT_INTERCEPT) != 0);
+
+    szText = LoadText(IDS_SNDINTERCEPTEND, _T("End of interception by another user"));
+    hItem = m_wndTree.InsertItem(szText);
+    m_wndTree.SetItemData(hItem, SOUNDEVENT_INTERCEPT_END);
+    m_wndTree.SetCheck(hItem, (m_uSoundEvents & SOUNDEVENT_INTERCEPT_END) != 0);
 
     szText = LoadText(IDS_FILES_UPDATED);
     hItem = m_wndTree.InsertItem(szText);

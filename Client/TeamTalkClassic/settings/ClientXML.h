@@ -74,6 +74,8 @@
 #define DEFAULT_SOUNDEVENT_DISABLEMUTEALL           "Sounds\\unmute_all.wav"
 #define DEFAULT_SOUNDEVENT_TRANSMITQUEUE_READY      "Sounds\\txqueue_start.wav"
 #define DEFAULT_SOUNDEVENT_TRANSMITQUEUE_STOP       "Sounds\\txqueue_stop.wav"
+#define DEFAULT_SOUNDEVENT_INTERCEPT                "Sounds\\intercept.wav"
+#define DEFAULT_SOUNDEVENT_INTERCEPTEND             "Sounds\\interceptEnd.wav"
 
 namespace teamtalk {
 
@@ -380,6 +382,12 @@ namespace teamtalk {
 
         bool SetEchoCancel(bool bEnable);
         bool GetEchoCancel(bool bDefValue);
+
+        void SetDefaultCommunicationDevice(bool bEnable);
+        bool GetDefaultCommunicationDevice();
+
+        void SetRestartSoundOnDeviceRemoved(bool bEnable);
+        bool GetRestartSoundOnDeviceRemoved();
         /********* </soundsystem> ********/
 
         /********* <events> *************/
@@ -468,6 +476,12 @@ namespace teamtalk {
         void SetEventDisableMuteAll(const std::string& szPath);
         std::string GetEventDisableMuteAll(std::string szDefPath = DEFAULT_SOUNDEVENT_DISABLEMUTEALL);
 
+        void SetEventIntercept(const std::string& szPath);
+        std::string GetEventIntercept(std::string szDefPath = DEFAULT_SOUNDEVENT_INTERCEPT);
+
+        void SetEventInterceptEnd(const std::string& szPath);
+        std::string GetEventInterceptEnd(std::string szDefPath = DEFAULT_SOUNDEVENT_INTERCEPTEND);
+
         void SetEventTransmitQueueHead(std::string szPath);
         std::string GetEventTransmitQueueHead(std::string szDefPath = DEFAULT_SOUNDEVENT_TRANSMITQUEUE_READY);
 
@@ -479,6 +493,12 @@ namespace teamtalk {
 
         void SetEventTTSEvents(TTSEvents uEvents);
         TTSEvents GetEventTTSEvents();
+
+        void SetTTSOutputMode(int nMode);
+        int GetTTSOutputMode();
+
+        void SetTTSAnnounceServerName(bool bEnable);
+        bool GetTTSAnnounceServerName();
 
         void SetClientSoundsVsVoice(int nPercent);
         int GetClientSoundsVsVoice(int nDefPercent);

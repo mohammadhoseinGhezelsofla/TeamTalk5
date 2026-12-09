@@ -1967,6 +1967,26 @@ namespace teamtalk {
             return false;
     }
 
+    void ClientXML::SetDefaultCommunicationDevice(bool bEnable)
+    {
+        SetValue("soundsystem/default-communication-device", bEnable);
+    }
+
+    bool ClientXML::GetDefaultCommunicationDevice()
+    {
+        return GetValue(true, "soundsystem/default-communication-device", false);
+    }
+
+    void ClientXML::SetRestartSoundOnDeviceRemoved(bool bEnable)
+    {
+        SetValue("soundsystem/restart-on-device-removed", bEnable);
+    }
+
+    bool ClientXML::GetRestartSoundOnDeviceRemoved()
+    {
+        return GetValue(true, "soundsystem/restart-on-device-removed", true);
+    }
+
     bool ClientXML::GetEchoCancel(bool bDefValue)
     {
         XMLElement* child = GetSoundSystemElement();
@@ -2259,6 +2279,26 @@ namespace teamtalk {
         return GetValue(true, "events/disable-mute-all", szDefPath);
     }
 
+    void ClientXML::SetEventIntercept(const std::string& szPath)
+    {
+        SetValue("events/intercept", szPath);
+    }
+
+    std::string ClientXML::GetEventIntercept(std::string szDefPath)
+    {
+        return GetValue(true, "events/intercept", szDefPath);
+    }
+
+    void ClientXML::SetEventInterceptEnd(const std::string& szPath)
+    {
+        SetValue("events/intercept-stopped", szPath);
+    }
+
+    std::string ClientXML::GetEventInterceptEnd(std::string szDefPath)
+    {
+        return GetValue(true, "events/intercept-stopped", szDefPath);
+    }
+
     void ClientXML::SetEventTransmitQueueHead(std::string szPath)
     {
         SetValue("events/transmit-queue-front", szPath);
@@ -2301,6 +2341,26 @@ namespace teamtalk {
         UINT64 uLow = UINT32(GetValue(true, "events/text-to-speech-events", int(UINT32(TTS_ALL))));
         UINT64 uHigh = UINT32(GetValue(true, "events/text-to-speech-events-ext", 0));
         return TTSEvents(uLow | (uHigh << 32));
+    }
+
+    void ClientXML::SetTTSOutputMode(int nMode)
+    {
+        SetValue("events/text-to-speech-output-mode", nMode);
+    }
+
+    int ClientXML::GetTTSOutputMode()
+    {
+        return GetValue(true, "events/text-to-speech-output-mode", int(TTSOUTPUTMODE_SPEECHBRAILLE));
+    }
+
+    void ClientXML::SetTTSAnnounceServerName(bool bEnable)
+    {
+        SetValue("events/text-to-speech-server-name", bEnable);
+    }
+
+    bool ClientXML::GetTTSAnnounceServerName()
+    {
+        return GetValue(true, "events/text-to-speech-server-name", false);
     }
 
     void ClientXML::SetClientSoundsVsVoice(int nPercent)

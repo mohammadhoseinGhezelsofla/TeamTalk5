@@ -36,6 +36,8 @@ IMPLEMENT_DYNAMIC(CTextToSpeechPage, CPropertyPage)
 CTextToSpeechPage::CTextToSpeechPage()
 	: CPropertyPage(CTextToSpeechPage::IDD)
     , m_uTTSEvents(TTS_ALL)
+    , m_nOutputMode(TTSOUTPUTMODE_SPEECHBRAILLE)
+    , m_bAnnounceServerName(FALSE)
 {
 
 }
@@ -48,6 +50,8 @@ void CTextToSpeechPage::DoDataExchange(CDataExchange* pDX)
 {
     CPropertyPage::DoDataExchange(pDX);
     DDX_Control(pDX, IDC_TREE_TTS, m_wndTree);
+    DDX_Control(pDX, IDC_COMBO_TTSOUTPUTMODE, m_wndOutputMode);
+    DDX_Check(pDX, IDC_CHECK_TTSSERVERNAME, m_bAnnounceServerName);
 }
 
 
@@ -94,6 +98,8 @@ BOOL CTextToSpeechPage::OnInitDialog()
     SetItemEvents(m_wndTree.InsertItem(szText, hUser), TTS_USER_TEXTMSG_CHANNEL);
     szText = LoadText(IDS_PROPPAGE_TXTMSG_BCAST);
     SetItemEvents(m_wndTree.InsertItem(szText, hUser), TTS_USER_TEXTMSG_BROADCAST);
+    szText = LoadText(IDS_PROPPAGE_QUESTIONMODE, _T("User enabled question mode"));
+    SetItemEvents(m_wndTree.InsertItem(szText, hUser), TTS_USER_QUESTIONMODE);
     m_wndTree.Expand(hUser, TVE_EXPAND);
 
     szText = LoadText(IDS_PROPPAGE_SUB_CHANGE);
@@ -155,6 +161,26 @@ BOOL CTextToSpeechPage::OnInitDialog()
     HTREEITEM hMenuActions = m_wndTree.InsertItem(LoadText(IDS_MENUACTIONS));
     SetItemEvents(hMenuActions, TTS_MENU_ACTIONS);
 
+    SetItemEvents(m_wndTree.InsertItem(LoadText(IDS_PROPPAGE_TOGGLEVOICETX, _T("Voice transmission mode toggled"))), TTS_TOGGLE_VOICETRANSMISSION);
+    SetItemEvents(m_wndTree.InsertItem(LoadText(IDS_PROPPAGE_TOGGLEVIDEOTX, _T("Video transmission toggled"))), TTS_TOGGLE_VIDEOTRANSMISSION);
+    SetItemEvents(m_wndTree.InsertItem(LoadText(IDS_PROPPAGE_TOGGLEDESKTOPTX, _T("Desktop sharing toggled"))), TTS_TOGGLE_DESKTOPTRANSMISSION);
+
+    HTREEITEM hConnectivity = m_wndTree.InsertItem(LoadText(IDS_PROPPAGE_SERVERCONNECTIVITY, _T("Server connectivity")));
+    SetItemEvents(hConnectivity, TTS_SERVER_CONNECTIVITY);
+
+    int nIndex = m_wndOutputMode.AddString(LoadText(IDS_TTSOUTPUT_SPEECHBRAILLE, _T("Speech and Braille")));
+    m_wndOutputMode.SetItemData(nIndex, TTSOUTPUTMODE_SPEECHBRAILLE);
+    nIndex = m_wndOutputMode.AddString(LoadText(IDS_TTSOUTPUT_SPEECH, _T("Speech only")));
+    m_wndOutputMode.SetItemData(nIndex, TTSOUTPUTMODE_SPEECH);
+    nIndex = m_wndOutputMode.AddString(LoadText(IDS_TTSOUTPUT_BRAILLE, _T("Braille only")));
+    m_wndOutputMode.SetItemData(nIndex, TTSOUTPUTMODE_BRAILLE);
+    m_wndOutputMode.SetCurSel(0);
+    for (int i = 0; i < m_wndOutputMode.GetCount(); ++i)
+    {
+        if (int(m_wndOutputMode.GetItemData(i)) == m_nOutputMode)
+            m_wndOutputMode.SetCurSel(i);
+    }
+
     m_wndTree.EnsureVisible(hUser);
     // The MFC tree control stinks so we have to schedule a timer to do updates...
     SetTimer(1, 0, NULL);
@@ -196,6 +222,8 @@ void CTextToSpeechPage::Sync()
 
 BOOL CTextToSpeechPage::OnKillActive()
 {
+    if (m_wndOutputMode.GetCurSel() >= 0)
+        m_nOutputMode = int(m_wndOutputMode.GetItemData(m_wndOutputMode.GetCurSel()));
     return CPropertyPage::OnKillActive();
 }
 

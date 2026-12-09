@@ -50,6 +50,8 @@ CSoundSysPage::CSoundSysPage()
 , m_SndLoopBack(NULL)
 , m_bAGC(DEFAULT_AGC_ENABLE)
 , m_nMediaVsVoice(DEFAULT_MEDIA_VS_VOICE)
+, m_bCommunicationDevice(FALSE)
+, m_bRestartOnDeviceRemoved(TRUE)
 {
     TT_GetDefaultSoundDevices(&m_nInputDevice, &m_nOutputDevice);
 }
@@ -83,6 +85,9 @@ void CSoundSysPage::DoDataExchange(CDataExchange* pDX)
     DDV_MinMaxInt(pDX, m_nMediaVsVoice, 0, 200);
     DDX_Slider(pDX, IDC_SLIDER_MEDIASTREAM_VOL, m_nMediaVsVoice);
     DDX_Control(pDX, IDC_SLIDER_MEDIASTREAM_VOL, m_wndMediaVsVoice);
+    DDX_Check(pDX, IDC_CHECK_COMDEVICE, m_bCommunicationDevice);
+    DDX_Control(pDX, IDC_CHECK_COMDEVICE, m_wndCommunicationDevice);
+    DDX_Check(pDX, IDC_CHECK_SNDDEVREMOVED, m_bRestartOnDeviceRemoved);
 }
 
 
@@ -451,7 +456,9 @@ void CSoundSysPage::UpdateSoundControls()
 
 void CSoundSysPage::OnBnClickedDefault()
 {
-    TT_GetDefaultSoundDevices(&m_nInputDevice, &m_nOutputDevice);
+    GetDefaultSoundDevices(m_wndCommunicationDevice.GetCheck() == BST_CHECKED, &m_nInputDevice, &m_nOutputDevice);
+    m_szInputDeviceID.Empty();
+    m_szOutputDeviceID.Empty();
     
     sounddevs_t::const_iterator ii = m_SoundDevices.find(m_nOutputDevice);
     if(ii != m_SoundDevices.end())

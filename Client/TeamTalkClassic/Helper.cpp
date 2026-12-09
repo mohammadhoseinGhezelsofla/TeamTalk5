@@ -504,11 +504,43 @@ void SetAccessibleName(CWnd& wnd, LPCTSTR szHint)
     }
 }
 
+BOOL GetDefaultSoundDevices(BOOL bCommunication, INT32* pnInputDeviceID, INT32* pnOutputDeviceID)
+{
+    BOOL bSuccess = TT_GetDefaultSoundDevices(pnInputDeviceID, pnOutputDeviceID);
+    if (!bCommunication)
+        return bSuccess;
+
+    int count = 0;
+    TT_GetSoundDevices(NULL, &count);
+    std::vector<SoundDevice> devices(count);
+    if (count)
+        TT_GetSoundDevices(&devices[0], &count);
+    devices.resize(count);
+
+    bool bInputFound = false, bOutputFound = false;
+    for (const auto& dev : devices)
+    {
+        if ((dev.uSoundDeviceFeatures & SOUNDDEVICEFEATURE_DEFAULTCOMDEVICE) == 0)
+            continue;
+        if (pnInputDeviceID && !bInputFound && dev.nMaxInputChannels > 0)
+        {
+            *pnInputDeviceID = dev.nDeviceID;
+            bInputFound = true;
+        }
+        if (pnOutputDeviceID && !bOutputFound && dev.nMaxOutputChannels > 0)
+        {
+            *pnOutputDeviceID = dev.nDeviceID;
+            bOutputFound = true;
+        }
+    }
+    return bSuccess || bInputFound || bOutputFound;
+}
+
 int GetSoundInputDevice(teamtalk::ClientXML& xmlSettings, SoundDevice* pSoundDev/* = NULL*/)
 {
     int nInputDevice = xmlSettings.GetSoundInputDevice(-1);
     if(nInputDevice == -1)
-        TT_GetDefaultSoundDevices(&nInputDevice, NULL);
+        GetDefaultSoundDevices(xmlSettings.GetDefaultCommunicationDevice(), &nInputDevice, NULL);
     CString szInputDevice = STR_UTF8(xmlSettings.GetSoundInputDevice());
     SoundDevice dev;
     if(!pSoundDev)
@@ -522,7 +554,7 @@ int GetSoundOutputDevice(teamtalk::ClientXML& xmlSettings, SoundDevice* pSoundDe
 {
     int nOutputDevice = xmlSettings.GetSoundOutputDevice(-1);
     if(nOutputDevice == -1)
-        TT_GetDefaultSoundDevices(NULL, &nOutputDevice);
+        GetDefaultSoundDevices(xmlSettings.GetDefaultCommunicationDevice(), NULL, &nOutputDevice);
     CString szOutputDevice = STR_UTF8(xmlSettings.GetSoundOutputDevice());
     SoundDevice dev;
     if(!pSoundDev)
@@ -628,7 +660,7 @@ BOOL InitSoundSystem(teamtalk::ClientXML& xmlSettings, SoundDevice& indev, Sound
         indev = {};
         outdev = {};
 
-        if (TT_GetDefaultSoundDevices(&nInputDevice, &nOutputDevice))
+        if (GetDefaultSoundDevices(xmlSettings.GetDefaultCommunicationDevice(), &nInputDevice, &nOutputDevice))
         {
             if (TT_InitSoundInputDevice(ttInst, nInputDevice))
                 GetSoundDevice(nInputDevice, _T(""), TRUE, indev);
@@ -723,7 +755,20 @@ void AddTextToSpeechMessage(const CString& szMsg)
     if (g_bSpeech && g_prismBackend)
     {
         CStringA utf8(szMsg);
-        prism_backend_output(g_prismBackend, utf8, true);
+        int nMode = g_pClientXML ? g_pClientXML->GetTTSOutputMode() : TTSOUTPUTMODE_SPEECHBRAILLE;
+        switch (nMode)
+        {
+        case TTSOUTPUTMODE_SPEECH :
+            prism_backend_speak(g_prismBackend, utf8, true);
+            break;
+        case TTSOUTPUTMODE_BRAILLE :
+            prism_backend_braille(g_prismBackend, utf8);
+            break;
+        case TTSOUTPUTMODE_SPEECHBRAILLE :
+        default :
+            prism_backend_output(g_prismBackend, utf8, true);
+            break;
+        }
     }
 #endif
 }

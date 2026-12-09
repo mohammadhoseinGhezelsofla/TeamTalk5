@@ -257,23 +257,25 @@ BEGIN
     CONTROL         "",IDC_SLIDER_CLIENTSOUNDS_VOL,"msctls_trackbar32",TBS_BOTH | TBS_NOTICKS | WS_TABSTOP | 0x400,148,211,99,15
 END
 
-IDD_PROPPAGE_SOUNDSYSPAGE DIALOGEX 0, 0, 260, 221
+IDD_PROPPAGE_SOUNDSYSPAGE DIALOGEX 0, 0, 260, 235
 STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "Sound System"
 FONT 8, "MS Sans Serif", 0, 0, 0x0
 BEGIN
-    GROUPBOX        "Sound system settings",IDC_STATIC_GRPSOUNDSYSTEM,7,7,246,207
+    GROUPBOX        "Sound system settings",IDC_STATIC_GRPSOUNDSYSTEM,7,7,246,221
     CONTROL         "Windows Audio Session",IDC_RADIO_WASAPI,"Button",BS_AUTORADIOBUTTON | WS_TABSTOP,41,22,95,10
     CONTROL         "DirectSound",IDC_RADIO_DIRECTSOUND,"Button",BS_AUTORADIOBUTTON | WS_TABSTOP,160,22,56,10
     LTEXT           "Input device",IDC_STATIC_INPUT,14,39,75,8
     COMBOBOX        IDC_COMBO_INPUTDRIVER,98,37,150,43,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
     LTEXT           "Input sample rates",IDC_STATIC_INPUTPROP,14,53,80,8
-    LTEXT           "",IDC_STATIC_INPUT_SAMPLERATES,98,53,150,8
+    EDITTEXT        IDC_STATIC_INPUT_SAMPLERATES,98,52,150,10,ES_AUTOHSCROLL | ES_READONLY | NOT WS_BORDER
     LTEXT           "Output device",IDC_STATIC_OUTPUT,14,67,76,8
     COMBOBOX        IDC_COMBO_OUTPUTDRIVER,98,65,150,41,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
     LTEXT           "Output sample rates",IDC_STATIC_OUTPUTPROP,14,81,80,8
-    LTEXT           "",IDC_STATIC_OUTPUT_SAMPLERATES,98,81,150,8
+    EDITTEXT        IDC_STATIC_OUTPUT_SAMPLERATES,98,80,150,10,ES_AUTOHSCROLL | ES_READONLY | NOT WS_BORDER
     PUSHBUTTON      "Test selected",IDC_BUTTON_TEST,97,92,65,14
+    CONTROL         "Use Windows communication device as default",IDC_CHECK_COMDEVICE,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,12,109,236,10
     CONTROL         "Enable echo cancellation (remove echo from speakers)",IDC_CHECK_ECHOCANCEL,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,12,122,236,10
     CONTROL         "Enable automatic gain control (microphone level adjusted automatically)",IDC_CHECK_AGC,
@@ -282,10 +284,12 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,12,150,236,10
     CONTROL         "Auto position users using 3D sound",IDC_CHECK_POSITIONING,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,12,164,236,10
-    LTEXT           "Media file vs. voice volume",IDC_STATIC_MEDIASTREAMVOL,12,180,104,8
-    CONTROL         "",IDC_SLIDER_MEDIASTREAM_VOL,"msctls_trackbar32",TBS_BOTH | TBS_NOTICKS | WS_TABSTOP | 0x400,117,176,131,15
-    PUSHBUTTON      "Refresh devices",IDC_BUTTON_REFRESHSND,132,193,60,12
-    PUSHBUTTON      "&Default",IDC_BUTTON_DEFAULT,197,193,51,12
+    CONTROL         "Reinitialize sound devices when active device is removed",IDC_CHECK_SNDDEVREMOVED,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,12,178,236,10
+    LTEXT           "Media file vs. voice volume",IDC_STATIC_MEDIASTREAMVOL,12,194,104,8
+    CONTROL         "",IDC_SLIDER_MEDIASTREAM_VOL,"msctls_trackbar32",TBS_BOTH | TBS_NOTICKS | WS_TABSTOP | 0x400,117,190,131,15
+    PUSHBUTTON      "Refresh devices",IDC_BUTTON_REFRESHSND,132,207,60,12
+    PUSHBUTTON      "&Default",IDC_BUTTON_DEFAULT,197,207,51,12
 END
 
 IDD_PROPPAGE_WINDOWPAGE DIALOGEX 0, 0, 260, 316
@@ -943,7 +947,10 @@ STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSM
 CAPTION "Text-To-Speech"
 FONT 8, "MS Shell Dlg", 0, 0, 0x0
 BEGIN
-    CONTROL         "",IDC_TREE_TTS,"SysTreeView32",TVS_CHECKBOXES | WS_BORDER | WS_HSCROLL | WS_TABSTOP,10,17,240,209
+    CONTROL         "",IDC_TREE_TTS,"SysTreeView32",TVS_CHECKBOXES | WS_BORDER | WS_HSCROLL | WS_TABSTOP,10,17,240,170
+    LTEXT           "Output mode",IDC_STATIC_TTSOUTPUTMODE,10,194,80,8
+    COMBOBOX        IDC_COMBO_TTSOUTPUTMODE,92,192,158,60,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    CONTROL         "Announce server name for server events",IDC_CHECK_TTSSERVERNAME,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,211,240,10
     GROUPBOX        "Enable/disable text to speech events",IDC_STATIC_TTS,7,7,246,226
 END
 
@@ -1140,7 +1147,7 @@ BEGIN
         RIGHTMARGIN, 253
         VERTGUIDE, 248
         TOPMARGIN, 7
-        BOTTOMMARGIN, 214
+        BOTTOMMARGIN, 228
     END
 
     IDD_PROPPAGE_WINDOWPAGE, DIALOG
@@ -2782,6 +2789,49 @@ BEGIN
     IDS_CREATEFOLDERFAILED  "Failed to create folder %s"
     IDS_CHANNELUSERSCOUNT   "%d users"
     IDS_FILESINCHANNEL      "Files in channel: %s"
+    IDS_PROPPAGE_QUESTIONMODE "User enabled question mode"
+    IDS_USERQUESTIONMODE    "%s set question mode"
+    IDS_SUBSCRIPTIONENABLED "Subscription ""%s"" enabled for %s"
+    IDS_SUBSCRIPTIONDISABLED "Subscription ""%s"" disabled for %s"
+    IDS_SUBNAME_USERMSG     "Private messages"
+    IDS_SUBNAME_CHANNELMSG  "Channel messages"
+    IDS_SUBNAME_BCASTMSG    "Broadcast messages"
+    IDS_SUBNAME_VOICE       "Voice"
+    IDS_SUBNAME_VIDEO       "Video"
+    IDS_SUBNAME_DESKTOP     "Desktop"
+    IDS_SUBNAME_DESKTOPINPUT "Desktop input"
+    IDS_SUBNAME_MEDIAFILE   "Media files"
+    IDS_SUBNAME_INT_USERMSG "Intercept private messages"
+    IDS_SUBNAME_INT_CHANNELMSG "Intercept channel messages"
+    IDS_SUBNAME_INT_VOICE   "Intercept voice"
+    IDS_SUBNAME_INT_VIDEO   "Intercept video capture"
+    IDS_SUBNAME_INT_DESKTOP "Intercept desktop"
+    IDS_SUBNAME_INT_MEDIAFILE "Intercept media files"
+    IDS_PROPPAGE_SERVERCONNECTIVITY "Server connectivity"
+    IDS_TTSRECONNECTING     "Trying to reconnect to %s port %d"
+    IDS_TTSDISCONNECTEDFROM "Disconnected from %s"
+    IDS_TTSDISCONNECTED     "Disconnected from server"
+    IDS_TTSCONNECTEDTO      "Connected to %s"
+    IDS_PROPPAGE_TOGGLEVOICETX "Voice transmission mode toggled"
+    IDS_PTTENABLED          "Push-To-Talk enabled"
+    IDS_PTTDISABLED         "Push-To-Talk disabled"
+    IDS_VOICEACTENABLED     "Voice activation enabled"
+    IDS_VOICEACTDISABLED    "Voice activation disabled"
+    IDS_PROPPAGE_TOGGLEVIDEOTX "Video transmission toggled"
+    IDS_PROPPAGE_TOGGLEDESKTOPTX "Desktop sharing toggled"
+    IDS_VIDEOTXENABLED      "Video transmission enabled"
+    IDS_VIDEOTXDISABLED     "Video transmission disabled"
+    IDS_DESKTOPTXENABLED    "Desktop sharing enabled"
+    IDS_DESKTOPTXDISABLED   "Desktop sharing disabled"
+    IDS_SNDINTERCEPT        "Interception by another user"
+    IDS_SNDINTERCEPTEND     "End of interception by another user"
+    IDS_TTSOUTPUT_SPEECHBRAILLE "Speech and Braille"
+    IDS_TTSOUTPUT_SPEECH    "Speech only"
+    IDS_TTSOUTPUT_BRAILLE   "Braille only"
+    IDS_USERLOGINSRV        "%s has logged in on %s"
+    IDS_USERLOGOUTSRV       "%s has logged out from %s"
+    IDS_MEDIASTORAGEMP3FORMAT320 "MP3-format (320 kbit)"
+    IDS_SNDDEVICEREMOVED    "Sound device removed: %s."
 END
 
 #endif    // Neutral resources

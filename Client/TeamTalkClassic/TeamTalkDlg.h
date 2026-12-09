@@ -149,6 +149,7 @@ public:
     void ParseArgs();
     void DefaultUnsubscribe(int nUserID);
     void SubscribeToggle(int nUserID, Subscription sub);
+    void AnnounceSubscriptionChange(const User& user, Subscription sub, BOOL bEnable);
     void SubscribeCommon(int nUserID, Subscription sub, BOOL bEnable);
 
     void FirewallInstall();
@@ -166,6 +167,7 @@ public:
     void ResetDefaultSoundPack();
     void TransmitOn(StreamTypes uStreamType);
     BOOL InitSound();
+    void OnSoundDeviceRemoved(const TTMessage& msg);
     void JoinInitialChannel();
     void RunAppUpdate();
 

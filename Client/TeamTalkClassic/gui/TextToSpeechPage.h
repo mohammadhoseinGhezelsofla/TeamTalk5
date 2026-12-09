@@ -49,6 +49,9 @@ protected:
     std::vector<TTSEvents> m_itemEvents;
 public:
     CTreeCtrl m_wndTree;
+    CComboBox m_wndOutputMode;
+    int m_nOutputMode;
+    BOOL m_bAnnounceServerName;
     virtual BOOL OnInitDialog();
     virtual BOOL OnKillActive();
     afx_msg void OnNMClickTreeTts(NMHDR *pNMHDR, LRESULT *pResult);

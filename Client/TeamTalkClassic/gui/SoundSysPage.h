@@ -94,8 +94,11 @@ public:
     BOOL m_bEchoCancel;
     afx_msg void OnBnClickedCheckEchochannel();
     afx_msg void OnBnClickedCheckDenoise();
-    CStatic m_wndInputSampleRates;
-    CStatic m_wndOutputSampleRates;
+    CEdit m_wndInputSampleRates;
+    CEdit m_wndOutputSampleRates;
+    BOOL m_bCommunicationDevice;
+    BOOL m_bRestartOnDeviceRemoved;
+    CButton m_wndCommunicationDevice;
     afx_msg void OnBnClickedRadioWasapi();
     BOOL m_bAGC;
     CButton m_wndAGC;
