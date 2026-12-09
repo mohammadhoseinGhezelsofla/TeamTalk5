@@ -264,6 +264,8 @@ namespace teamtalk {
 
         bool SetAutoConnectToLastest(bool bEnable);
         bool GetAutoConnectToLastest();
+        bool SetServerListOnStartup(bool bEnable);
+        bool GetServerListOnStartup();
 
         bool SetReconnectOnDropped(bool bEnable);
         bool GetReconnectOnDropped();

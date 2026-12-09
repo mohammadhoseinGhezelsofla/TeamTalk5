@@ -1130,6 +1130,7 @@
 #define IDS_PUBLISHSERVERCONFIRM        1710
 #define IDS_PUBLISHSERVERFAILED         1711
 #define IDS_PUBLISHSERVERCOMPLETED      1712
+#define IDC_CHECK_SERVERLISTSTARTUP     1713
 
 // Next default values for new objects
 // 

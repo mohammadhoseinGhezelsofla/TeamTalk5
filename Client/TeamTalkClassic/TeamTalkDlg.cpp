@@ -2821,6 +2821,13 @@ BOOL CTeamTalkDlg::OnInitDialog()
         Connect( STR_UTF8( m_host.szAddress.c_str() ), m_host.nTcpPort,
                  m_host.nUdpPort, m_host.bEncrypted);
     }
+    //show server list on startup
+    else if(m_xmlSettings.GetServerListOnStartup() &&
+            !m_xmlSettings.GetAutoConnectToLastest() &&
+            m_szTTLink.GetLength() == 0)
+    {
+        PostMessage(WM_COMMAND, ID_FILE_CONNECT);
+    }
 
     CString szCtrlName;
     szCtrlName.LoadString(IDS_MASTERVOL);
@@ -3488,6 +3495,7 @@ void CTeamTalkDlg::OnFilePreferences()
     // client settings
     ///////////////////////
     clientpage.m_bAutoConnect = m_xmlSettings.GetAutoConnectToLastest();
+    clientpage.m_bServerListOnStartup = m_xmlSettings.GetServerListOnStartup();
     clientpage.m_bReconnect = m_xmlSettings.GetReconnectOnDropped();
     clientpage.m_bAutoJoinRoot = m_xmlSettings.GetAutoJoinRootChannel();
 
@@ -3738,6 +3746,7 @@ void CTeamTalkDlg::OnFilePreferences()
         //    write settings for Client Page to ini file
         //////////////////////////////////////////////////
         m_xmlSettings.SetAutoConnectToLastest(clientpage.m_bAutoConnect);
+        m_xmlSettings.SetServerListOnStartup(clientpage.m_bServerListOnStartup);
         m_xmlSettings.SetReconnectOnDropped(clientpage.m_bReconnect);
         m_xmlSettings.SetClientTcpPort(clientpage.m_nClientTcpPort);
         m_xmlSettings.SetClientUdpPort(clientpage.m_nClientUdpPort);

@@ -214,10 +214,12 @@ BEGIN
     GROUPBOX        "Client settings",IDC_STATIC_GRPCLIENT,7,7,246,226
     CONTROL         "Auto connect to latest host on startup",IDC_CHECK_AUTOCONNECT,
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,18,233,12
-    CONTROL         "Reconnect on connection dropped",IDC_CHECK_RECONNECT,
+    CONTROL         "Show server list on startup",IDC_CHECK_SERVERLISTSTARTUP,
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,28,233,12
+    CONTROL         "Reconnect on connection dropped",IDC_CHECK_RECONNECT,
+                    "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,39,233,12
     CONTROL         "Auto join root channel upon connection",IDC_CHECK_AUTOJOINROOT,
-                    "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,39,183,12
+                    "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,50,183,12
     GROUPBOX        "Default subscriptions upon connection",IDC_STATIC_DEFSUBSCRIPTIONS,12,64,217,57
     CONTROL         "User messages",IDC_CHECK_SUBUSERMSG,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,15,73,101,10
     CONTROL         "Broadcast messages",IDC_CHECK_SUBBCAST,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,121,73,101,10

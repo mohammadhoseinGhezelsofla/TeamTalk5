@@ -49,6 +49,7 @@ CClientPage::CClientPage()
     , m_bSubVoice(FALSE)
     , m_bSubDesktop(FALSE)
     , m_bSubMediaFile(FALSE)
+    , m_bServerListOnStartup(FALSE)
 {
 }
 
@@ -75,10 +76,15 @@ void CClientPage::DoDataExchange(CDataExchange* pDX)
     DDX_Check(pDX, IDC_CHECK_SUBVOICE, m_bSubVoice);
     DDX_Check(pDX, IDC_CHECK_SUBDESKTOP, m_bSubDesktop);
     DDX_Check(pDX, IDC_CHECK_SUBMEDIAFILE, m_bSubMediaFile);
+    DDX_Check(pDX, IDC_CHECK_SERVERLISTSTARTUP, m_bServerListOnStartup);
+    DDX_Control(pDX, IDC_CHECK_AUTOCONNECT, m_wndAutoConnect);
+    DDX_Control(pDX, IDC_CHECK_SERVERLISTSTARTUP, m_wndServerListOnStartup);
 }
 
 
 BEGIN_MESSAGE_MAP(CClientPage, CPropertyPage)
+    ON_BN_CLICKED(IDC_CHECK_AUTOCONNECT, &CClientPage::OnBnClickedStartupOption)
+    ON_BN_CLICKED(IDC_CHECK_SERVERLISTSTARTUP, &CClientPage::OnBnClickedStartupOption)
 END_MESSAGE_MAP()
 
 
@@ -106,6 +112,15 @@ BOOL CClientPage::OnInitDialog()
 
     TRANSLATE(*this, IDD);
 
+    OnBnClickedStartupOption();
+
     return TRUE;  // return TRUE unless you set the focus to a control
     // EXCEPTION: OCX Property Pages should return FALSE
+}
+
+void CClientPage::OnBnClickedStartupOption()
+{
+    // auto connect and showing server list on startup are mutually exclusive
+    m_wndServerListOnStartup.EnableWindow(m_wndAutoConnect.GetCheck() != BST_CHECKED);
+    m_wndAutoConnect.EnableWindow(m_wndServerListOnStartup.GetCheck() != BST_CHECKED);
 }

@@ -128,7 +128,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `c8bd2d75d` — SessionTreeCtrl.cpp talking icon/state for self should not show talking when user cannot transmit in classroom channel.
 - [ ] **Q227** `chosen` [M] Ability to create a tt:// link to share channel  
   Qt: `b87688839 afb95738b 9a22e3112` — Add "Generate tt:// link" menu item for a channel in TeamTalkDlg.cpp (TTURL defined in AppInfo.h; only parsing exists), copy to clipboard.
-- [ ] **Q225** `chosen` [S] Option to show server list on startup  
+- [x] **Q225** `chosen` [S] Option to show server list on startup  
   Qt: `e9a1dc078` — Add option (ClientXML + General/Client page) to open CHostManagerDlg (OnFileHostmanager) at startup instead of only autoconnecting to latest (TeamTalkDlg.cpp ~2808).
 
 ### 5.11

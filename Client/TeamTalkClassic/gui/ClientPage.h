@@ -59,4 +59,8 @@ public:
     BOOL m_bSubVoice;
     BOOL m_bSubDesktop;
     BOOL m_bSubMediaFile;
+    BOOL m_bServerListOnStartup;
+    CButton m_wndAutoConnect;
+    CButton m_wndServerListOnStartup;
+    afx_msg void OnBnClickedStartupOption();
 };

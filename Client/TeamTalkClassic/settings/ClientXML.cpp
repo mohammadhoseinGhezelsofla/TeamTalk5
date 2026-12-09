@@ -1305,6 +1305,27 @@ namespace teamtalk {
         return false;
     }
 
+    bool ClientXML::SetServerListOnStartup(bool bEnable)
+    {
+        XMLElement* pParent = GetClientElement();
+        if(pParent)
+        {
+            PutBoolean(pParent, "serverlist-on-startup", bEnable);
+            return true;
+        }
+        else
+            return false;
+    }
+
+    bool ClientXML::GetServerListOnStartup()
+    {
+        bool bEnabled = false;
+        XMLElement* child = GetClientElement();
+        if(child)
+            GetBoolean(child, "serverlist-on-startup", bEnabled);
+        return bEnabled;
+    }
+
     bool ClientXML::SetReconnectOnDropped(bool bEnable)
     {
         XMLElement* pParent = GetClientElement();
