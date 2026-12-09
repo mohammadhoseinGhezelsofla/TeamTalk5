@@ -355,7 +355,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `89b71f680` — Classic OnClose/OnFileExit call Exit() with no confirmation; add confirm MessageBox + setting checkbox in a Preferences page
 - [x] **Q041** `chosen` [M] Ability to define status message for each server  
   Qt: `370f48e49 a09c9e0f7 86bdae164` — Classic stores a single global StatusMessage (ClientXML Get/SetStatusMessage); add per-host status message in HostEntry/HostManagerDlg and apply on login
-- [ ] **Q040** `chosen` [S] **(partial)** Status message shown in "Preferences" dialog  
+- [x] **Q040** `chosen` [S] **(partial)** Status message shown in "Preferences" dialog  
   Qt: `370f48e49` — Classic has status message via Me > Change status (F6, ChangeStatusDlg) but not shown in Preferences General page; add edit field to GeneralPage
 - [x] **Q038** `auto` [S] Ctrl+Shift+R to generate tt:// URL for current channel  
   Qt: `5b6a8ed19` — Classic has no tt:// URL generation for current channel (only parses tt:// in OnTeamTalkLink); add menu item/accelerator that builds URL from host + TT_GetChannelPath/password and copies to clipboard

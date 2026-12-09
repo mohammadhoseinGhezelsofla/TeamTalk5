@@ -1460,6 +1460,8 @@
 #define IDC_CHECK_JOINLASTCHANNEL       2668
 #define IDC_STATIC_SRVSTATUSMSG         2669
 #define IDC_EDIT_SRVSTATUSMSG           2670
+#define IDC_STATIC_STATUSMSG            2671
+#define IDC_EDIT_STATUSMSG              2672
 
 // Next default values for new objects
 // 

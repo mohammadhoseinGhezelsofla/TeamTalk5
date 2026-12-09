@@ -61,6 +61,7 @@ void CGeneralPage::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_CHECK_VOICEACT, m_btnVoice);
     DDX_Check(pDX, IDC_CHECK_PUSHTOTALK, m_bPush);
     DDX_Text(pDX, IDC_EDIT_NICKNAME, m_sNickname);
+    DDX_Text(pDX, IDC_EDIT_STATUSMSG, m_szStatusMessage);
     DDX_Check(pDX, IDC_CHECK_VOICEACT, m_bVoiceAct);
     DDX_Control(pDX, IDC_BUTTON_SETUPKEYS, m_wndKeysBtn);
     DDX_Control(pDX, IDC_STATIC_KEYCOMP, m_wndKeyComp);

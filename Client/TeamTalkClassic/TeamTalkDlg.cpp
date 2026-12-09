@@ -3872,6 +3872,7 @@ void CTeamTalkDlg::OnFilePreferences()
     m_xmlSettings.GetBearWareLogin(szBearWareID, szToken);
 
     generalpage.m_sNickname = STR_UTF8( m_xmlSettings.GetNickname().c_str() );
+    generalpage.m_szStatusMessage = m_szAwayMessage;
     generalpage.m_szBearWareID = STR_UTF8(szBearWareID);
     generalpage.m_szBearWareToken = STR_UTF8(szToken);
     generalpage.m_bRestoreUser = m_xmlSettings.GetRestoreUserFromWebLogin();
@@ -4055,6 +4056,9 @@ void CTeamTalkDlg::OnFilePreferences()
         m_xmlSettings.SetBearWareLogin(STR_UTF8(generalpage.m_szBearWareID),
                                        STR_UTF8(generalpage.m_szBearWareToken));
         m_xmlSettings.SetRestoreUserFromWebLogin(generalpage.m_bRestoreUser);
+
+        m_szAwayMessage = generalpage.m_szStatusMessage;
+        m_xmlSettings.SetStatusMessage(STR_UTF8(m_szAwayMessage));
 
         m_nStatusMode &= ~STATUSMODE_GENDER_MASK;
         switch (generalpage.m_nGender)

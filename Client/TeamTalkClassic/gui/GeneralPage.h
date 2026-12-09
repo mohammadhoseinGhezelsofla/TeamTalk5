@@ -42,6 +42,7 @@ public:
     BOOL    m_bPush;
     BOOL    m_bVoiceAct;
     CString    m_sNickname;
+    CString    m_szStatusMessage;
     Gender m_nGender;
     int m_nInactivity;
     BOOL m_bIdleVox;
