@@ -64,6 +64,7 @@ void CUserAccountsDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_RADIO_DISABLEDUSER, m_wndDisabledUser);
     DDX_Control(pDX, IDC_COMBO_INITCHANNEL, m_wndInitChannel);
     DDX_Control(pDX, IDC_EDIT_NOTE, m_wndNote);
+    DDX_Control(pDX, IDC_EDIT_LASTMODIFIED, m_wndLastModified);
     DDX_Control(pDX, IDC_CHECK_DOUBLELOGIN, m_wndDoubleLogin);
     DDX_Control(pDX, IDC_CHECK_CHANNELSTEMP, m_wndTempChannels);
     DDX_Control(pDX, IDC_CHECK_VIEWALLUSERS, m_wndViewAllUsers);
@@ -405,6 +406,7 @@ void CUserAccountsDlg::ShowUserAccount(const UserAccount& useraccount)
     m_wndRecordVoice.SetCheck((useraccount.uUserRights & USERRIGHT_RECORD_VOICE)?BST_CHECKED:BST_UNCHECKED);
 
     m_wndNote.SetWindowText(useraccount.szNote);
+    m_wndLastModified.SetWindowText(useraccount.szLastModified);
     int nChan = m_wndInitChannel.FindString(-1, useraccount.szInitChannel);
     if(nChan>=0)
         m_wndInitChannel.SetCurSel(nChan);

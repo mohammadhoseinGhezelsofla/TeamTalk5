@@ -80,6 +80,7 @@ public:
     afx_msg void OnEnChangeEditPassword();
     CComboBox m_wndInitChannel;
     CEdit m_wndNote;
+    CEdit m_wndLastModified;
 
     CButton m_wndDoubleLogin;
     CButton m_wndTempChannels;

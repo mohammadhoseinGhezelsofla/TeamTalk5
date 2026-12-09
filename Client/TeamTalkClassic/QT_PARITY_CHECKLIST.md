@@ -36,7 +36,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 ### 5.8.1
 
-- [ ] **Q313** `chosen` [S] Last modification date shown on user accounts  
+- [x] **Q313** `chosen` [S] Last modification date shown on user accounts  
   Qt: `c55c80e37 e529d2ffa` — UserAccountsDlg shows no szLastModified (TTMessage UserAccount) ; add to account list/properties
 - [x] **Q311** `chosen` [S] In Files-tab, press enter on a file to download it  
   Qt: `2739053d0` — FilesTab.cpp has no Enter/NM_RETURN handler; add to trigger ID_CHANNELS_DOWNLOADFILE

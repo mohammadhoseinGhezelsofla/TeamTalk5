@@ -1115,6 +1115,8 @@
 #define ID_ADVANCED_ALLOWCHANNELTEXTMESSAGE 32955
 #define ID_ADVANCED_ALLOWALLCHANNEL     32956
 #define TT_MAX_ID                       0xFFFF
+#define IDC_STATIC_LASTMODIFIED         1612
+#define IDC_EDIT_LASTMODIFIED           1614
 
 // Next default values for new objects
 // 
@@ -1122,7 +1124,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        584
 #define _APS_NEXT_COMMAND_VALUE         32959
-#define _APS_NEXT_CONTROL_VALUE         1611
+#define _APS_NEXT_CONTROL_VALUE         1615
 #define _APS_NEXT_SYMED_VALUE           413
 #endif
 #endif
