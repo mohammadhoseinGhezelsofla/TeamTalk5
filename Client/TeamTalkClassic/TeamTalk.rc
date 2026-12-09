@@ -1916,6 +1916,8 @@ IDR_MENU_MSGPOPUP MENU
 BEGIN
     POPUP "PopUp"
     BEGIN
+        MENUITEM "&Reply\tCtrl+R",              ID_POPUP_REPLY
+        MENUITEM SEPARATOR
         MENUITEM "Undo",                        ID_POPUP_UNDO
         MENUITEM SEPARATOR
         MENUITEM "Cut",                         ID_POPUP_CUT

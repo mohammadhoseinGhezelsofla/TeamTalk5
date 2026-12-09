@@ -43,6 +43,11 @@ public:
 
     int GetVisibleLinesCount();
 
+    // message edit which receives quoted replies (only set for chat history)
+    CWnd* m_pReplyEdit = nullptr;
+    // entry at caret position or NULL
+    const ChatEntry* GetCurrentEntry();
+
 protected:
     DECLARE_MESSAGE_MAP()
     CRect m_rectLast;
@@ -58,6 +63,9 @@ protected:
         long nStart = 0, nEnd = 0;
     };
     std::vector<ChatLine> m_lines;
+    const ChatEntry* GetEntryAt(long nPos);
+    // character position where context menu was opened
+    long m_nMenuPos = -1;
 
 public:
     afx_msg void OnEnLink(NMHDR *pNMHDR, LRESULT *pResult);
@@ -72,6 +80,8 @@ public:
     afx_msg void OnPopupCut();
     afx_msg void OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags);
     afx_msg void OnSize(UINT nType, int cx, int cy);
+    afx_msg void OnPopupReply();
+    virtual BOOL PreTranslateMessage(MSG* pMsg);
 };
 
 

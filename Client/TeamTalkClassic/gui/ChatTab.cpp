@@ -96,6 +96,8 @@ BOOL CChatTab::OnInitDialog()
 
     TRANSLATE(*this, IDD);
     m_wndChanMessage.EnableWindow(FALSE);
+    m_wndRichEdit.m_pReplyEdit = &m_wndChanMessage;
+    m_wndChatList.m_pReplyEdit = &m_wndChanMessage;
     SetAccessibleName(m_wndRichEdit, LoadText(IDS_CHANHISTORYLAB, _T("History")));
     SetAccessibleName(m_wndChatList, LoadText(IDS_CHANHISTORYLAB, _T("History")));
     SetAccessibleName(m_wndChanMessage, LoadText(IDS_CHANMESSAGELAB, _T("Message")));

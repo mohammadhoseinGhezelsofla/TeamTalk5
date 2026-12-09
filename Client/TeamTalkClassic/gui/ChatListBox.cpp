@@ -45,6 +45,7 @@ CChatListBox::~CChatListBox()
 
 BEGIN_MESSAGE_MAP(CChatListBox, CListBox)
     ON_WM_CONTEXTMENU()
+    ON_COMMAND(ID_POPUP_REPLY, OnPopupReply)
     ON_COMMAND(ID_POPUP_COPY, OnPopupCopy)
     ON_COMMAND(ID_POPUP_CLEARALL, OnPopupClearall)
 END_MESSAGE_MAP()
@@ -104,6 +105,11 @@ BOOL CChatListBox::PreTranslateMessage(MSG* pMsg)
         BOOL bCtrl = (GetKeyState(VK_CONTROL) & 0x8000) != 0;
         BOOL bShift = (GetKeyState(VK_SHIFT) & 0x8000) != 0;
         BOOL bAlt = (GetKeyState(VK_MENU) & 0x8000) != 0;
+        if (pMsg->wParam == 'R' && bCtrl && !bShift && !bAlt)
+        {
+            OnPopupReply();
+            return TRUE;
+        }
         if (pMsg->wParam == 'C' && bCtrl && !bShift && !bAlt)
         {
             OnPopupCopy();
@@ -145,13 +151,23 @@ void CChatListBox::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
         return sz;
     };
 
-    BOOL bItem = GetCurrentEntry() != NULL;
+    const ChatEntry* pEntry = GetCurrentEntry();
+    BOOL bItem = pEntry != NULL;
     CMenu menu;
     menu.CreatePopupMenu();
+    if (m_pReplyEdit)
+        menu.AppendMenu(MF_STRING | ((pEntry && pEntry->bMessage) ? 0 : MF_GRAYED), ID_POPUP_REPLY, menuString(ID_POPUP_REPLY));
     menu.AppendMenu(MF_STRING | (bItem ? 0 : MF_GRAYED), ID_POPUP_COPY, menuString(ID_POPUP_COPY));
     menu.AppendMenu(MF_SEPARATOR);
     menu.AppendMenu(MF_STRING, ID_POPUP_CLEARALL, menuString(ID_POPUP_CLEARALL));
     menu.TrackPopupMenu(TPM_LEFTALIGN, point.x, point.y, this);
+}
+
+void CChatListBox::OnPopupReply()
+{
+    const ChatEntry* pEntry = GetCurrentEntry();
+    if (pEntry)
+        ReplyToChatEntry(*pEntry, m_pReplyEdit);
 }
 
 void CChatListBox::OnPopupCopy()

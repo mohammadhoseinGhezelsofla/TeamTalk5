@@ -60,6 +60,7 @@ BEGIN_MESSAGE_MAP(CChatRichEditCtrl, CRichEditCtrl)
     ON_COMMAND(ID_POPUP_DELETE, OnPopupDelete)
     ON_COMMAND(ID_POPUP_PASTE, OnPopupPaste)
     ON_COMMAND(ID_POPUP_CUT, OnPopupCut)
+    ON_COMMAND(ID_POPUP_REPLY, OnPopupReply)
     ON_WM_KEYDOWN()
     ON_WM_SIZE()
 END_MESSAGE_MAP()
@@ -118,7 +119,76 @@ void CChatRichEditCtrl::OnContextMenu(CWnd* pWnd, CPoint point)
     menu.EnableMenuItem(ID_POPUP_CLEARALL, MF_ENABLED);
     menu.EnableMenuItem(ID_POPUP_SELECTALL, MF_ENABLED);
 
-    menu.GetSubMenu(0)->TrackPopupMenu(TPM_LEFTALIGN,point.x,point.y, this);  
+    if (point.x == -1 && point.y == -1)
+    {
+        // opened by keyboard
+        m_nMenuPos = -1;
+        point = GetCaretPos();
+        ClientToScreen(&point);
+    }
+    else
+    {
+        CPoint pt = point;
+        ScreenToClient(&pt);
+        m_nMenuPos = CharFromPos(pt);
+    }
+
+    if (m_pReplyEdit)
+    {
+        const ChatEntry* pEntry = GetEntryAt(m_nMenuPos >= 0 ? m_nMenuPos : n1);
+        menu.EnableMenuItem(ID_POPUP_REPLY, (pEntry && pEntry->bMessage) ? MF_ENABLED : MF_DISABLED | MF_GRAYED);
+    }
+    else
+    {
+        // not a chat history
+        menu.GetSubMenu(0)->DeleteMenu(0, MF_BYPOSITION); // reply
+        menu.GetSubMenu(0)->DeleteMenu(0, MF_BYPOSITION); // separator
+    }
+
+    menu.GetSubMenu(0)->TrackPopupMenu(TPM_LEFTALIGN,point.x,point.y, this);
+    m_nMenuPos = -1;
+}
+
+const ChatEntry* CChatRichEditCtrl::GetEntryAt(long nPos)
+{
+    for (auto i = m_lines.rbegin(); i != m_lines.rend(); ++i)
+    {
+        if (i->nStart <= nPos && nPos <= i->nEnd)
+            return &i->entry;
+        if (i->nEnd < nPos)
+            break;
+    }
+    return NULL;
+}
+
+const ChatEntry* CChatRichEditCtrl::GetCurrentEntry()
+{
+    long n1 = 0, n2 = 0;
+    GetSel(n1, n2);
+    return GetEntryAt(n1);
+}
+
+void CChatRichEditCtrl::OnPopupReply()
+{
+    const ChatEntry* pEntry = m_nMenuPos >= 0 ? GetEntryAt(m_nMenuPos) : GetCurrentEntry();
+    if (pEntry)
+        ReplyToChatEntry(*pEntry, m_pReplyEdit);
+}
+
+BOOL CChatRichEditCtrl::PreTranslateMessage(MSG* pMsg)
+{
+    if (m_pReplyEdit && pMsg->message == WM_KEYDOWN && pMsg->hwnd == m_hWnd)
+    {
+        BOOL bCtrl = (GetKeyState(VK_CONTROL) & 0x8000) != 0;
+        BOOL bShift = (GetKeyState(VK_SHIFT) & 0x8000) != 0;
+        BOOL bAlt = (GetKeyState(VK_MENU) & 0x8000) != 0;
+        if (pMsg->wParam == 'R' && bCtrl && !bShift && !bAlt)
+        {
+            OnPopupReply();
+            return TRUE;
+        }
+    }
+    return CRichEditCtrl::PreTranslateMessage(pMsg);
 }
 
 void CChatRichEditCtrl::OnPopupUndo()

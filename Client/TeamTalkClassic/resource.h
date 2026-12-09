@@ -1449,6 +1449,7 @@
 #define IDC_LIST_CHANMESSAGES           2557
 #define IDC_LIST_HISTORY                2558
 #define IDC_CHECK_CHATHISTORYLIST       2559
+#define ID_POPUP_REPLY                  33800
 
 // Next default values for new objects
 // 

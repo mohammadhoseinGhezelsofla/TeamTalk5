@@ -80,6 +80,10 @@ ChatEntry MakeLogEntry(const CString& szMsg);
 chatentries_t MakeServerInfoEntries(const CString& szServerName, const CString& szMOTD);
 chatentries_t MakeChannelInfoEntries(int nChannelID);
 
+// quote message as "> sender: content | " at the start of the message
+// edit (replacing a previous quote)
+BOOL ReplyToChatEntry(const ChatEntry& entry, CWnd* pEdit);
+
 // CChatTemplatesDlg dialog
 
 class CChatTemplatesDlg : public CDialog

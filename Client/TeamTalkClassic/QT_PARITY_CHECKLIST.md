@@ -377,7 +377,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `791e468dd` — Classic has no media-file playback position/seek control for streamed files (only volume slider, StreamMediaDlg); needs playback control UI with TT_UpdateStreamingMediaFileChannel offset and keyboard seek
 - [ ] **Q009** `chosen` [L] Ability to customize all shortcuts  
   Qt: `e66b84514` — Classic main shortcuts are a fixed accelerator table (TeamTalk.rc IDR_ACCELERATOR2/3) and ShortcutsPage only covers global hotkeys; need configurable accelerator table with persistence and editor UI
-- [ ] **Q008** `chosen` [L] Ability to reply to chat messages from the message history  
+- [x] **Q008** `chosen` [L] Ability to reply to chat messages from the message history  
   Qt: `f71c32b97` — Classic chat is a RichEdit (gui/ChatRichEditCtrl.cpp, ChatTab.cpp) with no per-message selection or reply/quote; needs message-level selection model and context menu action to insert quote into message box
 - [ ] **Q007** `auto` [M] Channel types can now be specified in .tt files  
   Qt: `dd64e5d56` — Classic .tt load (OnTeamTalkFile / TTFile in settings/ClientXML.cpp) and GenerateTTFileDlg ignore channel types; add chantype read/write in HostEntry plus channel-type options when creating the channel on join

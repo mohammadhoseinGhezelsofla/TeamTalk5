@@ -40,6 +40,9 @@ public:
     // entry of selected item or NULL
     const ChatEntry* GetCurrentEntry();
 
+    // message edit which receives quoted replies
+    CWnd* m_pReplyEdit = nullptr;
+
 protected:
     DECLARE_MESSAGE_MAP()
 
@@ -49,6 +52,7 @@ protected:
 public:
     virtual BOOL PreTranslateMessage(MSG* pMsg);
     afx_msg void OnContextMenu(CWnd* pWnd, CPoint point);
+    afx_msg void OnPopupReply();
     afx_msg void OnPopupCopy();
     afx_msg void OnPopupClearall();
 };

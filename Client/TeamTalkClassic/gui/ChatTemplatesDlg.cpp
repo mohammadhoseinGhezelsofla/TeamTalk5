@@ -25,6 +25,8 @@
 #include "Resource.h"
 #include "ChatTemplatesDlg.h"
 
+#include <map>
+
 #ifdef _DEBUG
 #define new DEBUG_NEW
 #undef THIS_FILE
@@ -375,6 +377,48 @@ chatentries_t MakeChannelInfoEntries(int nChannelID)
     entry.szLine = FormatChatTemplate(CHATTEMPLATE_DISK_QUOTA, vars);
     entries.push_back(entry);
     return entries;
+}
+
+BOOL ReplyToChatEntry(const ChatEntry& entry, CWnd* pEdit)
+{
+    if (!entry.bMessage || !pEdit || !pEdit->GetSafeHwnd() || !pEdit->IsWindowEnabled())
+        return FALSE;
+
+    // collapse whitespace like QString::simplified()
+    CString szContent;
+    BOOL bSpace = FALSE;
+    for (int i = 0; i < entry.szContent.GetLength(); ++i)
+    {
+        TCHAR c = entry.szContent[i];
+        if (_istspace(c))
+            bSpace = TRUE;
+        else
+        {
+            if (bSpace && !szContent.IsEmpty())
+                szContent += ' ';
+            bSpace = FALSE;
+            szContent += c;
+        }
+    }
+
+    CString szPrefix;
+    szPrefix.Format(_T("> %s: %s | "), entry.szSender.GetString(), szContent.GetString());
+
+    // previous quote inserted in this edit
+    static std::map<HWND, CString> prefixes;
+    CString& szPrevious = prefixes[pEdit->GetSafeHwnd()];
+
+    CString szDraft;
+    pEdit->GetWindowText(szDraft);
+    if (!szPrevious.IsEmpty() && szDraft.Left(szPrevious.GetLength()) == szPrevious)
+        szDraft = szDraft.Mid(szPrevious.GetLength());
+    szPrevious = szPrefix;
+
+    CString szText = szPrefix + szDraft;
+    pEdit->SetWindowText(szText);
+    pEdit->SetFocus();
+    pEdit->SendMessage(EM_SETSEL, szText.GetLength(), szText.GetLength());
+    return TRUE;
 }
 
 // CChatTemplatesDlg dialog

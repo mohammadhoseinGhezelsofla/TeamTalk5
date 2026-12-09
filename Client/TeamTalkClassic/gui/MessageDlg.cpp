@@ -110,6 +110,8 @@ BOOL CMessageDlg::OnInitDialog()
     m_richHistory.ShowWindow(bListView ? SW_HIDE : SW_SHOW);
     m_listHistory.ShowWindow(bListView ? SW_SHOW : SW_HIDE);
     SetAccessibleName(m_listHistory, LoadText(IDS_CHANHISTORYLAB, _T("History")));
+    m_richHistory.m_pReplyEdit = &m_richMessage;
+    m_listHistory.m_pReplyEdit = &m_richMessage;
 
     if(IsAlive())
     {
