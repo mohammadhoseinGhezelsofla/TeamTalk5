@@ -1287,6 +1287,11 @@
 #define IDS_DESKTOPTXDISABLED           2133
 #define IDS_SNDINTERCEPT                2134
 #define IDS_SNDINTERCEPTEND             2135
+#define IDC_STATIC_TTSOUTPUTMODE        2136
+#define IDC_COMBO_TTSOUTPUTMODE         2137
+#define IDS_TTSOUTPUT_SPEECHBRAILLE     2138
+#define IDS_TTSOUTPUT_SPEECH            2139
+#define IDS_TTSOUTPUT_BRAILLE           2140
 
 // Next default values for new objects
 // 

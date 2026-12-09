@@ -683,7 +683,20 @@ void AddTextToSpeechMessage(const CString& szMsg)
     if (g_bSpeech && g_prismBackend)
     {
         CStringA utf8(szMsg);
-        prism_backend_output(g_prismBackend, utf8, true);
+        int nMode = g_pClientXML ? g_pClientXML->GetTTSOutputMode() : TTSOUTPUTMODE_SPEECHBRAILLE;
+        switch (nMode)
+        {
+        case TTSOUTPUTMODE_SPEECH :
+            prism_backend_speak(g_prismBackend, utf8, true);
+            break;
+        case TTSOUTPUTMODE_BRAILLE :
+            prism_backend_braille(g_prismBackend, utf8);
+            break;
+        case TTSOUTPUTMODE_SPEECHBRAILLE :
+        default :
+            prism_backend_output(g_prismBackend, utf8, true);
+            break;
+        }
     }
 #endif
 }

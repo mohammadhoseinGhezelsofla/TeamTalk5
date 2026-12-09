@@ -336,6 +336,14 @@ enum TTSEvent : unsigned __int64
 
 typedef __int64 TTSEvents;
 
+// How text-to-speech events are output (values match Qt client's TextToSpeechOutputMode)
+enum TTSOutputMode
+{
+    TTSOUTPUTMODE_SPEECH            = 0x1,
+    TTSOUTPUTMODE_BRAILLE           = 0x2,
+    TTSOUTPUTMODE_SPEECHBRAILLE     = TTSOUTPUTMODE_SPEECH | TTSOUTPUTMODE_BRAILLE,
+};
+
 // Events shown in status bar and chat history (values match Qt client's StatusBarEvent)
 enum ChatHistoryEvent
 {

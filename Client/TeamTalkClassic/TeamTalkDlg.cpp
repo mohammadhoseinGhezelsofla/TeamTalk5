@@ -3795,6 +3795,7 @@ void CTeamTalkDlg::OnFilePreferences()
     // Text to Speech
     ////////////////////////
     ttspage.m_uTTSEvents = m_xmlSettings.GetEventTTSEvents();
+    ttspage.m_nOutputMode = m_xmlSettings.GetTTSOutputMode();
 
     ////////////////////////
     // ShortCuts
@@ -4094,6 +4095,7 @@ void CTeamTalkDlg::OnFilePreferences()
         // write settings for Text to speech
         ///////////////////////////////////////
         m_xmlSettings.SetEventTTSEvents(ttspage.m_uTTSEvents);
+        m_xmlSettings.SetTTSOutputMode(ttspage.m_nOutputMode);
         EnableSpeech(ttspage.m_uTTSEvents != 0);
 
         ///////////////////////////////////////

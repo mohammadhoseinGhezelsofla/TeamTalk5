@@ -470,6 +470,9 @@ namespace teamtalk {
         void SetEventTTSEvents(TTSEvents uEvents);
         TTSEvents GetEventTTSEvents();
 
+        void SetTTSOutputMode(int nMode);
+        int GetTTSOutputMode();
+
         void SetClientSoundsVsVoice(int nPercent);
         int GetClientSoundsVsVoice(int nDefPercent);
 

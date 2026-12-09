@@ -924,7 +924,9 @@ STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSM
 CAPTION "Text-To-Speech"
 FONT 8, "MS Shell Dlg", 0, 0, 0x0
 BEGIN
-    CONTROL         "",IDC_TREE_TTS,"SysTreeView32",TVS_CHECKBOXES | WS_BORDER | WS_HSCROLL | WS_TABSTOP,10,17,240,209
+    CONTROL         "",IDC_TREE_TTS,"SysTreeView32",TVS_CHECKBOXES | WS_BORDER | WS_HSCROLL | WS_TABSTOP,10,17,240,170
+    LTEXT           "Output mode",IDC_STATIC_TTSOUTPUTMODE,10,194,80,8
+    COMBOBOX        IDC_COMBO_TTSOUTPUTMODE,92,192,158,60,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
     GROUPBOX        "Enable/disable text to speech events",IDC_STATIC_TTS,7,7,246,226
 END
 
@@ -2797,6 +2799,9 @@ BEGIN
     IDS_DESKTOPTXDISABLED   "Desktop sharing disabled"
     IDS_SNDINTERCEPT        "Interception by another user"
     IDS_SNDINTERCEPTEND     "End of interception by another user"
+    IDS_TTSOUTPUT_SPEECHBRAILLE "Speech and Braille"
+    IDS_TTSOUTPUT_SPEECH    "Speech only"
+    IDS_TTSOUTPUT_BRAILLE   "Braille only"
 END
 
 #endif    // Neutral resources

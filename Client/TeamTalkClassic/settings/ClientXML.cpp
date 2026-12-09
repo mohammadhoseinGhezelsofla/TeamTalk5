@@ -2263,6 +2263,16 @@ namespace teamtalk {
         return TTSEvents(uLow | (uHigh << 32));
     }
 
+    void ClientXML::SetTTSOutputMode(int nMode)
+    {
+        SetValue("events/text-to-speech-output-mode", nMode);
+    }
+
+    int ClientXML::GetTTSOutputMode()
+    {
+        return GetValue(true, "events/text-to-speech-output-mode", int(TTSOUTPUTMODE_SPEECHBRAILLE));
+    }
+
     void ClientXML::SetClientSoundsVsVoice(int nPercent)
     {
         SetValue("events/client-sounds-vs-voice", nPercent);
