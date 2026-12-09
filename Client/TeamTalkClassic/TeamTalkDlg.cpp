@@ -4457,6 +4457,21 @@ void CTeamTalkDlg::KickBanUser(const User& user, int nChannelID)
         COPYTTSTR(ban.szIPAddress, user.szIPAddress);
         COPYTTSTR(ban.szNickname, user.szNickname);
         ban.uBanTypes = uBanTypes;
+
+        // IPv4/IPv6 subnet ban, e.g. 192.168.0.0/24
+        ServerProperties prop = {};
+        if ((uBanTypes & BANTYPE_IPADDR) && TT_GetServerProperties(ttInst, &prop) &&
+            VersionSameOrLater(prop.szServerProtocolVersion, _T("5.13")))
+        {
+            CInputDlg dlg(LoadText(IDS_BANTYPEDLGIPADDR, _T("Ban IP-address")),
+                          LoadText(IDS_BANIPADDRSUBNET, _T("IP-address or subnet, e.g. 192.168.0.0/16")),
+                          user.szIPAddress, this);
+            if (dlg.DoModal() != IDOK)
+                return;
+            dlg.m_szInput.Trim();
+            if (dlg.m_szInput.GetLength())
+                COPYTTSTR(ban.szIPAddress, dlg.m_szInput);
+        }
         TT_DoBan(ttInst, &ban);
     }
 }

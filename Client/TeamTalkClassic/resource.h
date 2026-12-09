@@ -1264,6 +1264,8 @@
 #define IDC_EDIT_NEWBAN                 2308
 #define IDC_BUTTON_NEWBAN               2309
 #define IDS_BANCREATOR                  2310
+#define IDS_BANIPADDRSUBNET             2311
+#define IDC_STATIC_NEWBANSUBNET         2312
 
 // Next default values for new objects
 // 

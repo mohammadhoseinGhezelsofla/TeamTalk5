@@ -97,6 +97,12 @@ static CResizer::CBorderInfo s_bi[] = {
     {CResizer::eFixed, IDC_MAIN, CResizer::eRight},
     {CResizer::eFixed, IDC_MAIN, CResizer::eBottom}},
 
+    {IDC_STATIC_NEWBANSUBNET,
+    {CResizer::eFixed, IDC_MAIN, CResizer::eLeft},
+    {CResizer::eFixed, IDC_MAIN, CResizer::eBottom},
+    {CResizer::eFixed, IDC_MAIN, CResizer::eRight},
+    {CResizer::eFixed, IDC_MAIN, CResizer::eBottom}},
+
     {IDC_BUTTON_NEWBAN,
     {CResizer::eFixed, IDC_MAIN, CResizer::eRight},
     {CResizer::eFixed, IDC_MAIN, CResizer::eBottom},
