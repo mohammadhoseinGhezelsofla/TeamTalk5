@@ -45,6 +45,7 @@ public:
     Gender m_nGender;
     int m_nInactivity;
     BOOL m_bIdleVox;
+    CString m_szIdleMessage;
 
     CEdit    m_KeyEdit;
     CButton    m_btnPush;
@@ -54,6 +55,7 @@ public:
     CStatic m_wndKeyComp;
     CEdit m_wndInactivity;
     CButton m_wndIdleVox;
+    CEdit m_wndIdleMessage;
 
     // Dialog Data
     enum { IDD = IDD_PROPPAGE_GENERALPAGE };

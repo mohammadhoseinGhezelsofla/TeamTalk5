@@ -473,6 +473,16 @@ namespace teamtalk {
         return GetValue(true, "general/status-message", def_statusmsg);
     }
 
+    void ClientXML::SetIdleStatusMessage(const std::string& szStatusMsg)
+    {
+        SetValue("general/idle-message", szStatusMsg);
+    }
+
+    std::string ClientXML::GetIdleStatusMessage(std::string def_statusmsg/* = std::string()*/)
+    {
+        return GetValue(true, "general/idle-message", def_statusmsg);
+    }
+
     void ClientXML::SetStreamingStatusMessage(bool bEnable)
     {
         SetValueBool("general/streaming-status", bEnable);

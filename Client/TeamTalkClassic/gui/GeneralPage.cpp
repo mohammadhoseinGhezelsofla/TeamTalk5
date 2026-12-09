@@ -68,6 +68,8 @@ void CGeneralPage::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_EDIT_INACTIVITY, m_wndInactivity);
     DDX_Control(pDX, IDC_CHECK_IDLEVOX, m_wndIdleVox);
     DDX_Check(pDX, IDC_CHECK_IDLEVOX, m_bIdleVox);
+    DDX_Text(pDX, IDC_EDIT_IDLEMSG, m_szIdleMessage);
+    DDX_Control(pDX, IDC_EDIT_IDLEMSG, m_wndIdleMessage);
     BOOL bDDXCHECK = TRUE;
     BOOL bDDXCHECK1 = FALSE;
     switch (m_nGender)
@@ -123,6 +125,8 @@ BOOL CGeneralPage::OnInitDialog()
     OnBnClickedCheckPushtotalk();
 
     OnEnChangeEditInactivity();
+
+    m_wndIdleMessage.LimitText(TT_STRLEN - 1);
 
     if (!m_szBearWareID.IsEmpty())
         TRANSLATE(m_wndSetupBearWare, IDS_RESET, _T("Reset"));
@@ -185,10 +189,12 @@ void CGeneralPage::OnEnChangeEditInactivity()
     if(nIdle != 0)
     {
         m_wndIdleVox.EnableWindow(TRUE);
+        m_wndIdleMessage.EnableWindow(TRUE);
     }
     else
     {
         m_wndIdleVox.EnableWindow(FALSE);
+        m_wndIdleMessage.EnableWindow(FALSE);
         m_wndIdleVox.SetCheck(BST_UNCHECKED);
     }
 }

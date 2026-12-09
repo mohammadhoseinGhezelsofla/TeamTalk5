@@ -150,6 +150,9 @@ namespace teamtalk {
         void SetStatusMessage(const std::string& szStatusMsg);
         std::string GetStatusMessage(std::string def_statusmsg = std::string());
 
+        void SetIdleStatusMessage(const std::string& szStatusMsg);
+        std::string GetIdleStatusMessage(std::string def_statusmsg = std::string());
+
         void SetStreamingStatusMessage(bool bEnable);
         bool GetStreamingStatusMessage(bool bDefault = false);
 

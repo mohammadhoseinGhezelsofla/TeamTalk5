@@ -510,6 +510,12 @@ void CTeamTalkDlg::TransmitOn(StreamTypes uStreamType)
 
 CString CTeamTalkDlg::GetMyStatusMessage()
 {
+    if (m_bIdledOut)
+    {
+        CString szIdleMsg = STR_UTF8(m_xmlSettings.GetIdleStatusMessage());
+        if (szIdleMsg.GetLength())
+            return szIdleMsg;
+    }
     if ((m_nStatusMode & STATUSMODE_STREAM_MEDIAFILE) && m_szStreamFileName.GetLength() &&
         m_xmlSettings.GetStreamingStatusMessage())
     {
@@ -3653,6 +3659,7 @@ void CTeamTalkDlg::OnFilePreferences()
     generalpage.m_Hotkey = hook;
     generalpage.m_nInactivity = m_xmlSettings.GetInactivityDelay();
     generalpage.m_bIdleVox = m_xmlSettings.GetDisableVadOnIdle();
+    generalpage.m_szIdleMessage = STR_UTF8(m_xmlSettings.GetIdleStatusMessage());
 
     ///////////////////////
     // window page
@@ -3847,6 +3854,7 @@ void CTeamTalkDlg::OnFilePreferences()
         EnableVoiceActivation(generalpage.m_bVoiceAct);
         m_xmlSettings.SetInactivityDelay(generalpage.m_nInactivity);
         m_xmlSettings.SetDisableVadOnIdle(generalpage.m_bIdleVox);
+        m_xmlSettings.SetIdleStatusMessage(STR_UTF8(generalpage.m_szIdleMessage));
 
         // hook is installed in CGeneralPage so make sure that it's not installed twice
         if(generalpage.m_bPush && hotkey.size())
@@ -5273,17 +5281,17 @@ void CTeamTalkDlg::OnTimer(UINT_PTR nIDEvent)
                     if ((user.nStatusMode & STATUSMODE_MASK) == STATUSMODE_AVAILABLE)
                     {
                         m_nStatusMode |= STATUSMODE_AWAY;
+                        m_bIdledOut = TRUE;
                         TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
                         if(m_xmlSettings.GetDisableVadOnIdle() && m_xmlSettings.GetVoiceActivated())
                             EnableVoiceActivation(FALSE);
-                        m_bIdledOut = TRUE;
                     }
                 }
                 else if (m_bIdledOut)
                 {
                     m_nStatusMode &= ~STATUSMODE_AWAY;
-                    TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
                     m_bIdledOut = FALSE;
+                    TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
                     if(m_xmlSettings.GetDisableVadOnIdle() && m_xmlSettings.GetVoiceActivated())
                         EnableVoiceActivation(TRUE);
                 }
