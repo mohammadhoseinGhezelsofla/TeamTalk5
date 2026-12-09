@@ -2463,6 +2463,16 @@ namespace teamtalk {
         return GetValue(true, "events/text-to-speech-server-name", false);
     }
 
+    void ClientXML::SetCustomMessage(const std::string& szKey, const std::string& szTemplate)
+    {
+        SetValue("events/custom-messages/" + szKey, szTemplate);
+    }
+
+    std::string ClientXML::GetCustomMessage(const std::string& szKey)
+    {
+        return GetValue(true, "events/custom-messages/" + szKey, std::string());
+    }
+
     void ClientXML::SetClientSoundsVsVoice(int nPercent)
     {
         SetValue("events/client-sounds-vs-voice", nPercent);

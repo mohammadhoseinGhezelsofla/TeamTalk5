@@ -293,7 +293,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `ddc84764e` — Classic upload has no replace-existing option; add check to upload flow (FilesTab).
 - [ ] **Q091** `chosen` [S] Ability to customize date and time format  
   Qt: `de99da736` — Classic uses IDS_TIMELOCALE fixed format in ChatRichEditCtrl; add setting for date/time format.
-- [ ] **Q090** `chosen` [L] Ability to customize some Text-To-Speech and status bar messages  
+- [x] **Q090** `chosen` [L] Ability to customize some Text-To-Speech and status bar messages  
   Qt: `f79a760ab c7c3c9765 3f46a046f` — Classic TextToSpeechPage only toggles events; customizable TTS/status message text needs a new editor and message engine.
 - [ ] **Q088** `chosen` [M] Ability to "join last joined channel" for each server  
   Qt: `f1f748cee` — Classic has no join-last-channel per server; store last channel in host settings and rejoin on login.
@@ -344,7 +344,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `30ee43f2e` — Depends on custom TTS/status messages (Q090); add Restore defaults button to TextToSpeechPage.
 - [ ] **Q052** `chosen` [S] Indication when user is sharing desktop in channel list  
   Qt: `8728387b7` — SessionTreeCtrl.cpp has no desktop-sharing indicator for users; add text/emoji when user has desktop session.
-- [ ] **Q051** `auto` [M] Support "{username}" variable for majority of TTS and status events related to user action  
+- [x] **Q051** `auto` [M] Support "{username}" variable for majority of TTS and status events related to user action  
   Qt: `130b8e626 de1de6643` — Needs customizable TTS/status message templates with {username}; Classic TextToSpeechPage only has per-event toggles (tree of TTS_* flags).
 - [ ] **Q050** `chosen` [M] **(partial)** Media tab in main window for controlling media file streaming  
   Qt: `95b1b8eb6` — Classic has CStreamMediaDlg (gui/StreamMediaDlg.cpp) for stream/pause/stop but no media tab in the main window.

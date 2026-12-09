@@ -556,6 +556,22 @@ BEGIN
     PUSHBUTTON      "Cancel",IDCANCEL,203,219,50,14
 END
 
+IDD_DIALOG_CUSTOMMESSAGES DIALOGEX 0, 0, 300, 250
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Customize Messages"
+FONT 8, "MS Shell Dlg", 0, 0, 0x0
+BEGIN
+    LTEXT           "Events",IDC_STATIC_CUSTOMMSGEVENTS,7,7,286,8
+    LISTBOX         IDC_LIST_CUSTOMMSG,7,18,286,120,LBS_NOTIFY | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Message",IDC_STATIC_CUSTOMMSG,7,143,286,8
+    EDITTEXT        IDC_EDIT_CUSTOMMSG,7,153,286,14,ES_AUTOHSCROLL
+    LTEXT           "Available variables",IDC_STATIC_CUSTOMMSGVARS,7,171,286,8
+    EDITTEXT        IDC_EDIT_CUSTOMMSGVARS,7,181,286,40,ES_MULTILINE | ES_AUTOVSCROLL | ES_READONLY | WS_VSCROLL
+    PUSHBUTTON      "Restore default",IDC_BUTTON_CUSTOMMSGDEFAULT,7,229,80,14
+    DEFPUSHBUTTON   "OK",IDOK,189,229,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,243,229,50,14
+END
+
 IDD_DIALOG_ENCRYPTIONSETUP DIALOGEX 0, 0, 280, 246
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "Setup Encryption"
@@ -1004,7 +1020,8 @@ BEGIN
     CONTROL         "",IDC_TREE_TTS,"SysTreeView32",TVS_CHECKBOXES | WS_BORDER | WS_HSCROLL | WS_TABSTOP,10,17,240,170
     LTEXT           "Output mode",IDC_STATIC_TTSOUTPUTMODE,10,194,80,8
     COMBOBOX        IDC_COMBO_TTSOUTPUTMODE,92,192,158,60,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    CONTROL         "Announce server name for server events",IDC_CHECK_TTSSERVERNAME,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,211,240,10
+    CONTROL         "Announce server name for server events",IDC_CHECK_TTSSERVERNAME,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,211,136,10
+    PUSHBUTTON      "Customize messages...",IDC_BUTTON_TTSCUSTOMMSG,150,209,100,14
     GROUPBOX        "Enable/disable text to speech events",IDC_STATIC_TTS,7,7,246,226
 END
 
@@ -2921,6 +2938,27 @@ BEGIN
     IDS_ENCSETUP_KEYERR     "The file %s does not contain a valid client private key"
     IDS_MOTDWELCOME         "Welcome"
     IDS_MOTDWELCOMEMSG      "Welcome to %s.\r\nMessage of the day: %s"
+    IDS_CMSG_TTSPREFIX      "Text-to-speech: %s"
+    IDS_CMSG_HISTORYPREFIX  "Chat history: %s"
+    IDS_CMSG_CHANMSGSENT    "Channel text message sent"
+    IDS_CMSG_DEF_SUBCHANGE  "{user} changed subscription ""{type}"" to: {state}"
+    IDS_CMSG_DEF_CLASSROOM  "Transmission ""{type}"" {state} for {user}"
+    IDS_CMSG_VAR_USER       "User's nickname"
+    IDS_CMSG_VAR_USERNAME   "User's username"
+    IDS_CMSG_VAR_SERVER     "Server name"
+    IDS_CMSG_VAR_CHANNEL    "Channel name"
+    IDS_CMSG_VAR_MESSAGE    "Message content"
+    IDS_CMSG_VAR_TYPE       "Subscription or transmission type"
+    IDS_CMSG_VAR_STATE      "New state"
+    IDS_CMSG_VAR_FILENAME   "File name"
+    IDS_CMSG_VAR_FILESIZE   "File size"
+    IDS_CMSG_TYPE_CHANMSG   "Channel messages"
+    IDS_CMSG_TYPE_VOICE     "Voice"
+    IDS_CMSG_TYPE_VIDEO     "Video"
+    IDS_CMSG_TYPE_DESKTOP   "Desktop"
+    IDS_CMSG_TYPE_MEDIAFILE "Media files"
+    IDS_CMSG_ENABLED        "Enabled"
+    IDS_CMSG_DISABLED       "Disabled"
 END
 
 #endif    // Neutral resources

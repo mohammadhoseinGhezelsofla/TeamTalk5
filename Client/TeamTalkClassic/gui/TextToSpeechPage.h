@@ -59,4 +59,5 @@ public:
     
     TTSEvents m_uTTSEvents;
     afx_msg void OnTimer(UINT_PTR nIDEvent);
+    afx_msg void OnBnClickedButtonTtscustommsg();
 };

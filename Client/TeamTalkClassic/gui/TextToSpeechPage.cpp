@@ -27,6 +27,7 @@
 #include "stdafx.h"
 #include "Resource.h"
 #include "TextToSpeechPage.h"
+#include "CustomMessagesDlg.h"
 #include <queue>
 
 // CTextToSpeechPage dialog
@@ -59,6 +60,7 @@ BEGIN_MESSAGE_MAP(CTextToSpeechPage, CPropertyPage)
     ON_NOTIFY(NM_CLICK, IDC_TREE_TTS, &CTextToSpeechPage::OnNMClickTreeTts)
     ON_NOTIFY(TVN_KEYDOWN, IDC_TREE_TTS, &CTextToSpeechPage::OnTvnKeydownTreeTts)
     ON_WM_TIMER()
+    ON_BN_CLICKED(IDC_BUTTON_TTSCUSTOMMSG, &CTextToSpeechPage::OnBnClickedButtonTtscustommsg)
 END_MESSAGE_MAP()
 
 
@@ -270,4 +272,10 @@ void CTextToSpeechPage::OnTimer(UINT_PTR nIDEvent)
     CPropertyPage::OnTimer(nIDEvent);
     KillTimer(1);
     Sync();
+}
+
+void CTextToSpeechPage::OnBnClickedButtonTtscustommsg()
+{
+    CCustomMessagesDlg dlg(this);
+    dlg.DoModal();
 }

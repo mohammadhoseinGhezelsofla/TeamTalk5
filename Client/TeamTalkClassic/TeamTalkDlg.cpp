@@ -68,6 +68,7 @@
 
 #include "Helper.h"
 #include "AppInfo.h"
+#include "gui/CustomMessagesDlg.h"
 
 #include <string>
 #include <iterator>
@@ -520,6 +521,18 @@ void CTeamTalkDlg::StartMediaStream()
     m_nStatusMode |= STATUSMODE_STREAM_MEDIAFILE;
     TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
     TransmitOn(STREAMTYPE_MEDIAFILE);
+}
+
+// variables for customized TTS/chat history messages related to 'user'
+static msgvars_t UserMsgVars(const User& user)
+{
+    msgvars_t vars;
+    vars[_T("{user}")] = GetDisplayName(user);
+    vars[_T("{username}")] = user.szUsername;
+    ServerProperties srvprop = {};
+    TT_GetServerProperties(ttInst, &srvprop);
+    vars[_T("{server}")] = LimitText(srvprop.szServerName);
+    return vars;
 }
 
 static bool UserCanTx(int nUserID, StreamTypes uStreamType, const Channel& chan)
@@ -1570,8 +1583,9 @@ void CTeamTalkDlg::OnUserLogin(const TTMessage& msg)
         CString szMsg, szFormat;
         szFormat = LoadText(IDS_USERLOGIN);
         szMsg.Format(szFormat, GetDisplayName(user));
+        msgvars_t vars = UserMsgVars(user);
         if (m_xmlSettings.GetChatHistoryEvents() & CHATHISTORY_USER_LOGGEDIN)
-            AddStatusText(szMsg);
+            AddStatusText(GetCustomMessage(CMSG_HISTORY_USER_LOGGEDIN, vars, szMsg));
         PlaySoundEvent(SOUNDEVENT_USER_LOGGED_IN);
         if (m_xmlSettings.GetEventTTSEvents() & TTS_USER_LOGGEDIN)
         {
@@ -1581,10 +1595,10 @@ void CTeamTalkDlg::OnUserLogin(const TTMessage& msg)
                 TT_GetServerProperties(ttInst, &srvprop);
                 CString szSrvMsg;
                 szSrvMsg.Format(LoadText(IDS_USERLOGINSRV, _T("%s has logged in on %s")), GetDisplayName(user), LimitText(srvprop.szServerName));
-                AddTextToSpeechMessage(szSrvMsg);
+                AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_USER_LOGGEDIN, vars, szSrvMsg));
             }
             else
-                AddTextToSpeechMessage(szMsg);
+                AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_USER_LOGGEDIN, vars, szMsg));
         }
     }
 
@@ -1614,8 +1628,9 @@ void CTeamTalkDlg::OnUserLogout(const TTMessage& msg)
     CString szMsg, szFormat;
     szFormat = LoadText(IDS_USERLOGOUT);
     szMsg.Format(szFormat, GetDisplayName(user));
+    msgvars_t vars = UserMsgVars(user);
     if (m_xmlSettings.GetChatHistoryEvents() & CHATHISTORY_USER_LOGGEDOUT)
-        AddStatusText(szMsg);
+        AddStatusText(GetCustomMessage(CMSG_HISTORY_USER_LOGGEDOUT, vars, szMsg));
     PlaySoundEvent(SOUNDEVENT_USER_LOGGED_OUT);
     if(m_xmlSettings.GetEventTTSEvents() & TTS_USER_LOGGEDOUT)
     {
@@ -1625,10 +1640,10 @@ void CTeamTalkDlg::OnUserLogout(const TTMessage& msg)
             TT_GetServerProperties(ttInst, &srvprop);
             CString szSrvMsg;
             szSrvMsg.Format(LoadText(IDS_USERLOGOUTSRV, _T("%s has logged out from %s")), GetDisplayName(user), LimitText(srvprop.szServerName));
-            AddTextToSpeechMessage(szSrvMsg);
+            AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_USER_LOGGEDOUT, vars, szSrvMsg));
         }
         else
-            AddTextToSpeechMessage(szMsg);
+            AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_USER_LOGGEDOUT, vars, szMsg));
     }
 
     // user settings in cache
@@ -1659,10 +1674,11 @@ void CTeamTalkDlg::OnUserAdd(const TTMessage& msg)
         {
             szFormat = LoadText(IDS_CHANNEL_JOINED);
             szMsg.Format(szFormat, GetDisplayName(user));
+            msgvars_t vars = UserMsgVars(user);
             if (m_xmlSettings.GetChatHistoryEvents() & CHATHISTORY_USER_JOINED_SAME)
-                AddStatusText(szMsg);
+                AddStatusText(GetCustomMessage(CMSG_HISTORY_USER_JOINED_SAME, vars, szMsg));
             if (m_xmlSettings.GetEventTTSEvents() & TTS_USER_JOINED_SAME)
-                AddTextToSpeechMessage(szMsg);
+                AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_USER_JOINED_SAME, vars, szMsg));
 
             //don't play sound when I join
             if(user.nUserID != TT_GetMyUserID(ttInst))
@@ -1680,10 +1696,12 @@ void CTeamTalkDlg::OnUserAdd(const TTMessage& msg)
             else
                 szMsg.Format(szFormat, GetDisplayName(user), chan.szName);
 
+            msgvars_t vars = UserMsgVars(user);
+            vars[_T("{channel}")] = chan.nParentID == 0 ? szRoot : CString(chan.szName);
             if (m_xmlSettings.GetChatHistoryEvents() & CHATHISTORY_USER_JOINED)
-                AddStatusText(szMsg);
+                AddStatusText(GetCustomMessage(CMSG_HISTORY_USER_JOINED, vars, szMsg));
             if (m_xmlSettings.GetEventTTSEvents() & TTS_USER_JOINED)
-                AddTextToSpeechMessage(szMsg);
+                AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_USER_JOINED, vars, szMsg));
         }
     }
     else //myself joined channel
@@ -1734,7 +1752,7 @@ void CTeamTalkDlg::OnUserUpdate(const TTMessage& msg)
         {
             CString szMsg;
             szMsg.Format(LoadText(IDS_USERQUESTIONMODE, _T("%s set question mode")), GetDisplayName(user));
-            AddTextToSpeechMessage(szMsg);
+            AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_QUESTIONMODE, UserMsgVars(user), szMsg));
         }
     }
 
@@ -1745,16 +1763,23 @@ void CTeamTalkDlg::OnUserUpdate(const TTMessage& msg)
     CString szText, szFormat;
     CString szSubOn = LoadText(IDS_SUBON, _T("On"));
     CString szSubOff = LoadText(IDS_SUBOFF, _T("Off"));
+    msgvars_t vars = UserMsgVars(user);
+    auto SubscriptionMsgVars = [&](const CString& szType, bool bOn)
+    {
+        vars[_T("{type}")] = szType;
+        vars[_T("{state}")] = bOn ? szSubOn : szSubOff;
+    };
     
     if((oldUser.uPeerSubscriptions & SUBSCRIBE_INTERCEPT_USER_MSG) !=
         (user.uPeerSubscriptions & SUBSCRIBE_INTERCEPT_USER_MSG))
     {
         szFormat = LoadText(IDS_SUBINT_TEXTMSG);
         szText.Format(szFormat, szName, int(user.uPeerSubscriptions & SUBSCRIBE_INTERCEPT_USER_MSG) != SUBSCRIBE_NONE?szSubOn:szSubOff);
+        SubscriptionMsgVars(LoadText(IDS_PROPPAGE_SUBINT_TXTMSG_PRIV), (user.uPeerSubscriptions & SUBSCRIBE_INTERCEPT_USER_MSG) != SUBSCRIBE_NONE);
         if (m_xmlSettings.GetChatHistoryEvents() & CHATHISTORY_SUBSCRIPTIONS_INTERCEPT_TEXTMSG_PRIVATE)
-            AddStatusText(szText);
+            AddStatusText(GetCustomMessage(CMSG_HISTORY_SUBCHANGE, vars, szText));
         if (m_xmlSettings.GetEventTTSEvents() & TTS_SUBSCRIPTIONS_INTERCEPT_TEXTMSG_PRIVATE)
-            AddTextToSpeechMessage(szText);
+            AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_SUBCHANGE, vars, szText));
         PlaySoundEvent((user.uPeerSubscriptions & SUBSCRIBE_INTERCEPT_USER_MSG) ? SOUNDEVENT_INTERCEPT : SOUNDEVENT_INTERCEPT_END);
     }
     if((oldUser.uPeerSubscriptions & SUBSCRIBE_INTERCEPT_CHANNEL_MSG) !=
@@ -1762,10 +1787,11 @@ void CTeamTalkDlg::OnUserUpdate(const TTMessage& msg)
     {
         szFormat = LoadText(IDS_SUBINT_CHANTEXTMSG);
         szText.Format(szFormat, szName, int(user.uPeerSubscriptions & SUBSCRIBE_INTERCEPT_CHANNEL_MSG) != SUBSCRIBE_NONE?szSubOn:szSubOff);
+        SubscriptionMsgVars(LoadText(IDS_PROPPAGE_SUBINT_TXTMSG_CHAN), (user.uPeerSubscriptions & SUBSCRIBE_INTERCEPT_CHANNEL_MSG) != SUBSCRIBE_NONE);
         if (m_xmlSettings.GetChatHistoryEvents() & CHATHISTORY_SUBSCRIPTIONS_INTERCEPT_TEXTMSG_CHANNEL)
-            AddStatusText(szText);
+            AddStatusText(GetCustomMessage(CMSG_HISTORY_SUBCHANGE, vars, szText));
         if (m_xmlSettings.GetEventTTSEvents() & TTS_SUBSCRIPTIONS_INTERCEPT_TEXTMSG_CHANNEL)
-            AddTextToSpeechMessage(szText);
+            AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_SUBCHANGE, vars, szText));
         PlaySoundEvent((user.uPeerSubscriptions & SUBSCRIBE_INTERCEPT_CHANNEL_MSG) ? SOUNDEVENT_INTERCEPT : SOUNDEVENT_INTERCEPT_END);
     }
     if((oldUser.uPeerSubscriptions & SUBSCRIBE_INTERCEPT_VOICE) !=
@@ -1773,10 +1799,11 @@ void CTeamTalkDlg::OnUserUpdate(const TTMessage& msg)
     {
         szFormat = LoadText(IDS_SUBINT_VOICE);
         szText.Format(szFormat, szName, int(user.uPeerSubscriptions & SUBSCRIBE_INTERCEPT_VOICE) != SUBSCRIBE_NONE?szSubOn:szSubOff);
+        SubscriptionMsgVars(LoadText(IDS_PROPPAGE_SUBINT_VOICE), (user.uPeerSubscriptions & SUBSCRIBE_INTERCEPT_VOICE) != SUBSCRIBE_NONE);
         if (m_xmlSettings.GetChatHistoryEvents() & CHATHISTORY_SUBSCRIPTIONS_INTERCEPT_VOICE)
-            AddStatusText(szText);
+            AddStatusText(GetCustomMessage(CMSG_HISTORY_SUBCHANGE, vars, szText));
         if (m_xmlSettings.GetEventTTSEvents() & TTS_SUBSCRIPTIONS_INTERCEPT_VOICE)
-            AddTextToSpeechMessage(szText);
+            AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_SUBCHANGE, vars, szText));
         PlaySoundEvent((user.uPeerSubscriptions & SUBSCRIBE_INTERCEPT_VOICE) ? SOUNDEVENT_INTERCEPT : SOUNDEVENT_INTERCEPT_END);
     }
     if((oldUser.uPeerSubscriptions & SUBSCRIBE_INTERCEPT_VIDEOCAPTURE) !=
@@ -1784,10 +1811,11 @@ void CTeamTalkDlg::OnUserUpdate(const TTMessage& msg)
     {
         szFormat = LoadText(IDS_SUBINT_VIDEO);
         szText.Format(szFormat, szName, int(user.uPeerSubscriptions & SUBSCRIBE_INTERCEPT_VIDEOCAPTURE) != SUBSCRIBE_NONE?szSubOn:szSubOff);
+        SubscriptionMsgVars(LoadText(IDS_PROPPAGE_SUBINT_VIDEO), (user.uPeerSubscriptions & SUBSCRIBE_INTERCEPT_VIDEOCAPTURE) != SUBSCRIBE_NONE);
         if (m_xmlSettings.GetChatHistoryEvents() & CHATHISTORY_SUBSCRIPTIONS_INTERCEPT_VIDEO)
-            AddStatusText(szText);
+            AddStatusText(GetCustomMessage(CMSG_HISTORY_SUBCHANGE, vars, szText));
         if (m_xmlSettings.GetEventTTSEvents() & TTS_SUBSCRIPTIONS_INTERCEPT_VIDEO)
-            AddTextToSpeechMessage(szText);
+            AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_SUBCHANGE, vars, szText));
         PlaySoundEvent((user.uPeerSubscriptions & SUBSCRIBE_INTERCEPT_VIDEOCAPTURE) ? SOUNDEVENT_INTERCEPT : SOUNDEVENT_INTERCEPT_END);
     }
     if((oldUser.uPeerSubscriptions & SUBSCRIBE_INTERCEPT_DESKTOP) !=
@@ -1795,10 +1823,11 @@ void CTeamTalkDlg::OnUserUpdate(const TTMessage& msg)
     {
         szFormat = LoadText(IDS_SUBINT_DESKTOP);
         szText.Format(szFormat, szName, int(user.uPeerSubscriptions & SUBSCRIBE_INTERCEPT_DESKTOP) != SUBSCRIBE_NONE?szSubOn:szSubOff);
+        SubscriptionMsgVars(LoadText(IDS_PROPPAGE_SUBINT_DESKTOP), (user.uPeerSubscriptions & SUBSCRIBE_INTERCEPT_DESKTOP) != SUBSCRIBE_NONE);
         if (m_xmlSettings.GetChatHistoryEvents() & CHATHISTORY_SUBSCRIPTIONS_INTERCEPT_DESKTOP)
-            AddStatusText(szText);
+            AddStatusText(GetCustomMessage(CMSG_HISTORY_SUBCHANGE, vars, szText));
         if (m_xmlSettings.GetEventTTSEvents() & TTS_SUBSCRIPTIONS_INTERCEPT_DESKTOP)
-            AddTextToSpeechMessage(szText);
+            AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_SUBCHANGE, vars, szText));
         PlaySoundEvent((user.uPeerSubscriptions & SUBSCRIBE_INTERCEPT_DESKTOP) ? SOUNDEVENT_INTERCEPT : SOUNDEVENT_INTERCEPT_END);
     }
     if((oldUser.uPeerSubscriptions & SUBSCRIBE_INTERCEPT_MEDIAFILE) !=
@@ -1806,10 +1835,11 @@ void CTeamTalkDlg::OnUserUpdate(const TTMessage& msg)
     {
         szFormat = LoadText(IDS_SUBINT_MEDIAFILE);
         szText.Format(szFormat, szName, int(user.uPeerSubscriptions & SUBSCRIBE_INTERCEPT_MEDIAFILE) != SUBSCRIBE_NONE?szSubOn:szSubOff);
+        SubscriptionMsgVars(LoadText(IDS_PROPPAGE_SUBINT_MEDIAFILE), (user.uPeerSubscriptions & SUBSCRIBE_INTERCEPT_MEDIAFILE) != SUBSCRIBE_NONE);
         if (m_xmlSettings.GetChatHistoryEvents() & CHATHISTORY_SUBSCRIPTIONS_INTERCEPT_MEDIAFILE)
-            AddStatusText(szText);
+            AddStatusText(GetCustomMessage(CMSG_HISTORY_SUBCHANGE, vars, szText));
         if (m_xmlSettings.GetEventTTSEvents() & TTS_SUBSCRIPTIONS_INTERCEPT_MEDIAFILE)
-            AddTextToSpeechMessage(szText);
+            AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_SUBCHANGE, vars, szText));
         PlaySoundEvent((user.uPeerSubscriptions & SUBSCRIBE_INTERCEPT_MEDIAFILE) ? SOUNDEVENT_INTERCEPT : SOUNDEVENT_INTERCEPT_END);
     }
     //if not in same channel, then ignore
@@ -1821,68 +1851,75 @@ void CTeamTalkDlg::OnUserUpdate(const TTMessage& msg)
     {
         szFormat = LoadText(IDS_SUB_TEXTMSG);
         szText.Format(szFormat, szName, (int(user.uPeerSubscriptions & SUBSCRIBE_USER_MSG) != SUBSCRIBE_NONE?szSubOn:szSubOff));
+        SubscriptionMsgVars(LoadText(IDS_PROPPAGE_SUB_TXTMSG_PRIV), (user.uPeerSubscriptions & SUBSCRIBE_USER_MSG) != SUBSCRIBE_NONE);
         if (m_xmlSettings.GetChatHistoryEvents() & CHATHISTORY_SUBSCRIPTIONS_TEXTMSG_PRIVATE)
-            AddStatusText(szText);
+            AddStatusText(GetCustomMessage(CMSG_HISTORY_SUBCHANGE, vars, szText));
         if (m_xmlSettings.GetEventTTSEvents() & TTS_SUBSCRIPTIONS_TEXTMSG_PRIVATE)
-            AddTextToSpeechMessage(szText);
+            AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_SUBCHANGE, vars, szText));
     }
     if((oldUser.uPeerSubscriptions & SUBSCRIBE_CHANNEL_MSG) !=
         (user.uPeerSubscriptions & SUBSCRIBE_CHANNEL_MSG))
     {
         szFormat = LoadText(IDS_SUB_CHANTEXTMSG);
         szText.Format(szFormat, szName, (int(user.uPeerSubscriptions & SUBSCRIBE_CHANNEL_MSG) != SUBSCRIBE_NONE?szSubOn:szSubOff));
+        SubscriptionMsgVars(LoadText(IDS_PROPPAGE_SUB_TXTMSG_CHAN), (user.uPeerSubscriptions & SUBSCRIBE_CHANNEL_MSG) != SUBSCRIBE_NONE);
         if (m_xmlSettings.GetChatHistoryEvents() & CHATHISTORY_SUBSCRIPTIONS_TEXTMSG_CHANNEL)
-            AddStatusText(szText);
+            AddStatusText(GetCustomMessage(CMSG_HISTORY_SUBCHANGE, vars, szText));
         if (m_xmlSettings.GetEventTTSEvents() & TTS_SUBSCRIPTIONS_TEXTMSG_CHANNEL)
-            AddTextToSpeechMessage(szText);
+            AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_SUBCHANGE, vars, szText));
     }
     if((oldUser.uPeerSubscriptions & SUBSCRIBE_BROADCAST_MSG) !=
         (user.uPeerSubscriptions & SUBSCRIBE_BROADCAST_MSG))
     {
         szFormat = LoadText(IDS_SUB_BCASTTEXTMSG);
         szText.Format(szFormat, szName, (int(user.uPeerSubscriptions & SUBSCRIBE_BROADCAST_MSG) != SUBSCRIBE_NONE?szSubOn:szSubOff));
+        SubscriptionMsgVars(LoadText(IDS_PROPPAGE_SUB_TXTMSG_BCAST), (user.uPeerSubscriptions & SUBSCRIBE_BROADCAST_MSG) != SUBSCRIBE_NONE);
         if (m_xmlSettings.GetChatHistoryEvents() & CHATHISTORY_SUBSCRIPTIONS_TEXTMSG_BROADCAST)
-            AddStatusText(szText);
+            AddStatusText(GetCustomMessage(CMSG_HISTORY_SUBCHANGE, vars, szText));
         if (m_xmlSettings.GetEventTTSEvents() & TTS_SUBSCRIPTIONS_TEXTMSG_BROADCAST)
-            AddTextToSpeechMessage(szText);
+            AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_SUBCHANGE, vars, szText));
     }
     if((oldUser.uPeerSubscriptions & SUBSCRIBE_VOICE) !=
         (user.uPeerSubscriptions & SUBSCRIBE_VOICE))
     {
         szFormat = LoadText(IDS_SUB_VOICE);
         szText.Format(szFormat, szName, (int(user.uPeerSubscriptions & SUBSCRIBE_VOICE) != SUBSCRIBE_NONE?szSubOn:szSubOff));
+        SubscriptionMsgVars(LoadText(IDS_PROPPAGE_SUB_VOICE), (user.uPeerSubscriptions & SUBSCRIBE_VOICE) != SUBSCRIBE_NONE);
         if (m_xmlSettings.GetChatHistoryEvents() & CHATHISTORY_SUBSCRIPTIONS_VOICE)
-            AddStatusText(szText);
+            AddStatusText(GetCustomMessage(CMSG_HISTORY_SUBCHANGE, vars, szText));
         if (m_xmlSettings.GetEventTTSEvents() & TTS_SUBSCRIPTIONS_VOICE)
-            AddTextToSpeechMessage(szText);
+            AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_SUBCHANGE, vars, szText));
     }
     if((oldUser.uPeerSubscriptions & SUBSCRIBE_VIDEOCAPTURE) !=
         (user.uPeerSubscriptions & SUBSCRIBE_VIDEOCAPTURE))
     {
         szFormat = LoadText(IDS_SUB_VIDEO);
         szText.Format(szFormat, szName, (int(user.uPeerSubscriptions & SUBSCRIBE_VIDEOCAPTURE) != SUBSCRIBE_NONE?szSubOn:szSubOff));
+        SubscriptionMsgVars(LoadText(IDS_PROPPAGE_SUB_VIDEO), (user.uPeerSubscriptions & SUBSCRIBE_VIDEOCAPTURE) != SUBSCRIBE_NONE);
         if (m_xmlSettings.GetChatHistoryEvents() & CHATHISTORY_SUBSCRIPTIONS_VIDEO)
-            AddStatusText(szText);
+            AddStatusText(GetCustomMessage(CMSG_HISTORY_SUBCHANGE, vars, szText));
         if (m_xmlSettings.GetEventTTSEvents() & TTS_SUBSCRIPTIONS_VIDEO)
-            AddTextToSpeechMessage(szText);
+            AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_SUBCHANGE, vars, szText));
     }
     if((oldUser.uPeerSubscriptions & SUBSCRIBE_DESKTOP) !=
         (user.uPeerSubscriptions & SUBSCRIBE_DESKTOP))
     {
         szFormat = LoadText(IDS_SUB_DESKTOP);
         szText.Format(szFormat, szName, (int(user.uPeerSubscriptions & SUBSCRIBE_DESKTOP) != SUBSCRIBE_NONE?szSubOn:szSubOff));
+        SubscriptionMsgVars(LoadText(IDS_PROPPAGE_SUB_DESKTOP), (user.uPeerSubscriptions & SUBSCRIBE_DESKTOP) != SUBSCRIBE_NONE);
         if (m_xmlSettings.GetChatHistoryEvents() & CHATHISTORY_SUBSCRIPTIONS_DESKTOP)
-            AddStatusText(szText);
+            AddStatusText(GetCustomMessage(CMSG_HISTORY_SUBCHANGE, vars, szText));
         if (m_xmlSettings.GetEventTTSEvents() & TTS_SUBSCRIPTIONS_DESKTOP)
-            AddTextToSpeechMessage(szText);
+            AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_SUBCHANGE, vars, szText));
     }
     if((oldUser.uPeerSubscriptions & SUBSCRIBE_DESKTOPINPUT) !=
         (user.uPeerSubscriptions & SUBSCRIBE_DESKTOPINPUT))
     {
         szFormat = LoadText(IDS_SUB_DESKTOPINPUT);
         szText.Format(szFormat, szName, (int(user.uPeerSubscriptions & SUBSCRIBE_DESKTOPINPUT) != SUBSCRIBE_NONE?szSubOn:szSubOff));
+        SubscriptionMsgVars(LoadText(IDS_PROPPAGE_SUB_DESKTOPINPUT), (user.uPeerSubscriptions & SUBSCRIBE_DESKTOPINPUT) != SUBSCRIBE_NONE);
         if (m_xmlSettings.GetChatHistoryEvents() & CHATHISTORY_SUBSCRIPTIONS_DESKTOPINPUT)
-            AddStatusText(szText);
+            AddStatusText(GetCustomMessage(CMSG_HISTORY_SUBCHANGE, vars, szText));
         if(user.uPeerSubscriptions & SUBSCRIBE_DESKTOPINPUT)
         {
             szFormat = LoadText(IDS_DESKTOPINPUT_GRANTED);
@@ -1903,10 +1940,11 @@ void CTeamTalkDlg::OnUserUpdate(const TTMessage& msg)
     {
         szFormat = LoadText(IDS_SUB_MEDIAFILE);
         szText.Format(szFormat, szName, (int(user.uPeerSubscriptions & SUBSCRIBE_MEDIAFILE) != SUBSCRIBE_NONE?szSubOn:szSubOff));
+        SubscriptionMsgVars(LoadText(IDS_PROPPAGE_SUB_MEDIAFILE), (user.uPeerSubscriptions & SUBSCRIBE_MEDIAFILE) != SUBSCRIBE_NONE);
         if (m_xmlSettings.GetChatHistoryEvents() & CHATHISTORY_SUBSCRIPTIONS_MEDIAFILE)
-            AddStatusText(szText);
+            AddStatusText(GetCustomMessage(CMSG_HISTORY_SUBCHANGE, vars, szText));
         if (m_xmlSettings.GetEventTTSEvents() & TTS_SUBSCRIPTIONS_MEDIAFILE)
-            AddTextToSpeechMessage(szText);
+            AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_SUBCHANGE, vars, szText));
     }
     if((oldUser.uLocalSubscriptions & SUBSCRIBE_DESKTOPINPUT) !=
         (user.uLocalSubscriptions & SUBSCRIBE_DESKTOPINPUT))
@@ -1953,10 +1991,11 @@ void CTeamTalkDlg::OnUserRemove(const TTMessage& msg)
 
             PlaySoundEvent(SOUNDEVENT_USER_LEFT);
 
+            msgvars_t vars = UserMsgVars(user);
             if (m_xmlSettings.GetChatHistoryEvents() & CHATHISTORY_USER_LEFT_SAME)
-                AddStatusText(szMsg);
+                AddStatusText(GetCustomMessage(CMSG_HISTORY_USER_LEFT_SAME, vars, szMsg));
             if (m_xmlSettings.GetEventTTSEvents() & TTS_USER_LEFT_SAME)
-                AddTextToSpeechMessage(szMsg);
+                AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_USER_LEFT_SAME, vars, szMsg));
         }
         else if (m_commands[m_nCurrentCmdID] == CMD_COMPLETE_NONE)
         {
@@ -1970,10 +2009,12 @@ void CTeamTalkDlg::OnUserRemove(const TTMessage& msg)
             else
                 szMsg.Format(szFormat, GetDisplayName(user), chan.szName);
 
+            msgvars_t vars = UserMsgVars(user);
+            vars[_T("{channel}")] = chan.nParentID == 0 ? szRoot : CString(chan.szName);
             if (m_xmlSettings.GetChatHistoryEvents() & CHATHISTORY_USER_LEFT)
-                AddStatusText(szMsg);
+                AddStatusText(GetCustomMessage(CMSG_HISTORY_USER_LEFT, vars, szMsg));
             if (m_xmlSettings.GetEventTTSEvents() & TTS_USER_LEFT)
-                AddTextToSpeechMessage(szMsg);
+                AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_USER_LEFT, vars, szMsg));
         }
     }
 
@@ -2059,6 +2100,16 @@ void CTeamTalkDlg::OnChannelUpdate(const TTMessage& msg)
         else
             szName = GetDisplayName(user);
 
+        msgvars_t vars;
+        if (userid != TT_CLASSROOM_FREEFORALL)
+            vars = UserMsgVars(user);
+        vars[_T("{user}")] = szName;
+        auto ClassroomMsgVars = [&](const CString& szType, bool bEnabled)
+        {
+            vars[_T("{type}")] = szType;
+            vars[_T("{state}")] = bEnabled ? LoadText(IDS_CMSG_ENABLED, _T("Enabled")) : LoadText(IDS_CMSG_DISABLED, _T("Disabled"));
+        };
+
         int ret = TransmitToggled(chan, oldTransmit[userid], newTransmit[userid], STREAMTYPE_CHANNELMSG);
         if(ret != 0)
         {
@@ -2067,10 +2118,11 @@ void CTeamTalkDlg::OnChannelUpdate(const TTMessage& msg)
             else
                 szMsg.Format(LoadText(IDS_CANNOWTRANSMITCHANMSG, _T("%s can now transmit channel messages!")), szName);
 
+            ClassroomMsgVars(LoadText(IDS_CMSG_TYPE_CHANMSG, _T("Channel messages")), ret > 0);
             if (m_xmlSettings.GetChatHistoryEvents() & CHATHISTORY_CLASSROOM_CHANMSG_TX)
-                AddStatusText(szMsg);
+                AddStatusText(GetCustomMessage(CMSG_HISTORY_CLASSROOM, vars, szMsg));
             if (m_xmlSettings.GetEventTTSEvents() & TTS_CLASSROOM_CHANMSG_TX)
-                AddTextToSpeechMessage(szMsg);
+                AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_CLASSROOM, vars, szMsg));
         }
         ret = TransmitToggled(chan, oldTransmit[userid], newTransmit[userid], STREAMTYPE_VOICE);
         if(ret != 0)
@@ -2080,10 +2132,11 @@ void CTeamTalkDlg::OnChannelUpdate(const TTMessage& msg)
             else
                 szMsg.Format(LoadText(IDS_CANNOWTRANSMIT, _T("%s can now transmit voice!")), szName);
 
+            ClassroomMsgVars(LoadText(IDS_CMSG_TYPE_VOICE, _T("Voice")), ret > 0);
             if (m_xmlSettings.GetChatHistoryEvents() & CHATHISTORY_CLASSROOM_VOICE_TX)
-                AddStatusText(szMsg);
+                AddStatusText(GetCustomMessage(CMSG_HISTORY_CLASSROOM, vars, szMsg));
             if (m_xmlSettings.GetEventTTSEvents() & TTS_CLASSROOM_VIDEO_TX)
-                AddTextToSpeechMessage(szMsg);
+                AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_CLASSROOM, vars, szMsg));
         }
         ret = TransmitToggled(chan, oldTransmit[userid], newTransmit[userid], STREAMTYPE_VIDEOCAPTURE);
         if(ret != 0)
@@ -2093,10 +2146,11 @@ void CTeamTalkDlg::OnChannelUpdate(const TTMessage& msg)
             else
                 szMsg.Format(LoadText(IDS_CANNOWTRANSMITVIDEO, _T("%s can now transmit video input!")), szName);
 
+            ClassroomMsgVars(LoadText(IDS_CMSG_TYPE_VIDEO, _T("Video")), ret > 0);
             if (m_xmlSettings.GetChatHistoryEvents() & CHATHISTORY_CLASSROOM_VIDEO_TX)
-                AddStatusText(szMsg);
+                AddStatusText(GetCustomMessage(CMSG_HISTORY_CLASSROOM, vars, szMsg));
             if (m_xmlSettings.GetEventTTSEvents() & TTS_CLASSROOM_VOICE_TX)
-                AddTextToSpeechMessage(szMsg);
+                AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_CLASSROOM, vars, szMsg));
         }
         ret = TransmitToggled(chan, oldTransmit[userid], newTransmit[userid], STREAMTYPE_DESKTOP);
         if(ret != 0)
@@ -2106,10 +2160,11 @@ void CTeamTalkDlg::OnChannelUpdate(const TTMessage& msg)
             else
                 szMsg.Format(LoadText(IDS_CANNOWTRANSMITDESKTOP, _T("%s can now transmit shared desktops!")), szName);
 
+            ClassroomMsgVars(LoadText(IDS_CMSG_TYPE_DESKTOP, _T("Desktop")), ret > 0);
             if (m_xmlSettings.GetChatHistoryEvents() & CHATHISTORY_CLASSROOM_DESKTOP_TX)
-                AddStatusText(szMsg);
+                AddStatusText(GetCustomMessage(CMSG_HISTORY_CLASSROOM, vars, szMsg));
             if (m_xmlSettings.GetEventTTSEvents() & TTS_CLASSROOM_DESKTOP_TX)
-                AddTextToSpeechMessage(szMsg);
+                AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_CLASSROOM, vars, szMsg));
         }
         ret = TransmitToggled(chan, oldTransmit[userid], newTransmit[userid], STREAMTYPE_MEDIAFILE);
         if(ret != 0)
@@ -2118,10 +2173,11 @@ void CTeamTalkDlg::OnChannelUpdate(const TTMessage& msg)
                 szMsg.Format(LoadText(IDS_NOLONGERTRANSMITMEDIAFILE, _T("%s can no longer transmit media files!")), szName);
             else
                 szMsg.Format(LoadText(IDS_CANNOWTRANSMITMEDIAFILE, _T("%s can now transmit media files!")), szName);
+            ClassroomMsgVars(LoadText(IDS_CMSG_TYPE_MEDIAFILE, _T("Media files")), ret > 0);
             if (m_xmlSettings.GetChatHistoryEvents() & CHATHISTORY_CLASSROOM_MEDIAFILE_TX)
-                AddStatusText(szMsg);
+                AddStatusText(GetCustomMessage(CMSG_HISTORY_CLASSROOM, vars, szMsg));
             if (m_xmlSettings.GetEventTTSEvents() & TTS_CLASSROOM_MEDIAFILE_TX)
-                AddTextToSpeechMessage(szMsg);
+                AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_CLASSROOM, vars, szMsg));
         }
     }
 }
@@ -2214,15 +2270,25 @@ void CTeamTalkDlg::OnFileAdd(const TTMessage& msg)
         PlaySoundEvent(SOUNDEVENT_FILES_UPDATED);
         CString szMsg;
         szMsg.Format(LoadText(IDS_FILEADDED, _T("File %s added")), remotefile.szFileName);
+        msgvars_t vars;
+        User user = {};
+        BOOL bUser = TT_GetUserByUsername(ttInst, remotefile.szUsername, &user);
+        if (bUser)
+            vars = UserMsgVars(user);
+        else
+            vars[_T("{username}")] = remotefile.szUsername;
         if (remotefile.szUsername != STR_UTF8(m_host.szUsername)) {
-            User user;
-            if (TT_GetUserByUsername(ttInst, remotefile.szUsername, &user))
+            if (bUser)
                 szMsg.Format(LoadText(IDS_FILEADDBY, _T("File %s added by %s")), remotefile.szFileName, GetDisplayName(user));
         }
+        vars[_T("{filename}")] = remotefile.szFileName;
+        TCHAR szSize[64] = {};
+        StrFormatByteSize64(remotefile.nFileSize, szSize, 64);
+        vars[_T("{filesize}")] = szSize;
         if (m_xmlSettings.GetChatHistoryEvents() & CHATHISTORY_FILE_ADD)
-            AddStatusText(szMsg);
+            AddStatusText(GetCustomMessage(CMSG_HISTORY_FILE_ADDED, vars, szMsg));
         if (m_xmlSettings.GetEventTTSEvents() & TTS_FILE_ADD)
-            AddTextToSpeechMessage(szMsg);
+            AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_FILE_ADDED, vars, szMsg));
     }
 }
 
@@ -2236,15 +2302,22 @@ void CTeamTalkDlg::OnFileRemove(const TTMessage& msg)
         PlaySoundEvent(SOUNDEVENT_FILES_UPDATED);
         CString szMsg;
         szMsg.Format(LoadText(IDS_FILEREMOVED, _T("File %s removed")), remotefile.szFileName);
+        msgvars_t vars;
+        User user = {};
+        BOOL bUser = TT_GetUserByUsername(ttInst, remotefile.szUsername, &user);
+        if (bUser)
+            vars = UserMsgVars(user);
+        else
+            vars[_T("{username}")] = remotefile.szUsername;
         if (remotefile.szUsername != STR_UTF8(m_host.szUsername)) {
-            User user;
-            if (TT_GetUserByUsername(ttInst, remotefile.szUsername, &user))
+            if (bUser)
                 szMsg.Format(LoadText(IDS_FILEREMOVEDBY, _T("Removed file %s created by %s")), remotefile.szFileName, GetDisplayName(user));
         }
+        vars[_T("{file}")] = remotefile.szFileName;
         if (m_xmlSettings.GetChatHistoryEvents() & CHATHISTORY_FILE_REMOVE)
-            AddStatusText(szMsg);
+            AddStatusText(GetCustomMessage(CMSG_HISTORY_FILE_REMOVED, vars, szMsg));
         if (m_xmlSettings.GetEventTTSEvents() & TTS_FILE_REMOVE)
-            AddTextToSpeechMessage(szMsg);
+            AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_FILE_REMOVED, vars, szMsg));
     }
 }
 
@@ -2333,8 +2406,10 @@ void CTeamTalkDlg::OnUserMessage(const TTMessage& msg)
             szFmt.LoadString(IDS_USERTEXTMSG);
             TRANSLATE_ITEM(IDS_USERTEXTMSG, szFmt);
             szMsg.Format(szFmt, szName, (LPCTSTR)textmsg.szContent);
+            msgvars_t vars = UserMsgVars(user);
+            vars[_T("{message}")] = textmsg.szContent;
             if (m_xmlSettings.GetEventTTSEvents() & TTS_USER_TEXTMSG_PRIVATE)
-                AddTextToSpeechMessage(szMsg);
+                AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_PRIVATEMSG, vars, szMsg));
         }
     }
     break;
@@ -2355,15 +2430,19 @@ void CTeamTalkDlg::OnUserMessage(const TTMessage& msg)
                 WriteLogMsg(m_logChan, szLine);
             
             CString szFmt, szMsg;
+            msgvars_t vars = UserMsgVars(user);
+            vars[_T("{message}")] = textmsg.szContent;
             if(textmsg.nFromUserID == TT_GetMyUserID(ttInst)) {
                 szFmt.LoadString(IDS_CHANTEXTMSGSEND);
                 TRANSLATE_ITEM(IDS_CHANTEXTMSGSEND, szFmt);
                 szMsg.Format(szFmt, (LPCTSTR)textmsg.szContent);
+                szMsg = GetCustomMessage(CMSG_TTS_CHANNELMSGSEND, vars, szMsg);
                 PlaySoundEvent(SOUNDEVENT_USER_CHANNEL_TEXTMSGSENT);
             } else {
                 szFmt.LoadString(IDS_CHANTEXTMSG);
                 TRANSLATE_ITEM(IDS_CHANTEXTMSG, szFmt);
                 szMsg.Format(szFmt, szName, (LPCTSTR)textmsg.szContent);
+                szMsg = GetCustomMessage(CMSG_TTS_CHANNELMSG, vars, szMsg);
                 PlaySoundEvent(SOUNDEVENT_USER_CHANNEL_TEXTMSG);
             }
             if (m_xmlSettings.GetEventTTSEvents() & TTS_USER_TEXTMSG_CHANNEL)
@@ -2386,8 +2465,10 @@ void CTeamTalkDlg::OnUserMessage(const TTMessage& msg)
         szFmt.LoadString(IDS_BCASTTEXTMSG);
         TRANSLATE_ITEM(IDS_BCASTTEXTMSG, szFmt);
         szMsg.Format(szFmt, szName, (LPCTSTR)textmsg.szContent);
+        msgvars_t vars = UserMsgVars(user);
+        vars[_T("{message}")] = textmsg.szContent;
         if (m_xmlSettings.GetEventTTSEvents() & TTS_USER_TEXTMSG_BROADCAST)
-            AddTextToSpeechMessage(szMsg);
+            AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_BROADCASTMSG, vars, szMsg));
     }
     break;
     case MSGTYPE_CUSTOM :
@@ -2413,7 +2494,7 @@ void CTeamTalkDlg::OnUserMessage(const TTMessage& msg)
                 {
                     CString szText;
                     szText.Format(LoadText(IDS_USERTYPING, _T("%s is typing")), GetDisplayName(user));
-                    AddTextToSpeechMessage(szText);
+                    AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_TYPING, UserMsgVars(user), szText));
                 }
             }
         }
