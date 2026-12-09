@@ -911,6 +911,10 @@
     <item id="2301">Send operating system name to server at login</item>
     <item id="2302">Are you sure you want to kick yourself?</item>
     <item id="2303">Are you sure you want to kick and ban yourself?</item>
+    <item id="2304">New ban</item>
+    <item id="2305">Ban type</item>
+    <item id="2307">IP-address or username</item>
+    <item id="2309">&amp;Ban</item>
     <item id="32791">What is my &amp;IP-address?</item>
     <item id="32798">&amp;Op\tCtrl+O</item>
     <item id="32801">Vie&amp;w Channel Messages\tF10</item>

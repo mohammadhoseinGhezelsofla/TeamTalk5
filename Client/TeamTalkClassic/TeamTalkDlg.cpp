@@ -1416,6 +1416,12 @@ void CTeamTalkDlg::OnCommandProc(const TTMessage& msg)
     {
         CBannedDlg dlg;
         dlg.m_vecBanned = m_bannedusers;
+        if (ite->second == CMD_COMPLETE_LIST_CHANNELBANS)
+        {
+            TTCHAR szChannelPath[TT_STRLEN] = _T("");
+            if (TT_GetChannelPath(ttInst, m_nBanListChannelID, szChannelPath))
+                dlg.m_szChannelPath = szChannelPath;
+        }
         if(dlg.DoModal() == IDOK)
         {
             for(size_t i=0;i<dlg.m_vecUnBanned.size();i++)
@@ -6848,7 +6854,10 @@ void CTeamTalkDlg::OnChannelsBannedusersinchannel()
     int nChannelID = m_wndTree.GetSelectedChannel(TRUE);
     int cmdid = TT_DoListBans(ttInst, nChannelID, 0, 1000000);
     if(cmdid>0)
+    {
         m_commands[cmdid] = CMD_COMPLETE_LIST_CHANNELBANS;
+        m_nBanListChannelID = nChannelID;
+    }
 }
 
 void CTeamTalkDlg::OnUpdateUsersStoreconversationstodisk(CCmdUI *pCmdUI)

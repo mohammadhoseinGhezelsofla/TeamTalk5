@@ -39,6 +39,8 @@ public:
 
     std::vector<BannedUser> m_vecBanned;
     std::vector<BannedUser> m_vecUnBanned;
+    // non-empty if bans are for a channel
+    CString m_szChannelPath;
 
     // Dialog Data
     enum { IDD = IDD_DIALOG_BANNEDDLG };
@@ -60,4 +62,9 @@ public:
     CExListBox m_wndBanned;
     CExListBox m_wndUnbanned;
     afx_msg void OnSize(UINT nType, int cx, int cy);
+    virtual BOOL PreTranslateMessage(MSG* pMsg);
+    CComboBox m_wndNewBanType;
+    CEdit m_wndNewBan;
+    afx_msg void OnBnClickedButtonNewban();
+    afx_msg void OnLbnSelchangeListBanned();
 };

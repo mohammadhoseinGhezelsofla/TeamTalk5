@@ -1257,6 +1257,12 @@
 #define IDS_KICKBANSELFCONFIRM          2303
 #define ID_POPUP_KICKFROMSERVER         33600
 #define ID_POPUP_KICKANDBANFROMCHANNEL  33601
+#define IDC_STATIC_NEWBAN               2304
+#define IDC_STATIC_NEWBANTYPE           2305
+#define IDC_COMBO_NEWBANTYPE            2306
+#define IDC_STATIC_NEWBANVALUE          2307
+#define IDC_EDIT_NEWBAN                 2308
+#define IDC_BUTTON_NEWBAN               2309
 
 // Next default values for new objects
 // 

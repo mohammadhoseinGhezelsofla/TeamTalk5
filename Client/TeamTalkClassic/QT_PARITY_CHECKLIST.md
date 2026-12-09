@@ -225,9 +225,9 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `d9beb10b4` — Add option to WindowPage and make SessionTreeCtrl skip user/channel icons (image list indices).
 - [x] **Q142** `chosen` [S] **(partial)** Kick/Ban From Server now in context menu of Online Users dialog  
   Qt: `9f256ae40` — OnlineUsersDlg popup has Kick (channel only, ID_POPUP_KICK) and Kick and Ban; add 'Kick From Server' item.
-- [ ] **Q141** `chosen` [M] Pressing Enter in text box of "Banned Users" dialog will add new ban  
+- [x] **Q141** `chosen` [M] Pressing Enter in text box of "Banned Users" dialog will add new ban  
   Qt: `cf6df6625` — Depends on adding the text box in BannedDlg (Q140); Enter adds ban via TT_DoBan.
-- [ ] **Q140** `chosen` [M] Username or IP-address of current selection is shown in text box in "Banned Users" dialog  
+- [x] **Q140** `chosen` [M] Username or IP-address of current selection is shown in text box in "Banned Users" dialog  
   Qt: `c3d251b72` — Classic BannedDlg has no text box; add edit field filled from selection (BannedDlg.cpp/TeamTalk.rc).
 - [ ] **Q138** `chosen` [S] Username of user creating a ban is visible in "Banned Users" dialog  
   Qt: `814d502da,2843b441a` — BannedUser.szOwner not shown in BannedDlg.cpp Update() list strings; add it.

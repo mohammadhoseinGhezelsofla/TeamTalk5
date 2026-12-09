@@ -67,7 +67,45 @@ static CResizer::CBorderInfo s_bi[] = {
     {CResizer::eFixed, IDC_STATIC_BANNED, CResizer::eRight},
     {CResizer::eFixed, IDC_MAIN, CResizer::eBottom}}, 
 
+    {IDC_STATIC_NEWBAN,
+    {CResizer::eFixed, IDC_MAIN, CResizer::eLeft},
+    {CResizer::eFixed, IDC_MAIN, CResizer::eBottom},
+    {CResizer::eFixed, IDC_MAIN, CResizer::eRight},
+    {CResizer::eFixed, IDC_MAIN, CResizer::eBottom}},
+
+    {IDC_STATIC_NEWBANTYPE,
+    {CResizer::eFixed, IDC_MAIN, CResizer::eLeft},
+    {CResizer::eFixed, IDC_MAIN, CResizer::eBottom},
+    {CResizer::eFixed, IDC_MAIN, CResizer::eLeft},
+    {CResizer::eFixed, IDC_MAIN, CResizer::eBottom}},
+
+    {IDC_COMBO_NEWBANTYPE,
+    {CResizer::eFixed, IDC_MAIN, CResizer::eLeft},
+    {CResizer::eFixed, IDC_MAIN, CResizer::eBottom},
+    {CResizer::eFixed, IDC_MAIN, CResizer::eLeft},
+    {CResizer::eFixed, IDC_MAIN, CResizer::eBottom}},
+
+    {IDC_STATIC_NEWBANVALUE,
+    {CResizer::eFixed, IDC_MAIN, CResizer::eLeft},
+    {CResizer::eFixed, IDC_MAIN, CResizer::eBottom},
+    {CResizer::eFixed, IDC_MAIN, CResizer::eLeft},
+    {CResizer::eFixed, IDC_MAIN, CResizer::eBottom}},
+
+    {IDC_EDIT_NEWBAN,
+    {CResizer::eFixed, IDC_MAIN, CResizer::eLeft},
+    {CResizer::eFixed, IDC_MAIN, CResizer::eBottom},
+    {CResizer::eFixed, IDC_MAIN, CResizer::eRight},
+    {CResizer::eFixed, IDC_MAIN, CResizer::eBottom}},
+
+    {IDC_BUTTON_NEWBAN,
+    {CResizer::eFixed, IDC_MAIN, CResizer::eRight},
+    {CResizer::eFixed, IDC_MAIN, CResizer::eBottom},
+    {CResizer::eFixed, IDC_MAIN, CResizer::eRight},
+    {CResizer::eFixed, IDC_MAIN, CResizer::eBottom}},
+
 };
+
+extern TTInstance* ttInst;
 
 // CBannedDlg dialog
 
@@ -86,6 +124,8 @@ void CBannedDlg::DoDataExchange(CDataExchange* pDX)
     CDialog::DoDataExchange(pDX);
     DDX_Control(pDX, IDC_LIST_BANNED, m_wndBanned);
     DDX_Control(pDX, IDC_LIST_UNBANNED, m_wndUnbanned);
+    DDX_Control(pDX, IDC_COMBO_NEWBANTYPE, m_wndNewBanType);
+    DDX_Control(pDX, IDC_EDIT_NEWBAN, m_wndNewBan);
 }
 
 void CBannedDlg::OnDestroy()
@@ -100,6 +140,12 @@ BOOL CBannedDlg::OnInitDialog()
     RestoreDialogPlacement(this, "bannedusers");
 
     TRANSLATE(*this, IDD);
+
+    int i = m_wndNewBanType.AddString(LoadText(IDS_BANTYPEDLGIPADDR, _T("Ban IP-address")));
+    m_wndNewBanType.SetItemData(i, BANTYPE_IPADDR);
+    i = m_wndNewBanType.AddString(LoadText(IDS_BANTYPEDLGUSERNAME, _T("Ban username")));
+    m_wndNewBanType.SetItemData(i, BANTYPE_USERNAME);
+    m_wndNewBanType.SetCurSel(0);
 
     Update();
 
@@ -147,6 +193,8 @@ BEGIN_MESSAGE_MAP(CBannedDlg, CDialog)
     ON_BN_CLICKED(IDC_BUTTON_UNBAN, OnBnClickedButtonUnban)
     ON_BN_CLICKED(IDC_BUTTON_BAN, OnBnClickedButtonBan)
     ON_WM_SIZE()
+    ON_BN_CLICKED(IDC_BUTTON_NEWBAN, &CBannedDlg::OnBnClickedButtonNewban)
+    ON_LBN_SELCHANGE(IDC_LIST_BANNED, &CBannedDlg::OnLbnSelchangeListBanned)
 END_MESSAGE_MAP()
 
 
@@ -186,4 +234,65 @@ void CBannedDlg::OnSize(UINT nType, int cx, int cy)
     CDialog::OnSize(nType, cx, cy);
 
     m_resizer.Move();
+}
+
+BOOL CBannedDlg::PreTranslateMessage(MSG* pMsg)
+{
+    // Enter in new ban text box adds the ban (instead of closing the dialog)
+    if (pMsg->message == WM_KEYDOWN && pMsg->wParam == VK_RETURN &&
+        pMsg->hwnd == m_wndNewBan.GetSafeHwnd())
+    {
+        if (m_wndNewBan.GetWindowTextLength())
+        {
+            OnBnClickedButtonNewban();
+            m_wndBanned.SetFocus();
+        }
+        return TRUE;
+    }
+    return CDialog::PreTranslateMessage(pMsg);
+}
+
+void CBannedDlg::OnBnClickedButtonNewban()
+{
+    UINT uBanType = UINT(m_wndNewBanType.GetItemData(m_wndNewBanType.GetCurSel()));
+    CString szText;
+    m_wndNewBan.GetWindowText(szText);
+    szText.Trim();
+    // IP-address cannot be empty, but username can (anonymous)
+    if ((uBanType & BANTYPE_IPADDR) && szText.IsEmpty())
+        return;
+
+    BannedUser ban = {};
+    ban.uBanTypes = BanTypes(uBanType);
+    if (m_szChannelPath.GetLength())
+    {
+        ban.uBanTypes |= BANTYPE_CHANNEL;
+        COPYTTSTR(ban.szChannelPath, m_szChannelPath);
+    }
+    if (uBanType & BANTYPE_IPADDR)
+        COPYTTSTR(ban.szIPAddress, szText);
+    if (uBanType & BANTYPE_USERNAME)
+        COPYTTSTR(ban.szUsername, szText);
+
+    if (TT_DoBan(ttInst, &ban) > 0)
+    {
+        m_wndNewBan.SetWindowText(_T(""));
+        m_vecBanned.push_back(ban);
+        Update();
+    }
+}
+
+void CBannedDlg::OnLbnSelchangeListBanned()
+{
+    // show IP-address or username of current selection in new ban text box
+    int nIndex = m_wndBanned.GetCaretIndex();
+    if (nIndex < 0 || nIndex >= int(m_vecBanned.size()))
+        return;
+
+    const BannedUser& ban = m_vecBanned[nIndex];
+    UINT uBanType = UINT(m_wndNewBanType.GetItemData(m_wndNewBanType.GetCurSel()));
+    if ((uBanType & BANTYPE_IPADDR) && (ban.uBanTypes & BANTYPE_IPADDR))
+        m_wndNewBan.SetWindowText(ban.szIPAddress);
+    else if ((uBanType & BANTYPE_USERNAME) && (ban.uBanTypes & BANTYPE_USERNAME))
+        m_wndNewBan.SetWindowText(ban.szUsername);
 }

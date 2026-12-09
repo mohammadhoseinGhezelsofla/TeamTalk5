@@ -263,6 +263,7 @@ protected:
 
     std::vector<UserAccount> m_useraccounts;
     std::vector<BannedUser> m_bannedusers;
+    int m_nBanListChannelID = 0;
 
     // active sound devices
     SoundDevice m_SoundDeviceIn = {}, m_SoundDeviceOut = {};
