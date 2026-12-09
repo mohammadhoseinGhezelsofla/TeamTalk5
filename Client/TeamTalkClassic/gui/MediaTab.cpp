@@ -177,6 +177,13 @@ void CMediaTab::UpdateMediaFile(BOOL bActive, const MediaFileInfo& mfi,
                                 LoadText(IDS_MEDIAPLAY, _T("Play")) :
                                 LoadText(IDS_MEDIAPAUSE, _T("Pause")));
         m_wndDuration.SetWindowText(DurationToString(mfi.uDurationMSec));
+        if (mfi.uDurationMSec)
+        {
+            // step by a fixed duration regardless of file length, i.e.
+            // 250 msec per arrow key and 1 second per page key
+            m_wndPosition.SetLineSize(max(1, int(INT64(MEDIAFILE_SLIDER_MAXIMUM) * 250 / mfi.uDurationMSec)));
+            m_wndPosition.SetPageSize(max(1, int(INT64(MEDIAFILE_SLIDER_MAXIMUM) * 1000 / mfi.uDurationMSec)));
+        }
         if (!bUserSeeking)
         {
             UpdateElapsed(mfi.uElapsedMSec);
@@ -252,7 +259,12 @@ void CMediaTab::UpdateMediaFile(BOOL bActive, const MediaFileInfo& mfi,
     if (::GetCapture() != m_wndVolume.m_hWnd)
     {
         if (m_wndVolume.GetRangeMin() != nMin || m_wndVolume.GetRangeMax() != nMax)
+        {
             m_wndVolume.SetRange(nMin, nMax, TRUE);
+            // the range differs per preprocessor, so step by proportion
+            m_wndVolume.SetLineSize(max(1, (nMax - nMin) / 100));
+            m_wndVolume.SetPageSize(max(1, (nMax - nMin) / 10));
+        }
         if (m_wndVolume.GetPos() != nPos)
             m_wndVolume.SetPos(nPos);
     }

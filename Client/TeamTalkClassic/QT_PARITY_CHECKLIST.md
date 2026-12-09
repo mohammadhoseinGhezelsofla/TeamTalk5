@@ -373,7 +373,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 ### 5.23
 
-- [ ] **Q010** `chosen` [L] Ability to forward/rewind media stream using keyboard  
+- [x] **Q010** `chosen` [L] Ability to forward/rewind media stream using keyboard  
   Qt: `791e468dd` — Classic has no media-file playback position/seek control for streamed files (only volume slider, StreamMediaDlg); needs playback control UI with TT_UpdateStreamingMediaFileChannel offset and keyboard seek
 - [ ] **Q009** `chosen` [L] Ability to customize all shortcuts  
   Qt: `e66b84514` — Classic main shortcuts are a fixed accelerator table (TeamTalk.rc IDR_ACCELERATOR2/3) and ShortcutsPage only covers global hotkeys; need configurable accelerator table with persistence and editor UI
