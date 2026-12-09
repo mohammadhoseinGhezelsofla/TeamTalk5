@@ -9,6 +9,7 @@ set (TTCLASSIC_SOURCES
   gui/BitmapSlider.cpp
   gui/ChangeStatusDlg.cpp
   gui/ChannelDlg.cpp
+  gui/ChatHistoryEventsDlg.cpp
   gui/ChannelOpTab.cpp
   gui/ChatRichEditCtrl.cpp
   gui/ChatTab.cpp
@@ -114,6 +115,7 @@ set (TTCLASSIC_HEADERS
   gui/BitmapSlider.h
   gui/ChangeStatusDlg.h
   gui/ChannelDlg.h
+  gui/ChatHistoryEventsDlg.h
   gui/ChannelOpTab.h
   gui/ChatRichEditCtrl.h
   gui/ChatTab.h

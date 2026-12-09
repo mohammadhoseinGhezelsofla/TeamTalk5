@@ -301,8 +301,7 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,134,114,16
     CONTROL         "Show username instead of nickname",IDC_CHECK_SHOWUSERNAME,
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,16,157,110,16
-    CONTROL         "Show user logs in/out in chat history",IDC_CHECK_LOGGEDINOUT,
-                    "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,16,180,112,16
+    PUSHBUTTON      "Chat history events...",IDC_BUTTON_CHATHISTORYEVENTS,16,180,112,14
     CONTROL         "Automatically expand all channels",IDC_CHECK_AUTOEXPANDCHANNELS,
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,16,203,112,16
     CONTROL         "Show emojis for user and channel states",IDC_CHECK_EMOJI,
@@ -485,6 +484,17 @@ BEGIN
     CONTROL         "Mute right",IDC_CHECK_MUTERIGHTMEDIAFILE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,81,85,63,10
     PUSHBUTTON      "&Default",IDC_BUTTON_DEFAULT,7,108,47,14
     DEFPUSHBUTTON   "OK",IDOK,113,108,34,14
+END
+
+IDD_DIALOG_CHATHISTORYEVENTS DIALOGEX 0, 0, 260, 240
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Chat History Events"
+FONT 8, "MS Shell Dlg", 0, 0, 0x0
+BEGIN
+    LTEXT           "Events shown in chat history",IDC_STATIC_CHATHISTORYEVENTS,7,7,246,8
+    CONTROL         "",IDC_TREE_CHATHISTORYEVENTS,"SysTreeView32",TVS_CHECKBOXES | WS_BORDER | WS_HSCROLL | WS_TABSTOP,7,18,246,194
+    DEFPUSHBUTTON   "OK",IDOK,149,219,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,203,219,50,14
 END
 
 IDD_DIALOG_INPUT DIALOGEX 0, 0, 184, 54
@@ -2600,6 +2610,7 @@ BEGIN
     IDS_CMDERR_CHANNEL_NOT_FOUND "Channel not found"
     IDS_CMDERR_BAN_NOT_FOUND "Ban not found"
     IDS_CMDERR_FILETRANSFER_NOT_FOUND "File transfer not found"
+    IDS_RECORDINGSTARTED    "Recording conversations to disk started"
 END
 
 #endif    // Neutral resources

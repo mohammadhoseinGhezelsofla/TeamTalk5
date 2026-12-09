@@ -26,6 +26,7 @@
 #include "Resource.h"
 #include "WindowPage.h"
 #include "Helper.h"
+#include "ChatHistoryEventsDlg.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -52,7 +53,7 @@ CWindowPage::CWindowPage()
     , m_bShowUsername(FALSE)
     , m_nSorting(0)
     , m_bEmoji(FALSE)
-    , m_bLoggedinout(FALSE)
+    , m_uChatHistoryEvents(CHATHISTORY_DEFAULT)
     , m_bAutoExpand(FALSE)
 {
     m_bTray = FALSE;
@@ -90,7 +91,6 @@ void CWindowPage::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_COMBO_SORTCHANNELS, m_wndSorting);
     DDX_CBIndex(pDX, IDC_COMBO_SORTCHANNELS, m_nSorting);
     DDX_Check(pDX, IDC_CHECK_EMOJI, m_bEmoji);
-    DDX_Check(pDX, IDC_CHECK_LOGGEDINOUT, m_bLoggedinout);
     DDX_Check(pDX, IDC_CHECK_AUTOEXPANDCHANNELS, m_bAutoExpand);
 }
 
@@ -120,6 +120,7 @@ void CWindowPage::ShowFont()
 
 BEGIN_MESSAGE_MAP(CWindowPage, CPropertyPage)
     ON_BN_CLICKED(IDC_BUTTON_FONT, OnBnClickedButtonFont)
+    ON_BN_CLICKED(IDC_BUTTON_CHATHISTORYEVENTS, OnBnClickedButtonChatHistoryEvents)
 END_MESSAGE_MAP()
 
 
@@ -148,6 +149,14 @@ void CWindowPage::OnBnClickedButtonFont()
         //f.lfHeight = -MulDiv(1, GetDeviceCaps(hDC, LOGPIXELSY), 72);
         memcpy( &m_lf, &f, sizeof(LOGFONT) );
     }
+}
+
+void CWindowPage::OnBnClickedButtonChatHistoryEvents()
+{
+    CChatHistoryEventsDlg dlg(this);
+    dlg.m_uEvents = m_uChatHistoryEvents;
+    if(dlg.DoModal() == IDOK)
+        m_uChatHistoryEvents = dlg.m_uEvents;
 }
 
 BOOL CWindowPage::OnInitDialog()

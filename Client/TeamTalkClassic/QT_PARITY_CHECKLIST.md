@@ -46,7 +46,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `60f7b33c4` — ID_CHANNELINFO_SPEAKCHANNELINFO menu item exists but has no Ctrl+Alt+G accelerator in IDR_ACCELERATOR2
 - [x] **Q303** `chosen` [S] New option in Display-tab to automatically expand all channels in channels tree  
   Qt: `7ad09f498` — CSessionTreeCtrl::ExpandAll exists but is never called; add checkbox in WindowPage and call after channel updates
-- [ ] **Q302** `chosen` [M] **(partial)** New option in Display-tab to configure which events should be displayed in chat history  
+- [x] **Q302** `chosen` [M] **(partial)** New option in Display-tab to configure which events should be displayed in chat history  
   Qt: `59e05c825` — Classic only has Show logged in/out checkbox (WindowPage IDC_CHECK_LOGGEDINOUT); missing per-event selection for what goes in chat/status history
 - [ ] **Q300** `chosen` [S] **(partial)** Ability to specify nickname for each server  
   Qt: `2f6e40fab` — HostEntry has szNickname (ClientXML.h) used for .tt files only; HostManagerDlg has no nickname field

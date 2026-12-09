@@ -1213,6 +1213,20 @@ namespace teamtalk {
         return GetValueBool(true, "window/show-logged-in-out", bDefault);
     }
 
+    void ClientXML::SetChatHistoryEvents(ChatHistoryEvents uEvents)
+    {
+        SetValue("window/chat-history-events", int(uEvents));
+    }
+
+    ChatHistoryEvents ClientXML::GetChatHistoryEvents()
+    {
+        // migrate from the old "show logged in/out" setting
+        ChatHistoryEvents uDefault = CHATHISTORY_DEFAULT;
+        if (!GetShowLoggedInOut(true))
+            uDefault &= ~(CHATHISTORY_USER_LOGGEDIN | CHATHISTORY_USER_LOGGEDOUT);
+        return ChatHistoryEvents(GetValue(true, "window/chat-history-events", int(uDefault)));
+    }
+
     void ClientXML::SetAutoExpandChannels(bool bEnable)
     {
         SetValueBool("window/auto-expand-channels", bEnable);

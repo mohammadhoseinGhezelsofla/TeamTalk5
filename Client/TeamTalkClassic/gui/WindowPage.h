@@ -49,6 +49,7 @@ protected:
     DECLARE_MESSAGE_MAP()
 public:
     afx_msg void OnBnClickedButtonFont();
+    afx_msg void OnBnClickedButtonChatHistoryEvents();
     CStatic m_wndFontName;
     void ShowFont();
     virtual BOOL OnInitDialog();
@@ -69,6 +70,6 @@ public:
     CComboBox m_wndSorting;
     int m_nSorting;
     BOOL m_bEmoji;
-    BOOL m_bLoggedinout;
+    ChatHistoryEvents m_uChatHistoryEvents;
     BOOL m_bAutoExpand;
  };
