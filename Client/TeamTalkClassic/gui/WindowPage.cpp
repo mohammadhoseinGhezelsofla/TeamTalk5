@@ -53,6 +53,7 @@ CWindowPage::CWindowPage()
     , m_nSorting(0)
     , m_bEmoji(FALSE)
     , m_bLoggedinout(FALSE)
+    , m_bShiftEnterNewLine(FALSE)
 {
     m_bTray = FALSE;
     m_bStartMinimized = FALSE;
@@ -90,6 +91,7 @@ void CWindowPage::DoDataExchange(CDataExchange* pDX)
     DDX_CBIndex(pDX, IDC_COMBO_SORTCHANNELS, m_nSorting);
     DDX_Check(pDX, IDC_CHECK_EMOJI, m_bEmoji);
     DDX_Check(pDX, IDC_CHECK_LOGGEDINOUT, m_bLoggedinout);
+    DDX_Check(pDX, IDC_CHECK_SHIFTENTERNEWLINE, m_bShiftEnterNewLine);
 }
 
 void CWindowPage::ShowFont()

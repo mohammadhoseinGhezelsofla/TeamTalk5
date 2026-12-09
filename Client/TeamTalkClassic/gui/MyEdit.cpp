@@ -34,6 +34,7 @@
 IMPLEMENT_DYNAMIC(CMyEdit, CEdit)
 CMyEdit::CMyEdit()
 : m_nLastIndex(-1)
+, m_bShiftEnterNewLine(FALSE)
 {
 }
 
@@ -43,6 +44,7 @@ CMyEdit::~CMyEdit()
 
 BEGIN_MESSAGE_MAP(CMyEdit, CEdit)
   ON_WM_KEYDOWN()
+  ON_WM_GETDLGCODE()
 END_MESSAGE_MAP()
 
 // CMyEdit message handlers
@@ -119,10 +121,32 @@ LRESULT CMyEdit::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
     return CEdit::WindowProc(message, wParam, lParam);
 }
 
+UINT CMyEdit::OnGetDlgCode()
+{
+  // let the dialog handle Enter and Escape like for a single line edit
+  return CEdit::OnGetDlgCode() & ~DLGC_WANTALLKEYS;
+}
+
+BOOL CMyEdit::PreTranslateMessage(MSG* pMsg)
+{
+  if (pMsg->message == WM_KEYDOWN && pMsg->wParam == VK_RETURN &&
+      m_bShiftEnterNewLine && (GetStyle() & ES_MULTILINE) &&
+      (GetKeyState(VK_SHIFT) & 0x8000) && !(GetKeyState(VK_CONTROL) & 0x8000) &&
+      !(GetKeyState(VK_MENU) & 0x8000))
+  {
+    ReplaceSel(_T("\r\n"), TRUE);
+    return TRUE;
+  }
+  return CEdit::PreTranslateMessage(pMsg);
+}
+
 void CMyEdit::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
 {
   CEdit::OnKeyDown(nChar, nRepCnt, nFlags);
-  if(!m_vecMsgs.empty())
+  CString szText;
+  GetWindowText(szText);
+  // up/down navigate between lines in a multi-line message
+  if(!m_vecMsgs.empty() && szText.Find(_T('\n')) < 0)
   {
     if(nChar == VK_UP)
     {

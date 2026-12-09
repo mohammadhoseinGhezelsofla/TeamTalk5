@@ -244,6 +244,9 @@ namespace teamtalk {
 
         void SetKeepDisconnectedUsers(bool bEnable);
         bool GetKeepDisconnectedUsers(bool bDefault = false);
+
+        void SetShiftEnterNewLine(bool bEnable);
+        bool GetShiftEnterNewLine(bool bDefault = false);
         /******** </window> *******/
 
 

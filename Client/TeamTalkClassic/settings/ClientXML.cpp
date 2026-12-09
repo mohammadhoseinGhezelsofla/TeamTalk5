@@ -1223,6 +1223,16 @@ namespace teamtalk {
         return GetValueBool(true, "window/keep-disconnected-users", bDefault);
     }
 
+    void ClientXML::SetShiftEnterNewLine(bool bEnable)
+    {
+        SetValueBool("window/shift-enter-newline", bEnable);
+    }
+
+    bool ClientXML::GetShiftEnterNewLine(bool bDefault)
+    {
+        return GetValueBool(true, "window/shift-enter-newline", bDefault);
+    }
+
     /***********************************/
     /*********** <client> **************/
     /***********************************/

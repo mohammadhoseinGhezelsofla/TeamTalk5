@@ -1119,6 +1119,7 @@
 #define IDC_EDIT_LASTMODIFIED           1614
 #define IDS_CHANNELFILESCOUNT           1900
 #define IDC_BUTTON_DELETEMEDIAFILE      1901
+#define IDC_CHECK_SHIFTENTERNEWLINE     1902
 
 // Next default values for new objects
 // 

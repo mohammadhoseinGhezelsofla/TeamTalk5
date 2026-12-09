@@ -2745,6 +2745,7 @@ BOOL CTeamTalkDlg::OnInitDialog()
 
     //timestamp on messages?
     m_tabChat.m_wndRichEdit.m_bShowTimeStamp = m_xmlSettings.GetMessageTimeStamp();
+    m_tabChat.m_wndChanMessage.m_bShiftEnterNewLine = m_xmlSettings.GetShiftEnterNewLine();
 
     m_wndVUProgress.ShowWindow(m_xmlSettings.GetVuMeterUpdate() ? SW_SHOW : SW_HIDE);
 
@@ -3038,6 +3039,8 @@ void CTeamTalkDlg::OnOK()
         CString s;
         m_tabChat.m_wndChanMessage.GetWindowText(s);
         m_tabChat.m_wndChanMessage.SetWindowText(_T(""));
+        CString szEdit = s;
+        s.Replace(_T("\r\n"), _T("\n"));
         if (!s.IsEmpty())
         {
             TextMessage msg = {};
@@ -3049,13 +3052,13 @@ void CTeamTalkDlg::OnOK()
             int utf8_len = WideCharToMultiByte(CP_UTF8, 0, s, -1, NULL, 0, NULL, NULL);
             if (utf8_len < TT_STRLEN) {
                 TT_DoTextMessage(ttInst, &msg);
-                m_tabChat.m_wndChanMessage.AddLastMessage(s);
+                m_tabChat.m_wndChanMessage.AddLastMessage(szEdit);
             }
             else {
                 CString szError;
                 szError.Format(LoadText(IDS_MSGCHARSLIMIT, _T("Your message has exceeded the limit by %d characters. Please reduce it and try again.")), utf8_len - TT_STRLEN + 1);
                 MessageBox(szError, LoadText(IDS_MSGCHARSLIMITTITLE, _T("Character limit exceeded")), MB_OK);
-                m_tabChat.m_wndChanMessage.SetWindowText(s);
+                m_tabChat.m_wndChanMessage.SetWindowText(szEdit);
             }
         }
     }
@@ -3480,6 +3483,7 @@ void CTeamTalkDlg::OnFilePreferences()
     windowpage.m_nSorting = m_xmlSettings.GetSortOrder();
     windowpage.m_bEmoji = m_xmlSettings.GetShowEmojis();
     windowpage.m_bLoggedinout = m_xmlSettings.GetShowLoggedInOut();
+    windowpage.m_bShiftEnterNewLine = m_xmlSettings.GetShiftEnterNewLine();
 
     ///////////////////////
     // client settings
@@ -3690,6 +3694,8 @@ void CTeamTalkDlg::OnFilePreferences()
         m_wndTree.ShowEmojis(windowpage.m_bEmoji);
 
         m_xmlSettings.SetShowLoggedInOut(windowpage.m_bLoggedinout);
+        m_xmlSettings.SetShiftEnterNewLine(windowpage.m_bShiftEnterNewLine);
+        m_tabChat.m_wndChanMessage.m_bShiftEnterNewLine = windowpage.m_bShiftEnterNewLine;
         m_xmlSettings.SetJoinDoubleClick(windowpage.m_bDBClickJoin);
         m_xmlSettings.SetDisplayServerName(windowpage.m_bServnameDisp);
         m_xmlSettings.SetQuitClearChannels(windowpage.m_bQuitClearChannels);
