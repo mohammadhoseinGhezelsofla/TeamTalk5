@@ -171,7 +171,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 ### 5.13
 
-- [ ] **Q178** `chosen` [S] "Show MOTD variables" checked by default in server properties dialog  
+- [x] **Q178** `chosen` [S] "Show MOTD variables" checked by default in server properties dialog  
   Qt: `b003ee6d4` — ServerPropertiesDlg IDC_CHECK_SHOWMOTD default state; set checked by default.
 - [ ] **Q177** `auto` [S] CTRL+G on a channel now also returns user count  
   Qt: `2e319c392` — Classic Ctrl+G channel speech (TeamTalkDlg.cpp ~7060) lacks user count; add.

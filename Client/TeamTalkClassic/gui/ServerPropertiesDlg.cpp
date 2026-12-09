@@ -206,7 +206,8 @@ BOOL CServerPropertiesDlg::OnInitDialog()
         SetAccessibleName(m_wndServerLogEvents, LoadText(IDC_STATIC_SERVERLOGGRP, _T("Server Logging")));
     }
 
-    if(m_szMOTDRaw.GetLength() && !m_bReadOnly)
+    // show MOTD variables by default when MOTD can be edited
+    if(!m_bReadOnly)
     {
         m_wndShowMOTD.SetCheck(BST_CHECKED);
         OnBnClickedCheckShowmotd();
