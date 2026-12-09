@@ -841,6 +841,52 @@ void AddTextToSpeechMessage(const CString& szMsg)
         }
     }
 #endif
+
+    if (g_bSpeech && g_pClientXML && g_pClientXML->GetTTSToast())
+        ShowToastNotification(szMsg);
+}
+
+#define TOAST_NOTIFYICON_ID 0x7454
+static HWND g_hToastWnd = NULL;
+
+void ShowToastNotification(const CString& szMsg)
+{
+    CWnd* pWnd = AfxGetMainWnd();
+    if (!pWnd || !pWnd->GetSafeHwnd())
+        return;
+
+    NOTIFYICONDATA nid = {};
+    nid.cbSize = sizeof(nid);
+    nid.hWnd = pWnd->GetSafeHwnd();
+    nid.uID = TOAST_NOTIFYICON_ID;
+    if (!g_hToastWnd)
+    {
+        // notifications must belong to a notification area icon
+        nid.uFlags = NIF_ICON | NIF_TIP;
+        nid.hIcon = pWnd->GetIcon(FALSE);
+        _tcsncpy_s(nid.szTip, APPNAME, _TRUNCATE);
+        if (!Shell_NotifyIcon(NIM_ADD, &nid))
+            return;
+        g_hToastWnd = nid.hWnd;
+    }
+
+    nid.uFlags = NIF_INFO;
+    _tcsncpy_s(nid.szInfoTitle, APPNAME, _TRUNCATE);
+    _tcsncpy_s(nid.szInfo, szMsg, _TRUNCATE);
+    nid.dwInfoFlags = NIIF_INFO | NIIF_NOSOUND | NIIF_RESPECT_QUIET_TIME;
+    Shell_NotifyIcon(NIM_MODIFY, &nid);
+}
+
+void RemoveToastNotificationIcon()
+{
+    if (!g_hToastWnd)
+        return;
+    NOTIFYICONDATA nid = {};
+    nid.cbSize = sizeof(nid);
+    nid.hWnd = g_hToastWnd;
+    nid.uID = TOAST_NOTIFYICON_ID;
+    Shell_NotifyIcon(NIM_DELETE, &nid);
+    g_hToastWnd = NULL;
 }
 
 void BuildSortMenu(CMenu& sortMenu, const sortcolumns_t& columns, const std::string& szColumn, bool bAscending)

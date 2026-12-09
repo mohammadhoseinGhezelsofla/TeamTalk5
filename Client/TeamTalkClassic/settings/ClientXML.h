@@ -526,6 +526,9 @@ namespace teamtalk {
 
         void SetTTSAnnounceServerName(bool bEnable);
         bool GetTTSAnnounceServerName();
+        // show Text-To-Speech events as Windows notifications
+        void SetTTSToast(bool bEnable);
+        bool GetTTSToast();
         // customized TTS/chat history message template, empty = default
         void SetCustomMessage(const std::string& szKey, const std::string& szTemplate);
         std::string GetCustomMessage(const std::string& szKey);

@@ -330,7 +330,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `720a28b1d 42bd8a964` — Accessibility labels/tab order for ServerPropertiesDlg and ChannelDlg in .rc; improvement of dialog definitions.
 - [ ] **Q060** `chosen` [L] Ability to change chat history to list view in "Preferences" dialog  
   Qt: `1ef145dd8` — Classic chat history is a CRichEdit (ChatRichEditCtrl); a list-view alternative with accessible items would be a new control.
-- [ ] **Q059** `chosen` [M] Ability to send toast notifications on Linux and Windows  
+- [x] **Q059** `chosen` [M] Ability to send toast notifications on Linux and Windows  
   Qt: `bfb80ffd0` — No toast notification support in Classic; add Windows toast for events with a Preferences option.
 - [x] **Q058** `chosen` [S] Ability to sort by "Last Login Time" in "User Accounts" dialog  
   Qt: `370d0f4a6` — Add sort by last login time in UserAccountsDlg list; depends on Q057.

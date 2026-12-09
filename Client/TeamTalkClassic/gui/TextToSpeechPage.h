@@ -51,6 +51,7 @@ public:
     CTreeCtrl m_wndTree;
     CComboBox m_wndOutputMode;
     int m_nOutputMode;
+    BOOL m_bToast;
     virtual BOOL OnInitDialog();
     virtual BOOL OnKillActive();
     afx_msg void OnNMClickTreeTts(NMHDR *pNMHDR, LRESULT *pResult);

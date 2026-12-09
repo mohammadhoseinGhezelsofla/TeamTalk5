@@ -3403,6 +3403,7 @@ void CTeamTalkDlg::Exit()
 		m_pTray = NULL;
 		ShowWindow(SW_SHOW);
 	}
+	RemoveToastNotificationIcon();
 
 	//store window position
 	if (m_bMinimized)
@@ -4022,6 +4023,7 @@ void CTeamTalkDlg::OnFilePreferences()
     ////////////////////////
     ttspage.m_uTTSEvents = m_xmlSettings.GetEventTTSEvents();
     ttspage.m_nOutputMode = m_xmlSettings.GetTTSOutputMode();
+    ttspage.m_bToast = m_xmlSettings.GetTTSToast();
 
     ////////////////////////
     // ShortCuts
@@ -4351,6 +4353,9 @@ void CTeamTalkDlg::OnFilePreferences()
         ///////////////////////////////////////
         m_xmlSettings.SetEventTTSEvents(ttspage.m_uTTSEvents);
         m_xmlSettings.SetTTSOutputMode(ttspage.m_nOutputMode);
+        m_xmlSettings.SetTTSToast(ttspage.m_bToast);
+        if (!ttspage.m_bToast)
+            RemoveToastNotificationIcon();
         EnableSpeech(ttspage.m_uTTSEvents != 0);
 
         ///////////////////////////////////////

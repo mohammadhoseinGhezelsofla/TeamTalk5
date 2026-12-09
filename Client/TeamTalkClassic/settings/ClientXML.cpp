@@ -2473,6 +2473,16 @@ namespace teamtalk {
         return GetValue(true, "events/text-to-speech-server-name", false);
     }
 
+    void ClientXML::SetTTSToast(bool bEnable)
+    {
+        SetValueBool("events/text-to-speech-toast", bEnable);
+    }
+
+    bool ClientXML::GetTTSToast()
+    {
+        return GetValueBool(true, "events/text-to-speech-toast", false);
+    }
+
     void ClientXML::SetCustomMessage(const std::string& szKey, const std::string& szTemplate)
     {
         SetValue("events/custom-messages/" + szKey, szTemplate);

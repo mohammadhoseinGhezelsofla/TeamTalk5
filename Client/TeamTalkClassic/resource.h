@@ -1425,6 +1425,7 @@
 #define IDC_CHECK_SNDPLAYONENABLE       2433
 #define IDS_SNDUSERTYPING               2434
 #define IDC_CHECK_SNDEVENTTTDEVICE      2435
+#define IDC_CHECK_TTSTOAST              2436
 
 // Next default values for new objects
 // 
