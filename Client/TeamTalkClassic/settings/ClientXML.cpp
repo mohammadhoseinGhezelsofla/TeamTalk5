@@ -1917,6 +1917,16 @@ namespace teamtalk {
         return GetValue(true, "soundsystem/default-communication-device", false);
     }
 
+    void ClientXML::SetRestartSoundOnDeviceRemoved(bool bEnable)
+    {
+        SetValue("soundsystem/restart-on-device-removed", bEnable);
+    }
+
+    bool ClientXML::GetRestartSoundOnDeviceRemoved()
+    {
+        return GetValue(true, "soundsystem/restart-on-device-removed", true);
+    }
+
     bool ClientXML::GetEchoCancel(bool bDefValue)
     {
         XMLElement* child = GetSoundSystemElement();

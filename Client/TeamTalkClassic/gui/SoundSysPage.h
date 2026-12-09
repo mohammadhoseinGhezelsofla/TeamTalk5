@@ -97,6 +97,7 @@ public:
     CEdit m_wndInputSampleRates;
     CEdit m_wndOutputSampleRates;
     BOOL m_bCommunicationDevice;
+    BOOL m_bRestartOnDeviceRemoved;
     CButton m_wndCommunicationDevice;
     afx_msg void OnBnClickedRadioWasapi();
     BOOL m_bAGC;

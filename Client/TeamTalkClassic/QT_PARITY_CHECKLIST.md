@@ -195,7 +195,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `b2a703e38` — Classic OnUsersKickandban/kick handlers (TeamTalkDlg.cpp ~4160-4177) call TT_DoKickUser/TT_DoBanUser with no confirmation; add MessageBox.
 - [x] **Q166** `auto` [S] Sound event when interception stopped  
   Qt: `bad0f0ba5` — Add SOUNDEVENT for interception stopped in TeamTalkBase.h, SoundEventsPage tree and TeamTalkDlg subscription-change handler.
-- [ ] **Q162** `auto` [M] Reinitialize sound devices if active sound device is removed using WASAPI sound system  
+- [x] **Q162** `auto` [M] Reinitialize sound devices if active sound device is removed using WASAPI sound system  
   Qt: `?` — Classic has no sound device-removal handling (only manual Refresh in SoundSysPage); restart sound system on device removal for WASAPI. Qt commit not located.
 
 ### 5.14

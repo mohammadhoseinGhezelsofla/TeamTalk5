@@ -924,6 +924,9 @@ LRESULT CTeamTalkDlg::OnClientEvent(WPARAM wParam, LPARAM lParam)
         case CLIENTEVENT_CON_LOST :
             OnConnectionLost(msg);
             break;
+        case CLIENTEVENT_SOUNDDEVICE_REMOVED :
+            OnSoundDeviceRemoved(msg);
+            break;
         case CLIENTEVENT_CMD_PROCESSING :
             OnCommandProc(msg);
             break;
@@ -3772,6 +3775,7 @@ void CTeamTalkDlg::OnFilePreferences()
     soundpage.m_bPositioning = m_xmlSettings.GetAutoPositioning();
     soundpage.m_bEchoCancel = m_xmlSettings.GetEchoCancel(DEFAULT_ECHO_ENABLE);
     soundpage.m_bCommunicationDevice = m_xmlSettings.GetDefaultCommunicationDevice();
+    soundpage.m_bRestartOnDeviceRemoved = m_xmlSettings.GetRestartSoundOnDeviceRemoved();
     soundpage.m_bAGC = m_xmlSettings.GetAGC(DEFAULT_AGC_ENABLE);
     soundpage.m_bDenoise = m_xmlSettings.GetDenoise(DEFAULT_DENOISE_ENABLE);
     soundpage.m_nMediaVsVoice = m_xmlSettings.GetMediaStreamVsVoice(DEFAULT_MEDIA_VS_VOICE);
@@ -4050,6 +4054,7 @@ void CTeamTalkDlg::OnFilePreferences()
         m_xmlSettings.SetAutoPositioning(soundpage.m_bPositioning);
         m_xmlSettings.SetEchoCancel(soundpage.m_bEchoCancel);
         m_xmlSettings.SetDefaultCommunicationDevice(soundpage.m_bCommunicationDevice);
+        m_xmlSettings.SetRestartSoundOnDeviceRemoved(soundpage.m_bRestartOnDeviceRemoved);
         m_xmlSettings.SetAGC(soundpage.m_bAGC);
         m_xmlSettings.SetDenoise(soundpage.m_bDenoise);
         if(m_xmlSettings.GetMediaStreamVsVoice(DEFAULT_MEDIA_VS_VOICE) != soundpage.m_nMediaVsVoice)
@@ -7497,6 +7502,21 @@ BOOL CTeamTalkDlg::InitSound()
     AddStatusText(szSndMsg);
 
     return bSuccess;
+}
+
+void CTeamTalkDlg::OnSoundDeviceRemoved(const TTMessage& msg)
+{
+    ASSERT(msg.ttType == __SOUNDDEVICE);
+    CString szMsg;
+    szMsg.Format(LoadText(IDS_SNDDEVICEREMOVED, _T("Sound device removed: %s.")), msg.sounddevice.szDeviceName);
+    AddStatusText(szMsg);
+
+    if (!m_xmlSettings.GetRestartSoundOnDeviceRemoved())
+        return;
+
+    CString szDeviceID = msg.sounddevice.szDeviceID;
+    if (szDeviceID.GetLength() && (szDeviceID == m_SoundDeviceIn.szDeviceID || szDeviceID == m_SoundDeviceOut.szDeviceID))
+        InitSound();
 }
 
 void CTeamTalkDlg::JoinInitialChannel()

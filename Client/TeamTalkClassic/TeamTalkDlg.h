@@ -167,6 +167,7 @@ public:
     void ResetDefaultSoundPack();
     void TransmitOn(StreamTypes uStreamType);
     BOOL InitSound();
+    void OnSoundDeviceRemoved(const TTMessage& msg);
     void JoinInitialChannel();
     void RunAppUpdate();
 

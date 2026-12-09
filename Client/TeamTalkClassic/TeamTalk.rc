@@ -255,12 +255,12 @@ BEGIN
     CONTROL         "",IDC_SLIDER_CLIENTSOUNDS_VOL,"msctls_trackbar32",TBS_BOTH | TBS_NOTICKS | WS_TABSTOP | 0x400,148,211,99,15
 END
 
-IDD_PROPPAGE_SOUNDSYSPAGE DIALOGEX 0, 0, 260, 221
+IDD_PROPPAGE_SOUNDSYSPAGE DIALOGEX 0, 0, 260, 235
 STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "Sound System"
 FONT 8, "MS Sans Serif", 0, 0, 0x0
 BEGIN
-    GROUPBOX        "Sound system settings",IDC_STATIC_GRPSOUNDSYSTEM,7,7,246,207
+    GROUPBOX        "Sound system settings",IDC_STATIC_GRPSOUNDSYSTEM,7,7,246,221
     CONTROL         "Windows Audio Session",IDC_RADIO_WASAPI,"Button",BS_AUTORADIOBUTTON | WS_TABSTOP,41,22,95,10
     CONTROL         "DirectSound",IDC_RADIO_DIRECTSOUND,"Button",BS_AUTORADIOBUTTON | WS_TABSTOP,160,22,56,10
     LTEXT           "Input device",IDC_STATIC_INPUT,14,39,75,8
@@ -282,10 +282,12 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,12,150,236,10
     CONTROL         "Auto position users using 3D sound",IDC_CHECK_POSITIONING,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,12,164,236,10
-    LTEXT           "Media file vs. voice volume",IDC_STATIC_MEDIASTREAMVOL,12,180,104,8
-    CONTROL         "",IDC_SLIDER_MEDIASTREAM_VOL,"msctls_trackbar32",TBS_BOTH | TBS_NOTICKS | WS_TABSTOP | 0x400,117,176,131,15
-    PUSHBUTTON      "Refresh devices",IDC_BUTTON_REFRESHSND,132,193,60,12
-    PUSHBUTTON      "&Default",IDC_BUTTON_DEFAULT,197,193,51,12
+    CONTROL         "Reinitialize sound devices when active device is removed",IDC_CHECK_SNDDEVREMOVED,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,12,178,236,10
+    LTEXT           "Media file vs. voice volume",IDC_STATIC_MEDIASTREAMVOL,12,194,104,8
+    CONTROL         "",IDC_SLIDER_MEDIASTREAM_VOL,"msctls_trackbar32",TBS_BOTH | TBS_NOTICKS | WS_TABSTOP | 0x400,117,190,131,15
+    PUSHBUTTON      "Refresh devices",IDC_BUTTON_REFRESHSND,132,207,60,12
+    PUSHBUTTON      "&Default",IDC_BUTTON_DEFAULT,197,207,51,12
 END
 
 IDD_PROPPAGE_WINDOWPAGE DIALOGEX 0, 0, 260, 256
@@ -1126,7 +1128,7 @@ BEGIN
         RIGHTMARGIN, 253
         VERTGUIDE, 248
         TOPMARGIN, 7
-        BOTTOMMARGIN, 214
+        BOTTOMMARGIN, 228
     END
 
     IDD_PROPPAGE_WINDOWPAGE, DIALOG
@@ -2808,6 +2810,7 @@ BEGIN
     IDS_USERLOGINSRV        "%s has logged in on %s"
     IDS_USERLOGOUTSRV       "%s has logged out from %s"
     IDS_MEDIASTORAGEMP3FORMAT320 "MP3-format (320 kbit)"
+    IDS_SNDDEVICEREMOVED    "Sound device removed: %s."
 END
 
 #endif    // Neutral resources

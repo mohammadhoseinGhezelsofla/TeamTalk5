@@ -1297,6 +1297,8 @@
 #define IDS_USERLOGOUTSRV               2143
 #define IDS_MEDIASTORAGEMP3FORMAT320    2144
 #define IDC_CHECK_COMDEVICE             2145
+#define IDC_CHECK_SNDDEVREMOVED         2146
+#define IDS_SNDDEVICEREMOVED            2147
 
 // Next default values for new objects
 // 

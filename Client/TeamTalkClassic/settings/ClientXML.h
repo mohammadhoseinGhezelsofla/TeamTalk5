@@ -367,6 +367,9 @@ namespace teamtalk {
 
         void SetDefaultCommunicationDevice(bool bEnable);
         bool GetDefaultCommunicationDevice();
+
+        void SetRestartSoundOnDeviceRemoved(bool bEnable);
+        bool GetRestartSoundOnDeviceRemoved();
         /********* </soundsystem> ********/
 
         /********* <events> *************/

@@ -51,6 +51,7 @@ CSoundSysPage::CSoundSysPage()
 , m_bAGC(DEFAULT_AGC_ENABLE)
 , m_nMediaVsVoice(DEFAULT_MEDIA_VS_VOICE)
 , m_bCommunicationDevice(FALSE)
+, m_bRestartOnDeviceRemoved(TRUE)
 {
     TT_GetDefaultSoundDevices(&m_nInputDevice, &m_nOutputDevice);
 }
@@ -86,6 +87,7 @@ void CSoundSysPage::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_SLIDER_MEDIASTREAM_VOL, m_wndMediaVsVoice);
     DDX_Check(pDX, IDC_CHECK_COMDEVICE, m_bCommunicationDevice);
     DDX_Control(pDX, IDC_CHECK_COMDEVICE, m_wndCommunicationDevice);
+    DDX_Check(pDX, IDC_CHECK_SNDDEVREMOVED, m_bRestartOnDeviceRemoved);
 }
 
 
