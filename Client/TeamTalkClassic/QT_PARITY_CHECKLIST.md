@@ -206,13 +206,13 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `6c0ea2aab` — Qt chooses Windows default communication device; Classic uses TT_GetDefaultSoundDevices (Helper.cpp:511-525) - verify/choose communication device. Unsure.
 - [ ] **Q155** `auto` [S] Initial support for inclusive writing in some status and events  
   Qt: `65e6b4f50` — Inclusive wording for admin/operator in status strings; mostly string changes in TeamTalkDlg.cpp/lng files; low priority.
-- [ ] **Q154** `chosen` [M] Official and unofficial servers can automatically provide certificates in .tt files and published servers  
+- [x] **Q154** `chosen` [M] Official and unofficial servers can automatically provide certificates in .tt files and published servers  
   Qt: `4ab95021a` — Parse CA/client cert/key from .tt files (ClientXML.cpp host entry read) and published servers; depends on Q151.
-- [ ] **Q153** `chosen` [M] Generate .tt files with Certificate Authority (CA) certificate, client certificate and private key  
+- [x] **Q153** `chosen` [M] Generate .tt files with Certificate Authority (CA) certificate, client certificate and private key  
   Qt: `4ab95021a,60fb473e1` — GenerateTTFileDlg.cpp and ClientXML .tt writer lack CA/client cert/key elements; add.
 - [ ] **Q152** `chosen` [M] Setup server verification in "Connect to a Server" dialog  
   Qt: `60fb473e1,bd22f91dc` — Add CA cert/client cert/private key fields or dialog to HostManagerDlg (only IDC_CHECK_ENCRYPTED today) and HostEntry storage in ClientXML.
-- [ ] **Q151** `chosen` [L] Support for verifying authenticity of encrypted TeamTalk servers using certificates  
+- [x] **Q151** `chosen` [L] Support for verifying authenticity of encrypted TeamTalk servers using certificates  
   Qt: `60fb473e1,4ab95021a,2456c6520` — Classic has no CA/client-cert handling (no TT_SetEncryptionContext use, only bEncrypted flag); need encryption context plumbing and verify-peer logic.
 
 ### 5.15

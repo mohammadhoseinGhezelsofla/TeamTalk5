@@ -32,6 +32,48 @@ using namespace tinyxml2;
 
 namespace teamtalk {
 
+    // <trusted-certificate> of <host> element, same format as Qt client
+    static void PutTrustedCertificate(XMLElement* host, const HostEncryption& enc)
+    {
+        XMLElement* existing = host->FirstChildElement("trusted-certificate");
+        if(existing)
+            host->DeleteChild(existing);
+
+        tinyxml2::XMLDocument* doc = host->GetDocument();
+        XMLElement* trusted = doc->NewElement("trusted-certificate");
+        host->InsertEndChild(trusted);
+        auto put = [&](const char* name, const std::string& value)
+        {
+            XMLElement* element = doc->NewElement(name);
+            element->InsertEndChild(doc->NewText(value.c_str()));
+            trusted->InsertEndChild(element);
+        };
+        put("certificate-authority-pem", enc.szCACertData);
+        put("client-certificate-pem", enc.szCertData);
+        put("client-private-key-pem", enc.szPrivKeyData);
+        put("verify-peer", enc.bVerifyPeer ? "true" : "false");
+    }
+
+    static void GetTrustedCertificate(const XMLElement* host, HostEncryption& enc)
+    {
+        enc = HostEncryption();
+        const XMLElement* trusted = host->FirstChildElement("trusted-certificate");
+        if(!trusted)
+            return;
+        auto get = [&](const char* name, std::string& value)
+        {
+            const XMLElement* element = trusted->FirstChildElement(name);
+            if(element && element->GetText())
+                value = element->GetText();
+        };
+        get("certificate-authority-pem", enc.szCACertData);
+        get("client-certificate-pem", enc.szCertData);
+        get("client-private-key-pem", enc.szPrivKeyData);
+        std::string szVerify;
+        get("verify-peer", szVerify);
+        enc.bVerifyPeer = (szVerify == "true" || szVerify == "1");
+    }
+
     bool ClientXML::SaveFile()
     {
         SetFileVersion(TEAMTALK_XML_VERSION);
@@ -324,6 +366,8 @@ namespace teamtalk {
             PutInteger(element, "tcpport", entry.nTcpPort);
             PutInteger(element, "udpport", entry.nUdpPort);
             PutBoolean(element, "encrypted", entry.bEncrypted);
+            if(entry.bEncrypted)
+                PutTrustedCertificate(element, entry.encryption);
             PutString(element, "username", entry.szUsername);
             PutString(element, "password", entry.szPassword);
             if(entry.szNickname.size())
@@ -421,6 +465,7 @@ namespace teamtalk {
                     found &= GetInteger(child, "tcpport", tmp.nTcpPort);
                     found &= GetInteger(child, "udpport", tmp.nUdpPort);
                     GetBoolean(child, "encrypted", tmp.bEncrypted);
+                    GetTrustedCertificate(child, tmp.encryption);
                     found &= GetString(child, "username", tmp.szUsername);
                     found &= GetString(child, "password", tmp.szPassword);
                     GetString(child, "nickname", tmp.szNickname);
@@ -2620,6 +2665,8 @@ namespace teamtalk {
             PutInteger(element, "tcpport", entry.nTcpPort);
             PutInteger(element, "udpport", entry.nUdpPort);
             PutBoolean(element, "encrypted", entry.bEncrypted);
+            if(entry.bEncrypted)
+                PutTrustedCertificate(element, entry.encryption);
             PutString(element, "username", entry.szUsername);
             PutString(element, "password", entry.szPassword);
             if(entry.szNickname.size())
@@ -2713,6 +2760,7 @@ namespace teamtalk {
                 found &= GetInteger(child, "tcpport", tmp.nTcpPort);
                 found &= GetInteger(child, "udpport", tmp.nUdpPort);
                 GetBoolean(child, "encrypted", tmp.bEncrypted);
+                GetTrustedCertificate(child, tmp.encryption);
                 found &= GetString(child, "username", tmp.szUsername);
                 found &= GetString(child, "password", tmp.szPassword);
                 GetString(child, "nickname", tmp.szNickname);
@@ -2948,6 +2996,8 @@ namespace teamtalk {
         PutInteger(hostElement, "tcpport", entry.nTcpPort);
         PutInteger(hostElement, "udpport", entry.nUdpPort);
         PutBoolean(hostElement, "encrypted", entry.bEncrypted);
+        if(entry.bEncrypted)
+            PutTrustedCertificate(hostElement, entry.encryption);
 
         XMLElement* auth = AppendElement(hostElement, "auth");
         PutString(auth, "username", entry.szUsername);
@@ -3016,6 +3066,7 @@ namespace teamtalk {
                 ok &= GetInteger(item, "tcpport", entry.nTcpPort);
                 ok &= GetInteger(item, "udpport", entry.nUdpPort);
                 GetBoolean(item, "encrypted", entry.bEncrypted);
+                GetTrustedCertificate(item, entry.encryption);
 
                 //check auth settings
                 XMLElement* auth = item->FirstChildElement("auth");

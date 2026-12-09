@@ -49,6 +49,8 @@ public:
     ~CHostManagerDlg();
 
     std::vector<teamtalk::HostEntry> m_vecHosts, m_delHosts;
+    // certificates of current host entry
+    teamtalk::HostEncryption m_encryption;
 
 // Dialog Data
     //{{AFX_DATA(CHostManagerDlg)

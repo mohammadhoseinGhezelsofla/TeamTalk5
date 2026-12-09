@@ -119,6 +119,7 @@ public:
     virtual ~CTeamTalkDlg();
 
     BOOL Connect(LPCTSTR szAddress, UINT nTcpPort, UINT nUdpPort, BOOL bEncrypted);
+    BOOL SetupEncryption(const teamtalk::HostEncryption& encryption);
     void Disconnect();
 
     void Login();
@@ -281,6 +282,7 @@ protected:
     void OnConnectFailed(const TTMessage& msg);
     void OnConnectSuccess(const TTMessage& msg);
     void OnConnectionLost(const TTMessage& msg);
+    void OnConnectCryptError(const TTMessage& msg);
     void OnLoggedIn(const TTMessage& msg);
     void OnLoggedOut(const TTMessage& msg);
     void OnKicked(const TTMessage& msg);

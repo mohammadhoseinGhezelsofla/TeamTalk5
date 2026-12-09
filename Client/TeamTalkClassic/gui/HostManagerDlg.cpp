@@ -354,6 +354,8 @@ BOOL CHostManagerDlg::GetHostEntry(teamtalk::HostEntry& entry)
     m_wndHostAddress.GetWindowText(szAddress);
     entry.szAddress = STR_UTF8( szAddress );
     entry.bEncrypted = m_wndEncrypted.GetCheck() == BST_CHECKED;
+    if(entry.bEncrypted)
+        entry.encryption = m_encryption;
     m_wndUsername.GetWindowText(szUsername);
     entry.szUsername = STR_UTF8(szUsername);
     m_wndPassword.GetWindowText(szPassword);
@@ -392,6 +394,7 @@ void CHostManagerDlg::OnButtonNew()
     s.Format(_T("%d"),DEFAULT_TEAMTALK_TCPPORT);
     m_wndHostPort.SetWindowText(s);
     m_wndEncrypted.SetCheck(BST_UNCHECKED);
+    m_encryption = HostEncryption();
     m_wndUsername.SetWindowText(_T(""));
     OnCbnEditchangeComboUsername();
     m_wndPassword.SetWindowText(_T(""));
@@ -520,6 +523,7 @@ void CHostManagerDlg::OnSelchangeListHosts()
             s.Format(_T("%d"),entry.nUdpPort);
             m_wndHostUdpPort.SetWindowText(s);
             m_wndEncrypted.SetCheck(entry.bEncrypted?BST_CHECKED:BST_UNCHECKED);
+            m_encryption = entry.bEncrypted ? entry.encryption : HostEncryption();
             m_wndUsername.SetWindowText(STR_UTF8(entry.szUsername.c_str()));
             OnCbnEditchangeComboUsername();
             m_wndPassword.SetWindowText(STR_UTF8(entry.szPassword.c_str()));
@@ -781,6 +785,7 @@ void CHostManagerDlg::OnCbnSelchangeComboHostaddress()
         s.Format(_T("%d"),m_vecHosts[index].nUdpPort);
         m_wndHostUdpPort.SetWindowText(s);
         m_wndEncrypted.SetCheck(m_vecHosts[index].bEncrypted?BST_CHECKED:BST_UNCHECKED);
+        m_encryption = m_vecHosts[index].bEncrypted ? m_vecHosts[index].encryption : HostEncryption();
         m_wndUsername.SetWindowText(STR_UTF8(m_vecHosts[index].szUsername.c_str()));
         OnCbnEditchangeComboUsername();
         m_wndPassword.SetWindowText(STR_UTF8(m_vecHosts[index].szPassword.c_str()));

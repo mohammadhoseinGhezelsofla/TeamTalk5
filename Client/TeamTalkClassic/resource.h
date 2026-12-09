@@ -1260,6 +1260,8 @@
 #define IDC_EDIT_FILTERNAME             2006
 #define IDC_STATIC_FILTERUSERS          2007
 #define IDC_EDIT_FILTERUSERS            2008
+#define IDS_ENCRYPTIONSETUPFAILED       2009
+#define IDS_CONCRYPTERROR               2010
 
 // Next default values for new objects
 // 

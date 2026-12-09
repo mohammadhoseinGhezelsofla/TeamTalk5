@@ -79,6 +79,15 @@ namespace teamtalk {
 
     typedef std::vector<int> HotKey;
 
+    // certificates (PEM data) for verifying encrypted server
+    struct HostEncryption
+    {
+        std::string szCACertData;
+        std::string szCertData;
+        std::string szPrivKeyData;
+        bool bVerifyPeer = false;
+    };
+
     struct HostEntry
     {
         std::string szEntryName;
@@ -86,6 +95,7 @@ namespace teamtalk {
         int nTcpPort;
         int nUdpPort;
         bool bEncrypted;
+        HostEncryption encryption;
         std::string szUsername;
         std::string szPassword;
         std::string szChannel;

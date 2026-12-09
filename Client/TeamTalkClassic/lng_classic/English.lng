@@ -914,6 +914,8 @@
     <item id="2004">Show password</item>
     <item id="2005">Filter by name</item>
     <item id="2007">Minimum users</item>
+    <item id="2009">Failed to setup encryption settings</item>
+    <item id="2010">Secure connection failed due to error 0x%x: %s.</item>
     <item id="32791">What is my &amp;IP-address?</item>
     <item id="32798">&amp;Op\tCtrl+O</item>
     <item id="32801">Vie&amp;w Channel Messages\tF10</item>

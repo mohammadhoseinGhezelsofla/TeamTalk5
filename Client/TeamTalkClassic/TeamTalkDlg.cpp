@@ -195,6 +195,56 @@ void CTeamTalkDlg::EnableSpeech(BOOL bEnable)
     g_bSpeech = bEnable;
 }
 
+BOOL CTeamTalkDlg::SetupEncryption(const teamtalk::HostEncryption& encryption)
+{
+    // certificates are stored as PEM data so write them to temporary
+    // files which are loaded by TT_SetEncryptionContext()
+    CString szTempDir;
+    GetTempPath(MAX_PATH, szTempDir.GetBufferSetLength(MAX_PATH));
+    szTempDir.ReleaseBuffer();
+
+    std::vector<CString> files;
+    auto writeTemp = [&](const std::string& data, TTCHAR* szPath) -> bool
+    {
+        if(data.empty())
+            return true;
+        CString szFile;
+        if(!GetTempFileName(szTempDir, _T("tt"), 0, szFile.GetBufferSetLength(MAX_PATH)))
+            return false;
+        szFile.ReleaseBuffer();
+        files.push_back(szFile);
+        CFile f;
+        if(!f.Open(szFile, CFile::modeWrite | CFile::modeCreate))
+            return false;
+        f.Write(data.c_str(), UINT(data.size()));
+        f.Close();
+        // library converts path to ANSI so prefer short path
+        CString szShort;
+        if(GetShortPathName(szFile, szShort.GetBufferSetLength(MAX_PATH), MAX_PATH))
+        {
+            szShort.ReleaseBuffer();
+            szFile = szShort;
+        }
+        _tcsncpy_s(szPath, TT_STRLEN, szFile, _TRUNCATE);
+        return true;
+    };
+
+    EncryptionContext context = {};
+    context.bVerifyPeer = encryption.bVerifyPeer;
+    if(!context.bVerifyPeer)
+        context.nVerifyDepth = -1;
+
+    bool ok = writeTemp(encryption.szCACertData, context.szCAFile) &&
+              writeTemp(encryption.szCertData, context.szCertificateFile) &&
+              writeTemp(encryption.szPrivKeyData, context.szPrivateKeyFile);
+
+    ok = ok && TT_SetEncryptionContext(ttInst, &context);
+
+    for(const auto& f : files)
+        DeleteFile(f);
+    return ok;
+}
+
 BOOL CTeamTalkDlg::Connect(LPCTSTR szAddress, UINT nTcpPort, UINT nUdpPort, BOOL bEncrypted)
 {
     if( TT_GetFlags(ttInst) & CLIENT_CONNECTION)
@@ -213,6 +263,12 @@ BOOL CTeamTalkDlg::Connect(LPCTSTR szAddress, UINT nTcpPort, UINT nUdpPort, BOOL
     m_wndTree.ClearChannels();
 
     TT_SetVoiceActivationLevel(ttInst, m_xmlSettings.GetVoiceActivationLevel());
+
+    if(bEncrypted && !SetupEncryption(m_host.encryption))
+    {
+        AddStatusText(LoadText(IDS_ENCRYPTIONSETUPFAILED, _T("Failed to setup encryption settings")));
+        return FALSE;
+    }
 
     BOOL bSuccess = FALSE;
     bSuccess = TT_Connect(ttInst, szAddress, nTcpPort, nUdpPort, nLocalTcpPort, nLocalUdpPort, bEncrypted);
@@ -924,6 +980,9 @@ LRESULT CTeamTalkDlg::OnClientEvent(WPARAM wParam, LPARAM lParam)
         case CLIENTEVENT_CON_LOST :
             OnConnectionLost(msg);
             break;
+        case CLIENTEVENT_CON_CRYPT_ERROR :
+            OnConnectCryptError(msg);
+            break;
         case CLIENTEVENT_CMD_PROCESSING :
             OnCommandProc(msg);
             break;
@@ -1100,6 +1159,14 @@ void CTeamTalkDlg::OnConnectFailed(const TTMessage& msg)
             KillTimer(m_nReconnectTimerID);
         m_nReconnectTimerID = SetTimer(TIMER_RECONNECT_ID, RECONNECT_TIMEOUT, NULL);
     }
+}
+
+void CTeamTalkDlg::OnConnectCryptError(const TTMessage& msg)
+{
+    CString s;
+    s.Format(LoadText(IDS_CONCRYPTERROR, _T("Secure connection failed due to error 0x%x: %s.")),
+             msg.nSource, msg.clienterrormsg.szErrorMsg);
+    AddStatusText(s);
 }
 
 void CTeamTalkDlg::OnConnectionLost(const TTMessage& msg)
@@ -3497,6 +3564,7 @@ void CTeamTalkDlg::OnFileHostmanager()
             m_host.nTcpPort = dlg.m_nTcpPort;
             m_host.nUdpPort = dlg.m_nUdpPort;
             m_host.bEncrypted = dlg.m_bEncrypted;
+            m_host.encryption = dlg.m_bEncrypted ? dlg.m_encryption : HostEncryption();
             m_host.szUsername = STR_UTF8(dlg.m_szUsername.GetBuffer());
             m_host.szPassword = STR_UTF8(dlg.m_szPassword.GetBuffer());
             m_host.szNickname = STR_UTF8(dlg.m_szNickname.GetBuffer());

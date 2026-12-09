@@ -2770,6 +2770,8 @@ BEGIN
     IDS_HOSTMANAGERDELHOSTCONFIRM "Delete server named ""%s""?"
     IDS_NEWPROFILECOPYSETTINGS "Copy the settings of the current profile to the new profile?\r\nChoose No to start the new profile with blank settings."
     IDS_CURRENTPROFILE      "Current profile"
+    IDS_ENCRYPTIONSETUPFAILED "Failed to setup encryption settings"
+    IDS_CONCRYPTERROR       "Secure connection failed due to error 0x%x: %s."
 END
 
 #endif    // Neutral resources
