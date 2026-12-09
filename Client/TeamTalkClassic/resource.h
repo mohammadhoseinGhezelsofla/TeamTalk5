@@ -1253,6 +1253,7 @@
 #define IDS_CREATEFOLDERFAILED          1839
 #define IDC_STATIC_GRPCHANLIST          2200
 #define IDC_STATIC_GRPMESSAGES          2201
+#define IDC_CHECK_ACTIVATEMSGDLG        2202
 
 // Next default values for new objects
 // 

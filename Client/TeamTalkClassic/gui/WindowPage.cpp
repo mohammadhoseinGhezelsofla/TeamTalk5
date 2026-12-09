@@ -58,6 +58,7 @@ CWindowPage::CWindowPage()
     , m_bRestoreDlgPlacement(FALSE)
     , m_uChatHistoryEvents(CHATHISTORY_DEFAULT)
     , m_bAutoExpand(FALSE)
+    , m_bActivateMsgDlg(TRUE)
 {
     m_bTray = FALSE;
     m_bStartMinimized = FALSE;
@@ -100,6 +101,7 @@ void CWindowPage::DoDataExchange(CDataExchange* pDX)
     DDX_Check(pDX, IDC_CHECK_SHIFTENTERNEWLINE, m_bShiftEnterNewLine);
     DDX_Check(pDX, IDC_CHECK_RESTOREDLGPLACEMENT, m_bRestoreDlgPlacement);
     DDX_Check(pDX, IDC_CHECK_AUTOEXPANDCHANNELS, m_bAutoExpand);
+    DDX_Check(pDX, IDC_CHECK_ACTIVATEMSGDLG, m_bActivateMsgDlg);
 }
 
 void CWindowPage::ShowFont()

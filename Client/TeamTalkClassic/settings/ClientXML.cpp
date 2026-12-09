@@ -1371,6 +1371,16 @@ namespace teamtalk {
         return GetValueBool(true, "window/auto-expand-channels", bDefault);
     }
 
+    void ClientXML::SetActivateMessageDialog(bool bEnable)
+    {
+        SetValueBool("window/message-popup-activate", bEnable);
+    }
+
+    bool ClientXML::GetActivateMessageDialog(bool bDefault)
+    {
+        return GetValueBool(true, "window/message-popup-activate", bDefault);
+    }
+
     /***********************************/
     /*********** <client> **************/
     /***********************************/

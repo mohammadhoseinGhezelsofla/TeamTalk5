@@ -76,4 +76,5 @@ public:
     BOOL m_bRestoreDlgPlacement;
     ChatHistoryEvents m_uChatHistoryEvents;
     BOOL m_bAutoExpand;
+    BOOL m_bActivateMsgDlg;
  };

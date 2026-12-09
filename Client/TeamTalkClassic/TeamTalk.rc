@@ -327,6 +327,8 @@ BEGIN
     GROUPBOX        "Messages",IDC_STATIC_GRPMESSAGES,7,244,246,66
     CONTROL         "Popup message dialog on incoming message",IDC_CHECK_POPUPMSG,
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,256,112,16
+    CONTROL         "Activate message dialog when it pops up",IDC_CHECK_ACTIVATEMSGDLG,
+                    "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,274,112,16
     CONTROL         "Timestamp on messages",IDC_CHECK_MSGTIMESTAMP,"Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,294,112,10
     CONTROL         "Shift+Enter inserts a new line in channel messages",IDC_CHECK_SHIFTENTERNEWLINE,
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,134,256,112,16

@@ -2151,7 +2151,8 @@ void CTeamTalkDlg::OnUserMessage(const TTMessage& msg)
 
             if( m_xmlSettings.GetPopupOnMessage() )
             {
-                pMsgDlg->ShowWindow(SW_SHOW);
+                // don't steal focus from the main window unless enabled
+                pMsgDlg->ShowWindow(m_xmlSettings.GetActivateMessageDialog() ? SW_SHOW : SW_SHOWNA);
                 //pMsgDlg->SetForegroundWindow();
             }
             m_wndTree.SetUserMessage(textmsg.nFromUserID, TRUE);
@@ -3676,6 +3677,7 @@ void CTeamTalkDlg::OnFilePreferences()
     windowpage.m_bRestoreDlgPlacement = m_xmlSettings.GetRestoreDialogPlacement();
     windowpage.m_uChatHistoryEvents = m_xmlSettings.GetChatHistoryEvents();
     windowpage.m_bAutoExpand = m_xmlSettings.GetAutoExpandChannels();
+    windowpage.m_bActivateMsgDlg = m_xmlSettings.GetActivateMessageDialog();
 
     ///////////////////////
     // client settings
@@ -3895,6 +3897,7 @@ void CTeamTalkDlg::OnFilePreferences()
         m_xmlSettings.SetChatHistoryEvents(windowpage.m_uChatHistoryEvents);
         m_xmlSettings.SetAutoExpandChannels(windowpage.m_bAutoExpand);
         m_wndTree.SetAutoExpand(windowpage.m_bAutoExpand);
+        m_xmlSettings.SetActivateMessageDialog(windowpage.m_bActivateMsgDlg);
         m_xmlSettings.SetChannelDoubleClickAction(DoubleClickChannelAction(windowpage.m_nChanDbClick));
         m_xmlSettings.SetDisplayServerName(windowpage.m_bServnameDisp);
         m_xmlSettings.SetQuitClearChannels(windowpage.m_bQuitClearChannels);

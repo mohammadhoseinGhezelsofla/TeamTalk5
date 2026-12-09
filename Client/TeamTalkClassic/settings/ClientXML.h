@@ -283,6 +283,9 @@ namespace teamtalk {
 
         void SetAutoExpandChannels(bool bEnable);
         bool GetAutoExpandChannels(bool bDefault = false);
+
+        void SetActivateMessageDialog(bool bEnable);
+        bool GetActivateMessageDialog(bool bDefault = true);
         /******** </window> *******/
 
 
