@@ -1251,6 +1251,8 @@
 #define IDS_CHANLOGFOLDERTITLE          1837
 #define IDS_USERLOGFOLDERTITLE          1838
 #define IDS_CREATEFOLDERFAILED          1839
+#define IDC_STATIC_GRPCHANLIST          2200
+#define IDC_STATIC_GRPMESSAGES          2201
 
 // Next default values for new objects
 // 
