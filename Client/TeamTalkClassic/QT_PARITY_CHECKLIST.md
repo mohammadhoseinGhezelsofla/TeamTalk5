@@ -147,7 +147,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `26daad240` — SoundSysPage.cpp lacks device info (channels/sample rates); add read-only edit/labels for selected input/output device in CSoundSysPage.
 - [ ] **Q212** `auto` [S] Text-To-Speech message when trying to reconnect to server  
   Qt: `6e703a787` — Add TTS/status text event when auto-reconnect starts (ClientPage m_bReconnect logic in TeamTalkDlg.cpp).
-- [ ] **Q209** `chosen` [S] "Entry name" is now default file name for saving .tt file in "Generate .tt File" dialog  
+- [x] **Q209** `chosen` [S] "Entry name" is now default file name for saving .tt file in "Generate .tt File" dialog  
   Qt: `0e2fc3032` — CGenerateTTFileDlg save dialog should default file name to the host entry name.
 - [ ] **Q207** `chosen` [S] See OS used by client in "User Information" dialog  
   Qt: `c80a6c5fc 0ab43d57c` — Classic sends plain client name in TT_DoLoginEx (TeamTalkDlg.cpp:295) and UserInfoDlg shows only client name/version; append OS string (e.g. "TeamTalk5Classic (Windows)").
