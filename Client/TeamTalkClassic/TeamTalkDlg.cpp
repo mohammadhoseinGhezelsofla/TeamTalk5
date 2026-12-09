@@ -5910,7 +5910,15 @@ void CTeamTalkDlg::UpdateChannelLog()
     CString szPath = STR_UTF8(m_xmlSettings.GetChanTextLogStorage());
     if(szPath.GetLength())
     {
-        if(!OpenLogFile(m_logChan, szPath, CString(chan.szName) + _T(".clog"), szPath))
+        // root channel has no name so use server name instead
+        CString szChanName = chan.szName;
+        if(chan.nChannelID == TT_GetRootChannelID(ttInst))
+        {
+            ServerProperties srvprop = {};
+            TT_GetServerProperties(ttInst, &srvprop);
+            szChanName = srvprop.szServerName;
+        }
+        if(!OpenLogFile(m_logChan, szPath, szChanName + _T(".clog"), szPath))
         {
             CString szFormat;
             szFormat.Format(LoadText(IDS_FILEOPENFAILED, _T("Failed to open file: %s")), szPath);

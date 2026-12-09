@@ -70,7 +70,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 ### 5.8.3
 
-- [ ] **Q272** `auto` [S] Server name used in file name when recording root channel conversation to disk  
+- [x] **Q272** `auto` [S] Server name used in file name when recording root channel conversation to disk  
   Qt: `eb1fca799` — Classic recording of root channel (TT_SetUserMediaStorageDir paths in TeamTalkDlg.cpp ~5410) does not use server name; adjust file naming
 - [ ] **Q271** `chosen` [S] **(partial)** More specific error messages are displayed when issuing server commands  
   Qt: `b29718788` — Classic CMDERR switch in TeamTalkDlg.cpp covers most codes but lacks CMDERR_CHANNEL_CANNOT_BE_HIDDEN and PROTOCOL_INCOMPATIBLE messages
