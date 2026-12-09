@@ -143,7 +143,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `5b9e6f7ac` — New profile in TeamTalkDlg.cpp copies old ini; also set auto-connect/latest host so new instance connects to last host.
 - [ ] **Q214** `chosen` [S] **(partial)** Ability to start new client instance using the same profile  
   Qt: `12dcd8bc5` — Classic has ID_CLIENT_NEWCLIENTINSTANCE with profile list (TeamTalkDlg.cpp ~7224) but no direct launch of new instance with the current profile.
-- [ ] **Q213** `chosen` [S] Ability to see input and output device informations using tab key in "Preferences" dialog  
+- [x] **Q213** `chosen` [S] Ability to see input and output device informations using tab key in "Preferences" dialog  
   Qt: `26daad240` — SoundSysPage.cpp lacks device info (channels/sample rates); add read-only edit/labels for selected input/output device in CSoundSysPage.
 - [ ] **Q212** `auto` [S] Text-To-Speech message when trying to reconnect to server  
   Qt: `6e703a787` — Add TTS/status text event when auto-reconnect starts (ClientPage m_bReconnect logic in TeamTalkDlg.cpp).
