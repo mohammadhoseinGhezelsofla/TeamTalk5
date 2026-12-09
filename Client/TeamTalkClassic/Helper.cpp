@@ -847,6 +847,14 @@ CString FormatServerDateTime(LPCTSTR szDateTime)
     return CString(szDate) + _T(" ") + szTime;
 }
 
+CString FormatByteSize(INT64 nBytes)
+{
+    TCHAR szSize[64] = {};
+    if (!::StrFormatByteSize(nBytes, szSize, _countof(szSize)))
+        _stprintf_s(szSize, _T("%I64d"), nBytes);
+    return szSize;
+}
+
 BOOL RedirectPrintableChar(const MSG* pMsg, HWND hHistory, CWnd& wndMessage)
 {
     if (pMsg->message != WM_CHAR || pMsg->hwnd != hHistory || !wndMessage.GetSafeHwnd())

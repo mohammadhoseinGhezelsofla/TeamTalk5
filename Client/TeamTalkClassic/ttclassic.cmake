@@ -31,6 +31,7 @@ set (TTCLASSIC_SOURCES
   gui/HostManagerDlg.cpp
   gui/InputDlg.cpp
   gui/KeyCompDlg.cpp
+  gui/MediaTab.cpp
   gui/MediaStorageDlg.cpp
   gui/MessageDlg.cpp
   gui/MoveToChannelDlg.cpp
@@ -141,6 +142,7 @@ set (TTCLASSIC_HEADERS
   gui/HostManagerDlg.h
   gui/InputDlg.h
   gui/KeyCompDlg.h
+  gui/MediaTab.h
   gui/MediaStorageDlg.h
   gui/MessageDlg.h
   gui/MoveToChannelDlg.h

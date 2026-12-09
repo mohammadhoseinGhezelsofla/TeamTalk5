@@ -384,6 +384,8 @@ chatentries_t MakeChannelInfoEntries(int nChannelID)
     CString szDiskQuota;
     szDiskQuota.Format(_T("%I64d"), chan.nDiskQuota / 1024);
     szDiskQuota += LoadText(IDS_CHATRICHKBYTES, _T(" KBytes"));
+    if (IsLocalFormatEnabled())
+        szDiskQuota = FormatByteSize(chan.nDiskQuota);
 
     chattemplatevars_t vars = { { _T("{date}"), GetChatTimeStamp(CTime::GetCurrentTime()) },
                                 { _T("{channelpath}"), szChanPath },

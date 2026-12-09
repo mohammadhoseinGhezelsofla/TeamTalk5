@@ -256,6 +256,8 @@ namespace teamtalk {
 
         bool SetVuMeterUpdate(bool bEnable);
         bool GetVuMeterUpdate();
+        bool SetShowVoiceActSlider(bool bShow);
+        bool GetShowVoiceActSlider();
 
         bool SetCheckApplicationUpdates(bool bEnable);
         bool GetCheckApplicationUpdates();

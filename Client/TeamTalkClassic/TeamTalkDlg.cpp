@@ -151,12 +151,9 @@ void CTeamTalkDlg::EnableVoiceActivation(BOOL bEnable,
                                          SoundEvent on /*= SOUNDEVENT_ENABLE_VOICEACTIVATION*/,
                                          SoundEvent off /*= SOUNDEVENT_DISABLE_VOICEACTIVATION*/)
 {
-    if(bEnable)
-        m_wndVoiceSlider.ShowWindow(SW_SHOW);
-    else
-        m_wndVoiceSlider.ShowWindow(SW_HIDE);
-
     m_wndVoiceSlider.EnableWindow(bEnable);
+    UpdateMainWindowElements();
+
     TT_SetVoiceActivationLevel(ttInst, m_wndVoiceSlider.GetPos());
     TT_EnableVoiceActivation(ttInst, bEnable);
     PlaySoundEvent(bEnable? on :  off);
@@ -331,6 +328,10 @@ void CTeamTalkDlg::Disconnect()
     INT32 nZero = 0;
     while(TT_GetMessage(ttInst, &msg, &nZero));
 
+    if (m_bMediaStreamActive)
+        StopMediaStream();
+    UpdateMediaTab();
+
     m_nLastRecvBytes = m_nLastSentBytes = 0;
 
     //clear channels view?
@@ -357,6 +358,10 @@ void CTeamTalkDlg::Disconnect()
     m_bannedusers.clear();
     m_moveusers.clear();
     RelayAudioStream(0, STREAMTYPE_NONE, FALSE);
+
+    // reset files list and its label
+    if (m_tabFiles.GetSafeHwnd())
+        m_tabFiles.UpdateFiles(-1);
 
     UpdateWindowTitle();
 }
@@ -529,10 +534,51 @@ void CTeamTalkDlg::StartMediaStream()
         return;
     }
 
+    // keep playback settings so the stream can be updated (pause, seek, volume)
+    m_bMediaStreamActive = TRUE;
+    m_mfp = mfp;
+    m_mfp.uOffsetMSec = TT_MEDIAPLAYBACK_OFFSET_IGNORE;
+    m_mfpVidCodec = vidcodec;
+    m_mfi = {};
+    _tcsncpy_s(m_mfi.szFileName, szFileName, _TRUNCATE);
+
     m_szStreamFileName = szFileName;
+    m_nStatusMode &= ~STATUSMODE_STREAM_MEDIAFILE_PAUSED;
     m_nStatusMode |= STATUSMODE_STREAM_MEDIAFILE;
     TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
     TransmitOn(STREAMTYPE_MEDIAFILE);
+    UpdateMediaTab();
+}
+
+void CTeamTalkDlg::PauseResumeMediaStream()
+{
+    if (!m_bMediaStreamActive)
+        return;
+
+    BOOL bPause = !m_mfp.bPaused;
+    m_mfp.bPaused = bPause;
+    m_mfp.uOffsetMSec = TT_MEDIAPLAYBACK_OFFSET_IGNORE;
+    if (!TT_UpdateStreamingMediaFileToChannel(ttInst, &m_mfp, &m_mfpVidCodec))
+    {
+        MessageBox(bPause ? LoadText(IDS_STREAMPAUSEFAILED, _T("Failed to pause the stream")) :
+                            LoadText(IDS_STREAMRESUMEFAILED, _T("Failed to resume the stream")),
+                   LoadText(IDD_DIALOG_STREAMMEDIA, _T("Stream Media File")), MB_OK);
+        StopMediaStream();
+        return;
+    }
+
+    if (bPause)
+    {
+        m_nStatusMode |= STATUSMODE_STREAM_MEDIAFILE_PAUSED;
+        m_nStatusMode &= ~STATUSMODE_STREAM_MEDIAFILE;
+    }
+    else
+    {
+        m_nStatusMode |= STATUSMODE_STREAM_MEDIAFILE;
+        m_nStatusMode &= ~STATUSMODE_STREAM_MEDIAFILE_PAUSED;
+    }
+    TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
+    UpdateMediaTab();
 }
 
 // variables for customized TTS/chat history messages related to 'user'
@@ -601,7 +647,8 @@ CString CTeamTalkDlg::GetMyStatusMessage()
         if (szIdleMsg.GetLength())
             return szIdleMsg;
     }
-    if ((m_nStatusMode & STATUSMODE_STREAM_MEDIAFILE) && m_szStreamFileName.GetLength() &&
+    if ((m_nStatusMode & (STATUSMODE_STREAM_MEDIAFILE | STATUSMODE_STREAM_MEDIAFILE_PAUSED)) &&
+        m_szStreamFileName.GetLength() &&
         m_xmlSettings.GetStreamingStatusMessage())
     {
         return CString(::PathFindFileName(m_szStreamFileName));
@@ -613,8 +660,13 @@ void CTeamTalkDlg::StopMediaStream()
 {
     TT_StopStreamingMediaFileToChannel(ttInst);
 
-    m_nStatusMode &= ~STATUSMODE_STREAM_MEDIAFILE;
+    m_bMediaStreamActive = FALSE;
+    m_mfp = {};
+    m_mfi = {};
+
+    m_nStatusMode &= ~(STATUSMODE_STREAM_MEDIAFILE | STATUSMODE_STREAM_MEDIAFILE_PAUSED);
     TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
+    UpdateMediaTab();
 }
 
 void CTeamTalkDlg::AddStatusText(LPCTSTR szText)
@@ -954,6 +1006,12 @@ BEGIN_MESSAGE_MAP(CTeamTalkDlg, CDialogExx)
     ON_COMMAND(ID_ME_ENABLEDESKTOPSHARING, &CTeamTalkDlg::OnMeEnabledesktopsharing)
     ON_UPDATE_COMMAND_UI(ID_CHANNELS_STREAMMEDIAFILETOCHANNEL, &CTeamTalkDlg::OnUpdateChannelsStreamMediaFileToChannel)
     ON_COMMAND(ID_CHANNELS_STREAMMEDIAFILETOCHANNEL, &CTeamTalkDlg::OnChannelsStreamMediaFileToChannel)
+    ON_UPDATE_COMMAND_UI(ID_CHANNELS_PAUSERESUMESTREAM, &CTeamTalkDlg::OnUpdateChannelsPauseResumeStream)
+    ON_UPDATE_COMMAND_UI(ID_VIEW_VOICELEVELMETER, &CTeamTalkDlg::OnUpdateViewVoiceLevelMeter)
+    ON_COMMAND(ID_VIEW_VOICELEVELMETER, &CTeamTalkDlg::OnViewVoiceLevelMeter)
+    ON_UPDATE_COMMAND_UI(ID_VIEW_VOICEACTSLIDER, &CTeamTalkDlg::OnUpdateViewVoiceActSlider)
+    ON_COMMAND(ID_VIEW_VOICEACTSLIDER, &CTeamTalkDlg::OnViewVoiceActSlider)
+    ON_COMMAND(ID_CHANNELS_PAUSERESUMESTREAM, &CTeamTalkDlg::OnChannelsPauseResumeStream)
     ON_UPDATE_COMMAND_UI(ID_SUBSCRIPTIONS_DESKTOPACCES, &CTeamTalkDlg::OnUpdateSubscriptionsDesktopacces)
     ON_COMMAND(ID_SUBSCRIPTIONS_DESKTOPACCES, &CTeamTalkDlg::OnSubscriptionsDesktopacces)
     ON_UPDATE_COMMAND_UI(ID_USERS_ALLOWDESKTOPACCESS, &CTeamTalkDlg::OnUpdateUsersAllowdesktopaccess)
@@ -1268,11 +1326,13 @@ void CTeamTalkDlg::OnLoggedIn(const TTMessage& msg)
         break;
     }
     TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
+    UpdateMediaTab();
 }
 
 void CTeamTalkDlg::OnLoggedOut(const TTMessage& msg)
 {
     AddStatusText(LoadText(IDS_LOGOUTSUCCESS, _T("Successfully logged out")));
+    UpdateMediaTab();
 }
 
 void CTeamTalkDlg::OnKicked(const TTMessage& msg)
@@ -1324,18 +1384,47 @@ void CTeamTalkDlg::OnServerUpdate(const TTMessage& msg)
     }
 }
 
+// RX/TX in KBytes per second for status bar, in user's locale if enabled
+static CString FormatRxTx(float rxKB, float txKB, int nPingMSec, LPCTSTR szSuffix)
+{
+    CString szText;
+    if (IsLocalFormatEnabled())
+    {
+        CString szRx = FormatByteSize(INT64(rxKB * 1024)), szTx = FormatByteSize(INT64(txKB * 1024));
+        if (nPingMSec >= 0)
+            szText.Format(LoadText(IDS_RXTXPINGSIZE, _T("RX: %s TX: %s PING: %u %s")), szRx.GetString(), szTx.GetString(), nPingMSec, szSuffix);
+        else
+            szText.Format(LoadText(IDS_RXTXSIZE, _T("RX: %s TX: %s %s")), szRx.GetString(), szTx.GetString(), szSuffix);
+    }
+    else if (nPingMSec >= 0)
+        szText.Format(LoadText(IDS_RXTXPING, _T("RX: %.2fKB TX: %.2fKB PING: %u %s")), rxKB, txKB, nPingMSec, szSuffix);
+    else
+        szText.Format(LoadText(IDS_RXTX, _T("RX: %.2fKB TX: %.2fKB %s")), rxKB, txKB, szSuffix);
+    return szText;
+}
+
+static CString FormatRxTxBytes(INT64 nRX, INT64 nTX)
+{
+    CString szText;
+    if (IsLocalFormatEnabled())
+        szText.Format(_T("%s/%s"), FormatByteSize(nRX).GetString(), FormatByteSize(nTX).GetString());
+    else
+        szText.Format(_T("%I64d/%I64d"), nRX/1024, nTX/1024);
+    return szText;
+}
+
 void CTeamTalkDlg::OnServerStatistics(const TTMessage& msg)
 {
     ASSERT(msg.ttType == __SERVERSTATISTICS);
 
     CServerStatisticsDlg dlg(this);
     const ServerStatistics& stats = msg.serverstatistics;
-    dlg.m_szTotalRxTx.Format(_T("%I64d/%I64d"), stats.nTotalBytesRX/1024, stats.nTotalBytesTX/1024);
-    dlg.m_szVoiceRxTx.Format(_T("%I64d/%I64d"), stats.nVoiceBytesRX/1024, stats.nVoiceBytesTX/1024);
-    dlg.m_szVideoRxTx.Format(_T("%I64d/%I64d"), stats.nVideoCaptureBytesRX/1024, stats.nVideoCaptureBytesTX/1024);
-    dlg.m_szMediaFileRXTX.Format(_T("%I64d/%I64d"), stats.nMediaFileBytesRX/1024, stats.nMediaFileBytesTX/1024);
-    dlg.m_szDesktopRXTX.Format(_T("%I64d/%I64d"), stats.nDesktopBytesRX/1024, stats.nDesktopBytesTX/1024);
-    dlg.m_szFilesRxTx.Format(_T("%I64d/%I64d"), stats.nFilesRx/1024, stats.nFilesTx/1024);
+    dlg.m_szTotalRxTx = FormatRxTxBytes(stats.nTotalBytesRX, stats.nTotalBytesTX);
+    dlg.m_szVoiceRxTx = FormatRxTxBytes(stats.nVoiceBytesRX, stats.nVoiceBytesTX);
+    dlg.m_szVideoRxTx = FormatRxTxBytes(stats.nVideoCaptureBytesRX, stats.nVideoCaptureBytesTX);
+    dlg.m_szMediaFileRXTX = FormatRxTxBytes(stats.nMediaFileBytesRX, stats.nMediaFileBytesTX);
+    dlg.m_szDesktopRXTX = FormatRxTxBytes(stats.nDesktopBytesRX, stats.nDesktopBytesTX);
+    dlg.m_szFilesRxTx = FormatRxTxBytes(stats.nFilesRx, stats.nFilesTx);
     dlg.m_szUsersServed.Format(_T("%I32d"), stats.nUsersServed);
     dlg.m_szUsersPeak.Format(_T("%I32d"), stats.nUsersPeak);
     dlg.DoModal();
@@ -1562,6 +1651,9 @@ void CTeamTalkDlg::OnCommandProc(const TTMessage& msg)
         m_bannedusers.clear();
         break;
     }
+    case CMD_COMPLETE_PING :
+        SpeakClientStats();
+        break;
     }
 
     m_commands.erase(ite);
@@ -2735,6 +2827,10 @@ void CTeamTalkDlg::OnFileTransfer(const TTMessage& msg)
 
 void CTeamTalkDlg::OnStreamMediaFile(const TTMessage& msg)
 {
+    // only track progress of a stream which the user actively started
+    if (m_bMediaStreamActive)
+        m_mfi = msg.mediafileinfo;
+
     switch(msg.mediafileinfo.nStatus)
     {
     case MFS_ERROR :
@@ -2756,6 +2852,7 @@ void CTeamTalkDlg::OnStreamMediaFile(const TTMessage& msg)
         StopMediaStream();
         break;
     }
+    UpdateMediaTab();
 }
 
 void CTeamTalkDlg::OnInternalError(const TTMessage& msg)
@@ -3155,6 +3252,10 @@ BOOL CTeamTalkDlg::OnInitDialog()
     CString szFiles = LoadText(IDS_FILES, _T("Files"));
     TRANSLATE_ITEM(IDS_FILES, szFiles);
     m_wndTabCtrl.AddTab(&m_tabFiles, szFiles, 0);
+    m_tabMedia.m_pMainDlg = this;
+    b &= m_tabMedia.Create(IDD_TAB_MEDIA, &m_wndTabCtrl);
+    CString szMedia = LoadText(IDS_MEDIATAB, _T("Media"));
+    m_wndTabCtrl.AddTab(&m_tabMedia, szMedia, 0);
     UpdateAccelerators();
     m_tabFiles.m_wndFiles.m_szSort = m_xmlSettings.GetListSort("fileslist", "", m_tabFiles.m_wndFiles.m_bSortAscending);
     m_wndTabCtrl.SetOrientation(e_tabTop);
@@ -3191,7 +3292,7 @@ BOOL CTeamTalkDlg::OnInitDialog()
     m_tabChat.SetListView(m_xmlSettings.GetChatHistoryListView());
     m_tabChat.m_wndChanMessage.m_bShiftEnterNewLine = m_xmlSettings.GetShiftEnterNewLine();
 
-    m_wndVUProgress.ShowWindow(m_xmlSettings.GetVuMeterUpdate() ? SW_SHOW : SW_HIDE);
+    UpdateMainWindowElements();
 
     //show user count in treectrl
     m_wndTree.ShowSubChannelUserCount(m_xmlSettings.GetShowSubChannelUserCount());
@@ -4265,7 +4366,7 @@ void CTeamTalkDlg::OnFilePreferences()
             SetTimer(TIMER_VOICELEVEL_ID, VUMETER_UPDATE_TIMEOUT, NULL);
         else
             KillTimer(TIMER_VOICELEVEL_ID);
-        m_wndVUProgress.ShowWindow(m_xmlSettings.GetVuMeterUpdate()?SW_SHOW : SW_HIDE);
+        UpdateMainWindowElements();
 
         m_wndTree.SetSortOrder((SortOrder)windowpage.m_nSorting);
         m_xmlSettings.SetCheckApplicationUpdates(windowpage.m_bCheckUpdates);
@@ -4947,6 +5048,7 @@ void CTeamTalkDlg::UpdateAccelerators()
     m_hAccel = CreateAccelTable(m_accels);
     m_tabChat.m_hAccel = m_hAccel;
     m_tabFiles.m_hAccel = m_hAccel;
+    m_tabMedia.m_hAccel = m_hAccel;
     if (GetMenu())
         UpdateMenuShortcutText(*GetMenu(), m_accels);
 }
@@ -5695,12 +5797,7 @@ void CTeamTalkDlg::OnTimer(UINT_PTR nIDEvent)
                         szHotKey.Format(szFmt, m_szHotKey);
                     }
 
-                    if(stats.nUdpPingTimeMs != -1)
-                        m_szStatusBar.Format(LoadText(IDS_RXTXPING, _T("RX: %.2fKB TX: %.2fKB PING: %u %s")), 
-                        rx, tx, stats.nUdpPingTimeMs, szHotKey);
-                    else
-                        m_szStatusBar.Format(LoadText(IDS_RXTX, _T("RX: %.2fKB TX: %.2fKB %s")), 
-                        rx, tx, szHotKey);
+                    m_szStatusBar = FormatRxTx(rx, tx, stats.nUdpPingTimeMs, szHotKey);
                 }
             }
 
@@ -6193,6 +6290,21 @@ void CTeamTalkDlg::OnUpdateClientSpeakClientStats(CCmdUI *pCmdUI)
 
 void CTeamTalkDlg::OnClientSpeakClientStats()
 {
+    // refresh network latency before speaking the statistics
+    if (TT_GetFlags(ttInst) & CLIENT_CONNECTED)
+    {
+        int nCmdID = TT_DoPing(ttInst);
+        if (nCmdID > 0)
+        {
+            m_commands[nCmdID] = CMD_COMPLETE_PING;
+            return;
+        }
+    }
+    SpeakClientStats();
+}
+
+void CTeamTalkDlg::SpeakClientStats()
+{
     // same RX/TX per second as shown in the status bar
     ClientStatistics stats = {};
     TT_GetClientStatistics(ttInst, &stats);
@@ -6201,11 +6313,7 @@ void CTeamTalkDlg::OnClientSpeakClientStats()
     if (!(TT_GetFlags(ttInst) & CLIENT_CONNECTED))
         rx = tx = 0.0f;
 
-    CString szStats;
-    if (stats.nUdpPingTimeMs >= 0)
-        szStats.Format(LoadText(IDS_RXTXPING, _T("RX: %.2fKB TX: %.2fKB PING: %u %s")), rx, tx, stats.nUdpPingTimeMs, _T(""));
-    else
-        szStats.Format(LoadText(IDS_RXTX, _T("RX: %.2fKB TX: %.2fKB %s")), rx, tx, _T(""));
+    CString szStats = FormatRxTx(rx, tx, stats.nUdpPingTimeMs, _T(""));
     AddTextToSpeechMessage(szStats.Trim());
 }
 
@@ -6334,6 +6442,16 @@ void CTeamTalkDlg::Translate()
             break;
         }
     }
+    // Client -> View
+    for (int i = 0; sub && i < sub->GetMenuItemCount(); ++i)
+    {
+        CMenu* pView = sub->GetSubMenu(i);
+        if (pView && pView->GetMenuState(ID_VIEW_VOICELEVELMETER, MF_BYCOMMAND) != UINT(-1))
+        {
+            SetMenuItemText(*sub, i, LoadText(IDS_VIEWMENU, _T("&View")));
+            break;
+        }
+    }
 
     //redraw
     DrawMenuBar();
@@ -6351,6 +6469,10 @@ void CTeamTalkDlg::Translate()
     TRANSLATE_ITEM(IDS_FILES, szFiles);
     item.pszText = szFiles.GetBuffer();
     m_wndTabCtrl.SetItem(1, &item);
+    m_wndTabCtrl.GetItem(2, &item);
+    CString szMedia = LoadText(IDS_MEDIATAB, _T("Media"));
+    item.pszText = szMedia.GetBuffer();
+    m_wndTabCtrl.SetItem(2, &item);
     Invalidate();
 }
 
@@ -6934,11 +7056,55 @@ void CTeamTalkDlg::OnChannelsUploadfile()
         CFileDialog dlg(TRUE, 0,0,OFN_FILEMUSTEXIST| OFN_HIDEREADONLY,filetypes, this);
         if(dlg.DoModal() == IDOK)
         {
-            if(!TT_DoSendFile(ttInst, TT_GetMyChannelID(ttInst), dlg.GetPathName()))
-                AfxMessageBox(LoadText(IDS_SENDFILEFAILED, _T("Failed to send file.")));
+            UploadFile(nChannelID, dlg.GetPathName());
         }
         SetCurrentDirectory(szWorkDir);
     }
+}
+
+void CTeamTalkDlg::UploadFile(int nChannelID, const CString& szFilePath)
+{
+    // ask to replace a file with same name which already exists in channel
+    CString szFileName = ::PathFindFileName(szFilePath);
+    int nCount = 0;
+    TT_GetChannelFiles(ttInst, nChannelID, NULL, &nCount);
+    std::vector<RemoteFile> remotefiles(nCount);
+    if (nCount > 0)
+        TT_GetChannelFiles(ttInst, nChannelID, &remotefiles[0], &nCount);
+    remotefiles.resize(nCount);
+    for (const auto& remotefile : remotefiles)
+    {
+        if (szFileName != remotefile.szFileName)
+            continue;
+
+        UserAccount account = {};
+        TT_GetMyUserAccount(ttInst, &account);
+        BOOL bAdmin = (TT_GetMyUserType(ttInst) & USERTYPE_ADMIN) != USERTYPE_NONE;
+        BOOL bOwner = _tcscmp(account.szUsername, remotefile.szUsername) == 0;
+        BOOL bOp = TT_IsChannelOperator(ttInst, TT_GetMyUserID(ttInst), nChannelID);
+        CString szMsg;
+        if (!bAdmin && !bOwner && !bOp)
+        {
+            szMsg.Format(LoadText(IDS_FILEREPLACENOPERMISSION, _T("You do not have permission to replace the file %s")), szFileName.GetString());
+            AfxMessageBox(szMsg, MB_ICONERROR);
+            return;
+        }
+
+        szMsg.Format(LoadText(IDS_FILEEXISTSREPLACE, _T("File %s already exists on the server. Do you want to replace it?")), szFileName.GetString());
+        if (MessageBox(szMsg, LoadText(IDS_FILEEXISTS, _T("File exists")), MB_YESNO | MB_ICONQUESTION) != IDYES)
+            return;
+
+        if (TT_DoDeleteFile(ttInst, nChannelID, remotefile.nFileID) < 0)
+        {
+            szMsg.Format(LoadText(IDS_FILEDELETEFAILED, _T("Failed to delete existing file %s")), szFileName.GetString());
+            AfxMessageBox(szMsg, MB_ICONERROR);
+            return;
+        }
+        break;
+    }
+
+    if(!TT_DoSendFile(ttInst, nChannelID, szFilePath))
+        AfxMessageBox(LoadText(IDS_SENDFILEFAILED, _T("Failed to send file.")));
 }
 
 void CTeamTalkDlg::OnUpdateChannelsDownloadfile(CCmdUI *pCmdUI)
@@ -7002,10 +7168,7 @@ LRESULT CTeamTalkDlg::OnFilesDropped(WPARAM wParam, LPARAM lParam)
         CString szFileName = m_tabFiles.m_wndFiles.m_Files.GetHead();
         int nChannelID = TT_GetMyChannelID(ttInst);
         if(nChannelID>0)
-        {
-            if(!TT_DoSendFile(ttInst, TT_GetMyChannelID(ttInst), szFileName))
-                AfxMessageBox(LoadText(IDS_SENDFILEFAILED, _T("Failed to send file.")));
-        }
+            UploadFile(nChannelID, szFileName);
     }
     return TRUE;
 }
@@ -7102,24 +7265,167 @@ void CTeamTalkDlg::OnChannelsStreamMediaFileToChannel()
     ClientFlags flags = TT_GetFlags(ttInst);
     if(flags & (CLIENT_STREAM_AUDIO | CLIENT_STREAM_VIDEO))
         StopMediaStream();
-    else
+    else if (OpenStreamMediaDlg())
+        StartMediaStream();
+}
+
+BOOL CTeamTalkDlg::OpenStreamMediaDlg()
+{
+    BOOL bOK = FALSE;
+    m_pStreamMediaDlg.reset(new CStreamMediaDlg(m_xmlSettings, this));
+    auto files = m_xmlSettings.GetLastMediaFiles();
+    for (auto a : files)
+        m_pStreamMediaDlg->m_fileList.AddTail(STR_UTF8(a));
+
+    if (m_pStreamMediaDlg->DoModal() == IDOK)
     {
-        m_pStreamMediaDlg.reset(new CStreamMediaDlg(m_xmlSettings, this));
-        auto files = m_xmlSettings.GetLastMediaFiles();
-        for (auto a : files)
-            m_pStreamMediaDlg->m_fileList.AddTail(STR_UTF8(a));
-
-        if (m_pStreamMediaDlg->DoModal() == IDOK)
-        {
-            files.clear();
-            for(POSITION pos=m_pStreamMediaDlg->m_fileList.GetHeadPosition();pos != nullptr;)
-                files.push_back(STR_UTF8(m_pStreamMediaDlg->m_fileList.GetNext(pos)));
-            m_xmlSettings.SetLastMediaFiles(files);
-
-            StartMediaStream();
-        }
-        m_pStreamMediaDlg.reset();
+        files.clear();
+        for(POSITION pos=m_pStreamMediaDlg->m_fileList.GetHeadPosition();pos != nullptr;)
+            files.push_back(STR_UTF8(m_pStreamMediaDlg->m_fileList.GetNext(pos)));
+        m_xmlSettings.SetLastMediaFiles(files);
+        bOK = TRUE;
     }
+    m_pStreamMediaDlg.reset();
+    return bOK;
+}
+
+void CTeamTalkDlg::MediaPlayPause()
+{
+    if (m_bMediaStreamActive)
+    {
+        if (m_mfi.nStatus == MFS_PLAYING || m_mfi.nStatus == MFS_PAUSED)
+            PauseResumeMediaStream();
+        return;
+    }
+
+    if (m_xmlSettings.GetLastMediaFiles().empty())
+        MediaOpen();
+    else
+        StartMediaStream();
+}
+
+void CTeamTalkDlg::MediaStop()
+{
+    if (m_bMediaStreamActive)
+        StopMediaStream();
+}
+
+void CTeamTalkDlg::MediaOpen()
+{
+    if (!OpenStreamMediaDlg())
+        return;
+
+    if (m_bMediaStreamActive)
+        StopMediaStream();
+    StartMediaStream();
+}
+
+void CTeamTalkDlg::SetMediaFilePosition(UINT32 uOffsetMSec)
+{
+    if (!m_bMediaStreamActive)
+        return;
+
+    m_mfp.uOffsetMSec = uOffsetMSec;
+    BOOL bSuccess = TT_UpdateStreamingMediaFileToChannel(ttInst, &m_mfp, &m_mfpVidCodec);
+    m_mfp.uOffsetMSec = TT_MEDIAPLAYBACK_OFFSET_IGNORE;
+    if (!bSuccess)
+    {
+        MessageBox(LoadText(IDS_STREAMSEEKFAILED, _T("Failed to change playback position")),
+                   LoadText(IDD_DIALOG_STREAMMEDIA, _T("Stream Media File")), MB_OK);
+    }
+}
+
+void CTeamTalkDlg::SetMediaFileVolume(int nGainLevel)
+{
+    if (!m_bMediaStreamActive)
+        return;
+
+    switch (m_mfp.audioPreprocessor.nPreprocessor)
+    {
+    case TEAMTALK_AUDIOPREPROCESSOR :
+        if (m_mfp.audioPreprocessor.ttpreprocessor.nGainLevel == nGainLevel)
+            return;
+        m_mfp.audioPreprocessor.ttpreprocessor.nGainLevel = nGainLevel;
+        m_xmlSettings.SetTTAudioPreprocessor(m_mfp.audioPreprocessor.ttpreprocessor);
+        break;
+    case SPEEXDSP_AUDIOPREPROCESSOR :
+        if (m_mfp.audioPreprocessor.speexdsp.nGainLevel == nGainLevel)
+            return;
+        m_mfp.audioPreprocessor.speexdsp.nGainLevel = nGainLevel;
+        m_xmlSettings.SetSpeexDSPAudioPreprocessor(m_mfp.audioPreprocessor.speexdsp);
+        break;
+    default :
+        return;
+    }
+
+    m_mfp.uOffsetMSec = TT_MEDIAPLAYBACK_OFFSET_IGNORE;
+    if (!TT_UpdateStreamingMediaFileToChannel(ttInst, &m_mfp, &m_mfpVidCodec))
+    {
+        MessageBox(LoadText(IDS_STREAMVOLUMEFAILED, _T("Failed to change volume of the stream")),
+                   LoadText(IDD_DIALOG_STREAMMEDIA, _T("Stream Media File")), MB_OK);
+        StopMediaStream();
+        return;
+    }
+    UpdateMediaTab();
+}
+
+void CTeamTalkDlg::UpdateMediaTab()
+{
+    m_tabMedia.UpdateMediaFile(m_bMediaStreamActive, m_mfi, m_mfp,
+                               (TT_GetFlags(ttInst) & CLIENT_AUTHORIZED) ? TRUE : FALSE);
+}
+
+void CTeamTalkDlg::UpdateMainWindowElements()
+{
+    int nVuMeter = m_xmlSettings.GetVuMeterUpdate() ? SW_SHOW : SW_HIDE;
+    m_wndVU.ShowWindow(nVuMeter);
+    m_wndVUProgress.ShowWindow(nVuMeter);
+
+    BOOL bVoiceAct = m_xmlSettings.GetShowVoiceActSlider();
+    m_wndVoicePic.ShowWindow(bVoiceAct ? SW_SHOW : SW_HIDE);
+    // slider is only shown when voice activation is enabled
+    m_wndVoiceSlider.ShowWindow(bVoiceAct && m_wndVoiceSlider.IsWindowEnabled() ? SW_SHOW : SW_HIDE);
+}
+
+void CTeamTalkDlg::OnUpdateViewVoiceLevelMeter(CCmdUI *pCmdUI)
+{
+    pCmdUI->SetCheck(m_xmlSettings.GetVuMeterUpdate() ? BST_CHECKED : BST_UNCHECKED);
+}
+
+void CTeamTalkDlg::OnViewVoiceLevelMeter()
+{
+    BOOL bEnable = !m_xmlSettings.GetVuMeterUpdate();
+    m_xmlSettings.SetVuMeterUpdate(bEnable);
+    if (bEnable && (TT_GetFlags(ttInst) & CLIENT_CONNECTION))
+        SetTimer(TIMER_VOICELEVEL_ID, VUMETER_UPDATE_TIMEOUT, NULL);
+    else
+        KillTimer(TIMER_VOICELEVEL_ID);
+    UpdateMainWindowElements();
+}
+
+void CTeamTalkDlg::OnUpdateViewVoiceActSlider(CCmdUI *pCmdUI)
+{
+    pCmdUI->SetCheck(m_xmlSettings.GetShowVoiceActSlider() ? BST_CHECKED : BST_UNCHECKED);
+}
+
+void CTeamTalkDlg::OnViewVoiceActSlider()
+{
+    m_xmlSettings.SetShowVoiceActSlider(!m_xmlSettings.GetShowVoiceActSlider());
+    UpdateMainWindowElements();
+}
+
+void CTeamTalkDlg::OnUpdateChannelsPauseResumeStream(CCmdUI *pCmdUI)
+{
+    pCmdUI->Enable(m_bMediaStreamActive &&
+                   (m_mfi.nStatus == MFS_PLAYING || m_mfi.nStatus == MFS_PAUSED));
+    pCmdUI->SetCheck(m_bMediaStreamActive && m_mfp.bPaused ? BST_CHECKED : BST_UNCHECKED);
+}
+
+void CTeamTalkDlg::OnChannelsPauseResumeStream()
+{
+    if (m_bMediaStreamActive &&
+        (m_mfi.nStatus == MFS_PLAYING || m_mfi.nStatus == MFS_PAUSED))
+        PauseResumeMediaStream();
 }
 
 void CTeamTalkDlg::OnUpdateServerServerproperties(CCmdUI *pCmdUI)

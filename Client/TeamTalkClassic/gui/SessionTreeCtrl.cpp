@@ -1063,8 +1063,12 @@ CString CSessionTreeCtrl::GetUserText(int nUserID) const
         }
         if (user.nStatusMode & STATUSMODE_STREAM_MEDIAFILE)
             szText += _T(", ") + LoadText(IDS_USERISSTREAMINGMDFILE, _T("Streaming media file"));
+        if (user.nStatusMode & STATUSMODE_STREAM_MEDIAFILE_PAUSED)
+            szText += _T(", ") + LoadText(IDS_USERISMEDIAFILEPAUSED, _T("Media file paused"));
         if (user.nStatusMode & STATUSMODE_VIDEOTX)
             szText += _T(", ") + LoadText(IDS_USERISVIDEOTX, _T("Webcam"));
+        if (user.nStatusMode & STATUSMODE_DESKTOP)
+            szText += _T(", ") + LoadText(IDS_USERISDESKTOPTX, _T("Desktop sharing"));
     }
     if (_tcslen(user.szStatusMsg) > 0)
         szText += _T(" - ") + CString(user.szStatusMsg);

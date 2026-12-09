@@ -1174,6 +1174,28 @@ namespace teamtalk {
         return bEnabled;
     }
 
+    bool ClientXML::SetShowVoiceActSlider(bool bShow)
+    {
+        XMLElement* pParent = GetWindowElement();
+        if(pParent)
+        {
+            PutBoolean(pParent, "show-voiceact-slider", bShow);
+            return true;
+        }
+        else
+            return false;
+    }
+
+    bool ClientXML::GetShowVoiceActSlider()
+    {
+        bool bShow = true;
+        XMLElement* child = GetWindowElement();
+        if(child)
+            GetBoolean(child, "show-voiceact-slider", bShow);
+
+        return bShow;
+    }
+
     bool ClientXML::SetCheckApplicationUpdates(bool bEnable)
     {
         XMLElement* pParent = GetWindowElement();

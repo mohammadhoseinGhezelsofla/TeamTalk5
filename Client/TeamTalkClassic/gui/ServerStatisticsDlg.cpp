@@ -58,6 +58,19 @@ BOOL CServerStatisticsDlg::OnInitDialog()
 
     TRANSLATE(*this, IDD);
 
+    // sizes include their unit when shown in local format
+    if (IsLocalFormatEnabled())
+    {
+        const UINT units[] = { IDC_STATIC_KBPS1, IDC_STATIC_KBPS2, IDC_STATIC_KBPS3,
+                               IDC_STATIC_KBPS4, IDC_STATIC_KBPS5, IDC_STATIC_KBPS6 };
+        for (UINT id : units)
+        {
+            CWnd* pWnd = GetDlgItem(id);
+            if (pWnd)
+                pWnd->ShowWindow(SW_HIDE);
+        }
+    }
+
     return TRUE;  // return TRUE unless you set the focus to a control
     // EXCEPTION: OCX Property Pages should return FALSE
 }

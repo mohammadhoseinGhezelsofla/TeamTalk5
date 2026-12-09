@@ -255,13 +255,13 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `?` — BannedDlg shows ban time raw (szBanTime); convert to locale date format.
 - [x] **Q113** `chosen` [S] Locale date time now also use in "About" dialog  
   Qt: `5a8df1b87 3435ee753` — AboutBox compile date/time use fixed format; use locale format.
-- [ ] **Q112** `chosen` [S] Locale file size now also use in "File Transfer" dialog  
+- [x] **Q112** `chosen` [S] Locale file size now also use in "File Transfer" dialog  
   Qt: `975a8191f` — FileTransferDlg uses raw KBytes; use locale formatted size (see Q054).
 - [x] **Q111** `auto` [S] **(partial)** System language used by default  
   Qt: `dd4412ab5 c53c9c6d9` — Classic has Languages.cpp and IDC_COMBO_LANGUAGE but uses file-based selection; default to system language at first start.
-- [ ] **Q110** `chosen` [S] Transfer progress bar in "File Transfer" dialog can now get focus  
+- [x] **Q110** `chosen` [S] Transfer progress bar in "File Transfer" dialog can now get focus  
   Qt: `368f63391` — File Transfer progress focusable in FileTransferDlg.
-- [ ] **Q109** `chosen` [S] "Voice level" progress bar in Main Window can now get focus  
+- [x] **Q109** `chosen` [S] "Voice level" progress bar in Main Window can now get focus  
   Qt: `368f63391` — Voice level progress bar focusable in main window; set WS_TABSTOP in TeamTalk.rc.
 - [x] **Q108** `chosen` [S] Only show available info in "User Info" dialog  
   Qt: `00ffd9196` — Hide unavailable fields in Classic UserInfoDlg.
@@ -269,13 +269,13 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `f8cf21ca7` — Classic has TT_INTCMD_TYPING_TEXT in TeamTalkBase.h; check sound event for user typing private message.
 - [x] **Q106** `chosen` [S] Removed option "Announce server name" from Text-To-Speech options, use customizable messages instead  
   Qt: `f79a760ab` — Depends on Q090; Classic has no Announce server name option to remove, so low priority.
-- [ ] **Q105** `auto` [S] Reset label of files list when disconnected from server  
+- [x] **Q105** `auto` [S] Reset label of files list when disconnected from server  
   Qt: `bbdafc0b9` — Reset files tab label/state on disconnect in FilesTab/TeamTalkDlg; check Classic behaviour.
 - [ ] **Q101** `chosen` [M] **(partial)** Support for Import/Export entire Server List in "Connect to a Server" dialog  
   Qt: `a55e3ee7e` — Classic HostManagerDlg imports a single .tt file (OnBnClickedButtonImportttile); no export/import of the entire list.
 - [ ] **Q100** `chosen` [M] Single dialog to enter username and password on login error and channel share  
   Qt: `?` — Combined username/password dialog for login error and channel share; Classic prompts separately.
-- [ ] **Q099** `chosen` [S] **(partial)** Ability to pause Media File streams  
+- [x] **Q099** `chosen` [S] **(partial)** Ability to pause Media File streams  
   Qt: `a1e3dbb92 0d3802025 cd3c1305c` — Classic StreamMediaDlg pauses locally on Stop button (m_mfp.bPaused) but has no separate pause/resume and no paused status emoji.
 - [ ] **Q098** `chosen` [S] Ability to show password on login error, channel password, channel operator password, and channel share  
   Qt: `?` — Classic password edits are not show-able (ES_PASSWORD only in login); add show password checkbox to login error/channel pwd dialogs.
@@ -283,13 +283,13 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `decb69391 355dd31f5` — Add filter edit to BannedDlg.
 - [x] **Q096** `chosen` [S] Ability to reorder column of "User Accounts" and "Online Users" dialog  
   Qt: `9d2d6b199 37cb37c93` — Classic OnlineUsersDlg/UserAccountsDlg use list controls; enable header drag reorder (LVS_EX_HEADERDRAGDROP).
-- [ ] **Q095** `chosen` [M] Ability to hide some elements of main window  
+- [x] **Q095** `chosen` [M] Ability to hide some elements of main window  
   Qt: `?` — Hide main-window elements option; Classic has fixed layout with splitter, add show/hide options in WindowPage.
 - [x] **Q094** `chosen` [S] Ability to sort Ban List  
   Qt: `0893aa72b` — Sort in Classic BannedDlg (gui/BannedDlg.cpp); no sorting present.
 - [x] **Q093** `chosen` [S] Ability to copy all User Info to clipboard in "User Info" dialog  
   Qt: `4d0cc7513` — Classic has Speak User Info; add copy-all-to-clipboard to UserInfoDlg.
-- [ ] **Q092** `chosen` [S] Ability to replace existing file on upload  
+- [x] **Q092** `chosen` [S] Ability to replace existing file on upload  
   Qt: `ddc84764e` — Classic upload has no replace-existing option; add check to upload flow (FilesTab).
 - [x] **Q091** `chosen` [S] Ability to customize date and time format  
   Qt: `de99da736` — Classic uses IDS_TIMELOCALE fixed format in ChatRichEditCtrl; add setting for date/time format.
@@ -338,15 +338,15 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `ec5037f7c` — UserAccountsDlg has no last login column; UserAccount.tmLastLoginTime from SDK could be displayed.
 - [x] **Q055** `chosen` [S] Option to use TeamTalk Sound Output device for default sound event playback mode  
   Qt: `618fa4df2 c6c5af8f3` — Classic PlaySoundThread uses default device; add option to play sound events on the selected TeamTalk output device.
-- [ ] **Q054** `auto` [S] All byte sizes converted to local format  
+- [x] **Q054** `auto` [S] All byte sizes converted to local format  
   Qt: `707ec4eb3 b6d9a3e66 341103788 c09d6431c` — Classic hardcodes KB/KBytes (ChatRichEditCtrl, FilesTab, FileTransferDlg); use locale-aware size formatting (StrFormatByteSize).
 - [x] **Q053** `chosen` [S] Ability to restore all custom Text-To-Speech and status bar events to default values  
   Qt: `30ee43f2e` — Depends on custom TTS/status messages (Q090); add Restore defaults button to TextToSpeechPage.
-- [ ] **Q052** `chosen` [S] Indication when user is sharing desktop in channel list  
+- [x] **Q052** `chosen` [S] Indication when user is sharing desktop in channel list  
   Qt: `8728387b7` — SessionTreeCtrl.cpp has no desktop-sharing indicator for users; add text/emoji when user has desktop session.
 - [x] **Q051** `auto` [M] Support "{username}" variable for majority of TTS and status events related to user action  
   Qt: `130b8e626 de1de6643` — Needs customizable TTS/status message templates with {username}; Classic TextToSpeechPage only has per-event toggles (tree of TTS_* flags).
-- [ ] **Q050** `chosen` [M] **(partial)** Media tab in main window for controlling media file streaming  
+- [x] **Q050** `chosen` [M] **(partial)** Media tab in main window for controlling media file streaming  
   Qt: `95b1b8eb6` — Classic has CStreamMediaDlg (gui/StreamMediaDlg.cpp) for stream/pause/stop but no media tab in the main window.
 
 ### 5.19
@@ -368,12 +368,12 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 - [ ] **Q021** `chosen` [M] Easy log on to server using Join Code  
   Qt: `533e25c12` — Classic has no join code support; add join-code field/generation in HostManagerDlg/Connect flow using TT_ library join code API and BearWare login (check library support)
-- [ ] **Q020** `auto` [S] Speak Client Statistics now refreshes network latency on Ctrl+T  
+- [x] **Q020** `auto` [S] Speak Client Statistics now refreshes network latency on Ctrl+T  
   Qt: `63d644f57 b9fe0cb58` — Classic has no Speak Client Statistics (Ctrl+T) command at all; add menu item/accelerator in TeamTalk.rc + handler in TeamTalkDlg.cpp using TT_GetClientStatistics (ping/rx/tx) and Prism speech
 
 ### 5.23
 
-- [ ] **Q010** `chosen` [L] Ability to forward/rewind media stream using keyboard  
+- [x] **Q010** `chosen` [L] Ability to forward/rewind media stream using keyboard  
   Qt: `791e468dd` — Classic has no media-file playback position/seek control for streamed files (only volume slider, StreamMediaDlg); needs playback control UI with TT_UpdateStreamingMediaFileChannel offset and keyboard seek
 - [x] **Q009** `chosen` [L] Ability to customize all shortcuts  
   Qt: `e66b84514` — Classic main shortcuts are a fixed accelerator table (TeamTalk.rc IDR_ACCELERATOR2/3) and ShortcutsPage only covers global hotkeys; need configurable accelerator table with persistence and editor UI

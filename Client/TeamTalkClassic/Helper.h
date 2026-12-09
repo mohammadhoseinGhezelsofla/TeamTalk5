@@ -161,4 +161,6 @@ CString GetAccelString(const std::vector<ACCEL>& accels);
 BOOL IsSameAccel(const ACCEL& a, const ACCEL& b);
 // update text after tab in menu items for the commands in 'accels'
 void UpdateMenuShortcutText(CMenu& menu, const accelmap_t& accels);
+// Size in bytes as bytes, KB, MB or GB in user's locale (StrFormatByteSize)
+CString FormatByteSize(INT64 nBytes);
 #endif

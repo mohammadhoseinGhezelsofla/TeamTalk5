@@ -34,6 +34,7 @@
 #include "gui/MyTabCtrl.h"
 #include "gui/ChatTab.h"
 #include "gui/FilesTab.h"
+#include "gui/MediaTab.h"
 #include "settings/ClientXML.h"
 #include "HttpRequest.h"
 #include "PlaySoundThread.h"
@@ -93,7 +94,8 @@ enum CommmandComplete
     CMD_COMPLETE_LIST_CHANNELBANS,
     CMD_COMPLETE_SUBSCRIBE,
     CMD_COMPLETE_UNSUBSCRIBE,
-    CMD_COMPLETE_SERVERSTATS
+    CMD_COMPLETE_SERVERSTATS,
+    CMD_COMPLETE_PING
 };
 
 enum
@@ -143,6 +145,22 @@ public:
     void CloseDesktopSession(int nUserID);
     void StartMediaStream();
     void StopMediaStream();
+    void PauseResumeMediaStream();
+    // media file stream started by local user (playback settings used for updates)
+    BOOL m_bMediaStreamActive = FALSE;
+    MediaFilePlayback m_mfp = {};
+    VideoCodec m_mfpVidCodec = {};
+    MediaFileInfo m_mfi = {};
+    // media tab controls
+    void MediaPlayPause();
+    void MediaStop();
+    void MediaOpen();
+    void SetMediaFilePosition(UINT32 uOffsetMSec);
+    void SetMediaFileVolume(int nGainLevel);
+    void UpdateMediaTab();
+    BOOL OpenStreamMediaDlg();
+    // upload file to channel, ask to replace existing file with same name
+    void UploadFile(int nChannelID, const CString& szFilePath);
     void SwitchFont();
     void ResizeItems();
 
@@ -252,6 +270,7 @@ protected:
     CMyTabCtrl m_wndTabCtrl;
     CChatTab m_tabChat;
     CFilesTab m_tabFiles;
+    CMediaTab m_tabMedia;
     typedef std::map<int, CFileTransferDlg*> mtransferdlg_t;
     mtransferdlg_t m_mTransfers;
 
@@ -449,6 +468,7 @@ public:
     afx_msg void OnMeHearMyself();
     afx_msg void OnUpdateClientSpeakClientStats(CCmdUI *pCmdUI);
     afx_msg void OnClientSpeakClientStats();
+    void SpeakClientStats();
     afx_msg void OnHelpRunwizard();
     afx_msg void OnUpdateChannelsUploadfile(CCmdUI *pCmdUI);
     afx_msg void OnChannelsUploadfile();
@@ -528,6 +548,14 @@ public:
     afx_msg void OnMeEnabledesktopsharing();
     afx_msg void OnUpdateChannelsStreamMediaFileToChannel(CCmdUI *pCmdUI);
     afx_msg void OnChannelsStreamMediaFileToChannel();
+    afx_msg void OnUpdateChannelsPauseResumeStream(CCmdUI *pCmdUI);
+    afx_msg void OnChannelsPauseResumeStream();
+    afx_msg void OnUpdateViewVoiceLevelMeter(CCmdUI *pCmdUI);
+    afx_msg void OnViewVoiceLevelMeter();
+    afx_msg void OnUpdateViewVoiceActSlider(CCmdUI *pCmdUI);
+    afx_msg void OnViewVoiceActSlider();
+    // show/hide optional controls of main window
+    void UpdateMainWindowElements();
     afx_msg void OnUpdateSubscriptionsDesktopacces(CCmdUI *pCmdUI);
     afx_msg void OnSubscriptionsDesktopacces();
     afx_msg void OnUpdateUsersAllowdesktopaccess(CCmdUI *pCmdUI);
