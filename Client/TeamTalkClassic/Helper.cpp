@@ -504,6 +504,20 @@ void SetAccessibleName(CWnd& wnd, LPCTSTR szHint)
     }
 }
 
+void SetAccessibleLabelSuffix(CWnd& dlg, UINT nCtrlID, UINT nLabelID, UINT nSuffixID)
+{
+    CWnd* pCtrl = dlg.GetDlgItem(nCtrlID);
+    if (!pCtrl)
+        return;
+    CString szLabel, szSuffix;
+    dlg.GetDlgItemText(nLabelID, szLabel);
+    dlg.GetDlgItemText(nSuffixID, szSuffix);
+    szLabel = StripAmpersand(szLabel);
+    szLabel.Trim();
+    szSuffix.Trim();
+    SetAccessibleName(*pCtrl, szLabel + _T(" ") + szSuffix);
+}
+
 BOOL GetDefaultSoundDevices(BOOL bCommunication, INT32* pnInputDeviceID, INT32* pnOutputDeviceID)
 {
     BOOL bSuccess = TT_GetDefaultSoundDevices(pnInputDeviceID, pnOutputDeviceID);

@@ -142,6 +142,12 @@ BOOL CServerPropertiesDlg::OnInitDialog()
     SetAccessibleName(m_wndLoginBan, ANameLoginBan);
     CString ANameMaxIP = LoadText(IDC_STATIC_MAXLOGINSIP, _T("Max logins per IP-address")) + _T(" (") + LoadText(IDC_STATIC_DISABLED0, _T("0=disabled")) + _T(")");
     SetAccessibleName(m_wndIPLogins, ANameMaxIP);
+    // include the unit of the bandwidth limits
+    SetAccessibleLabelSuffix(*this, IDC_EDIT_AUDIOTX, IDC_STATIC_AUDTX, IDC_STATIC_KBYPS1);
+    SetAccessibleLabelSuffix(*this, IDC_EDIT_VIDEOTX, IDC_STATIC_VIDTX, IDC_STATIC_KBYPS2);
+    SetAccessibleLabelSuffix(*this, IDC_EDIT_MEDIAFILETX, IDC_STATIC_MEDIAFILETX, IDC_STATIC_KBYPS5);
+    SetAccessibleLabelSuffix(*this, IDC_EDIT_DESKTOPTX, IDC_STATIC_DESKTOPTX, IDC_STATIC_KBYPS4);
+    SetAccessibleLabelSuffix(*this, IDC_EDIT_TOTALTX, IDC_STATIC_TOTALTX, IDC_STATIC_KBYPS3);
 
     m_wndSrvName.SetReadOnly(m_bReadOnly);
     m_wndMaxUsers.SetReadOnly(m_bReadOnly);

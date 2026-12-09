@@ -101,6 +101,8 @@ BOOL OpenLogFile(CFile& file, LPCTSTR szFolder, LPCTSTR szName, CString& szLogFi
 void CloseLogFile(CFile& file);
 void WriteLogMsg(CFile& file, LPCTSTR szMsg);
 void SetAccessibleName(CWnd& wnd, LPCTSTR szHint);
+// set accessible name of 'nCtrlID' to "<label> <suffix>" using the dialog's (translated) label texts, e.g. "Voice TX max KBytes/sec"
+void SetAccessibleLabelSuffix(CWnd& dlg, UINT nCtrlID, UINT nLabelID, UINT nSuffixID);
 BOOL CopyTextToClipboard(CWnd* pWnd, const CString& szText);
 // e.g. "Windows 11 Version 24H2"
 CString GetOSName();
