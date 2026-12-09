@@ -27,6 +27,7 @@
 #include "stdafx.h"
 #include "Resource.h"
 #include "TextToSpeechPage.h"
+#include "CustomMessagesDlg.h"
 #include <queue>
 
 // CTextToSpeechPage dialog
@@ -37,7 +38,7 @@ CTextToSpeechPage::CTextToSpeechPage()
 	: CPropertyPage(CTextToSpeechPage::IDD)
     , m_uTTSEvents(TTS_ALL)
     , m_nOutputMode(TTSOUTPUTMODE_SPEECHBRAILLE)
-    , m_bAnnounceServerName(FALSE)
+    , m_bToast(FALSE)
 {
 
 }
@@ -52,7 +53,7 @@ void CTextToSpeechPage::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_TREE_TTS, m_wndTree);
     DDX_Control(pDX, IDC_COMBO_TTSOUTPUTMODE, m_wndOutputMode);
     DDX_Control(pDX, IDC_COMBO_TTSBACKEND, m_wndBackend);
-    DDX_Check(pDX, IDC_CHECK_TTSSERVERNAME, m_bAnnounceServerName);
+    DDX_Check(pDX, IDC_CHECK_TTSTOAST, m_bToast);
 }
 
 
@@ -60,6 +61,7 @@ BEGIN_MESSAGE_MAP(CTextToSpeechPage, CPropertyPage)
     ON_NOTIFY(NM_CLICK, IDC_TREE_TTS, &CTextToSpeechPage::OnNMClickTreeTts)
     ON_NOTIFY(TVN_KEYDOWN, IDC_TREE_TTS, &CTextToSpeechPage::OnTvnKeydownTreeTts)
     ON_WM_TIMER()
+    ON_BN_CLICKED(IDC_BUTTON_TTSCUSTOMMSG, &CTextToSpeechPage::OnBnClickedButtonTtscustommsg)
 END_MESSAGE_MAP()
 
 
@@ -308,4 +310,10 @@ void CTextToSpeechPage::OnTimer(UINT_PTR nIDEvent)
     CPropertyPage::OnTimer(nIDEvent);
     KillTimer(1);
     Sync();
+}
+
+void CTextToSpeechPage::OnBnClickedButtonTtscustommsg()
+{
+    CCustomMessagesDlg dlg(this);
+    dlg.DoModal();
 }

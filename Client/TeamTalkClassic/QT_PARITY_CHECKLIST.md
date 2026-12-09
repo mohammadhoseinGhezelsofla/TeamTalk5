@@ -265,9 +265,9 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `368f63391` — Voice level progress bar focusable in main window; set WS_TABSTOP in TeamTalk.rc.
 - [x] **Q108** `chosen` [S] Only show available info in "User Info" dialog  
   Qt: `00ffd9196` — Hide unavailable fields in Classic UserInfoDlg.
-- [ ] **Q107** `chosen` [S] Optional sound event for user typing private message  
+- [x] **Q107** `chosen` [S] Optional sound event for user typing private message  
   Qt: `f8cf21ca7` — Classic has TT_INTCMD_TYPING_TEXT in TeamTalkBase.h; check sound event for user typing private message.
-- [ ] **Q106** `chosen` [S] Removed option "Announce server name" from Text-To-Speech options, use customizable messages instead  
+- [x] **Q106** `chosen` [S] Removed option "Announce server name" from Text-To-Speech options, use customizable messages instead  
   Qt: `f79a760ab` — Depends on Q090; Classic has no Announce server name option to remove, so low priority.
 - [ ] **Q105** `auto` [S] Reset label of files list when disconnected from server  
   Qt: `bbdafc0b9` — Reset files tab label/state on disconnect in FilesTab/TeamTalkDlg; check Classic behaviour.
@@ -293,13 +293,13 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `ddc84764e` — Classic upload has no replace-existing option; add check to upload flow (FilesTab).
 - [x] **Q091** `chosen` [S] Ability to customize date and time format  
   Qt: `de99da736` — Classic uses IDS_TIMELOCALE fixed format in ChatRichEditCtrl; add setting for date/time format.
-- [ ] **Q090** `chosen` [L] Ability to customize some Text-To-Speech and status bar messages  
+- [x] **Q090** `chosen` [L] Ability to customize some Text-To-Speech and status bar messages  
   Qt: `f79a760ab c7c3c9765 3f46a046f` — Classic TextToSpeechPage only toggles events; customizable TTS/status message text needs a new editor and message engine.
 - [ ] **Q088** `chosen` [M] Ability to "join last joined channel" for each server  
   Qt: `f1f748cee` — Classic has no join-last-channel per server; store last channel in host settings and rejoin on login.
 - [x] **Q087** `chosen` [S] Menu to insert MOTD variables in "Server Properties" dialog  
   Qt: `070186282 d865a6873` — ServerPropertiesDlg has MOTD edit; add menu to insert MOTD variables.
-- [ ] **Q086** `auto` [S] Playback mode "Default" for sound events now also use TeamTalk selected sound device  
+- [x] **Q086** `auto` [S] Playback mode "Default" for sound events now also use TeamTalk selected sound device  
   Qt: `c6c5af8f3 618fa4df2` — Same as Q055: sound events should play on TeamTalk-selected output device (PlaySoundThread).
 - [ ] **Q085** `chosen` [S] **(partial)** "Check for Update" in "Help" menu  
   Qt: `ab538d1e7` — Classic has URL_APPUPDATE in AppInfo.h for update check but no Check for Update help menu item.
@@ -318,7 +318,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 ### 5.18
 
-- [ ] **Q068** `auto` [S] Ask to retranslate Text-To-Speech events and status messages on language change  
+- [x] **Q068** `auto` [S] Ask to retranslate Text-To-Speech events and status messages on language change  
   Qt: `1b0256835 c3f8ec282` — Classic has lng_classic languages; prompt on language change to reset TTS/status strings, only relevant if Q090 ported.
 - [x] **Q067** `chosen` [S] Remove option "Timestamp messages", use custom templates instead  
   Qt: `fdc064f93` — Classic still has IDC_CHECK_MSGTIMESTAMP checkbox (WindowPage); replace with templates once Q066 exists.
@@ -330,21 +330,21 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `720a28b1d 42bd8a964` — Accessibility labels/tab order for ServerPropertiesDlg and ChannelDlg in .rc; improvement of dialog definitions.
 - [x] **Q060** `chosen` [L] Ability to change chat history to list view in "Preferences" dialog  
   Qt: `1ef145dd8` — Classic chat history is a CRichEdit (ChatRichEditCtrl); a list-view alternative with accessible items would be a new control.
-- [ ] **Q059** `chosen` [M] Ability to send toast notifications on Linux and Windows  
+- [x] **Q059** `chosen` [M] Ability to send toast notifications on Linux and Windows  
   Qt: `bfb80ffd0` — No toast notification support in Classic; add Windows toast for events with a Preferences option.
 - [x] **Q058** `chosen` [S] Ability to sort by "Last Login Time" in "User Accounts" dialog  
   Qt: `370d0f4a6` — Add sort by last login time in UserAccountsDlg list; depends on Q057.
 - [x] **Q057** `chosen` [S] Last login time shown in "User Accounts" dialog  
   Qt: `ec5037f7c` — UserAccountsDlg has no last login column; UserAccount.tmLastLoginTime from SDK could be displayed.
-- [ ] **Q055** `chosen` [S] Option to use TeamTalk Sound Output device for default sound event playback mode  
+- [x] **Q055** `chosen` [S] Option to use TeamTalk Sound Output device for default sound event playback mode  
   Qt: `618fa4df2 c6c5af8f3` — Classic PlaySoundThread uses default device; add option to play sound events on the selected TeamTalk output device.
 - [ ] **Q054** `auto` [S] All byte sizes converted to local format  
   Qt: `707ec4eb3 b6d9a3e66 341103788 c09d6431c` — Classic hardcodes KB/KBytes (ChatRichEditCtrl, FilesTab, FileTransferDlg); use locale-aware size formatting (StrFormatByteSize).
-- [ ] **Q053** `chosen` [S] Ability to restore all custom Text-To-Speech and status bar events to default values  
+- [x] **Q053** `chosen` [S] Ability to restore all custom Text-To-Speech and status bar events to default values  
   Qt: `30ee43f2e` — Depends on custom TTS/status messages (Q090); add Restore defaults button to TextToSpeechPage.
 - [ ] **Q052** `chosen` [S] Indication when user is sharing desktop in channel list  
   Qt: `8728387b7` — SessionTreeCtrl.cpp has no desktop-sharing indicator for users; add text/emoji when user has desktop session.
-- [ ] **Q051** `auto` [M] Support "{username}" variable for majority of TTS and status events related to user action  
+- [x] **Q051** `auto` [M] Support "{username}" variable for majority of TTS and status events related to user action  
   Qt: `130b8e626 de1de6643` — Needs customizable TTS/status message templates with {username}; Classic TextToSpeechPage only has per-event toggles (tree of TTS_* flags).
 - [ ] **Q050** `chosen` [M] **(partial)** Media tab in main window for controlling media file streaming  
   Qt: `95b1b8eb6` — Classic has CStreamMediaDlg (gui/StreamMediaDlg.cpp) for stream/pause/stop but no media tab in the main window.
@@ -381,7 +381,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `f71c32b97` — Classic chat is a RichEdit (gui/ChatRichEditCtrl.cpp, ChatTab.cpp) with no per-message selection or reply/quote; needs message-level selection model and context menu action to insert quote into message box
 - [ ] **Q007** `auto` [M] Channel types can now be specified in .tt files  
   Qt: `dd64e5d56` — Classic .tt load (OnTeamTalkFile / TTFile in settings/ClientXML.cpp) and GenerateTTFileDlg ignore channel types; add chantype read/write in HostEntry plus channel-type options when creating the channel on join
-- [ ] **Q006** `auto` [S] Play sound event when the sound event is enabled  
+- [x] **Q006** `auto` [S] Play sound event when the sound event is enabled  
   Qt: `04d0a5243` — Classic SoundEventsPage should call PlaySoundEvent/PlaySound preview when a sound event checkbox is toggled on (gui/SoundEventsPage.cpp)
 - [x] **Q005** `chosen` [M] First launch now asks all users whether to enable accessibility settings  
   Qt: `?` — Classic has no first-launch accessibility prompt; on first start (no settings file) ask via MessageBox and enable screen-reader related defaults (speech on events, TTS events, etc.) in TeamTalkDlg init/ClientXML

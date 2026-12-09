@@ -264,7 +264,7 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,179,233,12
 END
 
-IDD_PROPPAGE_SOUNDEVENTSPAGE DIALOGEX 0, 0, 260, 240
+IDD_PROPPAGE_SOUNDEVENTSPAGE DIALOGEX 0, 0, 260, 268
 STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "Sound Events"
 FONT 8, "MS Sans Serif", 0, 0, 0x0
@@ -278,11 +278,13 @@ BEGIN
     PUSHBUTTON      "&Browse...",IDC_BUTTON_SOUNDBROWSE,68,161,55,14
     PUSHBUTTON      "&Play",IDC_BUTTON_SOUNDPLAY,130,161,55,14
     PUSHBUTTON      "&Default",IDC_BUTTON_SOUNDDEFAULT,192,161,55,14
-    GROUPBOX        "Playback of sound events",IDC_STATIC_GRPCLIENTSOUNDSYSTEM,7,184,246,49
+    GROUPBOX        "Playback of sound events",IDC_STATIC_GRPCLIENTSOUNDSYSTEM,7,184,246,77
     LTEXT           "Playback mode",IDC_STATIC_PLAYBACK_MODE,15,200,99,8
     COMBOBOX        IDC_COMBO_PLAYBACK_MODE,120,198,127,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
     LTEXT           "Sound events vs. voice volume",IDC_STATIC_CLIENTSOUNDSVOL,15,214,130,8
     CONTROL         "",IDC_SLIDER_CLIENTSOUNDS_VOL,"msctls_trackbar32",TBS_BOTH | TBS_NOTICKS | WS_TABSTOP | 0x400,148,211,99,15
+    CONTROL         "Use TeamTalk's sound output device for other playback modes",IDC_CHECK_SNDEVENTTTDEVICE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,15,230,232,10
+    CONTROL         "Play sound event when it is enabled",IDC_CHECK_SNDPLAYONENABLE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,15,244,232,10
 END
 
 IDD_PROPPAGE_SOUNDSYSPAGE DIALOGEX 0, 0, 260, 235
@@ -584,6 +586,23 @@ BEGIN
     PUSHBUTTON      "Restore all de&faults",IDC_BUTTON_CHATTEMPLATEDEFAULTALL,197,159,96,14
     DEFPUSHBUTTON   "OK",IDOK,189,179,50,14
     PUSHBUTTON      "Cancel",IDCANCEL,243,179,50,14
+END
+
+IDD_DIALOG_CUSTOMMESSAGES DIALOGEX 0, 0, 300, 250
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Customize Messages"
+FONT 8, "MS Shell Dlg", 0, 0, 0x0
+BEGIN
+    LTEXT           "Events",IDC_STATIC_CUSTOMMSGEVENTS,7,7,286,8
+    LISTBOX         IDC_LIST_CUSTOMMSG,7,18,286,120,LBS_NOTIFY | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Message",IDC_STATIC_CUSTOMMSG,7,143,286,8
+    EDITTEXT        IDC_EDIT_CUSTOMMSG,7,153,286,14,ES_AUTOHSCROLL
+    LTEXT           "Available variables",IDC_STATIC_CUSTOMMSGVARS,7,171,286,8
+    EDITTEXT        IDC_EDIT_CUSTOMMSGVARS,7,181,286,40,ES_MULTILINE | ES_AUTOVSCROLL | ES_READONLY | WS_VSCROLL
+    PUSHBUTTON      "Restore default",IDC_BUTTON_CUSTOMMSGDEFAULT,7,229,80,14
+    PUSHBUTTON      "Restore all defaults",IDC_BUTTON_CUSTOMMSGALLDEFAULTS,91,229,90,14
+    DEFPUSHBUTTON   "OK",IDOK,189,229,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,243,229,50,14
 END
 
 IDD_DIALOG_ENCRYPTIONSETUP DIALOGEX 0, 0, 280, 246
@@ -1041,7 +1060,7 @@ BEGIN
     PUSHBUTTON      "&Close",IDCANCEL,216,240,50,14
 END
 
-IDD_PROPPAGE_TEXTTOSPEECHPAGE DIALOGEX 0, 0, 260, 240
+IDD_PROPPAGE_TEXTTOSPEECHPAGE DIALOGEX 0, 0, 260, 252
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "Text-To-Speech"
 FONT 8, "MS Shell Dlg", 0, 0, 0x0
@@ -1051,8 +1070,9 @@ BEGIN
     COMBOBOX        IDC_COMBO_TTSBACKEND,92,176,158,60,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
     LTEXT           "Output mode",IDC_STATIC_TTSOUTPUTMODE,10,194,80,8
     COMBOBOX        IDC_COMBO_TTSOUTPUTMODE,92,192,158,60,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    CONTROL         "Announce server name for server events",IDC_CHECK_TTSSERVERNAME,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,211,240,10
-    GROUPBOX        "Enable/disable text to speech events",IDC_STATIC_TTS,7,7,246,226
+    CONTROL         "Show Text-To-Speech events as Windows notifications",IDC_CHECK_TTSTOAST,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,210,240,10
+    PUSHBUTTON      "Customize messages...",IDC_BUTTON_TTSCUSTOMMSG,10,224,100,14
+    GROUPBOX        "Enable/disable text to speech events",IDC_STATIC_TTS,7,7,246,238
 END
 
 IDD_TAB_CHANNELOP DIALOGEX 0, 0, 251, 88
@@ -3031,6 +3051,30 @@ BEGIN
     IDS_TTSBACKEND_AUTO     "Auto"
     IDS_CONFIRMEXIT         "Are you sure you want to quit %s?"
     IDS_CONFIRMEXITTITLE    "Exit %s"
+    IDS_CMSG_TTSPREFIX      "Text-to-speech: %s"
+    IDS_CMSG_HISTORYPREFIX  "Chat history: %s"
+    IDS_CMSG_CHANMSGSENT    "Channel text message sent"
+    IDS_CMSG_DEF_SUBCHANGE  "{user} changed subscription ""{type}"" to: {state}"
+    IDS_CMSG_DEF_CLASSROOM  "Transmission ""{type}"" {state} for {user}"
+    IDS_CMSG_VAR_USER       "User's nickname"
+    IDS_CMSG_VAR_USERNAME   "User's username"
+    IDS_CMSG_VAR_SERVER     "Server name"
+    IDS_CMSG_VAR_CHANNEL    "Channel name"
+    IDS_CMSG_VAR_MESSAGE    "Message content"
+    IDS_CMSG_VAR_TYPE       "Subscription or transmission type"
+    IDS_CMSG_VAR_STATE      "New state"
+    IDS_CMSG_VAR_FILENAME   "File name"
+    IDS_CMSG_VAR_FILESIZE   "File size"
+    IDS_CMSG_TYPE_CHANMSG   "Channel messages"
+    IDS_CMSG_TYPE_VOICE     "Voice"
+    IDS_CMSG_TYPE_VIDEO     "Video"
+    IDS_CMSG_TYPE_DESKTOP   "Desktop"
+    IDS_CMSG_TYPE_MEDIAFILE "Media files"
+    IDS_CMSG_ENABLED        "Enabled"
+    IDS_CMSG_DISABLED       "Disabled"
+    IDS_CMSG_RETRANSLATE    "The language has been changed. Should the custom Text-To-Speech and chat history messages be restored to their default values? This ensures all messages are translated, but your custom messages will be lost."
+    IDS_CMSG_LANGUAGECHANGED "Language configuration changed"
+    IDS_SNDUSERTYPING       "User is typing a private text message in focused window"
 END
 
 #endif    // Neutral resources

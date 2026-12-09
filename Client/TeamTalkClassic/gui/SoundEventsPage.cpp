@@ -39,6 +39,8 @@ CSoundEventsPage::CSoundEventsPage()
     , m_uSoundEvents(SOUNDEVENT_NONE)
     , m_nClientSoundsVsVoice(DEFAULT_CLIENT_SOUNDS_VS_VOICE)
     , m_nPlaybackMode(PLAYBACKMODE_SYNC)
+    , m_bPlayOnEnable(TRUE)
+    , m_bTTDevice(TRUE)
 {
 }
 
@@ -59,6 +61,8 @@ void CSoundEventsPage::DoDataExchange(CDataExchange* pDX)
     int nVal = int(m_nPlaybackMode);
     DDX_CBIndex(pDX, IDC_COMBO_PLAYBACK_MODE, nVal);
     m_nPlaybackMode = PlaybackMode(nVal);
+    DDX_Check(pDX, IDC_CHECK_SNDPLAYONENABLE, m_bPlayOnEnable);
+    DDX_Check(pDX, IDC_CHECK_SNDEVENTTTDEVICE, m_bTTDevice);
 }
 
 BOOL CSoundEventsPage::OnInitDialog()
@@ -156,6 +160,7 @@ void CSoundEventsPage::ApplySoundPack()
         { SOUNDEVENT_TRANSMITQUEUE_STOP, _T(DEFAULT_SOUNDEVENT_TRANSMITQUEUE_STOP) },
         { SOUNDEVENT_INTERCEPT, _T(DEFAULT_SOUNDEVENT_INTERCEPT) },
         { SOUNDEVENT_INTERCEPT_END, _T(DEFAULT_SOUNDEVENT_INTERCEPTEND) },
+        { SOUNDEVENT_USER_TYPING, _T(DEFAULT_SOUNDEVENT_USERTYPING) },
     };
 
     // use default sounds and replace those which the sound pack provides
@@ -203,6 +208,8 @@ void CSoundEventsPage::ToggleItem(HTREEITEM hItem)
         {
             m_uSoundEvents |= e;
             m_SoundFiles[e] = szFilePath;
+            if (IsDlgButtonChecked(IDC_CHECK_SNDPLAYONENABLE) == BST_CHECKED)
+                PlayWaveFile(szFilePath, TRUE);
         }
         else
             m_wndTree.SetCheck(hItem, FALSE);
@@ -323,6 +330,11 @@ void CSoundEventsPage::OnTimer(UINT_PTR nIDEvent)
     hItem = m_wndTree.InsertItem(szText);
     m_wndTree.SetItemData(hItem, SOUNDEVENT_USER_BROADCAST_TEXTMSG);
     m_wndTree.SetCheck(hItem, (m_uSoundEvents & SOUNDEVENT_USER_BROADCAST_TEXTMSG) != 0);
+
+    szText = LoadText(IDS_SNDUSERTYPING, _T("User is typing a private text message in focused window"));
+    hItem = m_wndTree.InsertItem(szText);
+    m_wndTree.SetItemData(hItem, SOUNDEVENT_USER_TYPING);
+    m_wndTree.SetCheck(hItem, (m_uSoundEvents & SOUNDEVENT_USER_TYPING) != 0);
 
     szText = LoadText(IDS_USER_QUESTIONMODE);
     hItem = m_wndTree.InsertItem(szText);
@@ -504,4 +516,6 @@ void CSoundEventsPage::OnCbnSelchangeComboPBMode()
         m_wndClientSoundsVsVoice.EnableWindow(TRUE);
     else
         m_wndClientSoundsVsVoice.EnableWindow(FALSE);
+    // TeamTalk playback mode always uses TeamTalk's sound output device
+    GetDlgItem(IDC_CHECK_SNDEVENTTTDEVICE)->EnableWindow(m_wndPlaybackMode.GetCurSel() != PLAYBACKMODE_TEAMTALK);
 }

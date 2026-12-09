@@ -118,6 +118,9 @@ BOOL IsSoundDeviceEchoCapable(const SoundDevice& indev, const SoundDevice& outde
 BOOL InitSoundSystem(teamtalk::ClientXML& xmlSettings, SoundDevice& indev, SoundDevice& outdev);
 
 void AddTextToSpeechMessage(const CString& szMsg);
+// Windows notification (balloon/toast) from a notification area icon
+void ShowToastNotification(const CString& szMsg);
+void RemoveToastNotificationIcon();
 
 // "Sort By" context menu for lists. 'columns' are pairs of
 // string-ID of menu text and column key (max 5)

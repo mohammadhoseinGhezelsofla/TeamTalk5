@@ -1489,6 +1489,43 @@
 #define IDC_CHECK_CONFIRMEXIT           2834
 #define IDS_CONFIRMEXIT                 2835
 #define IDS_CONFIRMEXITTITLE            2836
+#define IDD_DIALOG_CUSTOMMESSAGES       2400
+#define IDC_STATIC_CUSTOMMSGEVENTS      2401
+#define IDC_LIST_CUSTOMMSG              2402
+#define IDC_STATIC_CUSTOMMSG            2403
+#define IDC_EDIT_CUSTOMMSG              2404
+#define IDC_STATIC_CUSTOMMSGVARS        2405
+#define IDC_EDIT_CUSTOMMSGVARS          2406
+#define IDC_BUTTON_CUSTOMMSGDEFAULT     2407
+#define IDC_BUTTON_TTSCUSTOMMSG         2408
+#define IDS_CMSG_TTSPREFIX              2409
+#define IDS_CMSG_HISTORYPREFIX          2410
+#define IDS_CMSG_CHANMSGSENT            2411
+#define IDS_CMSG_DEF_SUBCHANGE          2412
+#define IDS_CMSG_DEF_CLASSROOM          2413
+#define IDS_CMSG_VAR_USER               2414
+#define IDS_CMSG_VAR_USERNAME           2415
+#define IDS_CMSG_VAR_SERVER             2416
+#define IDS_CMSG_VAR_CHANNEL            2417
+#define IDS_CMSG_VAR_MESSAGE            2418
+#define IDS_CMSG_VAR_TYPE               2419
+#define IDS_CMSG_VAR_STATE              2420
+#define IDS_CMSG_VAR_FILENAME           2421
+#define IDS_CMSG_VAR_FILESIZE           2422
+#define IDS_CMSG_TYPE_CHANMSG           2423
+#define IDS_CMSG_TYPE_VOICE             2424
+#define IDS_CMSG_TYPE_VIDEO             2425
+#define IDS_CMSG_TYPE_DESKTOP           2426
+#define IDS_CMSG_TYPE_MEDIAFILE         2427
+#define IDS_CMSG_ENABLED                2428
+#define IDS_CMSG_DISABLED               2429
+#define IDC_BUTTON_CUSTOMMSGALLDEFAULTS 2430
+#define IDS_CMSG_RETRANSLATE            2431
+#define IDS_CMSG_LANGUAGECHANGED        2432
+#define IDC_CHECK_SNDPLAYONENABLE       2433
+#define IDS_SNDUSERTYPING               2434
+#define IDC_CHECK_SNDEVENTTTDEVICE      2435
+#define IDC_CHECK_TTSTOAST              2436
 
 // Next default values for new objects
 // 

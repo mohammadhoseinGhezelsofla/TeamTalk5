@@ -23,6 +23,8 @@
 
 #pragma once
 #include <queue>
+#include <vector>
+#include <Mmsystem.h>
 
 // CPlaySoundThread
 
@@ -38,6 +40,8 @@ struct PlaybackFile
     PlaybackMode mode = PLAYBACKMODE_SYNC;
     CString szFilename;
     int sndVol;
+    // play on this output device in PLAYBACKMODE_SYNC/ASYNC (empty = Windows default device)
+    CString szDeviceName;
 };
 
 class CPlaySoundThread : public CWinThread
@@ -51,7 +55,7 @@ public:
 	virtual BOOL InitInstance();
 	virtual int ExitInstance();
 
-    void AddSoundEvent(LPCTSTR szFilename, PlaybackMode mode, int sndVol = 50);
+    void AddSoundEvent(LPCTSTR szFilename, PlaybackMode mode, int sndVol = 50, LPCTSTR szDeviceName = NULL);
     void KillThread();
 
 protected:
@@ -61,6 +65,14 @@ protected:
     HANDLE m_handles[2];
     CMutex m_mutex;
     std::queue<PlaybackFile> m_SoundQueue;
+
+    // playback of wave file on a specific output device
+    BOOL PlayWaveOut(const PlaybackFile& pf, BOOL bAsync);
+    void StopWaveOut();
+    HWAVEOUT m_hWaveOut = NULL;
+    WAVEHDR m_waveHdr = {};
+    std::vector<BYTE> m_waveData;
+    HANDLE m_hWaveDone = NULL;
 public:
     virtual int Run();
 };

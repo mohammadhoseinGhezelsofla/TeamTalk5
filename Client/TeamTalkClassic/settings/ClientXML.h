@@ -77,6 +77,7 @@
 #define DEFAULT_SOUNDEVENT_TRANSMITQUEUE_STOP       "Sounds\\txqueue_stop.wav"
 #define DEFAULT_SOUNDEVENT_INTERCEPT                "Sounds\\intercept.wav"
 #define DEFAULT_SOUNDEVENT_INTERCEPTEND             "Sounds\\interceptEnd.wav"
+#define DEFAULT_SOUNDEVENT_USERTYPING               "Sounds\\typing.wav"
 
 namespace teamtalk {
 
@@ -524,6 +525,9 @@ namespace teamtalk {
         void SetEventInterceptEnd(const std::string& szPath);
         std::string GetEventInterceptEnd(std::string szDefPath = DEFAULT_SOUNDEVENT_INTERCEPTEND);
 
+        void SetEventUserTyping(const std::string& szPath);
+        std::string GetEventUserTyping(std::string szDefPath = DEFAULT_SOUNDEVENT_USERTYPING);
+
         void SetEventTransmitQueueHead(std::string szPath);
         std::string GetEventTransmitQueueHead(std::string szDefPath = DEFAULT_SOUNDEVENT_TRANSMITQUEUE_READY);
 
@@ -545,12 +549,23 @@ namespace teamtalk {
 
         void SetTTSAnnounceServerName(bool bEnable);
         bool GetTTSAnnounceServerName();
+        // show Text-To-Speech events as Windows notifications
+        void SetTTSToast(bool bEnable);
+        bool GetTTSToast();
+        // customized TTS/chat history message template, empty = default
+        void SetCustomMessage(const std::string& szKey, const std::string& szTemplate);
+        std::string GetCustomMessage(const std::string& szKey);
 
         void SetClientSoundsVsVoice(int nPercent);
         int GetClientSoundsVsVoice(int nDefPercent);
 
         void SetSoundPlaybackMode(int pbmode);
         int GetSoundPlaybackMode(int nDefPbMode);
+        void SetSoundEventPlayOnEnable(bool bEnable);
+        bool GetSoundEventPlayOnEnable(bool bDefEnable = true);
+        // use TeamTalk's sound output device for non-TeamTalk playback modes
+        void SetSoundEventsTTDevice(bool bEnable);
+        bool GetSoundEventsTTDevice(bool bDefEnable = true);
         /********* </events> ************/
 
         /********* <advanced> ***********/

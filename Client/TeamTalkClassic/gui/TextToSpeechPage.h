@@ -54,7 +54,7 @@ public:
     CComboBox m_wndBackend;
     UINT64 m_uPrismBackend = 0; // 0 = auto
     std::vector<UINT64> m_prismBackends; // item data of m_wndBackend is index
-    BOOL m_bAnnounceServerName;
+    BOOL m_bToast;
     virtual BOOL OnInitDialog();
     virtual BOOL OnKillActive();
     afx_msg void OnNMClickTreeTts(NMHDR *pNMHDR, LRESULT *pResult);
@@ -62,4 +62,5 @@ public:
     
     TTSEvents m_uTTSEvents;
     afx_msg void OnTimer(UINT_PTR nIDEvent);
+    afx_msg void OnBnClickedButtonTtscustommsg();
 };

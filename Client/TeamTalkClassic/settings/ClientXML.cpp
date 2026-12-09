@@ -2477,6 +2477,16 @@ namespace teamtalk {
         return GetValue(true, "events/intercept-stopped", szDefPath);
     }
 
+    void ClientXML::SetEventUserTyping(const std::string& szPath)
+    {
+        SetValue("events/user-typing", szPath);
+    }
+
+    std::string ClientXML::GetEventUserTyping(std::string szDefPath)
+    {
+        return GetValue(true, "events/user-typing", szDefPath);
+    }
+
     void ClientXML::SetEventTransmitQueueHead(std::string szPath)
     {
         SetValue("events/transmit-queue-front", szPath);
@@ -2552,6 +2562,26 @@ namespace teamtalk {
         return GetValue(true, "events/text-to-speech-server-name", false);
     }
 
+    void ClientXML::SetTTSToast(bool bEnable)
+    {
+        SetValueBool("events/text-to-speech-toast", bEnable);
+    }
+
+    bool ClientXML::GetTTSToast()
+    {
+        return GetValueBool(true, "events/text-to-speech-toast", false);
+    }
+
+    void ClientXML::SetCustomMessage(const std::string& szKey, const std::string& szTemplate)
+    {
+        SetValue("events/custom-messages/" + szKey, szTemplate);
+    }
+
+    std::string ClientXML::GetCustomMessage(const std::string& szKey)
+    {
+        return GetValue(true, "events/custom-messages/" + szKey, std::string());
+    }
+
     void ClientXML::SetClientSoundsVsVoice(int nPercent)
     {
         SetValue("events/client-sounds-vs-voice", nPercent);
@@ -2570,6 +2600,26 @@ namespace teamtalk {
     int ClientXML::GetSoundPlaybackMode(int nDefPbMode)
     {
         return GetValue(true, "events/playback-mode", nDefPbMode);
+    }
+
+    void ClientXML::SetSoundEventPlayOnEnable(bool bEnable)
+    {
+        SetValueBool("events/play-on-enable", bEnable);
+    }
+
+    bool ClientXML::GetSoundEventPlayOnEnable(bool bDefEnable)
+    {
+        return GetValueBool(true, "events/play-on-enable", bDefEnable);
+    }
+
+    void ClientXML::SetSoundEventsTTDevice(bool bEnable)
+    {
+        SetValueBool("events/use-tt-device", bEnable);
+    }
+
+    bool ClientXML::GetSoundEventsTTDevice(bool bDefEnable)
+    {
+        return GetValueBool(true, "events/use-tt-device", bDefEnable);
     }
 
     /********* <advanced> ************/

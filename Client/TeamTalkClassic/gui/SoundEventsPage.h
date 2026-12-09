@@ -59,6 +59,8 @@ public:
     CSliderCtrl m_wndClientSoundsVsVoice;
     CComboBox m_wndPlaybackMode;
     PlaybackMode m_nPlaybackMode;
+    BOOL m_bPlayOnEnable;
+    BOOL m_bTTDevice;
 
     SoundEvents m_uSoundEvents;
     std::map<SoundEvent, CString> m_SoundFiles;
