@@ -157,6 +157,8 @@ BOOL CTextToSpeechPage::OnInitDialog()
     HTREEITEM hMenuActions = m_wndTree.InsertItem(LoadText(IDS_MENUACTIONS));
     SetItemEvents(hMenuActions, TTS_MENU_ACTIONS);
 
+    SetItemEvents(m_wndTree.InsertItem(LoadText(IDS_PROPPAGE_TOGGLEVOICETX, _T("Voice transmission mode toggled"))), TTS_TOGGLE_VOICETRANSMISSION);
+
     HTREEITEM hConnectivity = m_wndTree.InsertItem(LoadText(IDS_PROPPAGE_SERVERCONNECTIVITY, _T("Server connectivity")));
     SetItemEvents(hConnectivity, TTS_SERVER_CONNECTIVITY);
 

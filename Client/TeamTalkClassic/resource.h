@@ -1274,6 +1274,11 @@
 #define IDS_TTSDISCONNECTEDFROM         2120
 #define IDS_TTSDISCONNECTED             2121
 #define IDS_TTSCONNECTEDTO              2122
+#define IDS_PROPPAGE_TOGGLEVOICETX      2123
+#define IDS_PTTENABLED                  2124
+#define IDS_PTTDISABLED                 2125
+#define IDS_VOICEACTENABLED             2126
+#define IDS_VOICEACTDISABLED            2127
 
 // Next default values for new objects
 // 

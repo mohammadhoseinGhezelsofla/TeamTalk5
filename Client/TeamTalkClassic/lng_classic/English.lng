@@ -930,6 +930,11 @@
     <item id="2120">Disconnected from %s</item>
     <item id="2121">Disconnected from server</item>
     <item id="2122">Connected to %s</item>
+    <item id="2123">Voice transmission mode toggled</item>
+    <item id="2124">Push-To-Talk enabled</item>
+    <item id="2125">Push-To-Talk disabled</item>
+    <item id="2126">Voice activation enabled</item>
+    <item id="2127">Voice activation disabled</item>
     <item id="32791">What is my &amp;IP-address?</item>
     <item id="32798">&amp;Op\tCtrl+O</item>
     <item id="32801">Vie&amp;w Channel Messages\tF10</item>

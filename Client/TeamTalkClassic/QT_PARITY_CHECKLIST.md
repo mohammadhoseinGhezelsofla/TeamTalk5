@@ -160,7 +160,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `450c86ee8` — In CMessageDlg handle WM_CHAR on history control (and main window text view) to move focus to m_richMessage and insert the char.
 - [ ] **Q193** `chosen` [S] Text message window is not automatically focused anymore  
   Qt: `c5148c988 abe81e8d5` — CMessageDlg (MessageDlg.cpp:158) always SetFocus on message field when opened; only focus if main window active / do not steal focus.
-- [ ] **Q191** `auto` [S] Text-To-Speech events when voice activation and Push-To-Talk enabled/disabled  
+- [x] **Q191** `auto` [S] Text-To-Speech events when voice activation and Push-To-Talk enabled/disabled  
   Qt: `60d990b8b` — TTS tree in TextToSpeechPage.cpp has no vox/PTT toggled events; add TTS_ flags and speak from vox/PTT toggle handlers in TeamTalkDlg.cpp.
 - [ ] **Q190** `auto` [S] Sound event when intercepted  
   Qt: `7c2eef196` — No intercept sound events in SoundEventsPage.cpp/ClientXML; add SOUNDEVENT_ flag, default wav, and play from TeamTalkDlg intercept handlers.

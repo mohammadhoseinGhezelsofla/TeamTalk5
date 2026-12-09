@@ -4259,6 +4259,12 @@ void CTeamTalkDlg::OnMeEnablehotkey()
         m_szHotKey = CKeyCompDlg::GetHotkeyString(hotkey);
     }
     m_bHotKey = m_xmlSettings.GetPushToTalk();
+
+    if (m_xmlSettings.GetEventTTSEvents() & TTS_TOGGLE_VOICETRANSMISSION)
+    {
+        AddTextToSpeechMessage(m_bHotKey ? LoadText(IDS_PTTENABLED, _T("Push-To-Talk enabled")) :
+                               LoadText(IDS_PTTDISABLED, _T("Push-To-Talk disabled")));
+    }
 }
 
 void CTeamTalkDlg::OnUpdateMeEnablehotkey(CCmdUI *pCmdUI)
@@ -4276,6 +4282,11 @@ void CTeamTalkDlg::OnMeEnablevoiceactivation()
     BOOL bCurState = (TT_GetFlags(ttInst) & CLIENT_SNDINPUT_VOICEACTIVATED);
     EnableVoiceActivation(!bCurState, SOUNDEVENT_ME_ENABLE_VOICEACTIVATION,
                           SOUNDEVENT_ME_DISABLE_VOICEACTIVATION);
+    if (m_xmlSettings.GetEventTTSEvents() & TTS_TOGGLE_VOICETRANSMISSION)
+    {
+        AddTextToSpeechMessage(!bCurState ? LoadText(IDS_VOICEACTENABLED, _T("Voice activation enabled")) :
+                               LoadText(IDS_VOICEACTDISABLED, _T("Voice activation disabled")));
+    }
     m_xmlSettings.SetVoiceActivated((TT_GetFlags(ttInst) & CLIENT_SNDINPUT_VOICEACTIVATED) != CLIENT_CLOSED);
     m_wndTree.SetUserTalking(TT_GetMyUserID(ttInst), IsMyselfTalking());
 }

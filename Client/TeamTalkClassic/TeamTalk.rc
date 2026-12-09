@@ -2784,6 +2784,11 @@ BEGIN
     IDS_TTSDISCONNECTEDFROM "Disconnected from %s"
     IDS_TTSDISCONNECTED     "Disconnected from server"
     IDS_TTSCONNECTEDTO      "Connected to %s"
+    IDS_PROPPAGE_TOGGLEVOICETX "Voice transmission mode toggled"
+    IDS_PTTENABLED          "Push-To-Talk enabled"
+    IDS_PTTDISABLED         "Push-To-Talk disabled"
+    IDS_VOICEACTENABLED     "Voice activation enabled"
+    IDS_VOICEACTDISABLED    "Voice activation disabled"
 END
 
 #endif    // Neutral resources
