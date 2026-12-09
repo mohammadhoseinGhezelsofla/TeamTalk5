@@ -267,7 +267,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `00ffd9196` — Hide unavailable fields in Classic UserInfoDlg.
 - [ ] **Q107** `chosen` [S] Optional sound event for user typing private message  
   Qt: `f8cf21ca7` — Classic has TT_INTCMD_TYPING_TEXT in TeamTalkBase.h; check sound event for user typing private message.
-- [ ] **Q106** `chosen` [S] Removed option "Announce server name" from Text-To-Speech options, use customizable messages instead  
+- [x] **Q106** `chosen` [S] Removed option "Announce server name" from Text-To-Speech options, use customizable messages instead  
   Qt: `f79a760ab` — Depends on Q090; Classic has no Announce server name option to remove, so low priority.
 - [ ] **Q105** `auto` [S] Reset label of files list when disconnected from server  
   Qt: `bbdafc0b9` — Reset files tab label/state on disconnect in FilesTab/TeamTalkDlg; check Classic behaviour.

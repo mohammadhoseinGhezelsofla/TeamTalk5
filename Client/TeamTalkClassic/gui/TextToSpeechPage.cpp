@@ -38,7 +38,6 @@ CTextToSpeechPage::CTextToSpeechPage()
 	: CPropertyPage(CTextToSpeechPage::IDD)
     , m_uTTSEvents(TTS_ALL)
     , m_nOutputMode(TTSOUTPUTMODE_SPEECHBRAILLE)
-    , m_bAnnounceServerName(FALSE)
 {
 
 }
@@ -52,7 +51,6 @@ void CTextToSpeechPage::DoDataExchange(CDataExchange* pDX)
     CPropertyPage::DoDataExchange(pDX);
     DDX_Control(pDX, IDC_TREE_TTS, m_wndTree);
     DDX_Control(pDX, IDC_COMBO_TTSOUTPUTMODE, m_wndOutputMode);
-    DDX_Check(pDX, IDC_CHECK_TTSSERVERNAME, m_bAnnounceServerName);
 }
 
 

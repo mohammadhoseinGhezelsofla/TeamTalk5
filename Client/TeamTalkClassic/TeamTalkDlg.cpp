@@ -1588,18 +1588,7 @@ void CTeamTalkDlg::OnUserLogin(const TTMessage& msg)
             AddStatusText(GetCustomMessage(CMSG_HISTORY_USER_LOGGEDIN, vars, szMsg));
         PlaySoundEvent(SOUNDEVENT_USER_LOGGED_IN);
         if (m_xmlSettings.GetEventTTSEvents() & TTS_USER_LOGGEDIN)
-        {
-            if (m_xmlSettings.GetTTSAnnounceServerName())
-            {
-                ServerProperties srvprop = {};
-                TT_GetServerProperties(ttInst, &srvprop);
-                CString szSrvMsg;
-                szSrvMsg.Format(LoadText(IDS_USERLOGINSRV, _T("%s has logged in on %s")), GetDisplayName(user), LimitText(srvprop.szServerName));
-                AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_USER_LOGGEDIN, vars, szSrvMsg));
-            }
-            else
-                AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_USER_LOGGEDIN, vars, szMsg));
-        }
+            AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_USER_LOGGEDIN, vars, szMsg));
     }
 
     // sync user settings from cache
@@ -1633,18 +1622,7 @@ void CTeamTalkDlg::OnUserLogout(const TTMessage& msg)
         AddStatusText(GetCustomMessage(CMSG_HISTORY_USER_LOGGEDOUT, vars, szMsg));
     PlaySoundEvent(SOUNDEVENT_USER_LOGGED_OUT);
     if(m_xmlSettings.GetEventTTSEvents() & TTS_USER_LOGGEDOUT)
-    {
-        if (m_xmlSettings.GetTTSAnnounceServerName())
-        {
-            ServerProperties srvprop = {};
-            TT_GetServerProperties(ttInst, &srvprop);
-            CString szSrvMsg;
-            szSrvMsg.Format(LoadText(IDS_USERLOGOUTSRV, _T("%s has logged out from %s")), GetDisplayName(user), LimitText(srvprop.szServerName));
-            AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_USER_LOGGEDOUT, vars, szSrvMsg));
-        }
-        else
-            AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_USER_LOGGEDOUT, vars, szMsg));
-    }
+        AddTextToSpeechMessage(GetCustomMessage(CMSG_TTS_USER_LOGGEDOUT, vars, szMsg));
 
     // user settings in cache
     CString szCacheID = UserCacheID(msg.user);
@@ -3061,6 +3039,23 @@ BOOL CTeamTalkDlg::OnInitDialog()
         Translate();
     }
 
+    // "Announce server name" option is replaced by customizable messages
+    if (m_xmlSettings.GetTTSAnnounceServerName())
+    {
+        CString szTemplate;
+        if (!IsCustomMessageCustomized(CMSG_TTS_USER_LOGGEDIN))
+        {
+            szTemplate.Format(LoadText(IDS_USERLOGINSRV, _T("%s has logged in on %s")), _T("{user}"), _T("{server}"));
+            SetCustomMessageTemplate(CMSG_TTS_USER_LOGGEDIN, szTemplate);
+        }
+        if (!IsCustomMessageCustomized(CMSG_TTS_USER_LOGGEDOUT))
+        {
+            szTemplate.Format(LoadText(IDS_USERLOGOUTSRV, _T("%s has logged out from %s")), _T("{user}"), _T("{server}"));
+            SetCustomMessageTemplate(CMSG_TTS_USER_LOGGEDOUT, szTemplate);
+        }
+        m_xmlSettings.SetTTSAnnounceServerName(false);
+    }
+
     //see if wizard should be invoked
     if(!bRunWizard)
         bRunWizard = m_cmdArgs.Find(_T("wizard")) > 0;
@@ -4022,7 +4017,6 @@ void CTeamTalkDlg::OnFilePreferences()
     ////////////////////////
     ttspage.m_uTTSEvents = m_xmlSettings.GetEventTTSEvents();
     ttspage.m_nOutputMode = m_xmlSettings.GetTTSOutputMode();
-    ttspage.m_bAnnounceServerName = m_xmlSettings.GetTTSAnnounceServerName();
 
     ////////////////////////
     // ShortCuts
@@ -4340,7 +4334,6 @@ void CTeamTalkDlg::OnFilePreferences()
         ///////////////////////////////////////
         m_xmlSettings.SetEventTTSEvents(ttspage.m_uTTSEvents);
         m_xmlSettings.SetTTSOutputMode(ttspage.m_nOutputMode);
-        m_xmlSettings.SetTTSAnnounceServerName(ttspage.m_bAnnounceServerName);
         EnableSpeech(ttspage.m_uTTSEvents != 0);
 
         ///////////////////////////////////////
