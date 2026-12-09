@@ -7885,8 +7885,10 @@ void CTeamTalkDlg::SpeakChannelInfo(int nChannelID)
             szSpeakList.AddTail(szUsers);
         }
 
+        // only admins know the files of channels they are not in
         INT32 nFiles = 0;
-        TT_GetChannelFiles(ttInst, chan.nChannelID, NULL, &nFiles);
+        if (chan.nChannelID == TT_GetMyChannelID(ttInst) || (TT_GetMyUserType(ttInst) & USERTYPE_ADMIN))
+            TT_GetChannelFiles(ttInst, chan.nChannelID, NULL, &nFiles);
         if (nFiles > 0)
         {
             CString szFiles;
