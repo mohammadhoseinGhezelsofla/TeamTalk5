@@ -2950,6 +2950,7 @@ BEGIN
     IDS_MOTDVAR_VOICERX     "KBytes received"
     IDS_MOTDVAR_VOICETX     "KBytes sent"
     IDS_MOTDVAR_LASTUSER    "Last user to log on"
+    IDS_FIRSTSTARTACCESSIBILITY "Would you like to enable accessibility options with recommended settings for screen reader usage?"
 END
 
 #endif    // Neutral resources

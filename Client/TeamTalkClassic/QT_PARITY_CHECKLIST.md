@@ -383,7 +383,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `dd64e5d56` — Classic .tt load (OnTeamTalkFile / TTFile in settings/ClientXML.cpp) and GenerateTTFileDlg ignore channel types; add chantype read/write in HostEntry plus channel-type options when creating the channel on join
 - [ ] **Q006** `auto` [S] Play sound event when the sound event is enabled  
   Qt: `04d0a5243` — Classic SoundEventsPage should call PlaySoundEvent/PlaySound preview when a sound event checkbox is toggled on (gui/SoundEventsPage.cpp)
-- [ ] **Q005** `chosen` [M] First launch now asks all users whether to enable accessibility settings  
+- [x] **Q005** `chosen` [M] First launch now asks all users whether to enable accessibility settings  
   Qt: `?` — Classic has no first-launch accessibility prompt; on first start (no settings file) ask via MessageBox and enable screen-reader related defaults (speech on events, TTS events, etc.) in TeamTalkDlg init/ClientXML
 - [ ] **Q002** `chosen` [M] Screen reader backend can now be selected in Preferences dialog (e.g. NVDA, JAWS, SAPI, UIA, Orca)  
   Qt: `b0cef1f61` — Classic always uses prism_registry_create_best with no choice; add backend combo (enumerate Prism backends) to a Preferences page (e.g. TextToSpeechPage/Sound Events) plus a setting in ClientXML and re-create g_prismBackend on OK

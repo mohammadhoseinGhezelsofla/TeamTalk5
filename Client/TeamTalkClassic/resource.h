@@ -1418,6 +1418,7 @@
 #define IDS_MOTDVAR_VOICERX             2826
 #define IDS_MOTDVAR_VOICETX             2827
 #define IDS_MOTDVAR_LASTUSER            2828
+#define IDS_FIRSTSTARTACCESSIBILITY     2829
 
 // Next default values for new objects
 // 

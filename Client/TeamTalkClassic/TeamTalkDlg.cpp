@@ -2990,6 +2990,20 @@ BOOL CTeamTalkDlg::OnInitDialog()
         Translate();
     }
 
+    //first start (new settings file): ask for screen reader settings
+    if(bRunWizard)
+    {
+        CString szQuestion = LoadText(IDS_FIRSTSTARTACCESSIBILITY, _T("Would you like to enable accessibility options with recommended settings for screen reader usage?"));
+        if(MessageBox(szQuestion, APPTITLE, MB_YESNO | MB_ICONQUESTION) == IDYES)
+        {
+            // no constantly updating VU meter
+            m_xmlSettings.SetVuMeterUpdate(false);
+            // text-to-speech (screen reader output) on events
+            if(m_xmlSettings.GetEventTTSEvents() == 0)
+                m_xmlSettings.SetEventTTSEvents(TTS_ALL);
+        }
+    }
+
     //see if wizard should be invoked
     if(!bRunWizard)
         bRunWizard = m_cmdArgs.Find(_T("wizard")) > 0;
