@@ -2805,6 +2805,7 @@ BEGIN
     IDS_TTSOUTPUT_BRAILLE   "Braille only"
     IDS_USERLOGINSRV        "%s has logged in on %s"
     IDS_USERLOGOUTSRV       "%s has logged out from %s"
+    IDS_MEDIASTORAGEMP3FORMAT320 "MP3-format (320 kbit)"
 END
 
 #endif    // Neutral resources

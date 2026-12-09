@@ -118,6 +118,8 @@ BOOL CMediaStorageDlg::OnInitDialog()
     m_wndAFF.SetItemData(i, AFF_MP3_128KBIT_FORMAT);
     i = m_wndAFF.AddString(LoadText(IDS_MEDIASTORAGEMP3FORMAT256, _T("MP3-format (256 kbit)")));
     m_wndAFF.SetItemData(i, AFF_MP3_256KBIT_FORMAT);
+    i = m_wndAFF.AddString(LoadText(IDS_MEDIASTORAGEMP3FORMAT320, _T("MP3-format (320 kbit)")));
+    m_wndAFF.SetItemData(i, AFF_MP3_320KBIT_FORMAT);
     m_wndAFF.SetCurSel(0);
 
     UpdateUI();

@@ -1295,6 +1295,7 @@
 #define IDC_CHECK_TTSSERVERNAME         2141
 #define IDS_USERLOGINSRV                2142
 #define IDS_USERLOGOUTSRV               2143
+#define IDS_MEDIASTORAGEMP3FORMAT320    2144
 
 // Next default values for new objects
 // 

@@ -6340,6 +6340,7 @@ void CTeamTalkDlg::UpdateAudioStorage(BOOL bEnable)
         case AFF_MP3_64KBIT_FORMAT :
         case AFF_MP3_128KBIT_FORMAT :
         case AFF_MP3_256KBIT_FORMAT :
+        case AFF_MP3_320KBIT_FORMAT :
             szAudioFile += _T(".mp3");
             break;
         }
