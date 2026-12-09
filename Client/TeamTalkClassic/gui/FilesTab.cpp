@@ -90,7 +90,10 @@ void CFilesTab::AddFile(int nChannelID, int nFileID)
         int itemIndex = m_wndFiles.InsertItem(count, remotefile.szFileName, 0);
         // show size as bytes, KB, MB or GB in user's locale
         TCHAR szSize[64] = {};
-        ::StrFormatByteSize(remotefile.nFileSize, szSize, _countof(szSize));
+        if (IsLocalFormatEnabled())
+            ::StrFormatByteSize(remotefile.nFileSize, szSize, _countof(szSize));
+        else
+            _stprintf_s(szSize, _T("%I64d"), remotefile.nFileSize);
         m_wndFiles.SetItem(itemIndex, 1, LVIF_TEXT, szSize, 0, 0, 0, 0, 0);
         m_wndFiles.SetItem(itemIndex, 2, LVIF_TEXT, remotefile.szUsername, 0, 0, 0, 0, 0);
         m_wndFiles.SetItem(itemIndex, 3, LVIF_TEXT, FormatServerDateTime(remotefile.szUploadTime), 0, 0, 0, 0, 0);

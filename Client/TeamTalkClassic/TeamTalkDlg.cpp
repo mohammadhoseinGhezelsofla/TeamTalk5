@@ -3858,6 +3858,7 @@ void CTeamTalkDlg::OnFilePreferences()
     windowpage.m_bActivateMsgDlg = m_xmlSettings.GetActivateMessageDialog();
     windowpage.m_bSubChanUserCount = m_xmlSettings.GetShowSubChannelUserCount();
     windowpage.m_bShowTreeIcons = m_xmlSettings.GetShowTreeIcons();
+    windowpage.m_bLocalFormat = m_xmlSettings.GetLocalFormat();
     windowpage.m_bShowChanTopic = m_xmlSettings.GetShowChannelTopic();
 
     ///////////////////////
@@ -4077,6 +4078,11 @@ void CTeamTalkDlg::OnFilePreferences()
         m_xmlSettings.SetShowSubChannelUserCount(windowpage.m_bSubChanUserCount);
         m_wndTree.ShowSubChannelUserCount(windowpage.m_bSubChanUserCount);
         m_xmlSettings.SetShowTreeIcons(windowpage.m_bShowTreeIcons);
+        if (m_xmlSettings.GetLocalFormat() != bool(windowpage.m_bLocalFormat))
+        {
+            m_xmlSettings.SetLocalFormat(windowpage.m_bLocalFormat);
+            m_tabFiles.UpdateFiles(m_tabFiles.m_wndFiles.m_nChannelID);
+        }
         m_wndTree.ShowIcons(windowpage.m_bShowTreeIcons);
         m_xmlSettings.SetShowChannelTopic(windowpage.m_bShowChanTopic);
         m_wndTree.ShowChannelTopic(windowpage.m_bShowChanTopic);

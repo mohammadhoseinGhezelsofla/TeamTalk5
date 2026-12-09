@@ -133,4 +133,6 @@ BOOL RedirectPrintableChar(const MSG* pMsg, HWND hHistory, CWnd& wndMessage);
 // Convert date/time from server ("yyyy/MM/dd hh:mm") to user's locale.
 // Returns input unchanged if it cannot be parsed.
 CString FormatServerDateTime(LPCTSTR szDateTime);
+// "Show file sizes and dates in local format" option (Q119/Q174)
+BOOL IsLocalFormatEnabled();
 #endif

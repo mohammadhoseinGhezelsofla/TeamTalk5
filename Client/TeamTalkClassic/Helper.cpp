@@ -770,8 +770,16 @@ void SaveDialogPlacement(CWnd* pWnd, const char* szName)
     g_pClientXML->SetDialogPlacement(szName, rect.left, rect.top, rect.Width(), rect.Height());
 }
 
+BOOL IsLocalFormatEnabled()
+{
+    extern teamtalk::ClientXML* g_pClientXML;
+    return !g_pClientXML || g_pClientXML->GetLocalFormat();
+}
+
 CString FormatServerDateTime(LPCTSTR szDateTime)
 {
+    if (!IsLocalFormatEnabled())
+        return szDateTime;
     int nYear = 0, nMonth = 0, nDay = 0, nHour = 0, nMinute = 0, nSecond = 0;
     if (_stscanf_s(szDateTime, _T("%d/%d/%d %d:%d:%d"), &nYear, &nMonth, &nDay, &nHour, &nMinute, &nSecond) < 5)
         return szDateTime;

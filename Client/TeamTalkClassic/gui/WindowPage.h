@@ -79,6 +79,7 @@ public:
     BOOL m_bActivateMsgDlg;
     BOOL m_bSubChanUserCount;
     BOOL m_bShowTreeIcons;
+    BOOL m_bLocalFormat;
     BOOL m_bShowChanTopic;
     CButton m_wndShowUserCount;
     CButton m_wndSubChanUserCount;

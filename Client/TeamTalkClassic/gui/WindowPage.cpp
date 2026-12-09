@@ -61,6 +61,7 @@ CWindowPage::CWindowPage()
     , m_bActivateMsgDlg(TRUE)
     , m_bSubChanUserCount(FALSE)
     , m_bShowTreeIcons(TRUE)
+    , m_bLocalFormat(TRUE)
     , m_bShowChanTopic(FALSE)
 {
     m_bTray = FALSE;
@@ -107,6 +108,7 @@ void CWindowPage::DoDataExchange(CDataExchange* pDX)
     DDX_Check(pDX, IDC_CHECK_ACTIVATEMSGDLG, m_bActivateMsgDlg);
     DDX_Check(pDX, IDC_CHECK_SUBCHANUSERCOUNT, m_bSubChanUserCount);
     DDX_Check(pDX, IDC_CHECK_SHOWTREEICONS, m_bShowTreeIcons);
+    DDX_Check(pDX, IDC_CHECK_LOCALFORMAT, m_bLocalFormat);
     DDX_Check(pDX, IDC_CHECK_SHOWCHANTOPIC, m_bShowChanTopic);
     DDX_Control(pDX, IDC_CHECK_SHOWUSERCOUNT, m_wndShowUserCount);
     DDX_Control(pDX, IDC_CHECK_SUBCHANUSERCOUNT, m_wndSubChanUserCount);

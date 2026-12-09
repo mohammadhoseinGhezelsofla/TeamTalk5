@@ -317,6 +317,9 @@ namespace teamtalk {
         void SetShowTreeIcons(bool bEnable);
         bool GetShowTreeIcons(bool bDefault = true);
 
+        void SetLocalFormat(bool bEnable);
+        bool GetLocalFormat(bool bDefault = true);
+
         void SetShowChannelTopic(bool bEnable);
         bool GetShowChannelTopic(bool bDefault = false);
         /******** </window> *******/

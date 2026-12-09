@@ -1388,6 +1388,7 @@
 #define IDC_CHECK_MOTDDIALOG            2043
 #define IDS_MOTDWELCOME                 2044
 #define IDS_MOTDWELCOMEMSG              2045
+#define IDC_CHECK_LOCALFORMAT           1616
 
 // Next default values for new objects
 // 
@@ -1395,7 +1396,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        584
 #define _APS_NEXT_COMMAND_VALUE         32959
-#define _APS_NEXT_CONTROL_VALUE         1615
+#define _APS_NEXT_CONTROL_VALUE         1617
 #define _APS_NEXT_SYMED_VALUE           413
 #endif
 #endif

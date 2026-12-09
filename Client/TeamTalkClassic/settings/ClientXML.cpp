@@ -1486,6 +1486,16 @@ namespace teamtalk {
         return GetValueBool(true, "window/show-tree-icons", bDefault);
     }
 
+    void ClientXML::SetLocalFormat(bool bEnable)
+    {
+        SetValueBool("window/local-format", bEnable);
+    }
+
+    bool ClientXML::GetLocalFormat(bool bDefault)
+    {
+        return GetValueBool(true, "window/local-format", bDefault);
+    }
+
     void ClientXML::SetShowChannelTopic(bool bEnable)
     {
         SetValueBool("window/show-channel-topic", bEnable);

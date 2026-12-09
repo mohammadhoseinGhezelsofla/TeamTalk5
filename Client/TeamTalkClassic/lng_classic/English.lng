@@ -798,6 +798,7 @@
     <item id="1610">&amp;Media files</item>
     <item id="1609">Unmute master volume</item>
     <item id="1612">Last modified</item>
+    <item id="1616">Show file sizes and dates in local format</item>
     <item id="1700">New nickname for current server (leave empty to use default nickname)</item>
     <item id="1701">%s (%d users)</item>
     <item id="1703">Users: %d</item>
