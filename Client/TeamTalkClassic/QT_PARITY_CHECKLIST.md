@@ -139,9 +139,9 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `45f63d2ee` — TeamTalkDlg.cpp new profile uses CopyFile of old ini; change to start from blank settings (keep profile name).
 - [ ] **Q218** `chosen` [S] Status bar and TTS event when changing subscription  
   Qt: `4e53161e0` — SubscribeToggle in TeamTalkDlg.cpp gives no status text or TTS event; add AddStatusText + TTS_SUBSCRIPTIONS speak.
-- [ ] **Q215** `chosen` [S] Ability to connect to latest host in new profile  
+- [x] **Q215** `chosen` [S] Ability to connect to latest host in new profile  
   Qt: `5b9e6f7ac` — New profile in TeamTalkDlg.cpp copies old ini; also set auto-connect/latest host so new instance connects to last host.
-- [ ] **Q214** `chosen` [S] **(partial)** Ability to start new client instance using the same profile  
+- [x] **Q214** `chosen` [S] **(partial)** Ability to start new client instance using the same profile  
   Qt: `12dcd8bc5` — Classic has ID_CLIENT_NEWCLIENTINSTANCE with profile list (TeamTalkDlg.cpp ~7224) but no direct launch of new instance with the current profile.
 - [ ] **Q213** `chosen` [S] Ability to see input and output device informations using tab key in "Preferences" dialog  
   Qt: `26daad240` — SoundSysPage.cpp lacks device info (channels/sample rates); add read-only edit/labels for selected input/output device in CSoundSysPage.

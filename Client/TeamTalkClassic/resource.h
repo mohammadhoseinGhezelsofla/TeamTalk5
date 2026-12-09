@@ -1253,6 +1253,7 @@
 #define IDS_CREATEFOLDERFAILED          1839
 #define IDS_HOSTMANAGERDELHOSTCONFIRM   2000
 #define IDS_NEWPROFILECOPYSETTINGS      2001
+#define IDS_CURRENTPROFILE              2002
 
 // Next default values for new objects
 // 

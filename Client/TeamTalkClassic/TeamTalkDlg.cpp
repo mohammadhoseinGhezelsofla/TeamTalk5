@@ -2993,8 +2993,9 @@ BOOL CTeamTalkDlg::OnInitDialog()
     ParseArgs();
 
     //autoconnect to latest
-    if(m_xmlSettings.GetAutoConnectToLastest() && 
+    if(m_xmlSettings.GetAutoConnectToLastest() &&
         m_xmlSettings.GetLatestHostEntryCount()>0 &&
+        m_cmdArgs.Find(_T("noconnect")) == NULL && //started as new instance of current profile
         m_szTTLink.GetLength() == 0    )//don't connect if a link has been provided
     {
         m_nLastRecvBytes = 0;
@@ -5902,6 +5903,8 @@ void CTeamTalkDlg::ParseArgs()
             EnableVoiceActivation(FALSE);
         else if(arg == _T("wizard"))
             continue;
+        else if(arg == _T("noconnect"))
+            continue;
         else if(m_cmdArgs.Find(_T("fwadd"))>0)
         {
             FirewallInstall();
@@ -8002,6 +8005,7 @@ void CTeamTalkDlg::OnClientNewclientinstance()
 
     const CString szNewProfile = LoadText(IDS_NEWPROFILE, _T("New Profile")),
         szDelProfile = LoadText(IDS_DELETEPROFILE, _T("Delete Profile")),
+        szCurProfile = LoadText(IDS_CURRENTPROFILE, _T("Current profile")),
         szTitle = ExtractMenuText(ID_CLIENT_NEWCLIENTINSTANCE,
                                   LoadText(IDS_NEWCLIENTINSTAN, _T("New Client Instance"))),
         szSelect = LoadText(IDS_SELECTPROFILE, _T("Select profile")),
@@ -8011,7 +8015,10 @@ void CTeamTalkDlg::OnClientNewclientinstance()
         profilenames.AddTail(szNewProfile);
     if(profiles.size() > 0)
         profilenames.AddTail(szDelProfile);
+    profilenames.AddTail(szCurProfile);
 
+    // instance using the current profile must not connect to the same latest host
+    BOOL bNoConnect = FALSE;
     BOOL bOk = FALSE;
     CInputDlg profileDlg(szTitle, szSelect);
     profileDlg.m_inputList.AddHead(&profilenames);
@@ -8023,6 +8030,7 @@ void CTeamTalkDlg::OnClientNewclientinstance()
     {
         RemoveString(profilenames, szNewProfile);
         RemoveString(profilenames, szDelProfile);
+        RemoveString(profilenames, szCurProfile);
 
         CInputDlg delDlg(szTitle, szDelProfile);
         delDlg.m_inputList.AddHead(&profilenames);
@@ -8072,6 +8080,11 @@ void CTeamTalkDlg::OnClientNewclientinstance()
         }
         else return;
     }
+    else if(profileDlg.m_szInput == szCurProfile)
+    {
+        szIniPath = STR_UTF8(m_xmlSettings.GetFileName());
+        bNoConnect = TRUE;
+    }
     else
     {
         szIniPath = profiles[profileDlg.m_szInput];
@@ -8081,6 +8094,8 @@ void CTeamTalkDlg::OnClientNewclientinstance()
     GetModuleFileName(NULL, szBuff, MAX_PATH);
     CString szCmdLine;
     szCmdLine.Format(_T(" -cfg \"%s\""), szIniPath);
+    if(bNoConnect)
+        szCmdLine += _T(" -noconnect");
     STARTUPINFO info;
     ZERO_STRUCT(info);
     PROCESS_INFORMATION processInfo;
