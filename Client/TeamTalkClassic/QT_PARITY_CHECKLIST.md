@@ -57,7 +57,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 ### 5.8.2
 
-- [ ] **Q294** `auto` [S] Global keyboard shortcut to enable/disable master volume now emits sound and Text-To-Speech message  
+- [x] **Q294** `auto` [S] Global keyboard shortcut to enable/disable master volume now emits sound and Text-To-Speech message  
   Qt: `c36c7e00b` — HOTKEY_MUTEALL case in TeamTalkDlg.cpp:2426 only toggles mute; reuse OnUsersMuteVoiceall logic (TTS message plus SOUNDEVENT_ENABLE/DISABLE_MUTE_ALL)
 - [ ] **Q293** `chosen` [M] Option in Display-tab to check updates for new beta versions  
   Qt: `450266846 b82a7c23e f6e0c7a0c f1fceeab9` — Add beta-updates checkbox in WindowPage and pass beta flag in URL_APPUPDATE (AppInfo.h) plus server-side response handling in TeamTalkDlg update check

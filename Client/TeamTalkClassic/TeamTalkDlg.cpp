@@ -2452,7 +2452,7 @@ void CTeamTalkDlg::OnHotKey(const TTMessage& msg)
         break;
     case HOTKEY_MUTEALL :
         if(msg.bActive)
-            TT_SetSoundOutputMute(ttInst, !(TT_GetFlags(ttInst) & CLIENT_SNDOUTPUT_MUTE));
+            OnUsersMuteVoiceall();
         break;
     case HOTKEY_VOICEGAIN_PLUS :
         if(msg.bActive)
