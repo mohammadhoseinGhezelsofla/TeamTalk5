@@ -135,6 +135,10 @@ public:
     afx_msg void OnCbnEditchangeComboUsername();
     afx_msg void OnCbnKillfocusComboUsername();
     afx_msg void OnEnSetfocusEditEntryname();
+    CButton m_wndShowPassword;
+    CButton m_wndShowChPassword;
+    TCHAR m_cPasswordChar = 0;
+    afx_msg void OnBnClickedCheckShowpassword();
 };
 
 //{{AFX_INSERT_LOCATION}}

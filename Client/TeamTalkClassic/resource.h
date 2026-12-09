@@ -1254,6 +1254,8 @@
 #define IDS_HOSTMANAGERDELHOSTCONFIRM   2000
 #define IDS_NEWPROFILECOPYSETTINGS      2001
 #define IDS_CURRENTPROFILE              2002
+#define IDC_CHECK_SHOWPASSWORD          2003
+#define IDC_CHECK_SHOWCHPASSWORD        2004
 
 // Next default values for new objects
 // 

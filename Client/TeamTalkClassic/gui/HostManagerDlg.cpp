@@ -121,6 +121,8 @@ void CHostManagerDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_COMBO_HOSTADDRESS, m_wndHostAddress);
     DDX_CBString(pDX, IDC_COMBO_HOSTADDRESS, m_szHostAddress);
     DDX_Control(pDX, IDC_BUTTON_IMPORTTTILE, m_wndImportBtn);
+    DDX_Control(pDX, IDC_CHECK_SHOWPASSWORD, m_wndShowPassword);
+    DDX_Control(pDX, IDC_CHECK_SHOWCHPASSWORD, m_wndShowChPassword);
 }
 
 
@@ -145,6 +147,8 @@ BEGIN_MESSAGE_MAP(CHostManagerDlg, CDialog)
     ON_CBN_EDITCHANGE(IDC_COMBO_USERNAME, &CHostManagerDlg::OnCbnEditchangeComboUsername)
     ON_CBN_KILLFOCUS(IDC_COMBO_USERNAME, &CHostManagerDlg::OnCbnKillfocusComboUsername)
     ON_EN_SETFOCUS(IDC_EDIT_ENTRYNAME, &CHostManagerDlg::OnEnSetfocusEditEntryname)
+    ON_BN_CLICKED(IDC_CHECK_SHOWPASSWORD, &CHostManagerDlg::OnBnClickedCheckShowpassword)
+    ON_BN_CLICKED(IDC_CHECK_SHOWCHPASSWORD, &CHostManagerDlg::OnBnClickedCheckShowpassword)
 END_MESSAGE_MAP()
 
 /////////////////////////////////////////////////////////////////////////////
@@ -157,6 +161,8 @@ BOOL CHostManagerDlg::OnInitDialog()
     TRANSLATE(*this, IDD);
 
     m_wndDelete.EnableWindow(FALSE);
+
+    m_cPasswordChar = m_wndPassword.GetPasswordChar();
 
     m_wndUsername.AddString(_T(WEBLOGIN_BEARWARE_USERNAME));
 
@@ -772,6 +778,7 @@ void CHostManagerDlg::OnCbnEditchangeComboUsername()
     CString szUsername;
     m_wndUsername.GetWindowText(szUsername);
     m_wndPassword.EnableWindow(!IsWebLogin(szUsername));
+    m_wndShowPassword.EnableWindow(!IsWebLogin(szUsername));
     if (IsWebLogin(szUsername))
         m_wndPassword.SetWindowText(_T(""));
 }
@@ -779,6 +786,14 @@ void CHostManagerDlg::OnCbnEditchangeComboUsername()
 void CHostManagerDlg::OnCbnKillfocusComboUsername()
 {
     OnCbnEditchangeComboUsername();
+}
+
+void CHostManagerDlg::OnBnClickedCheckShowpassword()
+{
+    m_wndPassword.SetPasswordChar(m_wndShowPassword.GetCheck() == BST_CHECKED ? 0 : m_cPasswordChar);
+    m_wndPassword.Invalidate();
+    m_wndChPasswd.SetPasswordChar(m_wndShowChPassword.GetCheck() == BST_CHECKED ? 0 : m_cPasswordChar);
+    m_wndChPasswd.Invalidate();
 }
 
 void CHostManagerDlg::OnEnSetfocusEditEntryname()

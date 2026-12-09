@@ -177,7 +177,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `2e319c392` — Classic Ctrl+G channel speech (TeamTalkDlg.cpp ~7060) lacks user count; add.
 - [ ] **Q176** `chosen` [S] **(partial)** Separate count on users in channel and subchannel on channel tree  
   Qt: `ede243b81,18c9f51d6` — SessionTreeCtrl.cpp ~1047 shows single count (adds subchannels only when collapsed); add 'n/m' own/sub counts option.
-- [ ] **Q175** `chosen` [S] Ability to show password in server list dialog  
+- [x] **Q175** `chosen` [S] Ability to show password in server list dialog  
   Qt: `331ad5df4` — Add 'show password' checkbox in HostManagerDlg toggling EM_SETPASSWORDCHAR on IDC_EDIT_PASSWORD.
 - [ ] **Q174** `auto` [S] File size is now converted to KBytes/MBytes/GBytes (Qt 5.10 and later)  
   Qt: `?` — FilesTab.cpp AddFile shows only '%u KB'; format as KB/MB/GB.
