@@ -139,6 +139,11 @@ public:
     CButton m_wndShowChPassword;
     TCHAR m_cPasswordChar = 0;
     afx_msg void OnBnClickedCheckShowpassword();
+    CEdit m_wndFilterName;
+    CEdit m_wndFilterUsers;
+    afx_msg void OnEnChangeEditFilter();
+private:
+    bool MatchServerFilter(const teamtalk::HostEntry& entry, int nUserCount);
 };
 
 //{{AFX_INSERT_LOCATION}}

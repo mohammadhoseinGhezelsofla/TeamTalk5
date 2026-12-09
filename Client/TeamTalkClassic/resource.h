@@ -1256,6 +1256,10 @@
 #define IDS_CURRENTPROFILE              2002
 #define IDC_CHECK_SHOWPASSWORD          2003
 #define IDC_CHECK_SHOWCHPASSWORD        2004
+#define IDC_STATIC_FILTERNAME           2005
+#define IDC_EDIT_FILTERNAME             2006
+#define IDC_STATIC_FILTERUSERS          2007
+#define IDC_EDIT_FILTERUSERS            2008
 
 // Next default values for new objects
 // 

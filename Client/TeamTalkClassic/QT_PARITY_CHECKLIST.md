@@ -189,7 +189,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `9056f85ab` — Disconnect TTS text (TeamTalkDlg.cpp ~1019 IDS_CONLOST) lacks server name; add if desired.
 - [ ] **Q170** `auto` [S] Text-to-Speech event on video transmission and desktop sharing toggled  
   Qt: `8ee11613a,5e9fec3ef` — No TTS flags for video/desktop transmit toggle in TeamTalkBase.h TTS enum; add flags, TextToSpeechPage entries and AddTextToSpeechMessage calls.
-- [ ] **Q169** `chosen` [M] Filter servers by name or number of users in "Server List Dialog"  
+- [x] **Q169** `chosen` [M] Filter servers by name or number of users in "Server List Dialog"  
   Qt: `908628127,575c69797` — HostManagerDlg has no filter; add filter edit/combo for name and user count (needs list of servers incl. user counts).
 - [ ] **Q168** `chosen` [S] Confirmation before auto kick and kick and ban  
   Qt: `b2a703e38` — Classic OnUsersKickandban/kick handlers (TeamTalkDlg.cpp ~4160-4177) call TT_DoKickUser/TT_DoBanUser with no confirmation; add MessageBox.

@@ -1223,6 +1223,26 @@ namespace teamtalk {
         return bEnabled;
     }
 
+    void ClientXML::SetServerListFilterName(const std::string& szRegex)
+    {
+        SetValue("window/filter-server-name", szRegex);
+    }
+
+    std::string ClientXML::GetServerListFilterName()
+    {
+        return GetValue(true, "window/filter-server-name", "");
+    }
+
+    void ClientXML::SetServerListFilterUsers(int nUsers)
+    {
+        SetValue("window/filter-server-users-count", nUsers);
+    }
+
+    int ClientXML::GetServerListFilterUsers()
+    {
+        return GetValue(true, "window/filter-server-users-count", 0);
+    }
+
     bool ClientXML::SetListSort(const std::string& szList, const std::string& szColumn, bool bAscending)
     {
         XMLElement* pParent = GetWindowElement();

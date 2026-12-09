@@ -33,6 +33,7 @@
 #include "AppInfo.h"
 
 #include <algorithm>
+#include <regex>
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -123,6 +124,8 @@ void CHostManagerDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_BUTTON_IMPORTTTILE, m_wndImportBtn);
     DDX_Control(pDX, IDC_CHECK_SHOWPASSWORD, m_wndShowPassword);
     DDX_Control(pDX, IDC_CHECK_SHOWCHPASSWORD, m_wndShowChPassword);
+    DDX_Control(pDX, IDC_EDIT_FILTERNAME, m_wndFilterName);
+    DDX_Control(pDX, IDC_EDIT_FILTERUSERS, m_wndFilterUsers);
 }
 
 
@@ -149,6 +152,8 @@ BEGIN_MESSAGE_MAP(CHostManagerDlg, CDialog)
     ON_EN_SETFOCUS(IDC_EDIT_ENTRYNAME, &CHostManagerDlg::OnEnSetfocusEditEntryname)
     ON_BN_CLICKED(IDC_CHECK_SHOWPASSWORD, &CHostManagerDlg::OnBnClickedCheckShowpassword)
     ON_BN_CLICKED(IDC_CHECK_SHOWCHPASSWORD, &CHostManagerDlg::OnBnClickedCheckShowpassword)
+    ON_EN_CHANGE(IDC_EDIT_FILTERNAME, &CHostManagerDlg::OnEnChangeEditFilter)
+    ON_EN_CHANGE(IDC_EDIT_FILTERUSERS, &CHostManagerDlg::OnEnChangeEditFilter)
 END_MESSAGE_MAP()
 
 /////////////////////////////////////////////////////////////////////////////
@@ -163,6 +168,10 @@ BOOL CHostManagerDlg::OnInitDialog()
     m_wndDelete.EnableWindow(FALSE);
 
     m_cPasswordChar = m_wndPassword.GetPasswordChar();
+
+    // filter of server list by name (regular expression) and minimum number of users
+    m_wndFilterName.SetWindowText(STR_UTF8(m_pSettings->GetServerListFilterName()));
+    SetWindowNumber(m_wndFilterUsers, m_pSettings->GetServerListFilterUsers());
 
     m_wndUsername.AddString(_T(WEBLOGIN_BEARWARE_USERNAME));
 
@@ -260,21 +269,61 @@ void CHostManagerDlg::SortHostList()
 
     m_wndHosts.ResetContent();
     for(const auto& entry : local)
-        m_wndHosts.AddString(STR_UTF8(entry.szEntryName.c_str()));
-
-    for(const auto& entry : m_pubservers)
     {
+        // local entries have no user count
+        if(MatchServerFilter(entry, -1))
+            m_wndHosts.AddString(STR_UTF8(entry.szEntryName.c_str()));
+    }
+
+    for(size_t i=0;i<m_pubservers.size();i++)
+    {
+        const HostEntryEx& entry = m_pubservers[i];
+        if(!MatchServerFilter(entry, entry.nUserCount))
+            continue;
         CString szName;
         szName.Format(LoadText(IDS_HOSTMANAGERPUBUSERS, _T("%s (%d users)")),
             STR_UTF8(entry.szEntryName.c_str()), entry.nUserCount);
         CString szPrefix = (entry.szListing == "private") ?
             LoadText(IDS_HOSTMANAGERPRIVATE, _T("Private: ")) : LoadText(IDS_HOSTMANAGERPUBLIC, _T("Public: "));
         int newindex = m_wndHosts.AddString(szPrefix + szName);
-        m_wndHosts.SetItemData(newindex, PUBSERVER_ITEMDATA);
+        // item data holds index in m_pubservers since filter may hide servers
+        m_wndHosts.SetItemData(newindex, PUBSERVER_ITEMDATA | DWORD_PTR(i));
     }
 
     if(szSelected.GetLength())
         m_wndHosts.SetCurSel(m_wndHosts.FindStringExact(-1, szSelected));
+}
+
+bool CHostManagerDlg::MatchServerFilter(const teamtalk::HostEntry& entry, int nUserCount)
+{
+    if(nUserCount >= 0 && nUserCount < GetWindowNumber(m_wndFilterUsers))
+        return false;
+
+    CString szFilter, szName = STR_UTF8(entry.szEntryName.c_str());
+    m_wndFilterName.GetWindowText(szFilter);
+    if(szFilter.IsEmpty())
+        return true;
+    try
+    {
+        std::wregex rx(std::wstring(szFilter), std::regex_constants::icase);
+        return std::regex_search(std::wstring(szName), rx);
+    }
+    catch(const std::regex_error&)
+    {
+        // incomplete regular expression, so match as text
+        szName.MakeLower();
+        szFilter.MakeLower();
+        return szName.Find(szFilter) >= 0;
+    }
+}
+
+void CHostManagerDlg::OnEnChangeEditFilter()
+{
+    CString szFilter;
+    m_wndFilterName.GetWindowText(szFilter);
+    m_pSettings->SetServerListFilterName(STR_UTF8(szFilter));
+    m_pSettings->SetServerListFilterUsers(GetWindowNumber(m_wndFilterUsers));
+    SortHostList();
 }
 
 void CHostManagerDlg::OnContextMenu(CWnd* pWnd, CPoint point)
@@ -445,9 +494,7 @@ void CHostManagerDlg::OnSelchangeListHosts()
         const TCHAR* t = entryname;
         if(m_wndHosts.GetItemData(index) & PUBSERVER_ITEMDATA)
         {
-            int first = 0;
-            while((m_wndHosts.GetItemData(first) & PUBSERVER_ITEMDATA) == 0)first++;
-            index = index - first;
+            index = int(m_wndHosts.GetItemData(index) & ~PUBSERVER_ITEMDATA);
             ASSERT(index < int(m_pubservers.size()));
             if(index < int(m_pubservers.size()))
             {
