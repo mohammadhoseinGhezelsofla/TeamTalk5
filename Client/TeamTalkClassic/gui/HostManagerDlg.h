@@ -144,6 +144,9 @@ public:
     CEdit m_wndFilterName;
     CEdit m_wndFilterUsers;
     afx_msg void OnEnChangeEditFilter();
+    CButton m_wndEncSetup;
+    afx_msg void OnBnClickedCheckEncrypted();
+    afx_msg void OnBnClickedButtonEncsetup();
 private:
     bool MatchServerFilter(const teamtalk::HostEntry& entry, int nUserCount);
 };

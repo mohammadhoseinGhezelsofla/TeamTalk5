@@ -511,6 +511,29 @@ BEGIN
     PUSHBUTTON      "Cancel",IDCANCEL,203,219,50,14
 END
 
+IDD_DIALOG_ENCRYPTIONSETUP DIALOGEX 0, 0, 280, 246
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Setup Encryption"
+FONT 8, "MS Shell Dlg", 0, 0, 0x0
+BEGIN
+    GROUPBOX        "Client Encryption Settings",IDC_STATIC_ENCGROUP,7,7,266,210
+    LTEXT           "Certificate Authority (CA)",IDC_STATIC_CA,13,20,180,8
+    EDITTEXT        IDC_EDIT_CA,13,30,180,40,ES_MULTILINE | ES_AUTOVSCROLL | ES_READONLY | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "Browse...",IDC_BUTTON_CABROWSE,199,30,66,14
+    PUSHBUTTON      "Reset",IDC_BUTTON_CARESET,199,48,66,14
+    LTEXT           "Client certificate",IDC_STATIC_CLIENTCERT,13,76,180,8
+    EDITTEXT        IDC_EDIT_CLIENTCERT,13,86,180,40,ES_MULTILINE | ES_AUTOVSCROLL | ES_READONLY | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "Browse...",IDC_BUTTON_CLIENTCERTBROWSE,199,86,66,14
+    PUSHBUTTON      "Reset",IDC_BUTTON_CLIENTCERTRESET,199,104,66,14
+    LTEXT           "Client private key",IDC_STATIC_CLIENTKEY,13,132,180,8
+    EDITTEXT        IDC_EDIT_CLIENTKEY,13,142,180,40,ES_MULTILINE | ES_AUTOVSCROLL | ES_READONLY | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "Browse...",IDC_BUTTON_CLIENTKEYBROWSE,199,142,66,14
+    PUSHBUTTON      "Reset",IDC_BUTTON_CLIENTKEYRESET,199,160,66,14
+    CONTROL         "Verify server certificate",IDC_CHECK_VERIFYPEER,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,13,194,250,10
+    DEFPUSHBUTTON   "OK",IDOK,169,225,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,223,225,50,14
+END
+
 IDD_DIALOG_INPUT DIALOGEX 0, 0, 184, 54
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "Dialog"
@@ -579,7 +602,8 @@ BEGIN
     LTEXT           "Host UDP port",IDC_STATIC_HOSTUDPPORT,201,54,55,8
     EDITTEXT        IDC_EDIT_HOSTUDPPORT,275,51,40,14,ES_AUTOHSCROLL | ES_NUMBER
     LTEXT           "Default: 10333",IDC_STATIC_DEFUDPPORT,322,54,69,8
-    CONTROL         "Encrypted server",IDC_CHECK_ENCRYPTED,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,277,68,103,10
+    CONTROL         "Encrypted server",IDC_CHECK_ENCRYPTED,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,201,68,100,10
+    PUSHBUTTON      "Setup encryption...",IDC_BUTTON_ENCSETUP,305,67,80,13
     GROUPBOX        "Authentication (optional)",IDC_STATIC_OPTAUTH,196,81,212,62
     LTEXT           "Username",IDC_STATIC_USERNAME,207,95,68,8
     COMBOBOX        IDC_COMBO_USERNAME,275,93,81,30,CBS_DROPDOWN | CBS_AUTOHSCROLL | CBS_SORT | WS_VSCROLL | WS_TABSTOP
@@ -2772,6 +2796,22 @@ BEGIN
     IDS_CURRENTPROFILE      "Current profile"
     IDS_ENCRYPTIONSETUPFAILED "Failed to setup encryption settings"
     IDS_CONCRYPTERROR       "Secure connection failed due to error 0x%x: %s."
+    IDS_ENCSETUP_ISSUER     "Issuer: %s"
+    IDS_ENCSETUP_SUBJECT    "Subject: %s"
+    IDS_ENCSETUP_EFFECTIVE  "Effective date: %s"
+    IDS_ENCSETUP_EXPIRATION "Expiration date: %s"
+    IDS_ENCSETUP_CAINVALID  "Certificate Authority is invalid"
+    IDS_ENCSETUP_CERTINVALID "Client certificate is invalid"
+    IDS_ENCSETUP_KEYINVALID "Client private key is invalid"
+    IDS_ENCSETUP_RSA        "RSA encryption"
+    IDS_ENCSETUP_KEYBITS    "Private key: %d bits"
+    IDS_ENCSETUP_KEY        "Private key"
+    IDS_ENCSETUP_CAFILES    "Certificate Authority (*.cer;*.crt;*.pem)|*.cer;*.crt;*.pem|All files (*.*)|*.*||"
+    IDS_ENCSETUP_CERTFILES  "Client Certificate (*.pem;*.crt;*.cer)|*.pem;*.crt;*.cer|All files (*.*)|*.*||"
+    IDS_ENCSETUP_KEYFILES   "Client Private Key (*.pem;*.key)|*.pem;*.key|All files (*.*)|*.*||"
+    IDS_ENCSETUP_CAERR      "The file %s does not contain a valid certificate authority"
+    IDS_ENCSETUP_CERTERR    "The file %s does not contain a valid client certificate"
+    IDS_ENCSETUP_KEYERR     "The file %s does not contain a valid client private key"
 END
 
 #endif    // Neutral resources

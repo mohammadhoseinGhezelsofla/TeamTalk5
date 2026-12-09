@@ -1262,6 +1262,38 @@
 #define IDC_EDIT_FILTERUSERS            2008
 #define IDS_ENCRYPTIONSETUPFAILED       2009
 #define IDS_CONCRYPTERROR               2010
+#define IDD_DIALOG_ENCRYPTIONSETUP      2011
+#define IDC_STATIC_ENCGROUP             2012
+#define IDC_STATIC_CA                   2013
+#define IDC_EDIT_CA                     2014
+#define IDC_BUTTON_CABROWSE             2015
+#define IDC_BUTTON_CARESET              2016
+#define IDC_STATIC_CLIENTCERT           2017
+#define IDC_EDIT_CLIENTCERT             2018
+#define IDC_BUTTON_CLIENTCERTBROWSE     2019
+#define IDC_BUTTON_CLIENTCERTRESET      2020
+#define IDC_STATIC_CLIENTKEY            2021
+#define IDC_EDIT_CLIENTKEY              2022
+#define IDC_BUTTON_CLIENTKEYBROWSE      2023
+#define IDC_BUTTON_CLIENTKEYRESET       2024
+#define IDC_CHECK_VERIFYPEER            2025
+#define IDC_BUTTON_ENCSETUP             2026
+#define IDS_ENCSETUP_ISSUER             2027
+#define IDS_ENCSETUP_SUBJECT            2028
+#define IDS_ENCSETUP_EFFECTIVE          2029
+#define IDS_ENCSETUP_EXPIRATION         2030
+#define IDS_ENCSETUP_CAINVALID          2031
+#define IDS_ENCSETUP_CERTINVALID        2032
+#define IDS_ENCSETUP_KEYINVALID         2033
+#define IDS_ENCSETUP_RSA                2034
+#define IDS_ENCSETUP_KEYBITS            2035
+#define IDS_ENCSETUP_KEY                2036
+#define IDS_ENCSETUP_CAFILES            2037
+#define IDS_ENCSETUP_CERTFILES          2038
+#define IDS_ENCSETUP_KEYFILES           2039
+#define IDS_ENCSETUP_CAERR              2040
+#define IDS_ENCSETUP_CERTERR            2041
+#define IDS_ENCSETUP_KEYERR             2042
 
 // Next default values for new objects
 // 

@@ -10,6 +10,7 @@ set (TTCLASSIC_SOURCES
   gui/ChangeStatusDlg.cpp
   gui/ChannelDlg.cpp
   gui/ChatHistoryEventsDlg.cpp
+  gui/EncryptionSetupDlg.cpp
   gui/ChannelOpTab.cpp
   gui/ChatRichEditCtrl.cpp
   gui/ChatTab.cpp
@@ -116,6 +117,7 @@ set (TTCLASSIC_HEADERS
   gui/ChangeStatusDlg.h
   gui/ChannelDlg.h
   gui/ChatHistoryEventsDlg.h
+  gui/EncryptionSetupDlg.h
   gui/ChannelOpTab.h
   gui/ChatRichEditCtrl.h
   gui/ChatTab.h

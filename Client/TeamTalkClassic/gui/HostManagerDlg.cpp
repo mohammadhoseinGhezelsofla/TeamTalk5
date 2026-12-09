@@ -29,6 +29,7 @@
 #include "HostManagerDlg.h"
 #include "TeamTalkDlg.h"
 #include "GenerateTTFileDlg.h"
+#include "EncryptionSetupDlg.h"
 #include "BearWareLoginDlg.h"
 #include "AppInfo.h"
 
@@ -126,6 +127,7 @@ void CHostManagerDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_CHECK_SHOWCHPASSWORD, m_wndShowChPassword);
     DDX_Control(pDX, IDC_EDIT_FILTERNAME, m_wndFilterName);
     DDX_Control(pDX, IDC_EDIT_FILTERUSERS, m_wndFilterUsers);
+    DDX_Control(pDX, IDC_BUTTON_ENCSETUP, m_wndEncSetup);
 }
 
 
@@ -154,6 +156,8 @@ BEGIN_MESSAGE_MAP(CHostManagerDlg, CDialog)
     ON_BN_CLICKED(IDC_CHECK_SHOWCHPASSWORD, &CHostManagerDlg::OnBnClickedCheckShowpassword)
     ON_EN_CHANGE(IDC_EDIT_FILTERNAME, &CHostManagerDlg::OnEnChangeEditFilter)
     ON_EN_CHANGE(IDC_EDIT_FILTERUSERS, &CHostManagerDlg::OnEnChangeEditFilter)
+    ON_BN_CLICKED(IDC_CHECK_ENCRYPTED, &CHostManagerDlg::OnBnClickedCheckEncrypted)
+    ON_BN_CLICKED(IDC_BUTTON_ENCSETUP, &CHostManagerDlg::OnBnClickedButtonEncsetup)
 END_MESSAGE_MAP()
 
 /////////////////////////////////////////////////////////////////////////////
@@ -179,6 +183,7 @@ BOOL CHostManagerDlg::OnInitDialog()
         ShowPublicServers();
 
     DisplayHosts();
+    OnBnClickedCheckEncrypted();
 
     return TRUE;  // return TRUE unless you set the focus to a control
                   // EXCEPTION: OCX Property Pages should return FALSE
@@ -394,6 +399,7 @@ void CHostManagerDlg::OnButtonNew()
     s.Format(_T("%d"),DEFAULT_TEAMTALK_TCPPORT);
     m_wndHostPort.SetWindowText(s);
     m_wndEncrypted.SetCheck(BST_UNCHECKED);
+    OnBnClickedCheckEncrypted();
     m_encryption = HostEncryption();
     m_wndUsername.SetWindowText(_T(""));
     OnCbnEditchangeComboUsername();
@@ -523,6 +529,7 @@ void CHostManagerDlg::OnSelchangeListHosts()
             s.Format(_T("%d"),entry.nUdpPort);
             m_wndHostUdpPort.SetWindowText(s);
             m_wndEncrypted.SetCheck(entry.bEncrypted?BST_CHECKED:BST_UNCHECKED);
+            OnBnClickedCheckEncrypted();
             m_encryption = entry.bEncrypted ? entry.encryption : HostEncryption();
             m_wndUsername.SetWindowText(STR_UTF8(entry.szUsername.c_str()));
             OnCbnEditchangeComboUsername();
@@ -785,6 +792,7 @@ void CHostManagerDlg::OnCbnSelchangeComboHostaddress()
         s.Format(_T("%d"),m_vecHosts[index].nUdpPort);
         m_wndHostUdpPort.SetWindowText(s);
         m_wndEncrypted.SetCheck(m_vecHosts[index].bEncrypted?BST_CHECKED:BST_UNCHECKED);
+        OnBnClickedCheckEncrypted();
         m_encryption = m_vecHosts[index].bEncrypted ? m_vecHosts[index].encryption : HostEncryption();
         m_wndUsername.SetWindowText(STR_UTF8(m_vecHosts[index].szUsername.c_str()));
         OnCbnEditchangeComboUsername();
@@ -860,4 +868,16 @@ void CHostManagerDlg::OnEnSetfocusEditEntryname()
         szName.Format(_T("%s@%s:%s"), szUsername, szHost, szPort);
         m_wndEntryName.SetWindowText(szName);
     }
+}
+
+void CHostManagerDlg::OnBnClickedCheckEncrypted()
+{
+    m_wndEncSetup.EnableWindow(m_wndEncrypted.GetCheck() == BST_CHECKED);
+}
+
+void CHostManagerDlg::OnBnClickedButtonEncsetup()
+{
+    CEncryptionSetupDlg dlg(m_encryption, this);
+    if(dlg.DoModal() == IDOK)
+        m_encryption = dlg.m_encryption;
 }
