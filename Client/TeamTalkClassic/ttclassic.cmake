@@ -14,6 +14,7 @@ set (TTCLASSIC_SOURCES
   gui/ChannelOpTab.cpp
   gui/ChatRichEditCtrl.cpp
   gui/ChatTab.cpp
+  gui/ChatTemplatesDlg.cpp
   gui/ClientPage.cpp
   gui/CodecLimitTab.cpp
   gui/DesktopShareDlg.cpp
@@ -121,6 +122,7 @@ set (TTCLASSIC_HEADERS
   gui/ChannelOpTab.h
   gui/ChatRichEditCtrl.h
   gui/ChatTab.h
+  gui/ChatTemplatesDlg.h
   gui/ClientPage.h
   gui/CodecLimitTab.h
   gui/DesktopShareDlg.h

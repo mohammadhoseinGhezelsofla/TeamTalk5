@@ -364,7 +364,7 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,270,112,16
     CONTROL         "Activate message dialog when it pops up",IDC_CHECK_ACTIVATEMSGDLG,
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,288,112,16
-    CONTROL         "Timestamp on messages",IDC_CHECK_MSGTIMESTAMP,"Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,308,112,10
+    PUSHBUTTON      "Chat templates...",IDC_BUTTON_CHATTEMPLATES,15,306,112,14
     CONTROL         "Shift+Enter inserts a new line in channel messages",IDC_CHECK_SHIFTENTERNEWLINE,
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,134,270,112,16
     LTEXT           "Maximum text length",IDC_STATIC_LIMITTEXT,134,291,72,8
@@ -554,6 +554,22 @@ BEGIN
     CONTROL         "",IDC_TREE_CHATHISTORYEVENTS,"SysTreeView32",TVS_CHECKBOXES | WS_BORDER | WS_HSCROLL | WS_TABSTOP,7,18,246,194
     DEFPUSHBUTTON   "OK",IDOK,149,219,50,14
     PUSHBUTTON      "Cancel",IDCANCEL,203,219,50,14
+END
+
+IDD_DIALOG_CHATTEMPLATES DIALOGEX 0, 0, 300, 200
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Chat Templates"
+FONT 8, "MS Shell Dlg", 0, 0, 0x0
+BEGIN
+    LTEXT           "Message types",IDC_STATIC_CHATTEMPLATETYPES,7,7,286,8
+    LISTBOX         IDC_LIST_CHATTEMPLATES,7,18,286,70,LBS_NOTIFY | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Template",IDC_STATIC_CHATTEMPLATE,7,94,286,8
+    EDITTEXT        IDC_EDIT_CHATTEMPLATE,7,104,286,50,ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN | WS_VSCROLL
+    PUSHBUTTON      "&Insert variable...",IDC_BUTTON_CHATTEMPLATEVARS,7,159,90,14
+    PUSHBUTTON      "&Restore default",IDC_BUTTON_CHATTEMPLATEDEFAULT,102,159,90,14
+    PUSHBUTTON      "Restore all de&faults",IDC_BUTTON_CHATTEMPLATEDEFAULTALL,197,159,96,14
+    DEFPUSHBUTTON   "OK",IDOK,189,179,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,243,179,50,14
 END
 
 IDD_DIALOG_ENCRYPTIONSETUP DIALOGEX 0, 0, 280, 246
@@ -2921,6 +2937,35 @@ BEGIN
     IDS_ENCSETUP_KEYERR     "The file %s does not contain a valid client private key"
     IDS_MOTDWELCOME         "Welcome"
     IDS_MOTDWELCOMEMSG      "Welcome to %s.\r\nMessage of the day: %s"
+    IDS_CHATTPL_CHANNELMSG  "Channel message"
+    IDS_CHATTPL_BROADCASTMSG "Broadcast message"
+    IDS_CHATTPL_PRIVATEMSG  "Private message"
+    IDS_CHATTPL_LOGMSG      "Log message"
+    IDS_CHATTPL_SERVERNAME  "Server name"
+    IDS_CHATTPL_MOTD        "Message of the day"
+    IDS_CHATTPL_JOINEDCHAN  "Joined channel"
+    IDS_CHATTPL_CHANTOPIC   "Channel topic"
+    IDS_CHATTPL_DISKQUOTA   "Disk quota"
+    IDS_CHATTPLVAR_DATE     "Date"
+    IDS_CHATTPLVAR_USER     "Sender's nickname"
+    IDS_CHATTPLVAR_CONTENT  "Message content"
+    IDS_CHATTPLVAR_SERVER   "Server name"
+    IDS_CHATTPLVAR_MOTD     "Server's message of the day"
+    IDS_CHATTPLVAR_CHANPATH "Channel path"
+    IDS_CHATTPLVAR_CHANNAME "Channel name"
+    IDS_CHATTPLVAR_CHANTOPIC "Channel topic"
+    IDS_CHATTPLVAR_QUOTA    "Disk quota"
+    IDS_CHATTPLRESTOREALL   "Are you sure you want to restore all chat templates to default values?"
+    IDS_CHATTPLTEMPLATEFOR  "Template for ""%s"""
+    IDS_CHATTPLDEF_CHANNELMSG "<{user}>\n{content}"
+    IDS_CHATTPLDEF_BROADCASTMSG "<{user}->BROADCAST>\n{content}"
+    IDS_CHATTPLDEF_PRIVATEMSG "<{user}>\n{content}"
+    IDS_CHATTPLDEF_LOGMSG   "* {content}"
+    IDS_CHATTPLDEF_SERVERNAME "Server name: {server}"
+    IDS_CHATTPLDEF_MOTD     "MOTD: {MOTD}"
+    IDS_CHATTPLDEF_JOINEDCHAN "Joined new channel.\nChannel: {channelpath}"
+    IDS_CHATTPLDEF_CHANTOPIC "Topic: {channeltopic}"
+    IDS_CHATTPLDEF_DISKQUOTA "Disk quota: {quota}"
 END
 
 #endif    // Neutral resources

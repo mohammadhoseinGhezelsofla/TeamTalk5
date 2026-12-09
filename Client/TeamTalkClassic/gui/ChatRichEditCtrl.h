@@ -23,6 +23,7 @@
 
 #pragma once
 #include <richedit.h>
+#include "ChatTemplatesDlg.h"
 
 // CChatRichEditCtrl
 
@@ -33,6 +34,7 @@ class CChatRichEditCtrl : public CRichEditCtrl
 public:
     CChatRichEditCtrl();
     virtual ~CChatRichEditCtrl();
+    CString AddEntry(const ChatEntry& entry);
     CString AddMessage(CString szNick, const MyTextMessage& msg);
     void AddBroadcastMessage(CString szNick, const MyTextMessage& msg);
     void AddLogMesage(CString szMsg);
@@ -40,7 +42,6 @@ public:
     void SetChannelInfo(int nChannelID);
 
     int GetVisibleLinesCount();
-    BOOL m_bShowTimeStamp;
 
 protected:
     DECLARE_MESSAGE_MAP()
@@ -49,7 +50,14 @@ protected:
 
     BOOL m_bMinimized;
 
-    CString GetChatTime(const CTime& tm);
+    long GetEndPosition();
+
+    struct ChatLine
+    {
+        ChatEntry entry;
+        long nStart = 0, nEnd = 0;
+    };
+    std::vector<ChatLine> m_lines;
 
 public:
     afx_msg void OnEnLink(NMHDR *pNMHDR, LRESULT *pResult);

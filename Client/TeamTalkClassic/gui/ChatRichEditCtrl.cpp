@@ -42,7 +42,6 @@ extern TTInstance* ttInst;
 IMPLEMENT_DYNAMIC(CChatRichEditCtrl, CRichEditCtrl)
 CChatRichEditCtrl::CChatRichEditCtrl()
 : m_bMinimized(FALSE)
-, m_bShowTimeStamp(FALSE)
 {
 }
 
@@ -145,6 +144,7 @@ void CChatRichEditCtrl::OnPopupCopy()
 void CChatRichEditCtrl::OnPopupClearall()
 {
     SetWindowText(_T(""));
+    m_lines.clear();
 }
 
 void CChatRichEditCtrl::OnPopupDelete()
@@ -201,196 +201,69 @@ void CChatRichEditCtrl::ScrollDown(int nOldLineCount)
     LineScroll(nScroll,0);
 }
 
-CString CChatRichEditCtrl::GetChatTime(const CTime& tm)
+long CChatRichEditCtrl::GetEndPosition()
 {
-    CString szTime;
-    szTime = tm.Format(LoadText(IDS_TIMELOCALE, _T("%Y-%m-%d %H:%M:%S")));
-    return szTime;
+    GETTEXTLENGTHEX gtl = { GTL_NUMCHARS | GTL_PRECISE, 1200 };
+    return long(SendMessage(EM_GETTEXTLENGTHEX, WPARAM(&gtl), 0));
 }
 
-
-CString CChatRichEditCtrl::AddMessage(CString szNick, const MyTextMessage& msg)
+CString CChatRichEditCtrl::AddEntry(const ChatEntry& entry)
 {
-    CHARFORMAT cf;
-    memset(&cf, 0, sizeof(CHARFORMAT));
+    CHARFORMAT cf = {};
     cf.cbSize = sizeof(CHARFORMAT);
     cf.dwMask = CFM_COLOR | CFM_UNDERLINE | CFM_BOLD;
-    cf.dwEffects = (unsigned long)~(CFE_AUTOCOLOR | CFE_UNDERLINE | CFE_BOLD);
-    cf.crTextColor = RGB(0, 0, 0);
+    cf.dwEffects = entry.bBold ? CFE_BOLD : 0;
+    cf.crTextColor = entry.crText;
+
     long nStartChar, nEndChar;
     GetSel(nStartChar, nEndChar);
 
     int nOldLineCount = GetLineCount();
-    CString name;
-    if (m_bShowTimeStamp)
-        name.Format(_T("%s%s <%s>\r\n"), (nOldLineCount > 1 ? _T("\r\n") : _T("")), GetChatTime(msg.receiveTime), szNick);
-    else
-        name.Format(_T("%s<%s>\r\n"), (nOldLineCount > 1 ? _T("\r\n") : _T("")), szNick);
-    //insert name
-    SetSel(GetTextLength(), GetTextLength());
-    SetSelectionCharFormat(cf);
-    ReplaceSel(name);
 
-    //insert msg
-    SetSel(GetTextLength(), GetTextLength());
-    ReplaceSel(msg.szContent);
+    CString szLine = entry.szLine;
+    szLine.Replace(_T("\n"), _T("\r\n"));
+
+    long nEnd = GetEndPosition();
+    SetSel(nEnd, nEnd);
+    SetSelectionCharFormat(cf);
+    ReplaceSel(nEnd > 0 ? _T("\r\n") + szLine : szLine);
+
+    ChatLine line;
+    line.entry = entry;
+    line.nStart = nEnd > 0 ? nEnd + 1 : 0;
+    line.nEnd = GetEndPosition();
+    m_lines.push_back(line);
 
     ScrollDown(nOldLineCount);
     SetSel(nStartChar, nStartChar);
-    return name + msg.szContent;
+    return szLine;
+}
+
+CString CChatRichEditCtrl::AddMessage(CString szNick, const MyTextMessage& msg)
+{
+    return AddEntry(MakeMessageEntry(szNick, msg));
 }
 
 void CChatRichEditCtrl::AddBroadcastMessage(CString szNick, const MyTextMessage& msg)
 {
-    CHARFORMAT cf;
-    memset(&cf,0,sizeof (CHARFORMAT));
-    cf.cbSize        = sizeof (CHARFORMAT);  
-    cf.dwMask        = CFM_COLOR | CFM_UNDERLINE | CFM_BOLD;
-    cf.dwEffects    = (unsigned long)~(CFE_AUTOCOLOR | CFE_UNDERLINE );
-    cf.crTextColor    = RGB(0, 0, 0); 
-
-    long nStartChar, nEndChar;
-    GetSel(nStartChar, nEndChar);
-
-    int nOldLineCount = GetLineCount();
-    //insert ServerInfo
-    CString szMsg, szTimeStamp = (m_bShowTimeStamp ? GetChatTime(msg.receiveTime) + _T(" ") : _T(""));
-    if (GetLineCount() <= 1)
-    {
-        szMsg.Format(szTimeStamp + _T("<%s->BROADCAST>\r\n%s\r\n"), szNick, (LPCTSTR)msg.szContent);
-    }
-    else
-    {
-        szMsg.Format(_T("\r\n") + szTimeStamp + _T("<%s>->BROADCAST>\r\n%s"), szNick, (LPCTSTR)msg.szContent);
-    }
-
-    SetSel(GetTextLength(),GetTextLength());
-    cf.crTextColor    = RGB(255, 117, 5);
-    SetSelectionCharFormat(cf);
-    ReplaceSel(szMsg);
-
-    //insert enter
-    SetSel(GetTextLength(), GetTextLength());
-    ReplaceSel(_T("\r\n"));
-    HideSelection(TRUE, FALSE);
-
-    ScrollDown(nOldLineCount);
-    SetSel(nStartChar, nStartChar);
+    AddEntry(MakeMessageEntry(szNick, msg));
 }
 
 void CChatRichEditCtrl::AddLogMesage(CString szMsg)
 {
-    CHARFORMAT cf;
-    memset(&cf,0,sizeof (CHARFORMAT));
-    cf.cbSize        = sizeof (CHARFORMAT);  
-    cf.dwMask        = CFM_COLOR | CFM_UNDERLINE | CFM_BOLD;
-    cf.dwEffects    = (unsigned long)~(CFE_AUTOCOLOR | CFE_UNDERLINE | CFE_BOLD);
-    cf.crTextColor    = RGB(127, 127, 127); 
-
-    long nStartChar, nEndChar;
-    GetSel(nStartChar, nEndChar);
-
-    int nOldLineCount = GetLineCount();
-    CString szLine;
-    if(m_bShowTimeStamp)
-        szLine.Format(_T("%s%s * %s"), (nOldLineCount > 1 ? _T("\r\n") : _T("")), GetChatTime(CTime::GetCurrentTime()), szMsg);
-    else
-        szLine.Format(_T("%s* %s"), (nOldLineCount > 1 ? _T("\r\n") : _T("")), szMsg);
-
-    //insert msg
-    SetSel(GetTextLength(), GetTextLength());
-    SetSelectionCharFormat(cf); 
-    ReplaceSel(szLine);
-
-    ScrollDown(nOldLineCount);
-    SetSel(nStartChar, nStartChar);
+    AddEntry(MakeLogEntry(szMsg));
 }
 
 void CChatRichEditCtrl::SetServerInfo(CString szServerName, CString szMOTD)
 {
-    CHARFORMAT cf;
-    memset(&cf,0,sizeof (CHARFORMAT));
-    cf.cbSize        = sizeof (CHARFORMAT);  
-    cf.dwMask        = CFM_COLOR | CFM_UNDERLINE | CFM_BOLD;
-    cf.dwEffects    = (unsigned long)~(CFE_AUTOCOLOR | CFE_UNDERLINE );
-    cf.crTextColor    = RGB(0, 0, 0); 
-
-    long nStartChar, nEndChar;
-    GetSel(nStartChar, nEndChar);
-
-    int nOldLineCount = GetLineCount();
-    //insert ServerInfo
-    CString szMsg;
-    if(GetLineCount()<=1)
-        szMsg.Format(LoadText(IDS_CHATRICHSERVERNAMEMOTD, _T("Server name: %s\r\nMOTD: %s\r\n")), szServerName, szMOTD);
-    else
-        szMsg.Format(LoadText(IDS_CHATRICHSERVERNAMEMOTDD, _T("\r\nServer name: %s\r\nMOTD: %s")), szServerName, szMOTD);
-    SetSel(GetTextLength(),GetTextLength());
-    cf.crTextColor    = RGB(0, 0, 0);
-    SetSelectionCharFormat(cf);
-    ReplaceSel(szMsg);
-
-    ScrollDown(nOldLineCount);
-    SetSel(nStartChar, nStartChar);
+    for (const auto& entry : MakeServerInfoEntries(szServerName, szMOTD))
+        AddEntry(entry);
 }
 
 void CChatRichEditCtrl::SetChannelInfo(int nChannelID)
 {
-    CString szChannelName, szTopic, szDiskQuota;
-    Channel chan = {};
-    TCHAR szChanPath[TT_STRLEN] = {};
-    TT_GetChannel(ttInst, nChannelID, &chan);
-    TT_GetChannelPath(ttInst, nChannelID, szChanPath);
-
-    szChannelName = szChanPath;
-    szTopic = chan.szTopic;
-    szDiskQuota.Format(_T("%I64d"), chan.nDiskQuota/1024);
-
-    CHARFORMAT cf;
-    memset(&cf,0,sizeof (CHARFORMAT));
-    cf.cbSize        = sizeof (CHARFORMAT);  
-    cf.dwMask        = CFM_COLOR | CFM_UNDERLINE | CFM_BOLD;
-    cf.dwEffects    = (unsigned long)~(CFE_AUTOCOLOR | CFE_UNDERLINE | CFE_BOLD);
-    cf.crTextColor    = RGB(0, 0, 0); 
-
-    long nStartChar, nEndChar;
-    GetSel(nStartChar, nEndChar);
-
-    int nOldLineCount = GetLineCount();
-    //insert join text
-    SetSel(GetTextLength(),GetTextLength());
-    cf.crTextColor    = RGB(0, 0, 0);
-    cf.dwEffects    = (unsigned long)~(CFE_AUTOCOLOR | CFE_UNDERLINE);
-    SetSelectionCharFormat(cf);
-
-    ReplaceSel(LoadText(IDS_CHATRICHJOINEDNEWCHAN, _T("\r\nJoined new channel.")));
-
-    //insert Channel name
-    SetSel(GetTextLength(),GetTextLength());
-    cf.crTextColor    = RGB(0, 123, 36);
-    cf.dwEffects    = (unsigned long)~(CFE_AUTOCOLOR | CFE_UNDERLINE | CFE_BOLD);
-    SetSelectionCharFormat(cf);
-    ReplaceSel(LoadText(IDS_CHATRICHCHAN, _T("\r\nChannel: "))+ szChannelName);
-
-    //insert topic
-    SetSel(GetTextLength(),GetTextLength());
-    cf.crTextColor    = RGB(0, 105, 221);
-    SetSelectionCharFormat(cf);
-    ReplaceSel(LoadText(IDS_CHATRICHTOPIC, _T("\r\nTopic: ")) + szTopic);
-
-    //insert disk quota
-    SetSel(GetTextLength(),GetTextLength());
-    cf.crTextColor    = RGB(175, 51, 59);
-    SetSelectionCharFormat(cf);
-    ReplaceSel(LoadText(IDS_CHATRICHDISKQUOTA, _T("\r\nDisk quota: ")) + szDiskQuota + LoadText(IDS_CHATRICHKBYTES, _T(" KBytes")));
-
-    //insert enter
-    SetSel(GetTextLength(), GetTextLength());
-    ReplaceSel(_T("\r\n"));
-    HideSelection(TRUE, FALSE);
-
-    ScrollDown(nOldLineCount);
-    SetSel(nStartChar, nStartChar);
+    for (const auto& entry : MakeChannelInfoEntries(nChannelID))
+        AddEntry(entry);
 }
 
 void CChatRichEditCtrl::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)

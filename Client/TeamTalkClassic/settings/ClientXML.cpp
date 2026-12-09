@@ -1506,6 +1506,16 @@ namespace teamtalk {
         return GetValueBool(true, "window/show-channel-topic", bDefault);
     }
 
+    void ClientXML::SetChatTemplate(const std::string& name, const std::string& value)
+    {
+        SetValue("window/chat-templates/" + name, value);
+    }
+
+    std::string ClientXML::GetChatTemplate(const std::string& name)
+    {
+        return GetValue(true, "window/chat-templates/" + name, std::string());
+    }
+
     /***********************************/
     /*********** <client> **************/
     /***********************************/

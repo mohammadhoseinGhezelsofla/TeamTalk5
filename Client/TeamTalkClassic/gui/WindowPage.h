@@ -50,6 +50,7 @@ protected:
 public:
     afx_msg void OnBnClickedButtonFont();
     afx_msg void OnBnClickedButtonChatHistoryEvents();
+    afx_msg void OnBnClickedButtonChatTemplates();
     CStatic m_wndFontName;
     void ShowFont();
     virtual BOOL OnInitDialog();
@@ -60,7 +61,6 @@ public:
     CComboBox m_wndChanDbClick;
     BOOL m_bServnameDisp;
     BOOL m_bQuitClearChannels;
-    BOOL m_bTimeStamp;
     CString m_szLanguage;
     CComboBox m_wndLanguages;
     BOOL m_bCheckUpdates;

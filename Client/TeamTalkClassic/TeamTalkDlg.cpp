@@ -2352,7 +2352,7 @@ void CTeamTalkDlg::OnUserMessage(const TTMessage& msg)
 
             Channel chan;
             if(m_wndTree.GetChannel(textmsg.nChannelID, chan))
-                WriteLogMsg(m_logChan, szLine);
+                WriteLogMsg(m_logChan, szLine + _T("\r\n"));
             
             CString szFmt, szMsg;
             if(textmsg.nFromUserID == TT_GetMyUserID(ttInst)) {
@@ -3073,8 +3073,8 @@ BOOL CTeamTalkDlg::OnInitDialog()
     if (m_xmlSettings.GetAlwaysOnTop())
         SetWindowPos(&this->wndTopMost, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
 
-    //timestamp on messages?
-    m_tabChat.m_wndRichEdit.m_bShowTimeStamp = m_xmlSettings.GetMessageTimeStamp();
+    //timestamp on messages is now part of chat templates
+    MigrateChatTimeStamp(m_xmlSettings);
     m_tabChat.m_wndChanMessage.m_bShiftEnterNewLine = m_xmlSettings.GetShiftEnterNewLine();
 
     m_wndVUProgress.ShowWindow(m_xmlSettings.GetVuMeterUpdate() ? SW_SHOW : SW_HIDE);
@@ -3842,7 +3842,6 @@ void CTeamTalkDlg::OnFilePreferences()
     windowpage.m_nChanDbClick = m_xmlSettings.GetChannelDoubleClickAction();
     windowpage.m_bServnameDisp = m_xmlSettings.GetDisplayServerName();
     windowpage.m_bQuitClearChannels = m_xmlSettings.GetQuitClearChannels();
-    windowpage.m_bTimeStamp = m_xmlSettings.GetMessageTimeStamp();
     windowpage.m_szLanguage = STR_UTF8( m_xmlSettings.GetLanguageFile().c_str() );
     windowpage.m_bVuMeter = m_xmlSettings.GetVuMeterUpdate();
     windowpage.m_bCheckUpdates = m_xmlSettings.GetCheckApplicationUpdates();
@@ -4103,8 +4102,6 @@ void CTeamTalkDlg::OnFilePreferences()
         m_xmlSettings.SetChannelDoubleClickAction(DoubleClickChannelAction(windowpage.m_nChanDbClick));
         m_xmlSettings.SetDisplayServerName(windowpage.m_bServnameDisp);
         m_xmlSettings.SetQuitClearChannels(windowpage.m_bQuitClearChannels);
-        m_xmlSettings.SetMessageTimeStamp(windowpage.m_bTimeStamp);
-        m_tabChat.m_wndRichEdit.m_bShowTimeStamp = windowpage.m_bTimeStamp;
         m_xmlSettings.SetLanguageFile( STR_UTF8( windowpage.m_szLanguage.GetBuffer() ) );
         if(!windowpage.m_szLanguage.IsEmpty())
             Languages::Instance( windowpage.m_szLanguage );

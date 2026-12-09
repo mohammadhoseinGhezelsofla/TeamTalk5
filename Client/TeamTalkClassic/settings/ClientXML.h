@@ -322,6 +322,10 @@ namespace teamtalk {
 
         void SetShowChannelTopic(bool bEnable);
         bool GetShowChannelTopic(bool bDefault = false);
+
+        // empty value means default template
+        void SetChatTemplate(const std::string& name, const std::string& value);
+        std::string GetChatTemplate(const std::string& name);
         /******** </window> *******/
 
 

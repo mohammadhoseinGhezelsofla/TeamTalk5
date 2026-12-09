@@ -104,7 +104,6 @@ BOOL CMessageDlg::OnInitDialog()
         MessageBox(LoadText(IDS_ACCELERATORNOTLOADDED, _T("The accelerator table was not loaded")));
 
     m_richHistory.GetSelectionCharFormat(m_defaultCF);
-    m_richHistory.m_bShowTimeStamp = m_xmlSettings.GetMessageTimeStamp();
 
     if(IsAlive())
     {

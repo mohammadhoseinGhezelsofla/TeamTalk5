@@ -320,9 +320,9 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 - [ ] **Q068** `auto` [S] Ask to retranslate Text-To-Speech events and status messages on language change  
   Qt: `1b0256835 c3f8ec282` — Classic has lng_classic languages; prompt on language change to reset TTS/status strings, only relevant if Q090 ported.
-- [ ] **Q067** `chosen` [S] Remove option "Timestamp messages", use custom templates instead  
+- [x] **Q067** `chosen` [S] Remove option "Timestamp messages", use custom templates instead  
   Qt: `fdc064f93` — Classic still has IDC_CHECK_MSGTIMESTAMP checkbox (WindowPage); replace with templates once Q066 exists.
-- [ ] **Q066** `chosen` [L] Ability to custom chat templates  
+- [x] **Q066** `chosen` [L] Ability to custom chat templates  
   Qt: `fdc064f93 b2235d63d e9f3127d8` — New dialog and template engine for chat message formats; Classic only has fixed formats in ChatRichEditCtrl.
 - [ ] **Q062** `auto` [S] Nickname and Last Joined Channel are now stored in .tt file  
   Qt: `2afbb7a46 6fb77c8bc` — Classic .tt generation (GenerateTTFileDlg/HostManagerDlg) has no nickname or last-channel fields; add to .tt read/write.

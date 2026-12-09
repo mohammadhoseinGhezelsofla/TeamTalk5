@@ -27,6 +27,7 @@
 #include "WindowPage.h"
 #include "Helper.h"
 #include "ChatHistoryEventsDlg.h"
+#include "ChatTemplatesDlg.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -45,7 +46,6 @@ CWindowPage::CWindowPage()
     , m_nChanDbClick(DBCLICK_CHANNEL_JOIN)
     , m_bServnameDisp(FALSE)
     , m_bQuitClearChannels(FALSE)
-    , m_bTimeStamp(FALSE)
     , m_szLanguage(_T(""))
     , m_bCheckUpdates(FALSE)
     , m_bCheckBetaUpdates(FALSE)
@@ -89,7 +89,6 @@ void CWindowPage::DoDataExchange(CDataExchange* pDX)
         m_nChanDbClick = int(GetItemData(m_wndChanDbClick, m_nChanDbClick));
     DDX_Check(pDX, IDC_CHECK_SERVNAMEDISP, m_bServnameDisp);
     DDX_Check(pDX, IDC_CHECK_QUITCLEAR, m_bQuitClearChannels);
-    DDX_Check(pDX, IDC_CHECK_MSGTIMESTAMP, m_bTimeStamp);
     DDX_CBString(pDX, IDC_COMBO_LANGUAGE, m_szLanguage);
     DDX_Control(pDX, IDC_COMBO_LANGUAGE, m_wndLanguages);
     DDX_Check(pDX, IDC_CHECK_CHECKUPDATES, m_bCheckUpdates);
@@ -141,6 +140,7 @@ void CWindowPage::ShowFont()
 BEGIN_MESSAGE_MAP(CWindowPage, CPropertyPage)
     ON_BN_CLICKED(IDC_BUTTON_FONT, OnBnClickedButtonFont)
     ON_BN_CLICKED(IDC_BUTTON_CHATHISTORYEVENTS, OnBnClickedButtonChatHistoryEvents)
+    ON_BN_CLICKED(IDC_BUTTON_CHATTEMPLATES, OnBnClickedButtonChatTemplates)
     ON_BN_CLICKED(IDC_CHECK_SHOWUSERCOUNT, OnBnClickedCheckShowusercount)
 END_MESSAGE_MAP()
 
@@ -183,6 +183,12 @@ void CWindowPage::OnBnClickedButtonChatHistoryEvents()
     dlg.m_uEvents = m_uChatHistoryEvents;
     if(dlg.DoModal() == IDOK)
         m_uChatHistoryEvents = dlg.m_uEvents;
+}
+
+void CWindowPage::OnBnClickedButtonChatTemplates()
+{
+    CChatTemplatesDlg dlg(this);
+    dlg.DoModal();
 }
 
 BOOL CWindowPage::OnInitDialog()
