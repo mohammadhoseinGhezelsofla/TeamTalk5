@@ -2662,6 +2662,13 @@ BEGIN
     IDS_TXBLOCKED_MEDIAFILE "Media file transmission blocked by channel operator"
     IDS_TXBLOCKED_VIDEO     "Video transmission blocked by channel operator"
     IDS_TXBLOCKED_DESKTOP   "Desktop transmission blocked by channel operator"
+    IDS_AUDIOFOLDERMISSING  "Folder for storing audio files does not exist. Do you want %s to create it for you?"
+    IDS_CHANLOGFOLDERMISSING "Folder for storing channel messages does not exist. Do you want %s to create it for you?"
+    IDS_USERLOGFOLDERMISSING "Folder for storing private text messages does not exist. Do you want %s to create it for you?"
+    IDS_AUDIOFOLDERTITLE    "Folder for audio files"
+    IDS_CHANLOGFOLDERTITLE  "Folder for channel messages"
+    IDS_USERLOGFOLDERTITLE  "Folder for private text messages"
+    IDS_CREATEFOLDERFAILED  "Failed to create folder %s"
 END
 
 #endif    // Neutral resources

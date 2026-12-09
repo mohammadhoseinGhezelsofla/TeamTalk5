@@ -122,7 +122,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `16f69991e a1a6b2b34 e5a461687` — Add Advanced menu item to relay selected user's voice/media stream as own mic input in TeamTalkDlg.cpp (TT_EnableAudioBlockEvent plus TT_InsertAudioBlock or TT_StartStreaming); no relay code in Classic.
 - [x] **Q230** `chosen` [S] Option in "Client menu" to speak client statistics  
   Qt: `c4292fb6f 739c73acf` — Add Client menu item to speak/show client statistics (TT_GetClientStatistics already used at TeamTalkDlg.cpp:4713).
-- [ ] **Q229** `chosen` [S] Ask to create storage folder for audio files, channel and private messages if does not exist  
+- [x] **Q229** `chosen` [S] Ask to create storage folder for audio files, channel and private messages if does not exist  
   Qt: `2b5074cd0` — MediaStorageDlg.cpp folders chosen via BrowseForFolder only; add prompt to create missing folder (CreateDirectory) when storage starts.
 - [ ] **Q228** `chosen` [S] 🎤 emoji and "Talking" not display for ourself if can't transmit in classroom channel  
   Qt: `c8bd2d75d` — SessionTreeCtrl.cpp talking icon/state for self should not show talking when user cannot transmit in classroom channel.

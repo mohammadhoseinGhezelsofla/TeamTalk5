@@ -1159,6 +1159,13 @@
 #define IDS_TXBLOCKED_VIDEO             1831
 #define IDS_TXBLOCKED_DESKTOP           1832
 #define ID_CLIENT_SPEAKCLIENTSTATS      33108
+#define IDS_AUDIOFOLDERMISSING          1833
+#define IDS_CHANLOGFOLDERMISSING        1834
+#define IDS_USERLOGFOLDERMISSING        1835
+#define IDS_AUDIOFOLDERTITLE            1836
+#define IDS_CHANLOGFOLDERTITLE          1837
+#define IDS_USERLOGFOLDERTITLE          1838
+#define IDS_CREATEFOLDERFAILED          1839
 
 // Next default values for new objects
 // 
