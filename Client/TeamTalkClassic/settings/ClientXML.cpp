@@ -1115,6 +1115,28 @@ namespace teamtalk {
         return bEnabled;
     }
 
+    bool ClientXML::SetCheckBetaUpdates(bool bEnable)
+    {
+        XMLElement* pParent = GetWindowElement();
+        if(pParent)
+        {
+            PutBoolean(pParent, "check-for-beta-updates", bEnable);
+            return true;
+        }
+        else
+            return false;
+    }
+
+    bool ClientXML::GetCheckBetaUpdates()
+    {
+        bool bEnabled = false;
+        XMLElement* child = GetWindowElement();
+        if(child)
+            GetBoolean(child, "check-for-beta-updates", bEnabled);
+
+        return bEnabled;
+    }
+
     bool ClientXML::SetShowUsernames(bool bEnable)
     {
         XMLElement* pParent = GetWindowElement();

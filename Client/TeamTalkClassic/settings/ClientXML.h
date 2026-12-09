@@ -241,6 +241,9 @@ namespace teamtalk {
 
         bool SetShowPublicServers(bool bEnable);
         bool GetShowPublicServers();
+        bool SetCheckBetaUpdates(bool bEnable);
+        bool GetCheckBetaUpdates();
+
         bool SetShowPrivateServers(bool bEnable);
         bool GetShowPrivateServers();
 

@@ -47,6 +47,7 @@ CWindowPage::CWindowPage()
     , m_bTimeStamp(FALSE)
     , m_szLanguage(_T(""))
     , m_bCheckUpdates(FALSE)
+    , m_bCheckBetaUpdates(FALSE)
     , m_bVuMeter(FALSE)
     , m_nTextLen(TT_STRLEN)
     , m_bShowUsername(FALSE)
@@ -81,6 +82,7 @@ void CWindowPage::DoDataExchange(CDataExchange* pDX)
     DDX_CBString(pDX, IDC_COMBO_LANGUAGE, m_szLanguage);
     DDX_Control(pDX, IDC_COMBO_LANGUAGE, m_wndLanguages);
     DDX_Check(pDX, IDC_CHECK_CHECKUPDATES, m_bCheckUpdates);
+    DDX_Check(pDX, IDC_CHECK_CHECKBETAUPDATES, m_bCheckBetaUpdates);
     DDX_Check(pDX, IDC_CHECK_VUMETER, m_bVuMeter);
     DDX_Text(pDX, IDC_EDIT_LIMITTEXT, m_nTextLen);
     DDX_Control(pDX, IDC_SPIN_TEXTLEN, m_wndSpinTextLen);

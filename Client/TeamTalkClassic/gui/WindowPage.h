@@ -62,6 +62,7 @@ public:
     CString m_szLanguage;
     CComboBox m_wndLanguages;
     BOOL m_bCheckUpdates;
+    BOOL m_bCheckBetaUpdates;
     BOOL m_bVuMeter;
     int m_nTextLen;
     CSpinButtonCtrl m_wndSpinTextLen;

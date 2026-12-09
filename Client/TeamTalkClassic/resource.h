@@ -1158,6 +1158,8 @@
 #define IDS_SORTSIZE                    1732
 #define IDS_SORTOWNER                   1733
 #define IDS_SORTUPLOADDATE              1734
+#define IDC_CHECK_CHECKBETAUPDATES      1735
+#define IDS_NEWBETAUPDATEAVAILABLE      1736
 
 // Next default values for new objects
 // 

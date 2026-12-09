@@ -832,6 +832,8 @@
     <item id="1732">&amp;Size</item>
     <item id="1733">&amp;Owner</item>
     <item id="1734">&amp;Upload Date</item>
+    <item id="1735">Check for beta updates</item>
+    <item id="1736">New beta version available: %s</item>
     <item id="32791">What is my &amp;IP-address?</item>
     <item id="32798">&amp;Op\tCtrl+O</item>
     <item id="32801">Vie&amp;w Channel Messages\tF10</item>

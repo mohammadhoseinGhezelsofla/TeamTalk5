@@ -3492,6 +3492,7 @@ void CTeamTalkDlg::OnFilePreferences()
     windowpage.m_szLanguage = STR_UTF8( m_xmlSettings.GetLanguageFile().c_str() );
     windowpage.m_bVuMeter = m_xmlSettings.GetVuMeterUpdate();
     windowpage.m_bCheckUpdates = m_xmlSettings.GetCheckApplicationUpdates();
+    windowpage.m_bCheckBetaUpdates = m_xmlSettings.GetCheckBetaUpdates();
     windowpage.m_nTextLen = m_xmlSettings.GetMaxTextLength(DEFAULT_MAX_STRING_LENGTH);
     windowpage.m_bShowUsername = m_xmlSettings.GetShowUsernames();
     windowpage.m_nSorting = m_xmlSettings.GetSortOrder();
@@ -3733,6 +3734,7 @@ void CTeamTalkDlg::OnFilePreferences()
 
         m_wndTree.SetSortOrder((SortOrder)windowpage.m_nSorting);
         m_xmlSettings.SetCheckApplicationUpdates(windowpage.m_bCheckUpdates);
+        m_xmlSettings.SetCheckBetaUpdates(windowpage.m_bCheckBetaUpdates);
         m_xmlSettings.SetMaxTextLength(windowpage.m_nTextLen);
         if(nTextLimit != windowpage.m_nTextLen || bShowUsernames != windowpage.m_bShowUsername||
             m_xmlSettings.GetSortOrder() != windowpage.m_nSorting)
@@ -5016,10 +5018,17 @@ void CTeamTalkDlg::OnTimer(UINT_PTR nIDEvent)
             if(xmlDoc.Parse(xml))
             {
                 CString updname = STR_UTF8(xmlDoc.GetValue(false, "teamtalk/update/name", "").c_str());
-                if(!updname.IsEmpty())
+                if(!updname.IsEmpty() && m_xmlSettings.GetCheckApplicationUpdates())
                 {
                     CString str;
                     str.Format(LoadText(IDS_NEWUPDATEAVAILABLE, _T("New update available: %s")), updname);
+                    AddStatusText(str);
+                }
+                CString betaname = STR_UTF8(xmlDoc.GetValue(false, "teamtalk/beta/name", "").c_str());
+                if(!betaname.IsEmpty() && m_xmlSettings.GetCheckBetaUpdates())
+                {
+                    CString str;
+                    str.Format(LoadText(IDS_NEWBETAUPDATEAVAILABLE, _T("New beta version available: %s")), betaname);
                     AddStatusText(str);
                 }
                 CString szRegisterUrl = STR_UTF8(xmlDoc.GetValue(false, "teamtalk/bearware/register-url", "").c_str());
@@ -6764,9 +6773,11 @@ void CTeamTalkDlg::JoinInitialChannel()
 
 void CTeamTalkDlg::RunAppUpdate()
 {
-    if(m_xmlSettings.GetCheckApplicationUpdates())
+    if(m_xmlSettings.GetCheckApplicationUpdates() || m_xmlSettings.GetCheckBetaUpdates())
     {
-        m_httpUpdate.reset(new CHttpRequest(URL_APPUPDATE));
+        CString szUrl = URL_APPUPDATE;
+        szUrl.AppendFormat(_T("&beta=%d"), int(m_xmlSettings.GetCheckBetaUpdates()));
+        m_httpUpdate.reset(new CHttpRequest(szUrl));
         SetTimer(TIMER_HTTPREQUEST_APPUPDATE_UPDATE_ID, 500, NULL);
         SetTimer(TIMER_HTTPREQUEST_APPUPDATE_TIMEOUT_ID, 5000, NULL);
     }
