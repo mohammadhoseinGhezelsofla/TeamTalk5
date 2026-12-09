@@ -676,6 +676,28 @@ void SaveDialogPlacement(CWnd* pWnd, const char* szName)
     g_pClientXML->SetDialogPlacement(szName, rect.left, rect.top, rect.Width(), rect.Height());
 }
 
+CString FormatServerDateTime(LPCTSTR szDateTime)
+{
+    int nYear = 0, nMonth = 0, nDay = 0, nHour = 0, nMinute = 0, nSecond = 0;
+    if (_stscanf_s(szDateTime, _T("%d/%d/%d %d:%d:%d"), &nYear, &nMonth, &nDay, &nHour, &nMinute, &nSecond) < 5)
+        return szDateTime;
+
+    SYSTEMTIME st = {};
+    st.wYear = WORD(nYear);
+    st.wMonth = WORD(nMonth);
+    st.wDay = WORD(nDay);
+    st.wHour = WORD(nHour);
+    st.wMinute = WORD(nMinute);
+    st.wSecond = WORD(nSecond);
+
+    TCHAR szDate[128] = {}, szTime[128] = {};
+    if (!::GetDateFormatEx(LOCALE_NAME_USER_DEFAULT, DATE_SHORTDATE, &st, NULL, szDate, _countof(szDate), NULL) ||
+        !::GetTimeFormatEx(LOCALE_NAME_USER_DEFAULT, TIME_NOSECONDS, &st, NULL, szTime, _countof(szTime)))
+        return szDateTime;
+
+    return CString(szDate) + _T(" ") + szTime;
+}
+
 BOOL RedirectPrintableChar(const MSG* pMsg, HWND hHistory, CWnd& wndMessage)
 {
     if (pMsg->message != WM_CHAR || pMsg->hwnd != hHistory || !wndMessage.GetSafeHwnd())

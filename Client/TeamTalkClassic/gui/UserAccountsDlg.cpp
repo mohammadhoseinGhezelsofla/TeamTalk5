@@ -416,7 +416,7 @@ void CUserAccountsDlg::ShowUserAccount(const UserAccount& useraccount)
     m_wndRecordVoice.SetCheck((useraccount.uUserRights & USERRIGHT_RECORD_VOICE)?BST_CHECKED:BST_UNCHECKED);
 
     m_wndNote.SetWindowText(useraccount.szNote);
-    m_wndLastModified.SetWindowText(useraccount.szLastModified);
+    m_wndLastModified.SetWindowText(FormatServerDateTime(useraccount.szLastModified));
     int nChan = m_wndInitChannel.FindString(-1, useraccount.szInitChannel);
     if(nChan>=0)
         m_wndInitChannel.SetCurSel(nChan);

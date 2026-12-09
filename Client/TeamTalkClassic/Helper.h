@@ -124,4 +124,7 @@ void SaveDialogPlacement(CWnd* pWnd, const char* szName);
 // If 'pMsg' is a printable WM_CHAR sent to 'hHistory' then move focus to
 // 'wndMessage' and type the character there. Returns TRUE if handled.
 BOOL RedirectPrintableChar(const MSG* pMsg, HWND hHistory, CWnd& wndMessage);
+// Convert date/time from server ("yyyy/MM/dd hh:mm") to user's locale.
+// Returns input unchanged if it cannot be parsed.
+CString FormatServerDateTime(LPCTSTR szDateTime);
 #endif
