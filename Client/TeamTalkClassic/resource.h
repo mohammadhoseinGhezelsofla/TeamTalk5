@@ -1252,6 +1252,7 @@
 #define IDS_USERLOGFOLDERTITLE          1838
 #define IDS_CREATEFOLDERFAILED          1839
 #define IDS_ONLINEUSERSCOPYFMT          2300
+#define IDC_CHECK_SENDOSINFO            2301
 
 // Next default values for new objects
 // 

@@ -528,6 +528,44 @@ BOOL CopyTextToClipboard(CWnd* pWnd, const CString& szText)
     return bSuccess;
 }
 
+CString GetOSName()
+{
+    // GetVersionEx() lies without a manifest so use RtlGetVersion()
+    typedef LONG (WINAPI* RtlGetVersion_t)(OSVERSIONINFOW*);
+    OSVERSIONINFOW osvi = {};
+    osvi.dwOSVersionInfoSize = sizeof(osvi);
+    HMODULE hNtDll = ::GetModuleHandle(_T("ntdll.dll"));
+    RtlGetVersion_t pRtlGetVersion = hNtDll ? (RtlGetVersion_t)::GetProcAddress(hNtDll, "RtlGetVersion") : NULL;
+    if (!pRtlGetVersion || pRtlGetVersion(&osvi) != 0)
+        return _T("Windows");
+
+    CString szOS;
+    if (osvi.dwMajorVersion == 10 && osvi.dwBuildNumber >= 22000)
+        szOS = _T("Windows 11");
+    else if (osvi.dwMajorVersion == 10)
+        szOS = _T("Windows 10");
+    else if (osvi.dwMajorVersion == 6 && osvi.dwMinorVersion == 3)
+        szOS = _T("Windows 8.1");
+    else if (osvi.dwMajorVersion == 6 && osvi.dwMinorVersion == 2)
+        szOS = _T("Windows 8");
+    else if (osvi.dwMajorVersion == 6 && osvi.dwMinorVersion == 1)
+        szOS = _T("Windows 7");
+    else
+        szOS.Format(_T("Windows %u.%u"), osvi.dwMajorVersion, osvi.dwMinorVersion);
+
+    // Windows 10+ release, e.g. "24H2"
+    TCHAR szDisplayVersion[64] = _T("");
+    DWORD dwSize = sizeof(szDisplayVersion);
+    if (osvi.dwMajorVersion >= 10 &&
+        ::RegGetValue(HKEY_LOCAL_MACHINE, _T("SOFTWARE\Microsoft\Windows NT\CurrentVersion"),
+                      _T("DisplayVersion"), RRF_RT_REG_SZ, NULL, szDisplayVersion, &dwSize) == ERROR_SUCCESS &&
+        _tcslen(szDisplayVersion))
+    {
+        szOS.AppendFormat(_T(" Version %s"), szDisplayVersion);
+    }
+    return szOS;
+}
+
 int GetSoundInputDevice(teamtalk::ClientXML& xmlSettings, SoundDevice* pSoundDev/* = NULL*/)
 {
     int nInputDevice = xmlSettings.GetSoundInputDevice(-1);

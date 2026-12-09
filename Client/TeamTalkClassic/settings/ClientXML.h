@@ -303,6 +303,8 @@ namespace teamtalk {
 
         bool SetAutoJoinRootChannel(bool bEnable);
         bool GetAutoJoinRootChannel();
+        void SetSendOSInfo(bool bEnable);
+        bool GetSendOSInfo(bool bDefault = true);
 
         bool SetAudioLogStorageFormat(int aff);
         int GetAudioLogStorageFormat();

@@ -100,6 +100,8 @@ void CloseLogFile(CFile& file);
 void WriteLogMsg(CFile& file, LPCTSTR szMsg);
 void SetAccessibleName(CWnd& wnd, LPCTSTR szHint);
 BOOL CopyTextToClipboard(CWnd* pWnd, const CString& szText);
+// e.g. "Windows 11 Version 24H2"
+CString GetOSName();
 
 int GetSoundInputDevice(teamtalk::ClientXML& xmlSettings, SoundDevice* pSoundDev = NULL);
 int GetSoundOutputDevice(teamtalk::ClientXML& xmlSettings, SoundDevice* pSoundDev = NULL);

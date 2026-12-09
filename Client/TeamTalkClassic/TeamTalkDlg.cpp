@@ -296,10 +296,14 @@ void CTeamTalkDlg::Login()
 {
     // nickname specified for the server takes precedence
     std::string szNickname = m_host.szNickname.size() ? m_host.szNickname : m_xmlSettings.GetNickname();
+    // client name includes operating system, e.g. "TeamTalk5Classic (Windows 11 Version 24H2)"
+    CString szClientName = APPTITLE_SHORT;
+    if (m_xmlSettings.GetSendOSInfo())
+        szClientName.AppendFormat(_T(" (%s)"), LPCTSTR(GetOSName()));
     int cmd = TT_DoLoginEx(ttInst,
         STR_UTF8(szNickname.c_str()),
         STR_UTF8(m_host.szUsername.c_str()),
-        STR_UTF8(m_host.szPassword.c_str()), APPTITLE_SHORT);
+        STR_UTF8(m_host.szPassword.c_str()), szClientName);
 
     m_commands[cmd] = CMD_COMPLETE_LOGIN;
 
@@ -3684,6 +3688,7 @@ void CTeamTalkDlg::OnFilePreferences()
     clientpage.m_bServerListOnStartup = m_xmlSettings.GetServerListOnStartup();
     clientpage.m_bReconnect = m_xmlSettings.GetReconnectOnDropped();
     clientpage.m_bAutoJoinRoot = m_xmlSettings.GetAutoJoinRootChannel();
+    clientpage.m_bSendOSInfo = m_xmlSettings.GetSendOSInfo();
 
     int nSub = m_xmlSettings.GetDefaultSubscriptions();
     clientpage.m_bSubUserMsg = (nSub & SUBSCRIBE_USER_MSG) != SUBSCRIBE_NONE;
@@ -3942,6 +3947,7 @@ void CTeamTalkDlg::OnFilePreferences()
         m_xmlSettings.SetAutoConnectToLastest(clientpage.m_bAutoConnect);
         m_xmlSettings.SetServerListOnStartup(clientpage.m_bServerListOnStartup);
         m_xmlSettings.SetReconnectOnDropped(clientpage.m_bReconnect);
+        m_xmlSettings.SetSendOSInfo(clientpage.m_bSendOSInfo);
         m_xmlSettings.SetClientTcpPort(clientpage.m_nClientTcpPort);
         m_xmlSettings.SetClientUdpPort(clientpage.m_nClientUdpPort);
         m_xmlSettings.SetAutoJoinRootChannel(clientpage.m_bAutoJoinRoot);
