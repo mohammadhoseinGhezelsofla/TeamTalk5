@@ -37,6 +37,7 @@ BEGIN
     LTEXT           "Message of the day",IDC_STATIC_MOTD_TEXT,19,56,59,22
     EDITTEXT        IDC_EDIT_MOTD,81,54,125,66,ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN
     CONTROL         "Show MOTD variables",IDC_CHECK_SHOWMOTD,"Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,19,122,59,21
+    PUSHBUTTON      "&Insert variable...",IDC_BUTTON_MOTDVARS,19,146,59,14
     LTEXT           "MOTD variables: %users% number of users on server, %admins% number of admins on server, %uptime% server's time online, %voicetx% KBytes received, %voicerx% KBytes sent and %lastuser% last user to log on.",IDC_STATIC_MOTD,81,122,126,59
     LTEXT           "TCP port",IDC_STATIC_TCPPORT,19,187,59,8
     EDITTEXT        IDC_EDIT_TCPPORT,81,184,40,14,ES_AUTOHSCROLL | ES_NUMBER
@@ -2943,6 +2944,12 @@ BEGIN
     IDS_SHORTCUTKEYS        "Shortcut"
     IDS_SHORTCUTINUSE       "The shortcut %s is already used by ""%s"". Assign it to ""%s"" instead?"
     IDS_SHORTCUTNONE        "None"
+    IDS_MOTDVAR_USERS       "Number of users on server"
+    IDS_MOTDVAR_ADMINS      "Number of admins on server"
+    IDS_MOTDVAR_UPTIME      "Server's time online"
+    IDS_MOTDVAR_VOICERX     "KBytes received"
+    IDS_MOTDVAR_VOICETX     "KBytes sent"
+    IDS_MOTDVAR_LASTUSER    "Last user to log on"
 END
 
 #endif    // Neutral resources

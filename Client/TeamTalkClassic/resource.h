@@ -1411,6 +1411,13 @@
 #define IDC_COMBO_SOUNDSYSTEM           2819
 #define IDC_STATIC_STATUSMODE           2820
 #define IDC_COMBO_STATUSMODE            2821
+#define IDC_BUTTON_MOTDVARS             2822
+#define IDS_MOTDVAR_USERS               2823
+#define IDS_MOTDVAR_ADMINS              2824
+#define IDS_MOTDVAR_UPTIME              2825
+#define IDS_MOTDVAR_VOICERX             2826
+#define IDS_MOTDVAR_VOICETX             2827
+#define IDS_MOTDVAR_LASTUSER            2828
 
 // Next default values for new objects
 // 
