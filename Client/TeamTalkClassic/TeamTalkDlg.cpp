@@ -150,12 +150,9 @@ void CTeamTalkDlg::EnableVoiceActivation(BOOL bEnable,
                                          SoundEvent on /*= SOUNDEVENT_ENABLE_VOICEACTIVATION*/,
                                          SoundEvent off /*= SOUNDEVENT_DISABLE_VOICEACTIVATION*/)
 {
-    if(bEnable)
-        m_wndVoiceSlider.ShowWindow(SW_SHOW);
-    else
-        m_wndVoiceSlider.ShowWindow(SW_HIDE);
-
     m_wndVoiceSlider.EnableWindow(bEnable);
+    UpdateMainWindowElements();
+
     TT_SetVoiceActivationLevel(ttInst, m_wndVoiceSlider.GetPos());
     TT_EnableVoiceActivation(ttInst, bEnable);
     PlaySoundEvent(bEnable? on :  off);
@@ -981,6 +978,10 @@ BEGIN_MESSAGE_MAP(CTeamTalkDlg, CDialogExx)
     ON_UPDATE_COMMAND_UI(ID_CHANNELS_STREAMMEDIAFILETOCHANNEL, &CTeamTalkDlg::OnUpdateChannelsStreamMediaFileToChannel)
     ON_COMMAND(ID_CHANNELS_STREAMMEDIAFILETOCHANNEL, &CTeamTalkDlg::OnChannelsStreamMediaFileToChannel)
     ON_UPDATE_COMMAND_UI(ID_CHANNELS_PAUSERESUMESTREAM, &CTeamTalkDlg::OnUpdateChannelsPauseResumeStream)
+    ON_UPDATE_COMMAND_UI(ID_VIEW_VOICELEVELMETER, &CTeamTalkDlg::OnUpdateViewVoiceLevelMeter)
+    ON_COMMAND(ID_VIEW_VOICELEVELMETER, &CTeamTalkDlg::OnViewVoiceLevelMeter)
+    ON_UPDATE_COMMAND_UI(ID_VIEW_VOICEACTSLIDER, &CTeamTalkDlg::OnUpdateViewVoiceActSlider)
+    ON_COMMAND(ID_VIEW_VOICEACTSLIDER, &CTeamTalkDlg::OnViewVoiceActSlider)
     ON_COMMAND(ID_CHANNELS_PAUSERESUMESTREAM, &CTeamTalkDlg::OnChannelsPauseResumeStream)
     ON_UPDATE_COMMAND_UI(ID_SUBSCRIPTIONS_DESKTOPACCES, &CTeamTalkDlg::OnUpdateSubscriptionsDesktopacces)
     ON_COMMAND(ID_SUBSCRIPTIONS_DESKTOPACCES, &CTeamTalkDlg::OnSubscriptionsDesktopacces)
@@ -3145,7 +3146,7 @@ BOOL CTeamTalkDlg::OnInitDialog()
     m_tabChat.m_wndRichEdit.m_bShowTimeStamp = m_xmlSettings.GetMessageTimeStamp();
     m_tabChat.m_wndChanMessage.m_bShiftEnterNewLine = m_xmlSettings.GetShiftEnterNewLine();
 
-    m_wndVUProgress.ShowWindow(m_xmlSettings.GetVuMeterUpdate() ? SW_SHOW : SW_HIDE);
+    UpdateMainWindowElements();
 
     //show user count in treectrl
     m_wndTree.ShowSubChannelUserCount(m_xmlSettings.GetShowSubChannelUserCount());
@@ -4188,7 +4189,7 @@ void CTeamTalkDlg::OnFilePreferences()
             SetTimer(TIMER_VOICELEVEL_ID, VUMETER_UPDATE_TIMEOUT, NULL);
         else
             KillTimer(TIMER_VOICELEVEL_ID);
-        m_wndVUProgress.ShowWindow(m_xmlSettings.GetVuMeterUpdate()?SW_SHOW : SW_HIDE);
+        UpdateMainWindowElements();
 
         m_wndTree.SetSortOrder((SortOrder)windowpage.m_nSorting);
         m_xmlSettings.SetCheckApplicationUpdates(windowpage.m_bCheckUpdates);
@@ -6248,6 +6249,16 @@ void CTeamTalkDlg::Translate()
             break;
         }
     }
+    // Client -> View
+    for (int i = 0; sub && i < sub->GetMenuItemCount(); ++i)
+    {
+        CMenu* pView = sub->GetSubMenu(i);
+        if (pView && pView->GetMenuState(ID_VIEW_VOICELEVELMETER, MF_BYCOMMAND) != UINT(-1))
+        {
+            SetMenuItemText(*sub, i, LoadText(IDS_VIEWMENU, _T("&View")));
+            break;
+        }
+    }
 
     //redraw
     DrawMenuBar();
@@ -7128,6 +7139,45 @@ void CTeamTalkDlg::UpdateMediaTab()
 {
     m_tabMedia.UpdateMediaFile(m_bMediaStreamActive, m_mfi, m_mfp,
                                (TT_GetFlags(ttInst) & CLIENT_AUTHORIZED) ? TRUE : FALSE);
+}
+
+void CTeamTalkDlg::UpdateMainWindowElements()
+{
+    int nVuMeter = m_xmlSettings.GetVuMeterUpdate() ? SW_SHOW : SW_HIDE;
+    m_wndVU.ShowWindow(nVuMeter);
+    m_wndVUProgress.ShowWindow(nVuMeter);
+
+    BOOL bVoiceAct = m_xmlSettings.GetShowVoiceActSlider();
+    m_wndVoicePic.ShowWindow(bVoiceAct ? SW_SHOW : SW_HIDE);
+    // slider is only shown when voice activation is enabled
+    m_wndVoiceSlider.ShowWindow(bVoiceAct && m_wndVoiceSlider.IsWindowEnabled() ? SW_SHOW : SW_HIDE);
+}
+
+void CTeamTalkDlg::OnUpdateViewVoiceLevelMeter(CCmdUI *pCmdUI)
+{
+    pCmdUI->SetCheck(m_xmlSettings.GetVuMeterUpdate() ? BST_CHECKED : BST_UNCHECKED);
+}
+
+void CTeamTalkDlg::OnViewVoiceLevelMeter()
+{
+    BOOL bEnable = !m_xmlSettings.GetVuMeterUpdate();
+    m_xmlSettings.SetVuMeterUpdate(bEnable);
+    if (bEnable && (TT_GetFlags(ttInst) & CLIENT_CONNECTION))
+        SetTimer(TIMER_VOICELEVEL_ID, VUMETER_UPDATE_TIMEOUT, NULL);
+    else
+        KillTimer(TIMER_VOICELEVEL_ID);
+    UpdateMainWindowElements();
+}
+
+void CTeamTalkDlg::OnUpdateViewVoiceActSlider(CCmdUI *pCmdUI)
+{
+    pCmdUI->SetCheck(m_xmlSettings.GetShowVoiceActSlider() ? BST_CHECKED : BST_UNCHECKED);
+}
+
+void CTeamTalkDlg::OnViewVoiceActSlider()
+{
+    m_xmlSettings.SetShowVoiceActSlider(!m_xmlSettings.GetShowVoiceActSlider());
+    UpdateMainWindowElements();
 }
 
 void CTeamTalkDlg::OnUpdateChannelsPauseResumeStream(CCmdUI *pCmdUI)

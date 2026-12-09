@@ -1046,6 +1046,7 @@
     <item id="2724">Play</item>
     <item id="2725">Failed to change playback position</item>
     <item id="2726">Failed to change volume of the stream</item>
+    <item id="2727">&amp;View</item>
     <item id="32791">What is my &amp;IP-address?</item>
     <item id="32798">&amp;Op\tCtrl+O</item>
     <item id="32801">Vie&amp;w Channel Messages\tF10</item>
@@ -1173,4 +1174,6 @@
     <item id="33602">&amp;Move Selected to Unbanned List</item>
     <item id="33603">&amp;Move Selected to Banned List</item>
     <item id="34000">Pause/Resume St&amp;ream\tCtrl+Shift+P</item>
+    <item id="34001">Voice &amp;Level Meter</item>
+    <item id="34002">Voice &amp;Activation Slider</item>
 </language>

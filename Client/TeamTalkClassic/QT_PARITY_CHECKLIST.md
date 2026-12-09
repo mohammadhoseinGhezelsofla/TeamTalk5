@@ -283,7 +283,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `decb69391 355dd31f5` — Add filter edit to BannedDlg.
 - [ ] **Q096** `chosen` [S] Ability to reorder column of "User Accounts" and "Online Users" dialog  
   Qt: `9d2d6b199 37cb37c93` — Classic OnlineUsersDlg/UserAccountsDlg use list controls; enable header drag reorder (LVS_EX_HEADERDRAGDROP).
-- [ ] **Q095** `chosen` [M] Ability to hide some elements of main window  
+- [x] **Q095** `chosen` [M] Ability to hide some elements of main window  
   Qt: `?` — Hide main-window elements option; Classic has fixed layout with splitter, add show/hide options in WindowPage.
 - [x] **Q094** `chosen` [S] Ability to sort Ban List  
   Qt: `0893aa72b` — Sort in Classic BannedDlg (gui/BannedDlg.cpp); no sorting present.

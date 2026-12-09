@@ -1753,6 +1753,11 @@ BEGIN
             MENUITEM "Enable &Automatic Gain Control", ID_SOUNDCONFIG_AGC
             MENUITEM "Enable &Denoising",           ID_SOUNDCONFIG_DENOISE
         END
+        POPUP "&View"
+        BEGIN
+            MENUITEM "Voice &Level Meter",          ID_VIEW_VOICELEVELMETER
+            MENUITEM "Voice &Activation Slider",    ID_VIEW_VOICEACTSLIDER
+        END
         MENUITEM "Recor&d Conversations\tCtrl+Alt+A", ID_USERS_STORECONVERSATIONSTODISK
         MENUITEM "&Speak Client Statistics\tCtrl+T", ID_CLIENT_SPEAKCLIENTSTATS
         MENUITEM SEPARATOR
@@ -2955,6 +2960,7 @@ BEGIN
     IDS_MEDIAPLAY           "Play"
     IDS_STREAMSEEKFAILED    "Failed to change playback position"
     IDS_STREAMVOLUMEFAILED  "Failed to change volume of the stream"
+    IDS_VIEWMENU            "&View"
 END
 
 #endif    // Neutral resources

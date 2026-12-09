@@ -544,6 +544,12 @@ public:
     afx_msg void OnChannelsStreamMediaFileToChannel();
     afx_msg void OnUpdateChannelsPauseResumeStream(CCmdUI *pCmdUI);
     afx_msg void OnChannelsPauseResumeStream();
+    afx_msg void OnUpdateViewVoiceLevelMeter(CCmdUI *pCmdUI);
+    afx_msg void OnViewVoiceLevelMeter();
+    afx_msg void OnUpdateViewVoiceActSlider(CCmdUI *pCmdUI);
+    afx_msg void OnViewVoiceActSlider();
+    // show/hide optional controls of main window
+    void UpdateMainWindowElements();
     afx_msg void OnUpdateSubscriptionsDesktopacces(CCmdUI *pCmdUI);
     afx_msg void OnSubscriptionsDesktopacces();
     afx_msg void OnUpdateUsersAllowdesktopaccess(CCmdUI *pCmdUI);
