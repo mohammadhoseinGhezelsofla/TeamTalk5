@@ -2973,6 +2973,14 @@ BOOL CTeamTalkDlg::OnInitDialog()
 
     nTextLimit = m_xmlSettings.GetMaxTextLength(DEFAULT_MAX_STRING_LENGTH);
 
+    //use system language by default on first start
+    if(bRunWizard && m_xmlSettings.GetLanguageFile().empty())
+    {
+        CString szSystemLanguage = GetSystemLanguageFile();
+        if(!szSystemLanguage.IsEmpty())
+            m_xmlSettings.SetLanguageFile(STR_UTF8(szSystemLanguage.GetBuffer()));
+    }
+
     //setup language
     CString szLanguage = STR_UTF8( m_xmlSettings.GetLanguageFile().c_str() );
     if(!szLanguage.IsEmpty())

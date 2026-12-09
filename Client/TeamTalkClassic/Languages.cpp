@@ -199,3 +199,41 @@ void GetLanguageFiles(CStringList& languagefiles)
     }
     SetCurrentDirectory(szCurDir);
 }
+
+CString GetSystemLanguageFile()
+{
+    WCHAR szLocale[LOCALE_NAME_MAX_LENGTH] = {};
+    if (!::LCIDToLocaleName(MAKELCID(::GetUserDefaultUILanguage(), SORT_DEFAULT), szLocale, LOCALE_NAME_MAX_LENGTH, 0))
+        return CString();
+
+    CString szName;
+    CString szLocaleName = szLocale; // e.g. "pt-BR"
+    if (szLocaleName.Left(3).CompareNoCase(_T("zh-")) == 0)
+    {
+        szName = (szLocaleName.CompareNoCase(_T("zh-CN")) == 0 || szLocaleName.CompareNoCase(_T("zh-SG")) == 0 ||
+                  szLocaleName.Find(_T("Hans")) >= 0) ? _T("Chinese_Simplified") : _T("Chinese_Traditional");
+    }
+    else if (szLocaleName.Left(3).CompareNoCase(_T("pt-")) == 0)
+        szName = szLocaleName.CompareNoCase(_T("pt-BR")) == 0 ? _T("Portuguese_BR") : _T("Portuguese_PT");
+    else
+    {
+        WCHAR szLanguage[128] = {};
+        if (!::GetLocaleInfoEx(szLocale, LOCALE_SENGLISHLANGUAGENAME, szLanguage, 128))
+            return CString();
+        szName = szLanguage;
+    }
+
+    // English is the built-in language
+    if (szName.CompareNoCase(_T("English")) == 0)
+        return CString();
+
+    CStringList files;
+    GetLanguageFiles(files);
+    for (POSITION pos = files.GetHeadPosition(); pos != NULL;)
+    {
+        CString szFile = files.GetNext(pos);
+        if (szFile.CompareNoCase(szName + _T(".lng")) == 0)
+            return szFile;
+    }
+    return CString();
+}

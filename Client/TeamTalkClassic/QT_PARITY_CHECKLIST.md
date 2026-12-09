@@ -257,7 +257,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `5a8df1b87 3435ee753` — AboutBox compile date/time use fixed format; use locale format.
 - [ ] **Q112** `chosen` [S] Locale file size now also use in "File Transfer" dialog  
   Qt: `975a8191f` — FileTransferDlg uses raw KBytes; use locale formatted size (see Q054).
-- [ ] **Q111** `auto` [S] **(partial)** System language used by default  
+- [x] **Q111** `auto` [S] **(partial)** System language used by default  
   Qt: `dd4412ab5 c53c9c6d9` — Classic has Languages.cpp and IDC_COMBO_LANGUAGE but uses file-based selection; default to system language at first start.
 - [ ] **Q110** `chosen` [S] Transfer progress bar in "File Transfer" dialog can now get focus  
   Qt: `368f63391` — File Transfer progress focusable in FileTransferDlg.
