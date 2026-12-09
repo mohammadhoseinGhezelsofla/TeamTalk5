@@ -473,6 +473,9 @@ namespace teamtalk {
         void SetTTSOutputMode(int nMode);
         int GetTTSOutputMode();
 
+        void SetTTSAnnounceServerName(bool bEnable);
+        bool GetTTSAnnounceServerName();
+
         void SetClientSoundsVsVoice(int nPercent);
         int GetClientSoundsVsVoice(int nDefPercent);
 

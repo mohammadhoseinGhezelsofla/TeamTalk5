@@ -1467,7 +1467,18 @@ void CTeamTalkDlg::OnUserLogin(const TTMessage& msg)
             AddStatusText(szMsg);
         PlaySoundEvent(SOUNDEVENT_USER_LOGGED_IN);
         if (m_xmlSettings.GetEventTTSEvents() & TTS_USER_LOGGEDIN)
-            AddTextToSpeechMessage(szMsg);
+        {
+            if (m_xmlSettings.GetTTSAnnounceServerName())
+            {
+                ServerProperties srvprop = {};
+                TT_GetServerProperties(ttInst, &srvprop);
+                CString szSrvMsg;
+                szSrvMsg.Format(LoadText(IDS_USERLOGINSRV, _T("%s has logged in on %s")), GetDisplayName(user), LimitText(srvprop.szServerName));
+                AddTextToSpeechMessage(szSrvMsg);
+            }
+            else
+                AddTextToSpeechMessage(szMsg);
+        }
     }
 
     // sync user settings from cache
@@ -1500,7 +1511,18 @@ void CTeamTalkDlg::OnUserLogout(const TTMessage& msg)
         AddStatusText(szMsg);
     PlaySoundEvent(SOUNDEVENT_USER_LOGGED_OUT);
     if(m_xmlSettings.GetEventTTSEvents() & TTS_USER_LOGGEDOUT)
-        AddTextToSpeechMessage(szMsg);
+    {
+        if (m_xmlSettings.GetTTSAnnounceServerName())
+        {
+            ServerProperties srvprop = {};
+            TT_GetServerProperties(ttInst, &srvprop);
+            CString szSrvMsg;
+            szSrvMsg.Format(LoadText(IDS_USERLOGOUTSRV, _T("%s has logged out from %s")), GetDisplayName(user), LimitText(srvprop.szServerName));
+            AddTextToSpeechMessage(szSrvMsg);
+        }
+        else
+            AddTextToSpeechMessage(szMsg);
+    }
 
     // user settings in cache
     CString szCacheID = UserCacheID(msg.user);
@@ -3796,6 +3818,7 @@ void CTeamTalkDlg::OnFilePreferences()
     ////////////////////////
     ttspage.m_uTTSEvents = m_xmlSettings.GetEventTTSEvents();
     ttspage.m_nOutputMode = m_xmlSettings.GetTTSOutputMode();
+    ttspage.m_bAnnounceServerName = m_xmlSettings.GetTTSAnnounceServerName();
 
     ////////////////////////
     // ShortCuts
@@ -4096,6 +4119,7 @@ void CTeamTalkDlg::OnFilePreferences()
         ///////////////////////////////////////
         m_xmlSettings.SetEventTTSEvents(ttspage.m_uTTSEvents);
         m_xmlSettings.SetTTSOutputMode(ttspage.m_nOutputMode);
+        m_xmlSettings.SetTTSAnnounceServerName(ttspage.m_bAnnounceServerName);
         EnableSpeech(ttspage.m_uTTSEvents != 0);
 
         ///////////////////////////////////////

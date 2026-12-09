@@ -1292,6 +1292,9 @@
 #define IDS_TTSOUTPUT_SPEECHBRAILLE     2138
 #define IDS_TTSOUTPUT_SPEECH            2139
 #define IDS_TTSOUTPUT_BRAILLE           2140
+#define IDC_CHECK_TTSSERVERNAME         2141
+#define IDS_USERLOGINSRV                2142
+#define IDS_USERLOGOUTSRV               2143
 
 // Next default values for new objects
 // 

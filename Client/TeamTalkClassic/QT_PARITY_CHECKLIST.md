@@ -244,7 +244,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
 
 - [ ] **Q122** `chosen` [S] Option to show channel topic in channel list  
   Qt: `ca8966851` — Add option in WindowPage and append chan.szTopic in CSessionTreeCtrl channel label (SessionTreeCtrl.cpp ~1060); no topic handling there now.
-- [ ] **Q121** `chosen` [S] Option to announce server name on some server related Text-To-Speech events  
+- [x] **Q121** `chosen` [S] Option to announce server name on some server related Text-To-Speech events  
   Qt: `a3c6912d4,0f2be715d` — Add setting and TTS-event checkbox; include server name in AddTextToSpeechMessage strings for server events (TeamTalkDlg.cpp CLIENTEVENT_CON_* handlers).
 - [ ] **Q120** `chosen` [S] Option to show server's message of the day in a welcome dialog box  
   Qt: `57fae9049` — Classic only prints MOTD in chat (ChatRichEditCtrl::SetServerInfo); add Preferences option (Window/General page) and MessageBox on login.

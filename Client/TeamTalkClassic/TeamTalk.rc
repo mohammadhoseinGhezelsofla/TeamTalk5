@@ -927,6 +927,7 @@ BEGIN
     CONTROL         "",IDC_TREE_TTS,"SysTreeView32",TVS_CHECKBOXES | WS_BORDER | WS_HSCROLL | WS_TABSTOP,10,17,240,170
     LTEXT           "Output mode",IDC_STATIC_TTSOUTPUTMODE,10,194,80,8
     COMBOBOX        IDC_COMBO_TTSOUTPUTMODE,92,192,158,60,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    CONTROL         "Announce server name for server events",IDC_CHECK_TTSSERVERNAME,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,211,240,10
     GROUPBOX        "Enable/disable text to speech events",IDC_STATIC_TTS,7,7,246,226
 END
 
@@ -2802,6 +2803,8 @@ BEGIN
     IDS_TTSOUTPUT_SPEECHBRAILLE "Speech and Braille"
     IDS_TTSOUTPUT_SPEECH    "Speech only"
     IDS_TTSOUTPUT_BRAILLE   "Braille only"
+    IDS_USERLOGINSRV        "%s has logged in on %s"
+    IDS_USERLOGOUTSRV       "%s has logged out from %s"
 END
 
 #endif    // Neutral resources
