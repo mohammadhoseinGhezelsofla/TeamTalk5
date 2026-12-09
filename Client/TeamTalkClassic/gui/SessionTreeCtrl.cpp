@@ -915,6 +915,14 @@ void CSessionTreeCtrl::ShowSubChannelUserCount(BOOL bShow)
         UpdateAll();
 }
 
+void CSessionTreeCtrl::ShowIcons(BOOL bShow)
+{
+    m_bShowIcons = bShow;
+    // item image indices are kept since they hold user/channel state,
+    // only the image list is removed.
+    SetImageList(bShow ? &m_ImageList : NULL, TVSIL_NORMAL);
+}
+
 void CSessionTreeCtrl::SetSortOrder(SortOrder order)
 {
     m_sortOrder = order;
@@ -1139,15 +1147,19 @@ void CSessionTreeCtrl::OnTvnBegindrag(NMHDR *pNMHDR, LRESULT *pResult)
     if(IsChannel(img))
         return;
 
+    // without icons there's no image list for creating a drag image
     m_pDragImage = CreateDragImage(m_hItemDrag);
-    if( !m_pDragImage )
+    if( !m_pDragImage && m_bShowIcons )
         return;
 
     m_bLDragging = TRUE;
-    m_pDragImage->BeginDrag(0, CPoint(-15,-15));
-    POINT pt = pNMTreeView->ptDrag;
-    ClientToScreen( &pt );
-    m_pDragImage->DragEnter(NULL, pt);
+    if (m_pDragImage)
+    {
+        m_pDragImage->BeginDrag(0, CPoint(-15,-15));
+        POINT pt = pNMTreeView->ptDrag;
+        ClientToScreen( &pt );
+        m_pDragImage->DragEnter(NULL, pt);
+    }
     SetCapture();
 }
 
@@ -1185,6 +1197,7 @@ void CSessionTreeCtrl::OnLButtonUp(UINT nFlags, CPoint point)
         ReleaseCapture();
 
         delete m_pDragImage;
+        m_pDragImage = NULL;
 
         // Remove drop target highlighting
         SelectDropTarget(NULL);

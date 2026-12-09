@@ -328,6 +328,8 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,221,112,16
     CONTROL         "Show emojis for user and channel states",IDC_CHECK_EMOJI,
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,134,167,112,16
+    CONTROL         "Show user and channel icons",IDC_CHECK_SHOWTREEICONS,
+                    "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,134,185,112,16
     GROUPBOX        "Messages",IDC_STATIC_GRPMESSAGES,7,244,246,66
     CONTROL         "Popup message dialog on incoming message",IDC_CHECK_POPUPMSG,
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,256,112,16

@@ -1411,6 +1411,16 @@ namespace teamtalk {
         return GetValueBool(true, "window/show-subchannel-user-count", bDefault);
     }
 
+    void ClientXML::SetShowTreeIcons(bool bEnable)
+    {
+        SetValueBool("window/show-tree-icons", bEnable);
+    }
+
+    bool ClientXML::GetShowTreeIcons(bool bDefault)
+    {
+        return GetValueBool(true, "window/show-tree-icons", bDefault);
+    }
+
     /***********************************/
     /*********** <client> **************/
     /***********************************/

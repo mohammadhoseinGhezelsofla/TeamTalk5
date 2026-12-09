@@ -60,6 +60,7 @@ CWindowPage::CWindowPage()
     , m_bAutoExpand(FALSE)
     , m_bActivateMsgDlg(TRUE)
     , m_bSubChanUserCount(FALSE)
+    , m_bShowTreeIcons(TRUE)
 {
     m_bTray = FALSE;
     m_bStartMinimized = FALSE;
@@ -104,6 +105,7 @@ void CWindowPage::DoDataExchange(CDataExchange* pDX)
     DDX_Check(pDX, IDC_CHECK_AUTOEXPANDCHANNELS, m_bAutoExpand);
     DDX_Check(pDX, IDC_CHECK_ACTIVATEMSGDLG, m_bActivateMsgDlg);
     DDX_Check(pDX, IDC_CHECK_SUBCHANUSERCOUNT, m_bSubChanUserCount);
+    DDX_Check(pDX, IDC_CHECK_SHOWTREEICONS, m_bShowTreeIcons);
     DDX_Control(pDX, IDC_CHECK_SHOWUSERCOUNT, m_wndShowUserCount);
     DDX_Control(pDX, IDC_CHECK_SUBCHANUSERCOUNT, m_wndSubChanUserCount);
 }

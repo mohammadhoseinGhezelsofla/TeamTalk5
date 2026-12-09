@@ -2939,6 +2939,7 @@ BOOL CTeamTalkDlg::OnInitDialog()
 
     //show user count in treectrl
     m_wndTree.ShowSubChannelUserCount(m_xmlSettings.GetShowSubChannelUserCount());
+    m_wndTree.ShowIcons(m_xmlSettings.GetShowTreeIcons());
     m_wndTree.ShowUserCount(m_xmlSettings.GetShowUserCount());
 
     m_wndTree.SetSortOrder((SortOrder)m_xmlSettings.GetSortOrder());
@@ -3698,6 +3699,7 @@ void CTeamTalkDlg::OnFilePreferences()
     windowpage.m_bAutoExpand = m_xmlSettings.GetAutoExpandChannels();
     windowpage.m_bActivateMsgDlg = m_xmlSettings.GetActivateMessageDialog();
     windowpage.m_bSubChanUserCount = m_xmlSettings.GetShowSubChannelUserCount();
+    windowpage.m_bShowTreeIcons = m_xmlSettings.GetShowTreeIcons();
 
     ///////////////////////
     // client settings
@@ -3907,6 +3909,8 @@ void CTeamTalkDlg::OnFilePreferences()
         m_xmlSettings.SetShowUserCount(windowpage.m_bShowUserCount);
         m_xmlSettings.SetShowSubChannelUserCount(windowpage.m_bSubChanUserCount);
         m_wndTree.ShowSubChannelUserCount(windowpage.m_bSubChanUserCount);
+        m_xmlSettings.SetShowTreeIcons(windowpage.m_bShowTreeIcons);
+        m_wndTree.ShowIcons(windowpage.m_bShowTreeIcons);
         m_wndTree.ShowUserCount(windowpage.m_bShowUserCount);
 
         m_xmlSettings.SetShowUsernames(windowpage.m_bShowUsername);

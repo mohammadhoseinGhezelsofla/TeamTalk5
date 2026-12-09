@@ -78,6 +78,7 @@ public:
     BOOL m_bAutoExpand;
     BOOL m_bActivateMsgDlg;
     BOOL m_bSubChanUserCount;
+    BOOL m_bShowTreeIcons;
     CButton m_wndShowUserCount;
     CButton m_wndSubChanUserCount;
     afx_msg void OnBnClickedCheckShowusercount();

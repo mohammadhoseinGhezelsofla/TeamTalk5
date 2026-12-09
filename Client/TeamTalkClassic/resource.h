@@ -1259,6 +1259,7 @@
 #define IDC_EDIT_IDLEMSG                2205
 #define IDS_CHANNELUSERSCOUNT           2206
 #define IDC_CHECK_SUBCHANUSERCOUNT      2207
+#define IDC_CHECK_SHOWTREEICONS         2208
 
 // Next default values for new objects
 // 

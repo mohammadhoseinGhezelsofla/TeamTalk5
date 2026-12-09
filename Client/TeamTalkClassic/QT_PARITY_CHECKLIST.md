@@ -221,7 +221,7 @@ To do: 158 items — effort S: 106, M: 43, L: 9.
   Qt: `776b2859c` — Classic Ctrl+G on channel (OnUserinfoSpeakuserinfo) speaks no files count at all; add files count (admins or own channel only).
 - [ ] **Q146** `auto` [S] Label of files list now includes channel path  
   Qt: `9e0efc945` — Files tab/list accessible name is static IDS_FILESLISTLAB (FilesTab.cpp:185); append current channel path.
-- [ ] **Q144** `chosen` [M] Option in Display-tab to disable user and channel icons  
+- [x] **Q144** `chosen` [M] Option in Display-tab to disable user and channel icons  
   Qt: `d9beb10b4` — Add option to WindowPage and make SessionTreeCtrl skip user/channel icons (image list indices).
 - [ ] **Q142** `chosen` [S] **(partial)** Kick/Ban From Server now in context menu of Online Users dialog  
   Qt: `9f256ae40` — OnlineUsersDlg popup has Kick (channel only, ID_POPUP_KICK) and Kick and Ban; add 'Kick From Server' item.
