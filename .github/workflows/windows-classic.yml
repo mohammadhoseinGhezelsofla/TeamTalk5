@@ -16,12 +16,20 @@ jobs:
       with:
         submodules: true
 
+    - name: Cache prebuilt toolchain
+      id: cache-toolchain
+      uses: actions/cache@v4
+      with:
+        path: ${{runner.workspace}}/install-toolchain
+        key: windows-x64-toolchain-v1-${{ hashFiles('Library/TeamTalkLib/build/**/CMakeLists.txt', 'Library/TeamTalkLib/build/**/*.patch') }}
+
     - name: Install Doxygen
       uses: ssciwr/doxygen-install@v2
       with:
         version: '1.17.0'
 
     - name: Install MSYS2
+      if: steps.cache-toolchain.outputs.cache-hit != 'true'
       uses: msys2/setup-msys2@v2
       with:
         msystem: MSYS
@@ -31,6 +39,7 @@ jobs:
         release: false
 
     - name: Install NASM
+      if: steps.cache-toolchain.outputs.cache-hit != 'true'
       working-directory: ${{runner.workspace}}
       shell: cmd
       run: |
@@ -56,6 +65,7 @@ jobs:
         -DBUILD_TEAMTALK_CLIENT_TTSERVERLOG=OFF
         -DBUILD_TEAMTALK_CLIENT_TTSERVERLOG_DOTNET=OFF
         -DFEATURE_WEBRTC=OFF
+        -DTOOLCHAIN_BUILD_EXTERNALPROJECTS=${{ steps.cache-toolchain.outputs.cache-hit == 'true' && 'OFF' || 'ON' }}
         -DTOOLCHAIN_INSTALL_PREFIX=${{runner.workspace}}/install-toolchain
         -DCMAKE_INSTALL_PREFIX=${{runner.workspace}}/install-teamtalk
 
