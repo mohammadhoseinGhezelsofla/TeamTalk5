@@ -34,10 +34,13 @@ ArchitecturesInstallIn64BitMode=x64compatible
 [Types]
 Name: "i_client"; Description: "{cm:Client}"
 Name: "i_full"; Description: "{cm:Full}"
+Name: "i_classic"; Description: "{cm:Classic}"
+Name: "i_classic_full"; Description: "{cm:ClassicFull}"
 
 [Components]
 Name: "client"; Description: "Client files"; Types: i_client i_full; Flags: fixed
-Name: "server"; Description: "Server files"; Types: i_full
+Name: "classic"; Description: "Classic Client files"; Types: i_classic i_classic_full; Flags: fixed
+Name: "server"; Description: "Server files"; Types: i_full i_classic_full
 
 [Languages]
 Name: ar; MessagesFile: "compiler:Languages\Arabic.isl"
@@ -78,14 +81,24 @@ BeveledLabel={cm:LanguageName}
 [CustomMessages]
 en.Client=TeamTalk 5 Client
 en.Full=TeamTalk 5 Client & Server
+en.Classic=TeamTalk 5 Classic Client for Accessibility
+en.ClassicFull=TeamTalk 5 Classic Client for Accessibility & Server
 fa.Client=برنامۀ تیم‌تاک5
 fa.Full=برنامۀ تیم‌تاک5 همراه با سِروِر
+fa.Classic=برنامۀ تیم‌تاک5 کلاسیک (ویژۀ دسترسی‌پذیری)
+fa.ClassicFull=برنامۀ تیم‌تاک5 کلاسیک همراه با سِروِر
 fr.Client=Client TeamTalk 5
 fr.Full=Client et Serveur TeamTalk 5
+fr.Classic=Client TeamTalk 5 Classic pour l'accessibilité
+fr.ClassicFull=Client TeamTalk 5 Classic et Serveur
 ko.Client=TeamTalk 5 클라이언트
 ko.Full=TeamTalk 5 클라이언트 및 서버
+ko.Classic=TeamTalk 5 클래식 클라이언트 (접근성용)
+ko.ClassicFull=TeamTalk 5 클래식 클라이언트 및 서버
 zh_CN.Client=TeamTalk 5 客户端
 zh_CN.Full=TeamTalk 5 客户端 & 服务器
+zh_CN.Classic=TeamTalk 5 经典客户端（无障碍版）
+zh_CN.ClassicFull=TeamTalk 5 经典客户端 & 服务器
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
@@ -96,7 +109,8 @@ Name: "quicklaunchicon"; Description: "{cm:CreateQuickLaunchIcon}"; GroupDescrip
 Source: "{#InstallDir}\Client\qtTeamTalk\windeployqt\*"; Excludes: "vc_redist.x64.exe"; DestDir: "{app}"; Components: client; Flags: ignoreversion recursesubdirs; Check: Is64BitInstallMode;
 Source: "{#InstallDir}\Client\qtTeamTalk\windeployqt\vc_redist.x64.exe"; DestDir: {tmp}; Components: client; Flags: deleteafterinstall; Check: Is64BitInstallMode;
 Source: "{#InstallDir}\Client\qtTeamTalk\TeamTalk5.exe"; DestDir: "{app}"; Components: client; Flags: ignoreversion; Check: Is64BitInstallMode;
-Source: "{#InstallDir}\Library\TeamTalk_DLL\TeamTalk5.dll"; DestDir: "{app}"; Components: client; Flags: ignoreversion; Check: Is64BitInstallMode;
+Source: "{#InstallDir}\Client\TeamTalkClassic\TeamTalk5Classic.exe"; DestDir: "{app}"; Components: classic; Flags: ignoreversion; Check: Is64BitInstallMode;
+Source: "{#InstallDir}\Library\TeamTalk_DLL\TeamTalk5.dll"; DestDir: "{app}"; Components: client classic; Flags: ignoreversion; Check: Is64BitInstallMode;
 Source: "{#InstallDir}\Server\tt5svc.exe"; DestDir: "{app}"; Components: server; Flags: ignoreversion; Check: Is64BitInstallMode;
 Source: "{#InstallDir}\Server\tt5srv.exe"; DestDir: "{app}"; Components: server; Flags: ignoreversion; Check: Is64BitInstallMode;
 
@@ -106,22 +120,27 @@ Source: "{#BaseDir}\Setup\Server\Windows\tt5svc_install.bat"; DestDir: "{app}"; 
 Source: "{#BaseDir}\Setup\Server\Windows\tt5svc_uninstall.bat"; DestDir: "{app}"; Components: server; Flags: ignoreversion;
 Source: "{#BaseDir}\Setup\Server\Windows\tt5srv_console.bat"; DestDir: "{app}"; Components: server; Flags: ignoreversion;
 Source: "{#BaseDir}\Setup\Client\Windows\TeamTalk5.ini"; DestDir: "{userappdata}\BearWare.dk"; Components: client; Flags: ignoreversion onlyifdoesntexist;
-Source: "License.txt"; DestDir: "{app}"; Components: client; Flags: ignoreversion;
-Source: "{#BaseDir}\Documentation\TeamTalk\output\TeamTalk5.chm"; DestDir: "{app}"; Components: client; Flags: ignoreversion;
+Source: "License.txt"; DestDir: "{app}"; Components: client classic; Flags: ignoreversion;
+Source: "{#BaseDir}\Documentation\TeamTalk\output\TeamTalk5.chm"; DestDir: "{app}"; Components: client classic; Flags: ignoreversion;
 ;wave files
-Source: "{#BaseDir}\Setup\Client\Sounds\Majorly-G\*"; DestDir: "{app}\Sounds\Majorly-G"; Components: client; Flags: ignoreversion;
-Source: "{#BaseDir}\Setup\Client\Sounds\Old\*"; DestDir: "{app}\Sounds\Old"; Components: client; Flags: ignoreversion;
-Source: "{#BaseDir}\Setup\Client\Sounds\*.wav"; DestDir: "{app}\Sounds"; Components: client; Flags: ignoreversion;
+Source: "{#BaseDir}\Setup\Client\Sounds\Majorly-G\*"; DestDir: "{app}\Sounds\Majorly-G"; Components: client classic; Flags: ignoreversion;
+Source: "{#BaseDir}\Setup\Client\Sounds\Old\*"; DestDir: "{app}\Sounds\Old"; Components: client classic; Flags: ignoreversion;
+Source: "{#BaseDir}\Setup\Client\Sounds\*.wav"; DestDir: "{app}\Sounds"; Components: client classic; Flags: ignoreversion;
 ;language files
 Source: "{#BaseDir}\Client\qtTeamTalk\languages\*.qm"; DestDir: "{app}\languages"; Components: client; Flags: ignoreversion;
+;classic language files
+Source: "{#BaseDir}\Client\TeamTalkClassic\lng_classic\*.lng"; DestDir: "{app}\lng_classic"; Components: classic; Flags: ignoreversion;
 
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
 
 [Icons]
 Name: "{group}\TeamTalk 5"; Filename: "{app}\TeamTalk5.exe"; WorkingDir: "{app}"; Components: client;
+Name: "{group}\TeamTalk 5 Classic"; Filename: "{app}\TeamTalk5Classic.exe"; WorkingDir: "{app}"; Components: classic;
 Name: "{commondesktop}\TeamTalk 5"; Filename: "{app}\TeamTalk5.exe"; WorkingDir: "{app}"; Components: client; Tasks: desktopicon;
+Name: "{commondesktop}\TeamTalk 5 Classic"; Filename: "{app}\TeamTalk5Classic.exe"; WorkingDir: "{app}"; Components: classic; Tasks: desktopicon;
 Name: "{group}\TeamTalk 5 Help"; Filename: "{app}\TeamTalk5.chm"; WorkingDir: "{app}";
 Name: "{userappdata}\Microsoft\Internet Explorer\Quick Launch\TeamTalk"; Filename: "{app}\TeamTalk5.exe"; WorkingDir: "{app}"; Components: client; Tasks: quicklaunchicon;
+Name: "{userappdata}\Microsoft\Internet Explorer\Quick Launch\TeamTalk"; Filename: "{app}\TeamTalk5Classic.exe"; WorkingDir: "{app}"; Components: classic; Tasks: quicklaunchicon;
 Name: "{group}\TeamTalk 5 NT Service\Install TeamTalk NT Service"; Filename: "{app}\tt5svc_install.bat"; WorkingDir: "{app}"; Components: server;
 Name: "{group}\TeamTalk 5 NT Service\Uninstall TeamTalk NT Service"; Filename: "{app}\tt5svc_uninstall.bat"; WorkingDir: "{app}"; Components: server;
 Name: "{group}\TeamTalk 5 Console Server"; Filename: "{app}\tt5srv_console.bat"; WorkingDir: "{app}"; Components: server;
@@ -129,28 +148,33 @@ Name: "{group}\TeamTalk 5 Console Server"; Filename: "{app}\tt5srv_console.bat";
 [Run]
 Filename: "{tmp}\vc_redist.x64.exe"; Parameters: "/install /quiet /norestart"; Components: client; Check: NeedsVCRedist;
 Filename: "{app}\TeamTalk5.exe"; Description: "{cm:LaunchProgram,TeamTalk}"; WorkingDir: "{app}"; Parameters: ""; Components: client; Flags: postinstall nowait skipifsilent
+Filename: "{app}\TeamTalk5Classic.exe"; Description: "{cm:LaunchProgram,TeamTalk}"; WorkingDir: "{app}"; Parameters: ""; Components: classic; Flags: postinstall nowait skipifsilent
 
 [Registry]
 Root: HKCR; Subkey: "TeamTalk"; ValueType: none; Flags: uninsdeletekey
 Root: HKCR; Subkey: "TeamTalk"; ValueType: string; ValueData: "TeamTalk Host Settings"; Flags: uninsdeletekey
 Root: HKCR; Subkey: "TeamTalk\DefaultIcon"; ValueType: none; Flags: uninsdeletekey
 Root: HKCR; Subkey: "TeamTalk\DefaultIcon"; ValueType: string; ValueData: """{app}\TeamTalk5.exe"""; Components: client; Flags: uninsdeletekey
+Root: HKCR; Subkey: "TeamTalk\DefaultIcon"; ValueType: string; ValueData: """{app}\TeamTalk5Classic.exe"""; Components: classic; Flags: uninsdeletekey
 Root: HKCR; Subkey: "TeamTalk\Shell"; ValueType: none; Flags: uninsdeletekey
 Root: HKCR; Subkey: "TeamTalk\Shell"; ValueType: string; ValueData: "Open"; Flags: uninsdeletekey
 Root: HKCR; Subkey: "TeamTalk\Shell\Open"; ValueType: none; Flags: uninsdeletekey
 Root: HKCR; Subkey: "TeamTalk\Shell\Open"; ValueType: string; ValueData: ""; Flags: uninsdeletekey
 Root: HKCR; Subkey: "TeamTalk\Shell\Open\Command"; ValueType: string; ValueData: """{app}\TeamTalk5.exe"" ""%1"""; Components: client; Flags: uninsdeletekey
+Root: HKCR; Subkey: "TeamTalk\Shell\Open\Command"; ValueType: string; ValueData: """{app}\TeamTalk5Classic.exe"" ""%1"""; Components: classic; Flags: uninsdeletekey
 
 Root: HKCR; Subkey: "tt"; ValueType: none; Flags: uninsdeletekey
 Root: HKCR; Subkey: "tt"; ValueType: string; ValueData: "URL:TeamTalk Protocol"; Flags: uninsdeletekey
 Root: HKCR; Subkey: "tt"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""; Flags: uninsdeletekey
 Root: HKCR; Subkey: "tt\DefaultIcon"; ValueType: none; Flags: uninsdeletekey
 Root: HKCR; Subkey: "tt\DefaultIcon"; ValueType: string; ValueData: """{app}\TeamTalk5.exe"""; Components: client; Flags: uninsdeletekey
+Root: HKCR; Subkey: "tt\DefaultIcon"; ValueType: string; ValueData: """{app}\TeamTalk5Classic.exe"""; Components: classic; Flags: uninsdeletekey
 Root: HKCR; Subkey: "tt\Shell"; ValueType: none; Flags: uninsdeletekey
 Root: HKCR; Subkey: "tt\Shell"; ValueType: string; ValueData: "Open"; Flags: uninsdeletekey
 Root: HKCR; Subkey: "tt\Shell\Open"; ValueType: none; Flags: uninsdeletekey
 Root: HKCR; Subkey: "tt\Shell\Open"; ValueType: string; ValueData: ""; Flags: uninsdeletekey
 Root: HKCR; Subkey: "tt\Shell\Open\Command"; ValueType: string; ValueData: """{app}\TeamTalk5.exe"" ""%1"""; Components: client; Flags: uninsdeletekey
+Root: HKCR; Subkey: "tt\Shell\Open\Command"; ValueType: string; ValueData: """{app}\TeamTalk5Classic.exe"" ""%1"""; Components: classic; Flags: uninsdeletekey
 
 Root: HKCR; Subkey: ".tt"; ValueType: none; Flags: uninsdeletekey
 Root: HKCR; Subkey: ".tt"; ValueType: string; ValueData: "TeamTalk"; Flags: uninsdeletekey

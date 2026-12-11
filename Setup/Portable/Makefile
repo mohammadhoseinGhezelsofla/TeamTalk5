@@ -166,6 +166,8 @@ winclient:
 	rm -rf $(OUTDIR)/Client/windeployqt
 	cp $(TEAMTALK_ROOT)/Setup/Client/Windows/TeamTalk5.ini $(OUTDIR)/Client/
 	cp $(TEAMTALK_ROOT)/Setup/Client/Windows/TeamTalk5.ini $(OUTDIR)/Client/TeamTalk5.ini.default
+# Classic client
+	cp -r $(INSTALLDIR)/Client/TeamTalkClassic/* $(OUTDIR)/Client/
 # Shared files
 	cp $(INSTALLDIR)/Library/TeamTalk_DLL/TeamTalk5.dll $(OUTDIR)/Client/
 	cp -r $(TEAMTALK_ROOT)/Setup/Client/Sounds $(OUTDIR)/Client/Sounds
