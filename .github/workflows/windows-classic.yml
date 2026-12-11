@@ -1,0 +1,107 @@
+name: Windows Classic
+
+on:
+  push:
+    branches: [ "classic-parity" ]
+  pull_request:
+    branches: [ "classic-parity" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+      with:
+        submodules: true
+
+    - name: Install Doxygen
+      uses: ssciwr/doxygen-install@v2
+      with:
+        version: '1.17.0'
+
+    - name: Install MSYS2
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: MSYS
+        path-type: inherit
+        update: true
+        install: base-devel
+        release: false
+
+    - name: Install NASM
+      working-directory: ${{runner.workspace}}
+      shell: cmd
+      run: |
+        curl -L -o nasm.zip https://www.nasm.us/pub/nasm/releasebuilds/3.01/win64/nasm-3.01-win64.zip
+        7z x nasm.zip
+        echo %CD%\nasm-3.01>> %GITHUB_PATH%
+
+    - name: Configure CMake for Classic-only build
+      working-directory: ${{runner.workspace}}
+      run: >-
+        cmake -S TeamTalk5 -B output -A x64
+        -DBUILD_TEAMTALK_LIBRARIES=OFF
+        -DBUILD_TEAMTALK_SERVERS=OFF
+        -DBUILD_TEAMTALK_LIBRARY_DLLPRO=OFF
+        -DBUILD_TEAMTALK_SERVER_SRVEXEPRO=OFF
+        -DBUILD_TEAMTALK_SERVER_SVCEXEPRO=OFF
+        -DBUILD_TEAMTALK_LIBRARY_UNITTEST_CATCH2=OFF
+        -DBUILD_TEAMTALK_LIBRARY_UNITTEST_CATCH2_PERF=OFF
+        -DBUILD_TEAMTALK_CLIENT_QTTEAMTALK=OFF
+        -DBUILD_TEAMTALK_CLIENT_JSPAMBOT=OFF
+        -DBUILD_TEAMTALK_CLIENT_JTEAMTALK=OFF
+        -DBUILD_TEAMTALK_CLIENT_TEAMTALKAPP_DOTNET=OFF
+        -DBUILD_TEAMTALK_CLIENT_TTSERVERLOG=OFF
+        -DBUILD_TEAMTALK_CLIENT_TTSERVERLOG_DOTNET=OFF
+        -DFEATURE_WEBRTC=OFF
+        -DTOOLCHAIN_INSTALL_PREFIX=${{runner.workspace}}/install-toolchain
+        -DCMAKE_INSTALL_PREFIX=${{runner.workspace}}/install-teamtalk
+
+    - name: Build and install TeamTalk Classic
+      working-directory: ${{runner.workspace}}
+      shell: cmd
+      run: |
+        for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do set VSDIR=%%i
+        call "%VSDIR%\VC\Auxiliary\Build\vcvars64.bat"
+        cmake --build output --parallel --config Release --target install
+
+    - name: Compile TeamTalk5.chm
+      continue-on-error: true
+      working-directory: ${{github.workspace}}/Documentation/TeamTalk
+      shell: cmd
+      run: '"C:\Program Files (x86)\HTML Help Workshop\hhc.exe" output\index.hhp'
+
+    - name: Compile Inno Setup Classic installer
+      working-directory: ${{github.workspace}}/Setup/Installer/Windows
+      shell: cmd
+      run: |
+        iscc /DBaseDir="${{github.workspace}}" /DInstallDir="${{runner.workspace}}\install-teamtalk" TeamTalk5Classic.iss
+        move Output\*.exe ${{runner.workspace}}\
+
+    - name: Create Classic portable directory
+      working-directory: ${{runner.workspace}}
+      shell: pwsh
+      run: |
+        $out = Join-Path $PWD "TeamTalk5Classic_Portable-win64"
+        New-Item -ItemType Directory -Force -Path $out | Out-Null
+        Copy-Item "install-teamtalk\Client\TeamTalkClassic\TeamTalk5Classic.exe" $out
+        Copy-Item -Recurse "install-teamtalk\Client\TeamTalkClassic\lng_classic" (Join-Path $out "lng_classic")
+        Copy-Item "install-teamtalk\Library\TeamTalk_DLL\TeamTalk5.dll" $out
+        Copy-Item -Recurse "TeamTalk5\Setup\Client\Sounds" (Join-Path $out "Sounds")
+        Copy-Item "TeamTalk5\Setup\Installer\Windows\License.txt" $out
+        $chm = "TeamTalk5\Documentation\TeamTalk\output\TeamTalk5.chm"
+        if (Test-Path $chm) { Copy-Item $chm $out }
+
+    - name: Upload Classic Inno Setup installer artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: teamtalk-classic-installer-windows-x64
+        path: ${{runner.workspace}}/TeamTalk_*_Classic_Setup.exe
+
+    - name: Upload Classic portable artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: teamtalk-classic-portable-win64
+        path: ${{runner.workspace}}/TeamTalk5Classic_Portable-win64
