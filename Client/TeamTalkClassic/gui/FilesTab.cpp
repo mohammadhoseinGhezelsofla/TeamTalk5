@@ -180,6 +180,8 @@ BOOL CFilesTab::OnInitDialog()
 {
     CMyTab::OnInitDialog();
 
+    InstallFocusSafeList(m_wndFiles.GetSafeHwnd(), FALSE);
+
     static CResizer::CBorderInfo s_bi[] = {
 
         {IDC_LIST_FILES,    

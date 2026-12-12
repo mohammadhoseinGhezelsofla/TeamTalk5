@@ -504,6 +504,8 @@ BOOL CChatTemplatesDlg::OnInitDialog()
 
     TRANSLATE(*this, IDD);
 
+    InstallFocusSafeList(m_wndTypes.GetSafeHwnd(), TRUE);
+
     for (int i = 0; i < CHATTEMPLATE_COUNT; ++i)
         m_wndTypes.SetItemData(m_wndTypes.AddString(GetChatTemplateName(ChatTemplate(i))), i);
     m_wndTypes.SetCurSel(0);

@@ -163,4 +163,8 @@ BOOL IsSameAccel(const ACCEL& a, const ACCEL& b);
 void UpdateMenuShortcutText(CMenu& menu, const accelmap_t& accels);
 // Size in bytes as bytes, KB, MB or GB in user's locale (StrFormatByteSize)
 CString FormatByteSize(INT64 nBytes);
+// Subclass a Win32 ListBox or ListView so NVDA does not announce the focused item twice
+// on WM_SETFOCUS (accFocus CHILDID_SELF workaround), and optionally add 1-second
+// incremental letter navigation for ListBox controls.
+void InstallFocusSafeList(HWND hwnd, BOOL bLetterNav = FALSE);
 #endif

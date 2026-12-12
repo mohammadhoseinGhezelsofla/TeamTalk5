@@ -94,6 +94,7 @@ BOOL CShortcutsPage::OnInitDialog()
     UpdateHotKeys();
 
     m_wndAppShortcuts.SetExtendedStyle(m_wndAppShortcuts.GetExtendedStyle() | LVS_EX_FULLROWSELECT);
+    InstallFocusSafeList(m_wndAppShortcuts.GetSafeHwnd(), FALSE);
     m_wndAppShortcuts.InsertColumn(0, LoadText(IDS_SHORTCUTCOMMAND, _T("Command")));
     m_wndAppShortcuts.SetColumnWidth(0, 230);
     m_wndAppShortcuts.InsertColumn(1, LoadText(IDS_SHORTCUTKEYS, _T("Shortcut")));

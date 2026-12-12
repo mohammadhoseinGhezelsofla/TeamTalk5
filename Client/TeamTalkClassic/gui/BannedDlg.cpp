@@ -161,6 +161,9 @@ BOOL CBannedDlg::OnInitDialog()
 
     TRANSLATE(*this, IDD);
 
+    InstallFocusSafeList(m_wndBanned.GetSafeHwnd(), TRUE);
+    InstallFocusSafeList(m_wndUnbanned.GetSafeHwnd(), TRUE);
+
     int i = m_wndNewBanType.AddString(LoadText(IDS_BANTYPEDLGIPADDR, _T("Ban IP-address")));
     m_wndNewBanType.SetItemData(i, BANTYPE_IPADDR);
     i = m_wndNewBanType.AddString(LoadText(IDS_BANTYPEDLGUSERNAME, _T("Ban username")));

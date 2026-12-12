@@ -101,6 +101,8 @@ BOOL CMessageDlg::OnInitDialog()
 
     TRANSLATE(*this, IDD);
 
+    InstallFocusSafeList(m_listHistory.GetSafeHwnd(), FALSE);
+
     //load accelerators
     m_hAccel = ::LoadAccelerators(AfxGetResourceHandle(), (LPCTSTR)IDR_ACCELERATOR1);
     if (!m_hAccel)

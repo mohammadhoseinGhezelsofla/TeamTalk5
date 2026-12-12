@@ -92,6 +92,8 @@ BOOL COnlineUsersDlg::OnInitDialog()
 
     TRANSLATE(*this, IDD);
 
+    InstallFocusSafeList(m_wndUsers.GetSafeHwnd(), FALSE);
+
     static CResizer::CBorderInfo s_bi[] = {
 
         { IDC_LIST_ONLINEUSERS,

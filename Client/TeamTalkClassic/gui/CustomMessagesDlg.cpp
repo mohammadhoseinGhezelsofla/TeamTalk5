@@ -223,6 +223,8 @@ BOOL CCustomMessagesDlg::OnInitDialog()
 
     TRANSLATE(*this, IDD);
 
+    InstallFocusSafeList(m_wndEvents.GetSafeHwnd(), TRUE);
+
     CString szTTS = LoadText(IDS_CMSG_TTSPREFIX, _T("Text-to-speech: %s"));
     CString szHistory = LoadText(IDS_CMSG_HISTORYPREFIX, _T("Chat history: %s"));
     for (int i = 0; i < CMSG_COUNT; ++i)

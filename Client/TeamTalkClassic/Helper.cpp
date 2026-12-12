@@ -1167,3 +1167,276 @@ void UpdateMenuShortcutText(CMenu& menu, const accelmap_t& accels)
         menu.SetMenuItemInfo(i, &mii, TRUE);
     }
 }
+
+#pragma comment(lib, "oleacc.lib")
+#pragma comment(lib, "comctl32.lib")
+
+namespace
+{
+    const UINT_PTR FOCUS_SAFE_SUBCLASS_ID = 0x54544653; // 'TTFS'
+    const ULONGLONG FOCUS_SAFE_WINDOW_MS = 500;
+    const ULONGLONG LETTER_NAV_TIMEOUT_MS = 1000;
+
+    struct FocusSafeListState
+    {
+        ULONGLONG uFocusTick = 0;
+        BOOL bRecentlyFocused = FALSE;
+        BOOL bLetterNav = FALSE;
+        CString szSearch;
+        ULONGLONG uSearchAt = 0;
+
+        BOOL IsInFocusWindow()
+        {
+            if (bRecentlyFocused && (GetTickCount64() - uFocusTick) > FOCUS_SAFE_WINDOW_MS)
+                bRecentlyFocused = FALSE;
+            return bRecentlyFocused;
+        }
+    };
+
+    LRESULT CALLBACK FocusSafeListProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam,
+                                       UINT_PTR uIdSubclass, DWORD_PTR dwRefData);
+
+    class CFocusSafeAccessible : public IAccessible
+    {
+        LONG m_cRef;
+        IAccessible* m_pInner;
+        HWND m_hwnd;
+    public:
+        CFocusSafeAccessible(IAccessible* pInner, HWND hwnd)
+            : m_cRef(1), m_pInner(pInner), m_hwnd(hwnd)
+        {
+            if (m_pInner)
+                m_pInner->AddRef();
+        }
+        ~CFocusSafeAccessible()
+        {
+            if (m_pInner)
+                m_pInner->Release();
+        }
+
+        // IUnknown
+        STDMETHODIMP QueryInterface(REFIID riid, void** ppv) override
+        {
+            if (!ppv) return E_POINTER;
+            if (riid == IID_IUnknown || riid == IID_IDispatch || riid == IID_IAccessible)
+            {
+                *ppv = static_cast<IAccessible*>(this);
+                AddRef();
+                return S_OK;
+            }
+            return m_pInner ? m_pInner->QueryInterface(riid, ppv) : E_NOINTERFACE;
+        }
+        STDMETHODIMP_(ULONG) AddRef() override { return InterlockedIncrement(&m_cRef); }
+        STDMETHODIMP_(ULONG) Release() override
+        {
+            ULONG r = InterlockedDecrement(&m_cRef);
+            if (r == 0) delete this;
+            return r;
+        }
+
+        // IDispatch
+        STDMETHODIMP GetTypeInfoCount(UINT* pctinfo) override { return m_pInner->GetTypeInfoCount(pctinfo); }
+        STDMETHODIMP GetTypeInfo(UINT iTInfo, LCID lcid, ITypeInfo** ppTInfo) override { return m_pInner->GetTypeInfo(iTInfo, lcid, ppTInfo); }
+        STDMETHODIMP GetIDsOfNames(REFIID riid, LPOLESTR* rgszNames, UINT cNames, LCID lcid, DISPID* rgDispId) override { return m_pInner->GetIDsOfNames(riid, rgszNames, cNames, lcid, rgDispId); }
+        STDMETHODIMP Invoke(DISPID dispIdMember, REFIID riid, LCID lcid, WORD wFlags, DISPPARAMS* pDispParams, VARIANT* pVarResult, EXCEPINFO* pExcepInfo, UINT* puArgErr) override { return m_pInner->Invoke(dispIdMember, riid, lcid, wFlags, pDispParams, pVarResult, pExcepInfo, puArgErr); }
+
+        // IAccessible
+        STDMETHODIMP get_accParent(IDispatch** ppdispParent) override { return m_pInner->get_accParent(ppdispParent); }
+        STDMETHODIMP get_accChildCount(long* pcountChildren) override { return m_pInner->get_accChildCount(pcountChildren); }
+        STDMETHODIMP get_accChild(VARIANT varChild, IDispatch** ppdispChild) override { return m_pInner->get_accChild(varChild, ppdispChild); }
+        STDMETHODIMP get_accName(VARIANT varChild, BSTR* pszName) override { return m_pInner->get_accName(varChild, pszName); }
+        STDMETHODIMP get_accValue(VARIANT varChild, BSTR* pszValue) override { return m_pInner->get_accValue(varChild, pszValue); }
+        STDMETHODIMP get_accDescription(VARIANT varChild, BSTR* pszDescription) override { return m_pInner->get_accDescription(varChild, pszDescription); }
+        STDMETHODIMP get_accRole(VARIANT varChild, VARIANT* pvarRole) override { return m_pInner->get_accRole(varChild, pvarRole); }
+        STDMETHODIMP get_accState(VARIANT varChild, VARIANT* pvarState) override { return m_pInner->get_accState(varChild, pvarState); }
+        STDMETHODIMP get_accHelp(VARIANT varChild, BSTR* pszHelp) override { return m_pInner->get_accHelp(varChild, pszHelp); }
+        STDMETHODIMP get_accHelpTopic(BSTR* pszHelpFile, VARIANT varChild, long* pidTopic) override { return m_pInner->get_accHelpTopic(pszHelpFile, varChild, pidTopic); }
+        STDMETHODIMP get_accKeyboardShortcut(VARIANT varChild, BSTR* pszKeyboardShortcut) override { return m_pInner->get_accKeyboardShortcut(varChild, pszKeyboardShortcut); }
+        STDMETHODIMP get_accFocus(VARIANT* pvarChild) override
+        {
+            if (pvarChild && ::IsWindow(m_hwnd) && ::GetFocus() == m_hwnd)
+            {
+                DWORD_PTR dwRef = 0;
+                if (GetWindowSubclass(m_hwnd, FocusSafeListProc, FOCUS_SAFE_SUBCLASS_ID, &dwRef) && dwRef)
+                {
+                    FocusSafeListState* pState = reinterpret_cast<FocusSafeListState*>(dwRef);
+                    if (pState->IsInFocusWindow())
+                    {
+                        VariantInit(pvarChild);
+                        pvarChild->vt = VT_I4;
+                        pvarChild->lVal = CHILDID_SELF;
+                        return S_OK;
+                    }
+                }
+            }
+            return m_pInner->get_accFocus(pvarChild);
+        }
+        STDMETHODIMP get_accSelection(VARIANT* pvarChildren) override { return m_pInner->get_accSelection(pvarChildren); }
+        STDMETHODIMP get_accDefaultAction(VARIANT varChild, BSTR* pszDefaultAction) override { return m_pInner->get_accDefaultAction(varChild, pszDefaultAction); }
+        STDMETHODIMP accSelect(long flagsSelect, VARIANT varChild) override { return m_pInner->accSelect(flagsSelect, varChild); }
+        STDMETHODIMP accLocation(long* pxLeft, long* pyTop, long* pcxWidth, long* pcyHeight, VARIANT varChild) override { return m_pInner->accLocation(pxLeft, pyTop, pcxWidth, pcyHeight, varChild); }
+        STDMETHODIMP accNavigate(long navDir, VARIANT varStart, VARIANT* pvarEndUpAt) override { return m_pInner->accNavigate(navDir, varStart, pvarEndUpAt); }
+        STDMETHODIMP accHitTest(long xLeft, long yTop, VARIANT* pvarChild) override { return m_pInner->accHitTest(xLeft, yTop, pvarChild); }
+        STDMETHODIMP accDoDefaultAction(VARIANT varChild) override { return m_pInner->accDoDefaultAction(varChild); }
+        STDMETHODIMP put_accName(VARIANT varChild, BSTR szName) override { return m_pInner->put_accName(varChild, szName); }
+        STDMETHODIMP put_accValue(VARIANT varChild, BSTR szValue) override { return m_pInner->put_accValue(varChild, szValue); }
+    };
+
+    static CString GetListBoxItemText(HWND hwnd, int nIndex)
+    {
+        LRESULT nLen = ::SendMessage(hwnd, LB_GETTEXTLEN, nIndex, 0);
+        if (nLen <= 0 || nLen == LB_ERR)
+            return CString();
+        CString sz;
+        LPTSTR pBuf = sz.GetBuffer(int(nLen) + 1);
+        ::SendMessage(hwnd, LB_GETTEXT, nIndex, reinterpret_cast<LPARAM>(pBuf));
+        sz.ReleaseBuffer();
+        return sz;
+    }
+
+    static BOOL StartsWithNoCase(const CString& szText, const CString& szPrefix)
+    {
+        if (szPrefix.IsEmpty() || szText.GetLength() < szPrefix.GetLength())
+            return FALSE;
+        return CompareString(LOCALE_USER_DEFAULT, NORM_IGNORECASE,
+                             szText, szPrefix.GetLength(),
+                             szPrefix, szPrefix.GetLength()) == CSTR_EQUAL;
+    }
+
+    LRESULT CALLBACK FocusSafeListProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam,
+                                       UINT_PTR uIdSubclass, DWORD_PTR dwRefData)
+    {
+        FocusSafeListState* pState = reinterpret_cast<FocusSafeListState*>(dwRefData);
+        switch (uMsg)
+        {
+        case WM_SETFOCUS :
+            if (pState)
+            {
+                pState->uFocusTick = GetTickCount64();
+                pState->bRecentlyFocused = TRUE;
+            }
+            {
+                LRESULT lr = DefSubclassProc(hwnd, uMsg, wParam, lParam);
+                if (pState)
+                    pState->uFocusTick = GetTickCount64();
+                return lr;
+            }
+        case WM_GETOBJECT :
+            if (DWORD(lParam) == DWORD(OBJID_CLIENT))
+            {
+                IAccessible* pInner = nullptr;
+                if (SUCCEEDED(CreateStdAccessibleObject(hwnd, OBJID_CLIENT, IID_IAccessible,
+                                                        reinterpret_cast<void**>(&pInner))) && pInner)
+                {
+                    CFocusSafeAccessible* pProxy = new CFocusSafeAccessible(pInner, hwnd);
+                    pInner->Release();
+                    LRESULT lr = LresultFromObject(IID_IAccessible, wParam, pProxy);
+                    pProxy->Release();
+                    return lr;
+                }
+            }
+            break;
+        case WM_CHAR :
+            if (pState && pState->bLetterNav)
+            {
+                TCHAR ch = TCHAR(wParam);
+                BOOL bCtrl = (GetKeyState(VK_CONTROL) & 0x8000) != 0;
+                BOOL bAlt = (GetKeyState(VK_MENU) & 0x8000) != 0;
+                if (!bCtrl && !bAlt && ch >= 0x20 && ch != 0x7F)
+                {
+                    ULONGLONG uNow = GetTickCount64();
+                    if (uNow - pState->uSearchAt > LETTER_NAV_TIMEOUT_MS)
+                        pState->szSearch.Empty();
+                    if (ch == _T(' ') && pState->szSearch.IsEmpty())
+                        break;
+
+                    int nCount = int(::SendMessage(hwnd, LB_GETCOUNT, 0, 0));
+                    if (nCount <= 0)
+                        break;
+
+                    pState->uSearchAt = uNow;
+                    CString szChar(ch);
+                    BOOL bCycle = FALSE;
+                    if (pState->szSearch.GetLength() == 1 && StartsWithNoCase(pState->szSearch, szChar))
+                        bCycle = TRUE;
+                    else
+                        pState->szSearch += ch;
+
+                    LONG style = GetWindowLong(hwnd, GWL_STYLE);
+                    BOOL bMultiSel = (style & (LBS_MULTIPLESEL | LBS_EXTENDEDSEL)) != 0;
+                    int nCur = int(::SendMessage(hwnd, bMultiSel ? LB_GETCARETINDEX : LB_GETCURSEL, 0, 0));
+                    if (nCur == LB_ERR)
+                        nCur = -1;
+
+                    if (!bCycle && pState->szSearch.GetLength() == 1 && nCur >= 0 &&
+                        StartsWithNoCase(GetListBoxItemText(hwnd, nCur), pState->szSearch))
+                    {
+                        bCycle = TRUE;
+                    }
+
+                    int nStart = bCycle ? (nCur + 1) : (nCur >= 0 ? nCur : 0);
+                    if (nStart < 0 || nStart >= nCount)
+                        nStart = 0;
+
+                    int nFound = -1;
+                    for (int i = nStart; i < nCount; ++i)
+                    {
+                        if (StartsWithNoCase(GetListBoxItemText(hwnd, i), pState->szSearch))
+                        {
+                            nFound = i;
+                            break;
+                        }
+                    }
+                    if (nFound < 0)
+                    {
+                        for (int i = 0; i < nStart; ++i)
+                        {
+                            if (StartsWithNoCase(GetListBoxItemText(hwnd, i), pState->szSearch))
+                            {
+                                nFound = i;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (nFound >= 0 && nFound != nCur)
+                    {
+                        if (bMultiSel)
+                            ::SendMessage(hwnd, LB_SETCARETINDEX, nFound, FALSE);
+                        else
+                        {
+                            ::SendMessage(hwnd, LB_SETCURSEL, nFound, 0);
+                            HWND hParent = ::GetParent(hwnd);
+                            if (hParent)
+                                ::SendMessage(hParent, WM_COMMAND, MAKEWPARAM(::GetDlgCtrlID(hwnd), LBN_SELCHANGE),
+                                              reinterpret_cast<LPARAM>(hwnd));
+                        }
+                    }
+                    return 0;
+                }
+            }
+            break;
+        case WM_NCDESTROY :
+            RemoveWindowSubclass(hwnd, FocusSafeListProc, uIdSubclass);
+            delete pState;
+            break;
+        }
+        return DefSubclassProc(hwnd, uMsg, wParam, lParam);
+    }
+}
+
+void InstallFocusSafeList(HWND hwnd, BOOL bLetterNav /*= FALSE*/)
+{
+    if (!::IsWindow(hwnd))
+        return;
+    DWORD_PTR dwExisting = 0;
+    if (GetWindowSubclass(hwnd, FocusSafeListProc, FOCUS_SAFE_SUBCLASS_ID, &dwExisting) && dwExisting)
+    {
+        reinterpret_cast<FocusSafeListState*>(dwExisting)->bLetterNav = bLetterNav;
+        return;
+    }
+    FocusSafeListState* pState = new FocusSafeListState();
+    pState->bLetterNav = bLetterNav;
+    if (!SetWindowSubclass(hwnd, FocusSafeListProc, FOCUS_SAFE_SUBCLASS_ID, reinterpret_cast<DWORD_PTR>(pState)))
+        delete pState;
+}

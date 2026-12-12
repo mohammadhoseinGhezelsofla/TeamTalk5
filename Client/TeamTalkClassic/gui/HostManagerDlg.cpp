@@ -164,6 +164,9 @@ BOOL CHostManagerDlg::OnInitDialog()
 
     TRANSLATE(*this, IDD);
 
+    InstallFocusSafeList(m_wndHosts.GetSafeHwnd(), TRUE);
+    InstallFocusSafeList(m_wndLatestHosts.GetSafeHwnd(), TRUE);
+
     // filter of server list by name (regular expression) and minimum number of users
     m_wndFilterName.SetWindowText(STR_UTF8(m_pSettings->GetServerListFilterName()));
     SetWindowNumber(m_wndFilterUsers, m_pSettings->GetServerListFilterUsers());

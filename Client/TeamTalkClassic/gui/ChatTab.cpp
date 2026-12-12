@@ -63,6 +63,8 @@ BOOL CChatTab::OnInitDialog()
 {
     CMyTab::OnInitDialog();
 
+    InstallFocusSafeList(m_wndChatList.GetSafeHwnd(), FALSE);
+
     static CResizer::CBorderInfo s_bi[] = {
 
         {IDC_RICHEDIT_CHANMESSAGES,    

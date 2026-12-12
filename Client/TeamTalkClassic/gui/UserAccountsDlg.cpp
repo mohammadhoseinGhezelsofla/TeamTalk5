@@ -72,6 +72,8 @@ BOOL CUserAccountsDlg::OnInitDialog()
 
     TRANSLATE(*this, IDD);
 
+    InstallFocusSafeList(m_wndAccounts.GetSafeHwnd(), TRUE);
+
     ListAccounts();
     if (m_wndAccounts.GetCount())
     {
@@ -119,6 +121,7 @@ void CUserAccountsDlg::OnBnClickedButtonAdd()
 
     UserAccount account = dlg.m_account;
     TT_DoNewUserAccount(ttInst, &account);
+    _tcsncpy_s(account.szLastModified, CTime::GetCurrentTime().Format(_T("%Y/%m/%d %H:%M")), _TRUNCATE);
 
     // creating an account with an existing username replaces it
     for(size_t i=0;i<m_accounts.size();i++)
@@ -149,6 +152,7 @@ void CUserAccountsDlg::OnBnClickedButtonEdit()
     if (CString(m_accounts[i].szUsername) != account.szUsername)
         TT_DoDeleteUserAccount(ttInst, m_accounts[i].szUsername);
     TT_DoNewUserAccount(ttInst, &account);
+    _tcsncpy_s(account.szLastModified, CTime::GetCurrentTime().Format(_T("%Y/%m/%d %H:%M")), _TRUNCATE);
 
     m_accounts.erase(m_accounts.begin() + i);
     for(size_t j=0;j<m_accounts.size();j++)
