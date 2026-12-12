@@ -58,6 +58,8 @@ CMediaTab::CMediaTab(CWnd* pParent /*=NULL*/)
     , m_bActive(FALSE)
     , m_mfi()
     , m_bSeekPending(FALSE)
+    , m_uSeekTargetMSec(0)
+    , m_uSeekLockUntil(0)
 {
 }
 
@@ -144,11 +146,78 @@ void CMediaTab::OnSize(UINT nType, int cx, int cy)
 
 BOOL CMediaTab::PreTranslateMessage(MSG* pMsg)
 {
+    if (pMsg->message == WM_KEYDOWN && pMsg->hwnd == m_wndPosition.GetSafeHwnd() &&
+        m_bActive && m_mfi.uDurationMSec > 0)
+    {
+        BOOL bCtrl = (GetKeyState(VK_CONTROL) & 0x8000) != 0;
+        BOOL bShift = (GetKeyState(VK_SHIFT) & 0x8000) != 0;
+        BOOL bAlt = (GetKeyState(VK_MENU) & 0x8000) != 0;
+        INT64 nCur = (m_bSeekPending || GetTickCount64() < m_uSeekLockUntil) ?
+                     INT64(m_uSeekTargetMSec) : INT64(m_mfi.uElapsedMSec);
+
+        switch (pMsg->wParam)
+        {
+        case VK_LEFT :
+        case VK_RIGHT :
+        case VK_DOWN :
+        case VK_UP :
+        {
+            INT64 dir = (pMsg->wParam == VK_RIGHT || pMsg->wParam == VK_UP) ? 1 : -1;
+            INT64 step = 5000; // 5 seconds
+            if (bCtrl && bAlt)
+                step = 60000; // 1 minute
+            else if (bCtrl)
+                step = 30000; // 30 seconds
+            else if (bShift)
+                step = 15000; // 15 seconds
+            SeekToMSec(nCur + dir * step);
+            return TRUE;
+        }
+        case VK_PRIOR : // PageUp (+5%)
+        case VK_NEXT :  // PageDown (-5%)
+        {
+            INT64 dir = (pMsg->wParam == VK_PRIOR) ? 1 : -1;
+            INT64 step = max<INT64>(1000, INT64(m_mfi.uDurationMSec) / 20);
+            SeekToMSec(nCur + dir * step);
+            return TRUE;
+        }
+        case VK_HOME :
+            SeekToMSec(0);
+            return TRUE;
+        case VK_END :
+            SeekToMSec(m_mfi.uDurationMSec);
+            return TRUE;
+        default :
+            break;
+        }
+    }
+
     if (WM_KEYFIRST <= pMsg->message && pMsg->message <= WM_KEYLAST)
         if (m_hAccel && ::TranslateAccelerator(AfxGetMainWnd()->m_hWnd, m_hAccel, pMsg))
             return TRUE;
 
     return CMyTab::PreTranslateMessage(pMsg);
+}
+
+void CMediaTab::SeekToMSec(INT64 nTargetMSec)
+{
+    if (!m_bActive || m_mfi.uDurationMSec == 0)
+        return;
+
+    if (nTargetMSec < 0)
+        nTargetMSec = 0;
+    else if (nTargetMSec > INT64(m_mfi.uDurationMSec))
+        nTargetMSec = INT64(m_mfi.uDurationMSec);
+
+    m_uSeekTargetMSec = UINT32(nTargetMSec);
+    m_bSeekPending = TRUE;
+    m_uSeekLockUntil = GetTickCount64() + 1200;
+
+    int nPos = int(MEDIAFILE_SLIDER_MAXIMUM * (double(m_uSeekTargetMSec) / double(m_mfi.uDurationMSec)));
+    if (m_wndPosition.GetPos() != nPos)
+        m_wndPosition.SetPos(nPos);
+    UpdateElapsed(m_uSeekTargetMSec);
+    SetTimer(TIMER_MEDIAFILE_POSITION_ID, 250, NULL);
 }
 
 void CMediaTab::UpdateElapsed(UINT32 uElapsedMSec)
@@ -170,7 +239,15 @@ void CMediaTab::UpdateMediaFile(BOOL bActive, const MediaFileInfo& mfi,
     m_bActive = bActive;
     m_mfi = mfi;
 
-    BOOL bUserSeeking = m_bSeekPending || ::GetCapture() == m_wndPosition.m_hWnd;
+    ULONGLONG uNow = GetTickCount64();
+    if (!m_bSeekPending && uNow < m_uSeekLockUntil)
+    {
+        // release seek lock early once playback has caught up near target
+        INT64 diff = INT64(mfi.uElapsedMSec) - INT64(m_uSeekTargetMSec);
+        if (diff >= -2000 && diff <= 2000)
+            m_uSeekLockUntil = 0;
+    }
+    BOOL bUserSeeking = m_bSeekPending || ::GetCapture() == m_wndPosition.m_hWnd || uNow < m_uSeekLockUntil;
 
     switch (mfi.nStatus)
     {
@@ -184,10 +261,8 @@ void CMediaTab::UpdateMediaFile(BOOL bActive, const MediaFileInfo& mfi,
         m_wndDuration.SetWindowText(DurationToString(mfi.uDurationMSec));
         if (mfi.uDurationMSec && mfi.uDurationMSec != uPrevDuration)
         {
-            // step by a fixed duration regardless of file length, i.e.
-            // 250 msec per arrow key and 1 second per page key
-            m_wndPosition.SetLineSize(max(1, int(INT64(MEDIAFILE_SLIDER_MAXIMUM) * 250 / mfi.uDurationMSec)));
-            m_wndPosition.SetPageSize(max(1, int(INT64(MEDIAFILE_SLIDER_MAXIMUM) * 1000 / mfi.uDurationMSec)));
+            m_wndPosition.SetLineSize(max(1, int(INT64(MEDIAFILE_SLIDER_MAXIMUM) * 5000 / mfi.uDurationMSec)));
+            m_wndPosition.SetPageSize(MEDIAFILE_SLIDER_MAXIMUM / 20);
         }
         if (!bUserSeeking)
         {
@@ -234,11 +309,26 @@ void CMediaTab::UpdateMediaFile(BOOL bActive, const MediaFileInfo& mfi,
     m_wndFileName.SetWindowText(bActive ? CString(::PathFindFileName(mfi.szFileName)) : CString());
 
     BOOL bPlaying = bActive && (mfi.nStatus == MFS_PLAYING || mfi.nStatus == MFS_PAUSED || mfi.nStatus == MFS_STARTED);
-    if (m_wndPosition.IsWindowEnabled() != bPlaying)
-        m_wndPosition.EnableWindow(bPlaying);
-    m_wndStop.EnableWindow(bActive);
-    m_wndPlay.EnableWindow(bActive || bAuthorized);
-    m_wndOpen.EnableWindow(bAuthorized);
+    BOOL bCanPlay = bActive || bAuthorized;
+    auto safeEnable = [&](CWnd& wnd, BOOL bEnable)
+    {
+        if (!bEnable && ::GetFocus() == wnd.m_hWnd)
+        {
+            if (bCanPlay && wnd.m_hWnd != m_wndPlay.m_hWnd)
+                m_wndPlay.SetFocus();
+            else if (bAuthorized && wnd.m_hWnd != m_wndOpen.m_hWnd)
+                m_wndOpen.SetFocus();
+            else
+                SetFocus();
+        }
+        if (wnd.IsWindowEnabled() != bEnable)
+            wnd.EnableWindow(bEnable);
+    };
+
+    safeEnable(m_wndPlay, bCanPlay);
+    safeEnable(m_wndOpen, bAuthorized);
+    safeEnable(m_wndPosition, bPlaying);
+    safeEnable(m_wndStop, bActive);
 
     // volume of media file stream depends on audio preprocessor
     int nMin = 0, nMax = 0, nPos = 0, nPercent = 100;
@@ -263,7 +353,7 @@ void CMediaTab::UpdateMediaFile(BOOL bActive, const MediaFileInfo& mfi,
         break;
     }
     bVolume = bVolume && bActive;
-    m_wndVolume.EnableWindow(bVolume);
+    safeEnable(m_wndVolume, bVolume);
     if (::GetCapture() != m_wndVolume.m_hWnd)
     {
         if (m_wndVolume.GetRangeMin() != nMin || m_wndVolume.GetRangeMax() != nMax)
@@ -292,9 +382,11 @@ void CMediaTab::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
     {
         // apply new position when user stops moving the slider
         double percent = m_wndPosition.GetPos() / double(MEDIAFILE_SLIDER_MAXIMUM);
-        UpdateElapsed(UINT32(m_mfi.uDurationMSec * percent));
+        m_uSeekTargetMSec = UINT32(m_mfi.uDurationMSec * percent);
+        UpdateElapsed(m_uSeekTargetMSec);
         m_bSeekPending = TRUE;
-        SetTimer(TIMER_MEDIAFILE_POSITION_ID, 500, NULL);
+        m_uSeekLockUntil = GetTickCount64() + 1200;
+        SetTimer(TIMER_MEDIAFILE_POSITION_ID, 250, NULL);
     }
     else if (pScrollBar->m_hWnd == m_wndVolume.m_hWnd && m_pMainDlg)
     {
@@ -310,11 +402,9 @@ void CMediaTab::OnTimer(UINT_PTR nIDEvent)
     {
         KillTimer(TIMER_MEDIAFILE_POSITION_ID);
         m_bSeekPending = FALSE;
+        m_uSeekLockUntil = GetTickCount64() + 1200;
         if (m_bActive && m_pMainDlg)
-        {
-            double percent = m_wndPosition.GetPos() / double(MEDIAFILE_SLIDER_MAXIMUM);
-            m_pMainDlg->SetMediaFilePosition(UINT32(m_mfi.uDurationMSec * percent));
-        }
+            m_pMainDlg->SetMediaFilePosition(m_uSeekTargetMSec);
     }
 }
 
@@ -324,11 +414,9 @@ void CMediaTab::OnBnClickedButtonPlay()
     {
         KillTimer(TIMER_MEDIAFILE_POSITION_ID);
         m_bSeekPending = FALSE;
+        m_uSeekLockUntil = GetTickCount64() + 1200;
         if (m_bActive && m_pMainDlg)
-        {
-            double percent = m_wndPosition.GetPos() / double(MEDIAFILE_SLIDER_MAXIMUM);
-            m_pMainDlg->SetMediaFilePosition(UINT32(m_mfi.uDurationMSec * percent));
-        }
+            m_pMainDlg->SetMediaFilePosition(m_uSeekTargetMSec);
     }
     if (m_pMainDlg)
         m_pMainDlg->MediaPlayPause();
@@ -336,6 +424,11 @@ void CMediaTab::OnBnClickedButtonPlay()
 
 void CMediaTab::OnBnClickedButtonStop()
 {
+    KillTimer(TIMER_MEDIAFILE_POSITION_ID);
+    m_bSeekPending = FALSE;
+    m_uSeekLockUntil = 0;
+    if (::GetFocus() == m_wndStop.m_hWnd && m_wndPlay.IsWindowEnabled())
+        m_wndPlay.SetFocus();
     if (m_pMainDlg)
         m_pMainDlg->MediaStop();
 }

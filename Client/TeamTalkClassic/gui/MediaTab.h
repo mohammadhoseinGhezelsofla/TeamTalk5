@@ -57,11 +57,14 @@ protected:
     DECLARE_MESSAGE_MAP()
 
     void UpdateElapsed(UINT32 uElapsedMSec);
+    void SeekToMSec(INT64 nTargetMSec);
 
     CResizer m_resizer;
     BOOL m_bActive;
     MediaFileInfo m_mfi;
     BOOL m_bSeekPending;
+    UINT32 m_uSeekTargetMSec;
+    ULONGLONG m_uSeekLockUntil;
 
 public:
     virtual BOOL OnInitDialog();
