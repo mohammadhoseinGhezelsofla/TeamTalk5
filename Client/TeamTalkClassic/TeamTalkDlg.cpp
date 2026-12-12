@@ -4421,6 +4421,9 @@ void CTeamTalkDlg::OnFilePreferences()
         m_xmlSettings.SetTimestampFormat(STR_UTF8(windowpage.m_szTimestampFormat));
         m_xmlSettings.SetChatHistoryListView(windowpage.m_bChatHistoryList);
         m_tabChat.SetListView(windowpage.m_bChatHistoryList);
+        for (auto& kv : m_mUserDlgs)
+            if (kv.second)
+                kv.second->SetListView(windowpage.m_bChatHistoryList);
         CString szOldLanguage = STR_UTF8( m_xmlSettings.GetLanguageFile().c_str() );
         m_xmlSettings.SetLanguageFile( STR_UTF8( windowpage.m_szLanguage.GetBuffer() ) );
         if(!windowpage.m_szLanguage.IsEmpty())

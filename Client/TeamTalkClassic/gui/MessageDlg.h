@@ -47,6 +47,7 @@ public:
                 LPCTSTR szLogFolder = NULL);   // standard constructor
 
     void AppendMessage(const MyTextMessage& msg, BOOL bStore = TRUE);
+    void SetListView(BOOL bListView);
     void SetAlive(BOOL state);
     BOOL IsAlive();
     LOGFONT m_lf = {};

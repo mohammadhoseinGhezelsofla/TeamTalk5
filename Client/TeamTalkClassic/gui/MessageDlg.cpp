@@ -110,9 +110,7 @@ BOOL CMessageDlg::OnInitDialog()
 
     m_richHistory.GetSelectionCharFormat(m_defaultCF);
 
-    BOOL bListView = m_xmlSettings.GetChatHistoryListView();
-    m_richHistory.ShowWindow(bListView ? SW_HIDE : SW_SHOW);
-    m_listHistory.ShowWindow(bListView ? SW_SHOW : SW_HIDE);
+    SetListView(m_xmlSettings.GetChatHistoryListView());
     SetAccessibleName(m_listHistory, LoadText(IDS_CHANHISTORYLAB, _T("History")));
     m_richHistory.m_pReplyEdit = &m_richMessage;
     m_listHistory.m_pReplyEdit = &m_richMessage;
@@ -225,6 +223,14 @@ void CMessageDlg::OnButtonSend()
 BOOL CMessageDlg::IsAlive()
 {
     return m_bUserAlive;
+}
+
+void CMessageDlg::SetListView(BOOL bListView)
+{
+    if (!m_richHistory.GetSafeHwnd() || !m_listHistory.GetSafeHwnd())
+        return;
+    m_richHistory.ShowWindow(bListView ? SW_HIDE : SW_SHOW);
+    m_listHistory.ShowWindow(bListView ? SW_SHOW : SW_HIDE);
 }
 
 void CMessageDlg::OnEnChangeMessage()
