@@ -201,7 +201,7 @@ void CMessageDlg::OnButtonSend()
             m_richMessage.SetWindowText(_T(""));
             AppendMessage(usermsg, TRUE);
             m_pParent->PlaySoundEvent(SOUNDEVENT_USER_TEXTMSGSENT);
-            if (m_xmlSettings.GetEventTTSEvents() & TTS_SUBSCRIPTIONS_TEXTMSG_PRIVATE) {
+            if (m_xmlSettings.GetEventTTSEvents() & TTS_USER_TEXTMSG_PRIVATE) {
                 CString szMsg;
                 szMsg.Format(LoadText(IDS_MPSEND, _T("Private message sent: %s")), (LPCTSTR)usermsg.szContent);
                 AddTextToSpeechMessage(szMsg);

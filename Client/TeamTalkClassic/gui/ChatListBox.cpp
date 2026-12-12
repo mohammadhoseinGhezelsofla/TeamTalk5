@@ -81,7 +81,10 @@ void CChatListBox::AddEntry(const ChatEntry& entry)
 
     // follow new messages unless the user has moved up in the history
     if (nSel == LB_ERR || nSel == nCount - 1)
+    {
+        SetCurSel(nIndex);
         SetTopIndex(nIndex);
+    }
 }
 
 void CChatListBox::ClearHistory()

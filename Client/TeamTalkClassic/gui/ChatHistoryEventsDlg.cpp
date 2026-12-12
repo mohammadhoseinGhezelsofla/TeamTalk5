@@ -129,7 +129,9 @@ void CChatHistoryEventsDlg::Sync()
         HTREEITEM hItem = items.front();
 
         ChatHistoryEvents uEvents = ChatHistoryEvents(m_wndTree.GetItemData(hItem));
-        m_wndTree.SetCheck(hItem, (uEvents & m_uEvents) == uEvents);
+        BOOL bChecked = (uEvents & m_uEvents) == uEvents;
+        if (m_wndTree.GetCheck(hItem) != bChecked)
+            m_wndTree.SetCheck(hItem, bChecked);
 
         hItem = m_wndTree.GetNextSiblingItem(items.front());
         if(hItem != NULL)
@@ -159,9 +161,9 @@ void CChatHistoryEventsDlg::OnNMClickTree(NMHDR *pNMHDR, LRESULT *pResult)
     {
         m_wndTree.SelectItem(hItem);
         ToggleItem(hItem);
+        SetTimer(1, 0, NULL);
     }
     *pResult = 0;
-    SetTimer(1, 0, NULL);
 }
 
 void CChatHistoryEventsDlg::OnTvnKeydownTree(NMHDR *pNMHDR, LRESULT *pResult)
@@ -170,9 +172,11 @@ void CChatHistoryEventsDlg::OnTvnKeydownTree(NMHDR *pNMHDR, LRESULT *pResult)
 
     HTREEITEM hItem = m_wndTree.GetSelectedItem();
     if(pTVKeyDown->wVKey == VK_SPACE && hItem)
+    {
         ToggleItem(hItem);
+        SetTimer(1, 0, NULL);
+    }
     *pResult = 0;
-    SetTimer(1, 0, NULL);
 }
 
 void CChatHistoryEventsDlg::OnTimer(UINT_PTR nIDEvent)

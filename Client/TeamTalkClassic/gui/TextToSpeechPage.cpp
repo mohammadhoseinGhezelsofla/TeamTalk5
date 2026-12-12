@@ -247,7 +247,9 @@ void CTextToSpeechPage::Sync()
         HTREEITEM hItem = items.front();
 
         TTSEvents uEvents = GetItemEvents(hItem);
-        m_wndTree.SetCheck(hItem, (uEvents & m_uTTSEvents) == uEvents);
+        BOOL bChecked = (uEvents & m_uTTSEvents) == uEvents;
+        if (m_wndTree.GetCheck(hItem) != bChecked)
+            m_wndTree.SetCheck(hItem, bChecked);
 
         hItem = m_wndTree.GetNextSiblingItem(items.front());
         if(hItem != NULL)
@@ -282,9 +284,9 @@ void CTextToSpeechPage::OnNMClickTreeTts(NMHDR *pNMHDR, LRESULT *pResult)
         else
             m_uTTSEvents |= GetItemEvents(hItem);
         TRACE(_T("Hit %s, check %d\n"), m_wndTree.GetItemText(hItem), m_wndTree.GetCheck(hItem));
+        SetTimer(1, 0, NULL);
     }
     *pResult = 0;
-    SetTimer(1, 0, NULL);
 }
 
 
@@ -299,9 +301,9 @@ void CTextToSpeechPage::OnTvnKeydownTreeTts(NMHDR *pNMHDR, LRESULT *pResult)
             m_uTTSEvents &= ~GetItemEvents(hItem);
         else
             m_uTTSEvents |= GetItemEvents(hItem);
+        SetTimer(1, 0, NULL);
     }
     *pResult = 0;
-    SetTimer(1, 0, NULL);
 }
 
 

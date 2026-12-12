@@ -877,21 +877,27 @@ void AddTextToSpeechMessage(const CString& szMsg)
 {
 #if defined(ENABLE_PRISM)
     extern PrismBackend* g_prismBackend;
-    if (g_bSpeech && g_prismBackend)
+    if (g_bSpeech && g_prismBackend && !szMsg.IsEmpty())
     {
-        CStringA utf8(szMsg);
+        std::string utf8;
+        int nLen = WideCharToMultiByte(CP_UTF8, 0, szMsg, szMsg.GetLength(), NULL, 0, NULL, NULL);
+        if (nLen > 0)
+        {
+            utf8.resize(nLen);
+            WideCharToMultiByte(CP_UTF8, 0, szMsg, szMsg.GetLength(), &utf8[0], nLen, NULL, NULL);
+        }
         int nMode = g_pClientXML ? g_pClientXML->GetTTSOutputMode() : TTSOUTPUTMODE_SPEECHBRAILLE;
         switch (nMode)
         {
         case TTSOUTPUTMODE_SPEECH :
-            prism_backend_speak(g_prismBackend, utf8, true);
+            prism_backend_speak(g_prismBackend, utf8.c_str(), true);
             break;
         case TTSOUTPUTMODE_BRAILLE :
-            prism_backend_braille(g_prismBackend, utf8);
+            prism_backend_braille(g_prismBackend, utf8.c_str());
             break;
         case TTSOUTPUTMODE_SPEECHBRAILLE :
         default :
-            prism_backend_output(g_prismBackend, utf8, true);
+            prism_backend_output(g_prismBackend, utf8.c_str(), true);
             break;
         }
     }
