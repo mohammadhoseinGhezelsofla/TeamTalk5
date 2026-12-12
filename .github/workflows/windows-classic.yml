@@ -24,6 +24,7 @@ jobs:
         key: windows-x64-toolchain-v1-${{ hashFiles('Library/TeamTalkLib/build/**/CMakeLists.txt', 'Library/TeamTalkLib/build/**/*.patch') }}
 
     - name: Install Doxygen
+      continue-on-error: true
       uses: ssciwr/doxygen-install@v2
       with:
         version: '1.17.0'
