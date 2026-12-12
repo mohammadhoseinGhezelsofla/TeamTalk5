@@ -177,7 +177,7 @@ BOOL CMediaTab::PreTranslateMessage(MSG* pMsg)
         case VK_NEXT :  // PageDown (-5%)
         {
             INT64 dir = (pMsg->wParam == VK_PRIOR) ? 1 : -1;
-            INT64 step = max<INT64>(1000, INT64(m_mfi.uDurationMSec) / 20);
+            INT64 step = max(INT64(1000), INT64(m_mfi.uDurationMSec) / 20);
             SeekToMSec(nCur + dir * step);
             return TRUE;
         }
