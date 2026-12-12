@@ -174,17 +174,17 @@ BOOL CHostManagerDlg::OnInitDialog()
     ShowLatestHosts();
     SortHostList();
 
-    // select most recent host like Qt's server list
-    if (m_wndLatestHosts.GetCount())
+    // prioritize saved hosts over latest hosts
+    if (m_wndHosts.GetCount())
     {
-        m_wndLatestHosts.SetCurSel(0);
-        m_wndLatestHosts.SetFocus();
+        m_wndHosts.SetCurSel(0);
+        m_wndHosts.SetFocus();
     }
     else
     {
-        if (m_wndHosts.GetCount())
-            m_wndHosts.SetCurSel(0);
-        m_wndHosts.SetFocus();
+        if (m_wndLatestHosts.GetCount())
+            m_wndLatestHosts.SetCurSel(0);
+        m_wndLatestHosts.SetFocus();
     }
     UpdateControls();
 
@@ -335,7 +335,33 @@ void CHostManagerDlg::OnEnChangeEditFilter()
 
 CHostManagerDlg::HostSelection CHostManagerDlg::GetSelectedHost(teamtalk::HostEntryEx& entry)
 {
-    int index = m_wndLatestHosts.GetCurSel();
+    int index = m_wndHosts.GetCurSel();
+    if (index != LB_ERR)
+    {
+        DWORD_PTR data = m_wndHosts.GetItemData(index);
+        if (data & PUBSERVER_ITEMDATA)
+        {
+            size_t i = size_t(data & ~PUBSERVER_ITEMDATA);
+            if (i < m_pubservers.size())
+            {
+                entry = m_pubservers[i];
+                return HOSTSEL_PUBLIC;
+            }
+            return HOSTSEL_NONE;
+        }
+
+        CString szName;
+        m_wndHosts.GetText(index, szName);
+        HostEntry local;
+        if (m_pSettings->GetHostManagerEntry(STR_UTF8(szName), local))
+        {
+            static_cast<HostEntry&>(entry) = local;
+            return HOSTSEL_LOCAL;
+        }
+        return HOSTSEL_NONE;
+    }
+
+    index = m_wndLatestHosts.GetCurSel();
     if (index != LB_ERR)
     {
         size_t i = m_wndLatestHosts.GetItemData(index);
@@ -346,30 +372,6 @@ CHostManagerDlg::HostSelection CHostManagerDlg::GetSelectedHost(teamtalk::HostEn
         }
     }
 
-    index = m_wndHosts.GetCurSel();
-    if (index == LB_ERR)
-        return HOSTSEL_NONE;
-
-    DWORD_PTR data = m_wndHosts.GetItemData(index);
-    if (data & PUBSERVER_ITEMDATA)
-    {
-        size_t i = size_t(data & ~PUBSERVER_ITEMDATA);
-        if (i < m_pubservers.size())
-        {
-            entry = m_pubservers[i];
-            return HOSTSEL_PUBLIC;
-        }
-        return HOSTSEL_NONE;
-    }
-
-    CString szName;
-    m_wndHosts.GetText(index, szName);
-    HostEntry local;
-    if (m_pSettings->GetHostManagerEntry(STR_UTF8(szName), local))
-    {
-        static_cast<HostEntry&>(entry) = local;
-        return HOSTSEL_LOCAL;
-    }
     return HOSTSEL_NONE;
 }
 
@@ -396,28 +398,47 @@ void CHostManagerDlg::OnContextMenu(CWnd* pWnd, CPoint point)
         return;
     }
 
+    CListBox* pList = static_cast<CListBox*>(pWnd);
     // activated by keyboard
     if (point.x == -1 && point.y == -1)
     {
         CRect rect;
-        pWnd->GetWindowRect(&rect);
-        point.x = rect.left + 15;
-        point.y = rect.top + 8;
-    }
-
-    // right-click selects item under cursor
-    CListBox* pList = static_cast<CListBox*>(pWnd);
-    CPoint ptClient = point;
-    pList->ScreenToClient(&ptClient);
-    BOOL bOutside = TRUE;
-    UINT uItem = pList->ItemFromPoint(ptClient, bOutside);
-    if (!bOutside && int(uItem) != pList->GetCurSel())
-    {
-        pList->SetCurSel(uItem);
-        if (pList == &m_wndHosts)
-            OnSelchangeListHosts();
+        int nSel = pList->GetCurSel();
+        if (nSel != LB_ERR && pList->GetItemRect(nSel, &rect) != LB_ERR)
+        {
+            pList->ClientToScreen(&rect);
+            point.x = rect.left + 15;
+            point.y = rect.top + 8;
+        }
         else
-            OnSelchangeListLatestHosts();
+        {
+            pWnd->GetWindowRect(&rect);
+            point.x = rect.left + 15;
+            point.y = rect.top + 8;
+        }
+        if (nSel != LB_ERR)
+        {
+            if (pList == &m_wndHosts)
+                OnSelchangeListHosts();
+            else
+                OnSelchangeListLatestHosts();
+        }
+    }
+    else
+    {
+        // right-click selects item under cursor
+        CPoint ptClient = point;
+        pList->ScreenToClient(&ptClient);
+        BOOL bOutside = TRUE;
+        UINT uItem = pList->ItemFromPoint(ptClient, bOutside);
+        if (!bOutside && int(uItem) != pList->GetCurSel())
+        {
+            pList->SetCurSel(uItem);
+            if (pList == &m_wndHosts)
+                OnSelchangeListHosts();
+            else
+                OnSelchangeListLatestHosts();
+        }
     }
 
     HostEntryEx entry;

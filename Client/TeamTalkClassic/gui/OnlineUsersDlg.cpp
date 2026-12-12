@@ -213,8 +213,27 @@ void COnlineUsersDlg::ResetUsers()
     m_wndUsers.DeleteAllItems();
 }
 
-void COnlineUsersDlg::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
+void COnlineUsersDlg::OnContextMenu(CWnd* pWnd, CPoint point)
 {
+    if (point.x == -1 && point.y == -1)
+    {
+        CRect rect;
+        POSITION pos = m_wndUsers.GetFirstSelectedItemPosition();
+        int nItem = pos ? m_wndUsers.GetNextSelectedItem(pos) : -1;
+        if (nItem >= 0 && m_wndUsers.GetItemRect(nItem, &rect, LVIR_LABEL))
+        {
+            m_wndUsers.ClientToScreen(&rect);
+            point.x = rect.left + 15;
+            point.y = rect.top + 8;
+        }
+        else
+        {
+            m_wndUsers.GetWindowRect(&rect);
+            point.x = rect.left + 15;
+            point.y = rect.top + 8;
+        }
+    }
+
     CMenu menu;
     menu.LoadMenu(IDR_MENU_ONLINEUSERS);
     TRANSLATE(menu);

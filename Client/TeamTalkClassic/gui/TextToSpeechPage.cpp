@@ -39,6 +39,7 @@ CTextToSpeechPage::CTextToSpeechPage()
     , m_uTTSEvents(TTS_ALL)
     , m_nOutputMode(TTSOUTPUTMODE_SPEECHBRAILLE)
     , m_bToast(FALSE)
+    , m_bInterrupt(FALSE)
 {
 
 }
@@ -54,6 +55,7 @@ void CTextToSpeechPage::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_COMBO_TTSOUTPUTMODE, m_wndOutputMode);
     DDX_Control(pDX, IDC_COMBO_TTSBACKEND, m_wndBackend);
     DDX_Check(pDX, IDC_CHECK_TTSTOAST, m_bToast);
+    DDX_Check(pDX, IDC_CHECK_TTSINTERRUPT, m_bInterrupt);
 }
 
 

@@ -887,17 +887,18 @@ void AddTextToSpeechMessage(const CString& szMsg)
             WideCharToMultiByte(CP_UTF8, 0, szMsg, szMsg.GetLength(), &utf8[0], nLen, NULL, NULL);
         }
         int nMode = g_pClientXML ? g_pClientXML->GetTTSOutputMode() : TTSOUTPUTMODE_SPEECHBRAILLE;
+        bool bInterrupt = g_pClientXML ? g_pClientXML->GetTTSInterrupt() : false;
         switch (nMode)
         {
         case TTSOUTPUTMODE_SPEECH :
-            prism_backend_speak(g_prismBackend, utf8.c_str(), true);
+            prism_backend_speak(g_prismBackend, utf8.c_str(), bInterrupt);
             break;
         case TTSOUTPUTMODE_BRAILLE :
             prism_backend_braille(g_prismBackend, utf8.c_str());
             break;
         case TTSOUTPUTMODE_SPEECHBRAILLE :
         default :
-            prism_backend_output(g_prismBackend, utf8.c_str(), true);
+            prism_backend_output(g_prismBackend, utf8.c_str(), bInterrupt);
             break;
         }
     }

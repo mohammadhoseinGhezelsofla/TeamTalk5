@@ -73,8 +73,10 @@ BEGIN_MESSAGE_MAP(CMessageDlg, CDialog)
     ON_WM_DESTROY()
     //{{AFX_MSG_MAP(CSendMessageDlg)
     ON_BN_CLICKED(IDC_BUTTON_SEND, OnButtonSend)
+    ON_EN_CHANGE(IDC_RICHEDIT_MESSAGE, OnEnChangeMessage)
     //}}AFX_MSG_MAP
     ON_WM_SIZE()
+    ON_WM_TIMER()
 END_MESSAGE_MAP()
 
 /////////////////////////////////////////////////////////////////////////////
@@ -176,6 +178,7 @@ BOOL CMessageDlg::OnInitDialog()
         m_richMessage.SetFont(&m_Font);
     }
 
+    m_richMessage.SetEventMask(m_richMessage.GetEventMask() | ENM_CHANGE);
     RestoreDialogPlacement(this, "messages");
 
     m_richMessage.SetFocus();
@@ -198,6 +201,9 @@ void CMessageDlg::OnButtonSend()
         usermsg.szContent = msg;
 
         if (SendTextMessage(usermsg, msg)) {
+            KillTimer(1);
+            m_bTextChanged = FALSE;
+            m_bSentTyping = FALSE;
             m_richMessage.SetWindowText(_T(""));
             AppendMessage(usermsg, TRUE);
             m_pParent->PlaySoundEvent(SOUNDEVENT_USER_TEXTMSGSENT);
@@ -217,6 +223,42 @@ void CMessageDlg::OnButtonSend()
 BOOL CMessageDlg::IsAlive()
 {
     return m_bUserAlive;
+}
+
+void CMessageDlg::OnEnChangeMessage()
+{
+    if (!IsAlive())
+        return;
+    m_bTextChanged = TRUE;
+    SetTimer(1, 1000, NULL);
+}
+
+void CMessageDlg::OnTimer(UINT_PTR nIDEvent)
+{
+    CDialog::OnTimer(nIDEvent);
+    if (nIDEvent != 1)
+        return;
+
+    if (!IsAlive() || !m_bTextChanged)
+    {
+        KillTimer(1);
+        return;
+    }
+
+    m_bTextChanged = FALSE;
+    BOOL bTyping = m_richMessage.GetWindowTextLength() > 0;
+    if (bTyping || m_bSentTyping)
+    {
+        TextMessage msg = {};
+        msg.nMsgType = MSGTYPE_CUSTOM;
+        msg.nFromUserID = m_myself.nUserID;
+        msg.nToUserID = m_user.nUserID;
+        CString cmd = MakeCustomCommand(TT_INTCMD_TYPING_TEXT, bTyping ? _T("1") : _T("0"));
+        SendTextMessage(msg, cmd);
+        m_bSentTyping = bTyping;
+    }
+    if (!bTyping)
+        KillTimer(1);
 }
 
 void CMessageDlg::PostNcDestroy() 

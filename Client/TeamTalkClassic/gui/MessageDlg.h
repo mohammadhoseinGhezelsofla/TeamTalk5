@@ -83,6 +83,8 @@ protected:
     virtual BOOL OnInitDialog();
     afx_msg void OnDestroy();
     afx_msg void OnButtonSend();
+    afx_msg void OnEnChangeMessage();
+    afx_msg void OnTimer(UINT_PTR nIDEvent);
     //}}AFX_MSG
 
     DECLARE_MESSAGE_MAP()
@@ -99,6 +101,8 @@ private:
     CFont m_Font;
     HACCEL m_hAccel; // accelerator table
     CFile m_logFile;
+    BOOL m_bTextChanged = FALSE;
+    BOOL m_bSentTyping = FALSE;
 
 public:
     afx_msg void OnSize(UINT nType, int cx, int cy);

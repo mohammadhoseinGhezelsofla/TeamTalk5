@@ -124,7 +124,9 @@ BOOL CMediaTab::OnInitDialog()
 
     m_wndPosition.SetRange(0, MEDIAFILE_SLIDER_MAXIMUM);
 
+    SetAccessibleName(m_wndPosition, LoadText(IDC_STATIC_MEDIAPOSITION, _T("Position")));
     SetAccessibleName(m_wndElapsed, LoadText(IDC_STATIC_MEDIAPOSITION, _T("Position")));
+    SetAccessibleName(m_wndVolume, LoadText(IDC_STATIC_MEDIAVOLUME, _T("Volume")));
     SetAccessibleName(m_wndVolumeLevel, LoadText(IDC_STATIC_MEDIAVOLUME, _T("Volume")));
 
     UpdateMediaFile(FALSE, MediaFileInfo(), MediaFilePlayback(), FALSE);
@@ -152,8 +154,10 @@ BOOL CMediaTab::PreTranslateMessage(MSG* pMsg)
 void CMediaTab::UpdateElapsed(UINT32 uElapsedMSec)
 {
     CString szElapsed = DurationToString(uElapsedMSec);
-    m_wndElapsed.SetWindowText(szElapsed);
-    SetAccessibleName(m_wndPosition, LoadText(IDC_STATIC_MEDIAPOSITION, _T("Position")) + _T(" (") + szElapsed + _T(")"));
+    CString szCur;
+    m_wndElapsed.GetWindowText(szCur);
+    if (szCur != szElapsed)
+        m_wndElapsed.SetWindowText(szElapsed);
 }
 
 void CMediaTab::UpdateMediaFile(BOOL bActive, const MediaFileInfo& mfi,
@@ -162,6 +166,7 @@ void CMediaTab::UpdateMediaFile(BOOL bActive, const MediaFileInfo& mfi,
     if (!m_hWnd)
         return;
 
+    UINT32 uPrevDuration = m_mfi.uDurationMSec;
     m_bActive = bActive;
     m_mfi = mfi;
 
@@ -177,7 +182,7 @@ void CMediaTab::UpdateMediaFile(BOOL bActive, const MediaFileInfo& mfi,
                                 LoadText(IDS_MEDIAPLAY, _T("Play")) :
                                 LoadText(IDS_MEDIAPAUSE, _T("Pause")));
         m_wndDuration.SetWindowText(DurationToString(mfi.uDurationMSec));
-        if (mfi.uDurationMSec)
+        if (mfi.uDurationMSec && mfi.uDurationMSec != uPrevDuration)
         {
             // step by a fixed duration regardless of file length, i.e.
             // 250 msec per arrow key and 1 second per page key
@@ -190,7 +195,9 @@ void CMediaTab::UpdateMediaFile(BOOL bActive, const MediaFileInfo& mfi,
             if (mfi.uDurationMSec)
             {
                 double percent = mfi.uElapsedMSec / double(mfi.uDurationMSec);
-                m_wndPosition.SetPos(int(MEDIAFILE_SLIDER_MAXIMUM * percent));
+                int nNewPos = int(MEDIAFILE_SLIDER_MAXIMUM * percent);
+                if (m_wndPosition.GetPos() != nNewPos)
+                    m_wndPosition.SetPos(nNewPos);
             }
         }
 
@@ -226,8 +233,9 @@ void CMediaTab::UpdateMediaFile(BOOL bActive, const MediaFileInfo& mfi,
 
     m_wndFileName.SetWindowText(bActive ? CString(::PathFindFileName(mfi.szFileName)) : CString());
 
-    BOOL bPlaying = bActive && (mfi.nStatus == MFS_PLAYING || mfi.nStatus == MFS_PAUSED);
-    m_wndPosition.EnableWindow(bPlaying);
+    BOOL bPlaying = bActive && (mfi.nStatus == MFS_PLAYING || mfi.nStatus == MFS_PAUSED || mfi.nStatus == MFS_STARTED);
+    if (m_wndPosition.IsWindowEnabled() != bPlaying)
+        m_wndPosition.EnableWindow(bPlaying);
     m_wndStop.EnableWindow(bActive);
     m_wndPlay.EnableWindow(bActive || bAuthorized);
     m_wndOpen.EnableWindow(bAuthorized);
@@ -312,6 +320,16 @@ void CMediaTab::OnTimer(UINT_PTR nIDEvent)
 
 void CMediaTab::OnBnClickedButtonPlay()
 {
+    if (m_bSeekPending)
+    {
+        KillTimer(TIMER_MEDIAFILE_POSITION_ID);
+        m_bSeekPending = FALSE;
+        if (m_bActive && m_pMainDlg)
+        {
+            double percent = m_wndPosition.GetPos() / double(MEDIAFILE_SLIDER_MAXIMUM);
+            m_pMainDlg->SetMediaFilePosition(UINT32(m_mfi.uDurationMSec * percent));
+        }
+    }
     if (m_pMainDlg)
         m_pMainDlg->MediaPlayPause();
 }

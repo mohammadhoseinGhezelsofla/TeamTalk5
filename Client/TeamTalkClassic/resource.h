@@ -1673,6 +1673,13 @@
 #define IDS_APPUPTODATE                 2904
 #define IDS_NEWVERSIONOPEN              2905
 #define IDS_NEWBETAVERSIONOPEN          2906
+#define IDC_CHECK_TTSINTERRUPT          2907
+#define IDS_TTSENABLED                  2908
+#define IDS_TTSDISABLED                 2909
+#define IDS_MEDIASTREAMPAUSED           2910
+#define IDS_MEDIASTREAMRESUMED          2911
+#define IDS_HEARMYSELFENABLED           2912
+#define IDS_HEARMYSELFDISABLED          2913
 
 // Next default values for new objects
 // 

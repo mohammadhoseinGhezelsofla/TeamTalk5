@@ -366,13 +366,37 @@ void CBannedDlg::OnContextMenu(CWnd* pWnd, CPoint point)
         return;
     }
 
+    CListBox* pList = static_cast<CListBox*>(pWnd);
     // activated by keyboard
     if (point.x == -1 && point.y == -1)
     {
         CRect rect;
-        pWnd->GetWindowRect(&rect);
-        point.x = rect.left + 15;
-        point.y = rect.top + 8;
+        int nSel = pList->GetCurSel();
+        if (nSel != LB_ERR && pList->GetItemRect(nSel, &rect) != LB_ERR)
+        {
+            pList->ClientToScreen(&rect);
+            point.x = rect.left + 15;
+            point.y = rect.top + 8;
+        }
+        else
+        {
+            pWnd->GetWindowRect(&rect);
+            point.x = rect.left + 15;
+            point.y = rect.top + 8;
+        }
+    }
+    else
+    {
+        CPoint ptClient = point;
+        pList->ScreenToClient(&ptClient);
+        BOOL bOutside = TRUE;
+        UINT uItem = pList->ItemFromPoint(ptClient, bOutside);
+        if (!bOutside && int(uItem) != pList->GetCurSel())
+        {
+            pList->SetCurSel(uItem);
+            if (pList == &m_wndBanned)
+                OnLbnSelchangeListBanned();
+        }
     }
 
     static const sortcolumns_t columns = {

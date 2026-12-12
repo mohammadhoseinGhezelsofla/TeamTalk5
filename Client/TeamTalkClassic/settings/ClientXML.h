@@ -562,6 +562,9 @@ namespace teamtalk {
         // show Text-To-Speech events as Windows notifications
         void SetTTSToast(bool bEnable);
         bool GetTTSToast();
+        // interrupt current screen reader speech when announcing TTS events
+        void SetTTSInterrupt(bool bInterrupt);
+        bool GetTTSInterrupt();
         // customized TTS/chat history message template, empty = default
         void SetCustomMessage(const std::string& szKey, const std::string& szTemplate);
         std::string GetCustomMessage(const std::string& szKey);

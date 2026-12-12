@@ -581,15 +581,18 @@ void CTeamTalkDlg::PauseResumeMediaStream()
 
     BOOL bPause = !m_mfp.bPaused;
     m_mfp.bPaused = bPause;
-    m_mfp.uOffsetMSec = TT_MEDIAPLAYBACK_OFFSET_IGNORE;
+    if (bPause)
+        m_mfp.uOffsetMSec = TT_MEDIAPLAYBACK_OFFSET_IGNORE;
     if (!TT_UpdateStreamingMediaFileToChannel(ttInst, &m_mfp, &m_mfpVidCodec))
     {
+        m_mfp.uOffsetMSec = TT_MEDIAPLAYBACK_OFFSET_IGNORE;
         MessageBox(bPause ? LoadText(IDS_STREAMPAUSEFAILED, _T("Failed to pause the stream")) :
                             LoadText(IDS_STREAMRESUMEFAILED, _T("Failed to resume the stream")),
                    LoadText(IDD_DIALOG_STREAMMEDIA, _T("Stream Media File")), MB_OK);
         StopMediaStream();
         return;
     }
+    m_mfp.uOffsetMSec = TT_MEDIAPLAYBACK_OFFSET_IGNORE;
 
     if (bPause)
     {
@@ -600,6 +603,11 @@ void CTeamTalkDlg::PauseResumeMediaStream()
     {
         m_nStatusMode |= STATUSMODE_STREAM_MEDIAFILE;
         m_nStatusMode &= ~STATUSMODE_STREAM_MEDIAFILE_PAUSED;
+    }
+    if (m_xmlSettings.GetEventTTSEvents() & TTS_MENU_ACTIONS)
+    {
+        AddTextToSpeechMessage(bPause ? LoadText(IDS_MEDIASTREAMPAUSED, _T("Media file paused")) :
+                               LoadText(IDS_MEDIASTREAMRESUMED, _T("Media file resumed")));
     }
     TT_DoChangeStatus(ttInst, m_nStatusMode, GetMyStatusMessage());
     UpdateMediaTab();
@@ -2641,13 +2649,15 @@ void CTeamTalkDlg::OnUserMessage(const TTMessage& msg)
             // remote user is typing in private chat
             tokens.GetNext(pos);
             CMessageDlg* pMsgDlg = GetUsersMessageSession(textmsg.nFromUserID, FALSE);
-            if(pMsgDlg && tokens.GetNext(pos) == _T("1"))
+            if(tokens.GetNext(pos) == _T("1"))
             {
-                if (CWnd::GetActiveWindow() == pMsgDlg)
+                BOOL bFocused = (pMsgDlg != NULL && CWnd::GetActiveWindow() == pMsgDlg);
+                if (bFocused)
                     PlaySoundEvent(SOUNDEVENT_USER_TYPING);
-                TTSEvents uEvent = (CWnd::GetActiveWindow() == pMsgDlg) ?
-                    TTS_USER_TEXTMSG_PRIVATE_TYPING : TTS_USER_TEXTMSG_PRIVATE_TYPING_GLOBAL;
-                if(m_xmlSettings.GetEventTTSEvents() & uEvent)
+                TTSEvents uMask = bFocused ?
+                    (TTS_USER_TEXTMSG_PRIVATE_TYPING | TTS_USER_TEXTMSG_PRIVATE_TYPING_GLOBAL) :
+                    TTS_USER_TEXTMSG_PRIVATE_TYPING_GLOBAL;
+                if(m_xmlSettings.GetEventTTSEvents() & uMask)
                 {
                     CString szText;
                     szText.Format(LoadText(IDS_USERTYPING, _T("%s is typing")), GetDisplayName(user));
@@ -4239,6 +4249,7 @@ void CTeamTalkDlg::OnFilePreferences()
     ttspage.m_nOutputMode = m_xmlSettings.GetTTSOutputMode();
     ttspage.m_uPrismBackend = m_xmlSettings.GetTTSPrismBackend();
     ttspage.m_bToast = m_xmlSettings.GetTTSToast();
+    ttspage.m_bInterrupt = m_xmlSettings.GetTTSInterrupt();
 
     ////////////////////////
     // ShortCuts
@@ -4578,6 +4589,7 @@ void CTeamTalkDlg::OnFilePreferences()
         m_xmlSettings.SetTTSOutputMode(ttspage.m_nOutputMode);
         m_xmlSettings.SetTTSPrismBackend(ttspage.m_uPrismBackend);
         m_xmlSettings.SetTTSToast(ttspage.m_bToast);
+        m_xmlSettings.SetTTSInterrupt(ttspage.m_bInterrupt != FALSE);
         if (!ttspage.m_bToast)
             RemoveToastNotificationIcon();
         EnableSpeech(ttspage.m_uTTSEvents != 0);
@@ -6418,7 +6430,16 @@ void CTeamTalkDlg::OnUpdateMeUsespeechonevents(CCmdUI *pCmdUI)
 
 void CTeamTalkDlg::OnMeUsespeechonevents()
 {
-    EnableSpeech(!g_bSpeech);
+    if (g_bSpeech)
+    {
+        AddTextToSpeechMessage(LoadText(IDS_TTSDISABLED, _T("Text-to-speech disabled")));
+        EnableSpeech(FALSE);
+    }
+    else
+    {
+        EnableSpeech(TRUE);
+        AddTextToSpeechMessage(LoadText(IDS_TTSENABLED, _T("Text-to-speech enabled")));
+    }
 }
 
 void CTeamTalkDlg::OnUpdateClientSpeakClientStats(CCmdUI *pCmdUI)
@@ -6467,7 +6488,15 @@ void CTeamTalkDlg::OnMeHearMyself()
 {
     User myself;
     if (m_wndTree.GetUser(TT_GetMyUserID(ttInst), myself))
-        SubscribeCommon(myself.nUserID, SUBSCRIBE_VOICE, !(myself.uLocalSubscriptions & SUBSCRIBE_VOICE));
+    {
+        BOOL bEnable = !(myself.uLocalSubscriptions & SUBSCRIBE_VOICE);
+        SubscribeCommon(myself.nUserID, SUBSCRIBE_VOICE, bEnable);
+        if (m_xmlSettings.GetEventTTSEvents() & TTS_MENU_ACTIONS)
+        {
+            AddTextToSpeechMessage(bEnable ? LoadText(IDS_HEARMYSELFENABLED, _T("Hear myself enabled")) :
+                                   LoadText(IDS_HEARMYSELFDISABLED, _T("Hear myself disabled")));
+        }
+    }
 }
 
 void CTeamTalkDlg::OnUpdateMeEnableSoundEvents(CCmdUI *pCmdUI)
@@ -7465,7 +7494,8 @@ void CTeamTalkDlg::SetMediaFilePosition(UINT32 uOffsetMSec)
 
     m_mfp.uOffsetMSec = uOffsetMSec;
     BOOL bSuccess = TT_UpdateStreamingMediaFileToChannel(ttInst, &m_mfp, &m_mfpVidCodec);
-    m_mfp.uOffsetMSec = TT_MEDIAPLAYBACK_OFFSET_IGNORE;
+    if (!m_mfp.bPaused)
+        m_mfp.uOffsetMSec = TT_MEDIAPLAYBACK_OFFSET_IGNORE;
     if (!bSuccess)
     {
         MessageBox(LoadText(IDS_STREAMSEEKFAILED, _T("Failed to change playback position")),

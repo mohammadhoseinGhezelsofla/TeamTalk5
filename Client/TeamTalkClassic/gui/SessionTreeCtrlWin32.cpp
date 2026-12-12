@@ -104,6 +104,7 @@ void CSessionTreeCtrlWin32::OnContextMenu(CWnd* pWnd, CPoint point)
      */
     if ( point.x == -1 )
     {
+        m_hTempSelection = NULL;
         HTREEITEM ht = tc.GetSelectedItem();
         RECT rect;
         tc.GetItemRect( ht, &rect, true );

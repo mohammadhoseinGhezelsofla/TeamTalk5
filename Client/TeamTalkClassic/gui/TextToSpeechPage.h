@@ -55,6 +55,7 @@ public:
     UINT64 m_uPrismBackend = 0; // 0 = auto
     std::vector<UINT64> m_prismBackends; // item data of m_wndBackend is index
     BOOL m_bToast;
+    BOOL m_bInterrupt;
     virtual BOOL OnInitDialog();
     virtual BOOL OnKillActive();
     afx_msg void OnNMClickTreeTts(NMHDR *pNMHDR, LRESULT *pResult);

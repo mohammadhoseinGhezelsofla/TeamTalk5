@@ -152,15 +152,23 @@ void CFilesListCtrl::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
     /* If activated by the keyboard, get
         * the position of the selected item
         */
-    if (point.x == -1)
+    if (point.x == -1 && point.y == -1)
     {
         RECT rect;
-        GetWindowRect(&rect);
-        /* Offset the popup menu origin so
-         * we can read some of the text
-         */
-        point.x = rect.left + 15;
-        point.y = rect.top + 8;
+        POSITION pos = GetFirstSelectedItemPosition();
+        int nItem = pos ? GetNextSelectedItem(pos) : -1;
+        if (nItem >= 0 && GetItemRect(nItem, &rect, LVIR_LABEL))
+        {
+            ClientToScreen(&rect);
+            point.x = rect.left + 15;
+            point.y = rect.top + 8;
+        }
+        else
+        {
+            GetWindowRect(&rect);
+            point.x = rect.left + 15;
+            point.y = rect.top + 8;
+        }
     }
 
     // add "Sort By" submenu temporarily to the Channels menu

@@ -2583,9 +2583,11 @@ namespace teamtalk {
     
     TTSEvents ClientXML::GetEventTTSEvents()
     {
-        // lower 32 bits are the original events, upper 32 bits are newer events (disabled by default)
+        // lower 32 bits are the original events, upper 32 bits include newer toggle/status events
         UINT64 uLow = UINT32(GetValue(true, "events/text-to-speech-events", int(UINT32(TTS_ALL))));
-        UINT64 uHigh = UINT32(GetValue(true, "events/text-to-speech-events-ext", 0));
+        const UINT64 uDefaultExt = (TTS_USER_QUESTIONMODE | TTS_SERVER_CONNECTIVITY |
+            TTS_TOGGLE_VOICETRANSMISSION | TTS_TOGGLE_VIDEOTRANSMISSION | TTS_TOGGLE_DESKTOPTRANSMISSION) >> 32;
+        UINT64 uHigh = UINT32(GetValue(true, "events/text-to-speech-events-ext", int(UINT32(uDefaultExt))));
         return TTSEvents(uLow | (uHigh << 32));
     }
 
@@ -2628,6 +2630,16 @@ namespace teamtalk {
     bool ClientXML::GetTTSToast()
     {
         return GetValueBool(true, "events/text-to-speech-toast", false);
+    }
+
+    void ClientXML::SetTTSInterrupt(bool bInterrupt)
+    {
+        SetValueBool("events/text-to-speech-interrupt", bInterrupt);
+    }
+
+    bool ClientXML::GetTTSInterrupt()
+    {
+        return GetValueBool(true, "events/text-to-speech-interrupt", false);
     }
 
     void ClientXML::SetCustomMessage(const std::string& szKey, const std::string& szTemplate)

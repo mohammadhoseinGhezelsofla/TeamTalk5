@@ -274,9 +274,31 @@ void CUserAccountsDlg::OnContextMenu(CWnd* pWnd, CPoint point)
     if (point.x == -1 && point.y == -1)
     {
         CRect rect;
-        m_wndAccounts.GetWindowRect(&rect);
-        point.x = rect.left + 15;
-        point.y = rect.top + 8;
+        int nSel = m_wndAccounts.GetCurSel();
+        if (nSel != LB_ERR && m_wndAccounts.GetItemRect(nSel, &rect) != LB_ERR)
+        {
+            m_wndAccounts.ClientToScreen(&rect);
+            point.x = rect.left + 15;
+            point.y = rect.top + 8;
+        }
+        else
+        {
+            m_wndAccounts.GetWindowRect(&rect);
+            point.x = rect.left + 15;
+            point.y = rect.top + 8;
+        }
+    }
+    else
+    {
+        CPoint ptClient = point;
+        m_wndAccounts.ScreenToClient(&ptClient);
+        BOOL bOutside = TRUE;
+        UINT uItem = m_wndAccounts.ItemFromPoint(ptClient, bOutside);
+        if (!bOutside && int(uItem) != m_wndAccounts.GetCurSel())
+        {
+            m_wndAccounts.SetCurSel(uItem);
+            OnLbnSelchangeListAccounts();
+        }
     }
 
     static const sortcolumns_t columns = {
