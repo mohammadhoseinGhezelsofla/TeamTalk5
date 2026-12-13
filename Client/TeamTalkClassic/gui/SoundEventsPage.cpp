@@ -512,10 +512,6 @@ void CSoundEventsPage::OnBnClickedButtonSoundDefault()
 
 void CSoundEventsPage::OnCbnSelchangeComboPBMode()
 {
-    if (m_wndPlaybackMode.GetCurSel() == PLAYBACKMODE_TEAMTALK)
-        m_wndClientSoundsVsVoice.EnableWindow(TRUE);
-    else
-        m_wndClientSoundsVsVoice.EnableWindow(FALSE);
-    // TeamTalk playback mode always uses TeamTalk's sound output device
-    GetDlgItem(IDC_CHECK_SNDEVENTTTDEVICE)->EnableWindow(m_wndPlaybackMode.GetCurSel() != PLAYBACKMODE_TEAMTALK);
+    m_wndClientSoundsVsVoice.EnableWindow(TRUE);
+    GetDlgItem(IDC_CHECK_SNDEVENTTTDEVICE)->EnableWindow(TRUE);
 }

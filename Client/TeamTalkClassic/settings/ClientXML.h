@@ -272,6 +272,8 @@ namespace teamtalk {
 
         bool SetShowUsernames(bool bEnable);
         bool GetShowUsernames();
+        bool SetUserDisplayMode(int nMode);
+        int GetUserDisplayMode();
 
         bool SetMaxTextLength(int nLength);
         int GetMaxTextLength(int nDefault);

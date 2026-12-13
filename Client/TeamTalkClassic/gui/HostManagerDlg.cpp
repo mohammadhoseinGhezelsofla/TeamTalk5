@@ -264,12 +264,47 @@ void CHostManagerDlg::SortHostList()
         return asc ? cmp < 0 : cmp > 0;
     });
 
-    m_wndHosts.ResetContent();
+    // Check if the local host items already match what's in the listbox so we can
+    // update only the public server entries at the end without ResetContent/SetCurSel
+    // (which causes screen readers to re-announce the focused host when public servers arrive).
+    std::vector<CString> localNames;
     for(const auto& entry : local)
     {
-        // local entries have no user count
         if(MatchServerFilter(entry, -1))
-            m_wndHosts.AddString(STR_UTF8(entry.szEntryName.c_str()));
+            localNames.push_back(STR_UTF8(entry.szEntryName.c_str()));
+    }
+
+    bool bLocalUnchanged = (m_wndHosts.GetCount() >= int(localNames.size()));
+    for(size_t i = 0; bLocalUnchanged && i < localNames.size(); ++i)
+    {
+        if (m_wndHosts.GetItemData(int(i)) & PUBSERVER_ITEMDATA)
+            bLocalUnchanged = false;
+        else
+        {
+            CString szCur;
+            m_wndHosts.GetText(int(i), szCur);
+            if (szCur != localNames[i])
+                bLocalUnchanged = false;
+        }
+    }
+    // Also verify no extra local items remain after localNames.size()
+    if (bLocalUnchanged && m_wndHosts.GetCount() > int(localNames.size()))
+    {
+        if ((m_wndHosts.GetItemData(int(localNames.size())) & PUBSERVER_ITEMDATA) == 0)
+            bLocalUnchanged = false;
+    }
+
+    if (bLocalUnchanged && nSel != LB_ERR && nSel < int(localNames.size()))
+    {
+        // Remove only old public entries at the tail and append new ones without touching local selection
+        while (m_wndHosts.GetCount() > int(localNames.size()))
+            m_wndHosts.DeleteString(m_wndHosts.GetCount() - 1);
+    }
+    else
+    {
+        m_wndHosts.ResetContent();
+        for(const auto& szName : localNames)
+            m_wndHosts.AddString(szName);
     }
 
     for(size_t i=0;i<m_pubservers.size();i++)
@@ -287,9 +322,12 @@ void CHostManagerDlg::SortHostList()
         m_wndHosts.SetItemData(newindex, PUBSERVER_ITEMDATA | DWORD_PTR(i));
     }
 
-    if(szSelected.GetLength())
-        m_wndHosts.SetCurSel(m_wndHosts.FindStringExact(-1, szSelected));
-    OnSelchangeListHosts();
+    if (!(bLocalUnchanged && nSel != LB_ERR && nSel < int(localNames.size())))
+    {
+        if(szSelected.GetLength())
+            m_wndHosts.SetCurSel(m_wndHosts.FindStringExact(-1, szSelected));
+        OnSelchangeListHosts();
+    }
 }
 
 void CHostManagerDlg::SelectLocalHost(const std::string& szEntryName)

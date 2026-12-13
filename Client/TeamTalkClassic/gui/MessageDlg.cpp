@@ -84,6 +84,20 @@ END_MESSAGE_MAP()
 
 void CMessageDlg::OnCancel() 
 {
+    if (m_bTypingTimerActive)
+    {
+        KillTimer(1);
+        m_bTypingTimerActive = FALSE;
+    }
+    if (m_bSentTyping && IsAlive())
+    {
+        TextMessage msg = {};
+        msg.nMsgType = MSGTYPE_CUSTOM;
+        msg.nFromUserID = m_myself.nUserID;
+        msg.nToUserID = m_user.nUserID;
+        SendTextMessage(msg, MakeCustomCommand(TT_INTCMD_TYPING_TEXT, _T("0")));
+        m_bSentTyping = FALSE;
+    }
     CDialog::OnCancel();
     CloseLogFile(m_logFile);
     DestroyWindow();
@@ -201,8 +215,11 @@ void CMessageDlg::OnButtonSend()
         usermsg.szContent = msg;
 
         if (SendTextMessage(usermsg, msg)) {
-            KillTimer(1);
-            m_bTextChanged = FALSE;
+            if (m_bTypingTimerActive)
+            {
+                KillTimer(1);
+                m_bTypingTimerActive = FALSE;
+            }
             m_bSentTyping = FALSE;
             m_richMessage.SetWindowText(_T(""));
             AppendMessage(usermsg, TRUE);
@@ -237,8 +254,44 @@ void CMessageDlg::OnEnChangeMessage()
 {
     if (!IsAlive())
         return;
-    m_bTextChanged = TRUE;
-    SetTimer(1, 1000, NULL);
+
+    BOOL bHasText = m_richMessage.GetWindowTextLength() > 0;
+    ULONGLONG uNow = GetTickCount64();
+
+    if (bHasText)
+    {
+        m_uLastKeystroke = uNow;
+        // send immediately when user starts typing
+        if (!m_bSentTyping)
+        {
+            TextMessage msg = {};
+            msg.nMsgType = MSGTYPE_CUSTOM;
+            msg.nFromUserID = m_myself.nUserID;
+            msg.nToUserID = m_user.nUserID;
+            SendTextMessage(msg, MakeCustomCommand(TT_INTCMD_TYPING_TEXT, _T("1")));
+            m_bSentTyping = TRUE;
+            m_uLastTypingSent = uNow;
+        }
+        if (!m_bTypingTimerActive)
+        {
+            SetTimer(1, 1000, NULL);
+            m_bTypingTimerActive = TRUE;
+        }
+    }
+    else if (m_bSentTyping)
+    {
+        TextMessage msg = {};
+        msg.nMsgType = MSGTYPE_CUSTOM;
+        msg.nFromUserID = m_myself.nUserID;
+        msg.nToUserID = m_user.nUserID;
+        SendTextMessage(msg, MakeCustomCommand(TT_INTCMD_TYPING_TEXT, _T("0")));
+        m_bSentTyping = FALSE;
+        if (m_bTypingTimerActive)
+        {
+            KillTimer(1);
+            m_bTypingTimerActive = FALSE;
+        }
+    }
 }
 
 void CMessageDlg::OnTimer(UINT_PTR nIDEvent)
@@ -247,26 +300,39 @@ void CMessageDlg::OnTimer(UINT_PTR nIDEvent)
     if (nIDEvent != 1)
         return;
 
-    if (!IsAlive() || !m_bTextChanged)
+    if (!IsAlive())
     {
         KillTimer(1);
+        m_bTypingTimerActive = FALSE;
+        m_bSentTyping = FALSE;
         return;
     }
 
-    m_bTextChanged = FALSE;
-    BOOL bTyping = m_richMessage.GetWindowTextLength() > 0;
-    if (bTyping || m_bSentTyping)
+    ULONGLONG uNow = GetTickCount64();
+    BOOL bHasText = m_richMessage.GetWindowTextLength() > 0;
+    if (!bHasText || (uNow - m_uLastKeystroke) >= 5000)
+    {
+        if (m_bSentTyping)
+        {
+            TextMessage msg = {};
+            msg.nMsgType = MSGTYPE_CUSTOM;
+            msg.nFromUserID = m_myself.nUserID;
+            msg.nToUserID = m_user.nUserID;
+            SendTextMessage(msg, MakeCustomCommand(TT_INTCMD_TYPING_TEXT, _T("0")));
+            m_bSentTyping = FALSE;
+        }
+        KillTimer(1);
+        m_bTypingTimerActive = FALSE;
+    }
+    else if (m_bSentTyping && (uNow - m_uLastTypingSent) >= 5000)
     {
         TextMessage msg = {};
         msg.nMsgType = MSGTYPE_CUSTOM;
         msg.nFromUserID = m_myself.nUserID;
         msg.nToUserID = m_user.nUserID;
-        CString cmd = MakeCustomCommand(TT_INTCMD_TYPING_TEXT, bTyping ? _T("1") : _T("0"));
-        SendTextMessage(msg, cmd);
-        m_bSentTyping = bTyping;
+        SendTextMessage(msg, MakeCustomCommand(TT_INTCMD_TYPING_TEXT, _T("1")));
+        m_uLastTypingSent = uNow;
     }
-    if (!bTyping)
-        KillTimer(1);
 }
 
 void CMessageDlg::PostNcDestroy() 

@@ -51,7 +51,7 @@ CWindowPage::CWindowPage()
     , m_bCheckBetaUpdates(FALSE)
     , m_bVuMeter(FALSE)
     , m_nTextLen(TT_STRLEN)
-    , m_bShowUsername(FALSE)
+    , m_nUserDisplayMode(USERDISPLAY_NICKNAME)
     , m_nSorting(0)
     , m_bEmoji(FALSE)
     , m_bShiftEnterNewLine(FALSE)
@@ -97,7 +97,8 @@ void CWindowPage::DoDataExchange(CDataExchange* pDX)
     DDX_Text(pDX, IDC_EDIT_LIMITTEXT, m_nTextLen);
     DDX_Control(pDX, IDC_SPIN_TEXTLEN, m_wndSpinTextLen);
     DDV_MinMaxInt(pDX, m_nTextLen, 1, TT_STRLEN);
-    DDX_Check(pDX, IDC_CHECK_SHOWUSERNAME, m_bShowUsername);
+    DDX_Control(pDX, IDC_COMBO_USERDISPLAYMODE, m_wndUserDisplayMode);
+    DDX_CBIndex(pDX, IDC_COMBO_USERDISPLAYMODE, m_nUserDisplayMode);
     DDX_Control(pDX, IDC_COMBO_SORTCHANNELS, m_wndSorting);
     DDX_CBIndex(pDX, IDC_COMBO_SORTCHANNELS, m_nSorting);
     DDX_Check(pDX, IDC_CHECK_EMOJI, m_bEmoji);
@@ -223,6 +224,13 @@ BOOL CWindowPage::OnInitDialog()
     m_wndSorting.AddString(szAsc);
     m_wndSorting.AddString(szPop);
     m_wndSorting.SetCurSel(m_nSorting);
+
+    m_wndUserDisplayMode.AddString(LoadText(IDS_USERDISPLAY_NICKNAME, _T("Nickname")));
+    m_wndUserDisplayMode.AddString(LoadText(IDS_USERDISPLAY_USERNAME, _T("Username")));
+    m_wndUserDisplayMode.AddString(LoadText(IDS_USERDISPLAY_BOTH, _T("Nickname (Username)")));
+    if (m_nUserDisplayMode < 0 || m_nUserDisplayMode > USERDISPLAY_NICKNAME_USERNAME)
+        m_nUserDisplayMode = USERDISPLAY_NICKNAME;
+    m_wndUserDisplayMode.SetCurSel(m_nUserDisplayMode);
 
     m_wndChanDbClick.SetItemData(m_wndChanDbClick.AddString(LoadText(IDS_DBCLICK_NOTHING, _T("Do nothing"))), DBCLICK_CHANNEL_NOTHING);
     m_wndChanDbClick.SetItemData(m_wndChanDbClick.AddString(LoadText(IDS_DBCLICK_JOIN, _T("Join only"))), DBCLICK_CHANNEL_JOIN);

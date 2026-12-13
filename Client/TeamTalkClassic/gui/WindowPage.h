@@ -72,7 +72,8 @@ public:
     BOOL m_bVuMeter;
     int m_nTextLen;
     CSpinButtonCtrl m_wndSpinTextLen;
-    BOOL m_bShowUsername;
+    CComboBox m_wndUserDisplayMode;
+    int m_nUserDisplayMode;
     CComboBox m_wndSorting;
     int m_nSorting;
     BOOL m_bEmoji;

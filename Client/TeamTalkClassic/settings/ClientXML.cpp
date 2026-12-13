@@ -1297,6 +1297,27 @@ namespace teamtalk {
 
         return bEnabled;
     }
+
+    bool ClientXML::SetUserDisplayMode(int nMode)
+    {
+        XMLElement* pParent = GetWindowElement();
+        if(pParent)
+        {
+            PutInteger(pParent, "user-display-mode", nMode);
+            PutBoolean(pParent, "show-usernames", nMode == USERDISPLAY_USERNAME);
+            return true;
+        }
+        return false;
+    }
+
+    int ClientXML::GetUserDisplayMode()
+    {
+        int nMode = USERDISPLAY_NICKNAME;
+        XMLElement* child = GetWindowElement();
+        if(child && GetInteger(child, "user-display-mode", nMode))
+            return nMode;
+        return GetShowUsernames() ? USERDISPLAY_USERNAME : USERDISPLAY_NICKNAME;
+    }
     bool ClientXML::SetMaxTextLength(int nLength)
     {
         XMLElement* pParent = GetWindowElement();

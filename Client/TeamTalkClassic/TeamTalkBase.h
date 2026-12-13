@@ -347,6 +347,13 @@ enum TTSOutputMode
     TTSOUTPUTMODE_SPEECHBRAILLE     = TTSOUTPUTMODE_SPEECH | TTSOUTPUTMODE_BRAILLE,
 };
 
+enum UserDisplayMode
+{
+    USERDISPLAY_NICKNAME            = 0,
+    USERDISPLAY_USERNAME            = 1,
+    USERDISPLAY_NICKNAME_USERNAME   = 2,
+};
+
 // Events shown in status bar and chat history (values match Qt client's StatusBarEvent)
 enum ChatHistoryEvent
 {

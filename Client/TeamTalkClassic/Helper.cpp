@@ -323,7 +323,7 @@ void PlayWaveFile(LPCTSTR szFilePath, BOOL bAsync)
 }
 
 int nTextLimit = TT_STRLEN;
-BOOL bShowUsernames = FALSE;
+int nUserDisplayMode = USERDISPLAY_NICKNAME;
 
 CString LimitText(const CString& szName)
 {
@@ -440,13 +440,20 @@ void UpdateAllowTransmitMenuItem(int nUserID, const Channel& chan,
 
 CString GetDisplayName(const User& user)
 {
-    if(bShowUsernames)
-        return LimitText(user.szUsername);
+    CString szUsername = LimitText(user.szUsername);
+    if (nUserDisplayMode == USERDISPLAY_USERNAME)
+        return szUsername;
 
     CString szNickname = LimitText(user.szNickname);
     if (szNickname.IsEmpty())
     {
         szNickname.Format(_T("%s - #%d"), LoadText(IDS_DEFAULTNICKNAME, DEFAULT_NICKNAME), user.nUserID);
+    }
+    if (nUserDisplayMode == USERDISPLAY_NICKNAME_USERNAME && !szUsername.IsEmpty())
+    {
+        CString szBoth;
+        szBoth.Format(_T("%s (%s)"), szNickname.GetString(), szUsername.GetString());
+        return LimitText(szBoth);
     }
     return LimitText(szNickname);
 }

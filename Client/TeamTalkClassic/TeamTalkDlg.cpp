@@ -85,7 +85,7 @@ teamtalk::ClientXML* g_pClientXML = nullptr;
 
 //Limit text lengths for nickname, etc.
 extern int nTextLimit;
-extern BOOL bShowUsernames;
+extern int nUserDisplayMode;
 
 enum : UINT_PTR
 {
@@ -3386,7 +3386,7 @@ BOOL CTeamTalkDlg::OnInitDialog()
     m_wndTree.SetSortOrder((SortOrder)m_xmlSettings.GetSortOrder());
 
     //show username instead of nickname
-    bShowUsernames = m_xmlSettings.GetShowUsernames();
+    nUserDisplayMode = m_xmlSettings.GetUserDisplayMode();
 
     m_wndTree.ShowEmojis(m_xmlSettings.GetShowEmojis());
     m_wndTree.SetAutoExpand(m_xmlSettings.GetAutoExpandChannels());
@@ -4151,7 +4151,7 @@ void CTeamTalkDlg::OnFilePreferences()
     windowpage.m_bCheckUpdates = m_xmlSettings.GetCheckApplicationUpdates();
     windowpage.m_bCheckBetaUpdates = m_xmlSettings.GetCheckBetaUpdates();
     windowpage.m_nTextLen = m_xmlSettings.GetMaxTextLength(DEFAULT_MAX_STRING_LENGTH);
-    windowpage.m_bShowUsername = m_xmlSettings.GetShowUsernames();
+    windowpage.m_nUserDisplayMode = m_xmlSettings.GetUserDisplayMode();
     windowpage.m_nSorting = m_xmlSettings.GetSortOrder();
     windowpage.m_bEmoji = m_xmlSettings.GetShowEmojis();
     windowpage.m_bShiftEnterNewLine = m_xmlSettings.GetShiftEnterNewLine();
@@ -4403,7 +4403,7 @@ void CTeamTalkDlg::OnFilePreferences()
         m_wndTree.ShowChannelTopic(windowpage.m_bShowChanTopic);
         m_wndTree.ShowUserCount(windowpage.m_bShowUserCount);
 
-        m_xmlSettings.SetShowUsernames(windowpage.m_bShowUsername);
+        m_xmlSettings.SetUserDisplayMode(windowpage.m_nUserDisplayMode);
 
         m_xmlSettings.SetShowEmojis(windowpage.m_bEmoji);
         m_wndTree.ShowEmojis(windowpage.m_bEmoji);
@@ -4454,11 +4454,11 @@ void CTeamTalkDlg::OnFilePreferences()
         m_xmlSettings.SetCheckApplicationUpdates(windowpage.m_bCheckUpdates);
         m_xmlSettings.SetCheckBetaUpdates(windowpage.m_bCheckBetaUpdates);
         m_xmlSettings.SetMaxTextLength(windowpage.m_nTextLen);
-        if(nTextLimit != windowpage.m_nTextLen || bShowUsernames != windowpage.m_bShowUsername||
+        if(nTextLimit != windowpage.m_nTextLen || nUserDisplayMode != windowpage.m_nUserDisplayMode ||
             m_xmlSettings.GetSortOrder() != windowpage.m_nSorting)
         {
             nTextLimit = windowpage.m_nTextLen;
-            bShowUsernames = windowpage.m_bShowUsername;
+            nUserDisplayMode = windowpage.m_nUserDisplayMode;
 
             users_t users = m_wndTree.GetUsers();
             channels_t chans = m_wndTree.GetChannels();

@@ -1680,6 +1680,11 @@
 #define IDS_MEDIASTREAMRESUMED          2911
 #define IDS_HEARMYSELFENABLED           2912
 #define IDS_HEARMYSELFDISABLED          2913
+#define IDC_STATIC_USERDISPLAYMODE      2914
+#define IDC_COMBO_USERDISPLAYMODE       2915
+#define IDS_USERDISPLAY_NICKNAME        2916
+#define IDS_USERDISPLAY_USERNAME        2917
+#define IDS_USERDISPLAY_BOTH            2918
 
 // Next default values for new objects
 // 

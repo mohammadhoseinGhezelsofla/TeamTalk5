@@ -102,8 +102,10 @@ private:
     CFont m_Font;
     HACCEL m_hAccel; // accelerator table
     CFile m_logFile;
-    BOOL m_bTextChanged = FALSE;
     BOOL m_bSentTyping = FALSE;
+    BOOL m_bTypingTimerActive = FALSE;
+    ULONGLONG m_uLastKeystroke = 0;
+    ULONGLONG m_uLastTypingSent = 0;
 
 public:
     afx_msg void OnSize(UINT nType, int cx, int cy);

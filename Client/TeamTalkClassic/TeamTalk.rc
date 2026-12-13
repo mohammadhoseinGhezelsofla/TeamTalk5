@@ -371,16 +371,16 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,181,112,16
     CONTROL         "Show separate user count for channel and subchannels",IDC_CHECK_SUBCHANUSERCOUNT,
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,199,112,16
-    CONTROL         "Show username instead of nickname",IDC_CHECK_SHOWUSERNAME,
-                    "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,217,112,16
     CONTROL         "Automatically expand all channels",IDC_CHECK_AUTOEXPANDCHANNELS,
-                    "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,235,112,16
+                    "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,217,112,16
     CONTROL         "Show emojis for user and channel states",IDC_CHECK_EMOJI,
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,134,181,112,16
     CONTROL         "Show user and channel icons",IDC_CHECK_SHOWTREEICONS,
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,134,199,112,16
     CONTROL         "Show channel topic in channel list",IDC_CHECK_SHOWCHANTOPIC,
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,134,217,112,16
+    LTEXT           "Display users as",IDC_STATIC_USERDISPLAYMODE,15,237,112,8
+    COMBOBOX        IDC_COMBO_USERDISPLAYMODE,134,235,112,60,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
     GROUPBOX        "Messages",IDC_STATIC_GRPMESSAGES,7,258,246,102
     CONTROL         "Popup message dialog on incoming message",IDC_CHECK_POPUPMSG,
                     "Button",BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,15,270,112,16
