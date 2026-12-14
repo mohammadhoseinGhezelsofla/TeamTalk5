@@ -177,17 +177,18 @@ BOOL CHostManagerDlg::OnInitDialog()
     ShowLatestHosts();
     SortHostList();
 
-    // prioritize saved hosts over latest hosts
-    if (m_wndHosts.GetCount())
+    // select most recently connected host first so pressing Enter reconnects to it
+    if (m_wndLatestHosts.GetCount())
     {
-        m_wndHosts.SetCurSel(0);
-        m_wndHosts.SetFocus();
+        m_wndHosts.SetCurSel(-1);
+        m_wndLatestHosts.SetCurSel(0);
+        m_wndLatestHosts.SetFocus();
     }
     else
     {
-        if (m_wndLatestHosts.GetCount())
-            m_wndLatestHosts.SetCurSel(0);
-        m_wndLatestHosts.SetFocus();
+        if (m_wndHosts.GetCount())
+            m_wndHosts.SetCurSel(0);
+        m_wndHosts.SetFocus();
     }
     UpdateControls();
 
@@ -294,7 +295,8 @@ void CHostManagerDlg::SortHostList()
             bLocalUnchanged = false;
     }
 
-    if (bLocalUnchanged && nSel != LB_ERR && nSel < int(localNames.size()))
+    bool bKeepLocal = bLocalUnchanged && (nSel == LB_ERR || nSel < int(localNames.size()));
+    if (bKeepLocal)
     {
         // Remove only old public entries at the tail and append new ones without touching local selection
         while (m_wndHosts.GetCount() > int(localNames.size()))
@@ -322,7 +324,7 @@ void CHostManagerDlg::SortHostList()
         m_wndHosts.SetItemData(newindex, PUBSERVER_ITEMDATA | DWORD_PTR(i));
     }
 
-    if (!(bLocalUnchanged && nSel != LB_ERR && nSel < int(localNames.size())))
+    if (!bKeepLocal)
     {
         if(szSelected.GetLength())
             m_wndHosts.SetCurSel(m_wndHosts.FindStringExact(-1, szSelected));
