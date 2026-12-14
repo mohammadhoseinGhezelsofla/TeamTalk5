@@ -91,6 +91,8 @@ public:
     CButton m_wndPositionBtn;
     CButton m_btnEchoCancel;
     BOOL m_bEchoCancel;
+    CComboBox m_wndEchoCancelAlgo;
+    int m_nEchoCancelAlgo;
     afx_msg void OnBnClickedCheckEchochannel();
     afx_msg void OnBnClickedCheckDenoise();
     CEdit m_wndInputSampleRates;

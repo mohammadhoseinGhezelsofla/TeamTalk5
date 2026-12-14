@@ -47,6 +47,7 @@ CSoundSysPage::CSoundSysPage()
 , m_bTesting(FALSE)
 , m_bDenoise(FALSE)
 , m_bEchoCancel(DEFAULT_ECHO_ENABLE)
+, m_nEchoCancelAlgo(ECHOCANCEL_WEBRTC_AEC3)
 , m_SndLoopBack(NULL)
 , m_bAGC(DEFAULT_AGC_ENABLE)
 , m_nMediaVsVoice(DEFAULT_MEDIA_VS_VOICE)
@@ -76,6 +77,8 @@ void CSoundSysPage::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_BUTTON_DEFAULT, m_wndDefaultBtn);
     DDX_Control(pDX, IDC_CHECK_ECHOCANCEL, m_btnEchoCancel);
     DDX_Check(pDX, IDC_CHECK_ECHOCANCEL, m_bEchoCancel);
+    DDX_Control(pDX, IDC_COMBO_ECHOCANCEL_ALGO, m_wndEchoCancelAlgo);
+    DDX_CBIndex(pDX, IDC_COMBO_ECHOCANCEL_ALGO, m_nEchoCancelAlgo);
     DDX_Control(pDX, IDC_STATIC_INPUT_SAMPLERATES, m_wndInputSampleRates);
     DDX_Control(pDX, IDC_STATIC_OUTPUT_SAMPLERATES, m_wndOutputSampleRates);
     DDX_Check(pDX, IDC_CHECK_AGC, m_bAGC);
@@ -121,6 +124,14 @@ BOOL CSoundSysPage::OnInitDialog()
     m_nOrgOutputDevice = m_nOutputDevice;
 
     RefreshSoundDevices();
+
+    m_wndEchoCancelAlgo.AddString(LoadText(IDS_ECHOCANCEL_WEBRTC, _T("WebRTC AEC3 (Modern)")));
+    m_wndEchoCancelAlgo.AddString(LoadText(IDS_ECHOCANCEL_SPEEXDSP, _T("SpeexDSP")));
+    m_wndEchoCancelAlgo.AddString(LoadText(IDS_ECHOCANCEL_HARDWARE, _T("Windows / Hardware AEC")));
+    if (m_nEchoCancelAlgo < 0 || m_nEchoCancelAlgo > ECHOCANCEL_HARDWARE)
+        m_nEchoCancelAlgo = ECHOCANCEL_WEBRTC_AEC3;
+    m_wndEchoCancelAlgo.SetCurSel(m_nEchoCancelAlgo);
+    m_wndEchoCancelAlgo.EnableWindow(m_bEchoCancel);
 
     m_wndMediaVsVoice.SetRange(0, 200, TRUE);
     m_wndMediaVsVoice.SetPos(m_nMediaVsVoice);
@@ -329,13 +340,35 @@ BOOL CSoundSysPage::StartTest()
     ASSERT(in_dev.nSoundSystem == out_dev.nSoundSystem);
     int nSampleRate = GetSoundDuplexSampleRate(in_dev, out_dev);
 
-    AudioPreprocessor ap = InitDefaultAudioPreprocessor(WEBRTC_AUDIOPREPROCESSOR);
-    ap.webrtc.gaincontroller2.bEnable = m_bAGC;
-    ap.webrtc.noisesuppression.bEnable = m_bDenoise;
+    int nAlgo = m_wndEchoCancelAlgo.GetCurSel();
+    if (nAlgo < 0) nAlgo = ECHOCANCEL_WEBRTC_AEC3;
 
-    if (nSampleRate > 0)
+    AudioPreprocessor ap = {};
+    if (m_bEchoCancel && nAlgo == ECHOCANCEL_SPEEXDSP)
     {
-        ap.webrtc.echocanceller.bEnable = m_bEchoCancel;
+        ap = InitDefaultAudioPreprocessor(SPEEXDSP_AUDIOPREPROCESSOR);
+        ap.speexdsp.bEnableAGC = m_bAGC;
+        ap.speexdsp.bEnableDenoise = m_bDenoise;
+        ap.speexdsp.bEnableEchoCancellation = (nSampleRate > 0);
+    }
+    else
+    {
+        ap = InitDefaultAudioPreprocessor(WEBRTC_AUDIOPREPROCESSOR);
+        ap.webrtc.gaincontroller2.bEnable = m_bAGC;
+        ap.webrtc.noisesuppression.bEnable = m_bDenoise;
+        ap.webrtc.echocanceller.bEnable = (m_bEchoCancel && nAlgo == ECHOCANCEL_WEBRTC_AEC3 && nSampleRate > 0);
+    }
+
+    if (m_bEchoCancel && nAlgo == ECHOCANCEL_HARDWARE && (in_dev.uSoundDeviceFeatures & SOUNDDEVICEFEATURE_AEC))
+    {
+        SoundDeviceEffects sde = {};
+        sde.bEnableEchoCancellation = TRUE;
+        m_SndLoopBack = TT_StartSoundLoopbackTestEx(in_dev.nDeviceID, out_dev.nDeviceID,
+                                                    nSampleRate > 0 ? nSampleRate : out_dev.nDefaultSampleRate,
+                                                    nChannels, TRUE, &ap, &sde);
+    }
+    else if (nSampleRate > 0)
+    {
         m_SndLoopBack = TT_StartSoundLoopbackTestEx(in_dev.nDeviceID, out_dev.nDeviceID,
                                                     nSampleRate, nChannels, TRUE, &ap, nullptr);
     }
@@ -352,9 +385,6 @@ BOOL CSoundSysPage::StartTest()
     }
     else
     {
-        ASSERT(!m_bEchoCancel);
-        ASSERT(!ap.webrtc.echocanceller.bEnable);
-
         m_SndLoopBack = TT_StartSoundLoopbackTestEx(in_dev.nDeviceID, out_dev.nDeviceID,
                                                     out_dev.nDefaultSampleRate, nChannels,
                                                     FALSE, &ap, nullptr);
@@ -465,6 +495,8 @@ void CSoundSysPage::OnBnClickedDefault()
 
     m_btnDenoiseBtn.SetCheck(DEFAULT_DENOISE_ENABLE? BST_CHECKED : BST_UNCHECKED);
     m_btnEchoCancel.SetCheck(DEFAULT_ECHO_ENABLE? BST_CHECKED : BST_UNCHECKED);
+    m_wndEchoCancelAlgo.SetCurSel(ECHOCANCEL_WEBRTC_AEC3);
+    m_wndEchoCancelAlgo.EnableWindow(DEFAULT_ECHO_ENABLE);
     m_wndAGC.SetCheck(DEFAULT_AGC_ENABLE? BST_CHECKED : BST_UNCHECKED);
     m_wndMediaVsVoice.SetPos(DEFAULT_MEDIA_VS_VOICE);
 }
@@ -472,6 +504,7 @@ void CSoundSysPage::OnBnClickedDefault()
 void CSoundSysPage::OnBnClickedCheckEchochannel()
 {
     m_bEchoCancel = m_btnEchoCancel.GetCheck() == BST_CHECKED;
+    m_wndEchoCancelAlgo.EnableWindow(m_bEchoCancel);
 }
 
 void CSoundSysPage::OnBnClickedCheckDenoise()

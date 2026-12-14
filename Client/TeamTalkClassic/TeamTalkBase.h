@@ -354,6 +354,13 @@ enum UserDisplayMode
     USERDISPLAY_NICKNAME_USERNAME   = 2,
 };
 
+enum EchoCancelAlgorithm
+{
+    ECHOCANCEL_WEBRTC_AEC3          = 0,
+    ECHOCANCEL_SPEEXDSP             = 1,
+    ECHOCANCEL_HARDWARE             = 2,
+};
+
 // Events shown in status bar and chat history (values match Qt client's StatusBarEvent)
 enum ChatHistoryEvent
 {

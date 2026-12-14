@@ -437,6 +437,8 @@ namespace teamtalk {
 
         bool SetEchoCancel(bool bEnable);
         bool GetEchoCancel(bool bDefValue);
+        bool SetEchoCancelAlgorithm(int nAlgo);
+        int GetEchoCancelAlgorithm();
 
         void SetDefaultCommunicationDevice(bool bEnable);
         bool GetDefaultCommunicationDevice();

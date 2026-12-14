@@ -38,7 +38,7 @@ if (MSVC)
     set (WEBRTC_ARCH x86)
   endif()
 
-  if (TOOLCHAIN_BUILD_EXTERNALPROJECTS)
+  if (TOOLCHAIN_BUILD_EXTERNALPROJECTS AND NOT EXISTS "${WEBRTC_INSTALL_ROOT}/lib/release/obj/modules/audio_processing/teamtalk.lib")
 
     # To list possible args for "gn gen" use: gn args --list OUTPUTDIR
     configure_file(${CMAKE_CURRENT_LIST_DIR}/args.gn_win_debug ${WEBRTC_INSTALL_ROOT}/lib/debug/args.gn @ONLY)
@@ -106,7 +106,7 @@ if (MSVC)
 
   if (${CMAKE_SIZEOF_VOID_P} EQUAL 8)
     add_library(webrtc STATIC IMPORTED GLOBAL)
-    if (TOOLCHAIN_BUILD_EXTERNALPROJECTS)
+    if (TOOLCHAIN_BUILD_EXTERNALPROJECTS AND TARGET webrtc-src)
       add_dependencies(webrtc webrtc-src)
     endif()
     target_include_directories (webrtc INTERFACE

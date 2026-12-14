@@ -1685,6 +1685,11 @@
 #define IDS_USERDISPLAY_NICKNAME        2916
 #define IDS_USERDISPLAY_USERNAME        2917
 #define IDS_USERDISPLAY_BOTH            2918
+#define IDC_STATIC_ECHOCANCEL_ALGO      2919
+#define IDC_COMBO_ECHOCANCEL_ALGO       2920
+#define IDS_ECHOCANCEL_WEBRTC           2921
+#define IDS_ECHOCANCEL_SPEEXDSP         2922
+#define IDS_ECHOCANCEL_HARDWARE         2923
 
 // Next default values for new objects
 // 

@@ -2253,6 +2253,26 @@ namespace teamtalk {
         return bEnabled;
     }
 
+    bool ClientXML::SetEchoCancelAlgorithm(int nAlgo)
+    {
+        XMLElement* pParent = GetSoundSystemElement();
+        if(pParent)
+        {
+            PutInteger(pParent, "echo-cancel-algorithm", nAlgo);
+            return true;
+        }
+        return false;
+    }
+
+    int ClientXML::GetEchoCancelAlgorithm()
+    {
+        XMLElement* child = GetSoundSystemElement();
+        int nAlgo = ECHOCANCEL_WEBRTC_AEC3;
+        if(child)
+            GetInteger(child, "echo-cancel-algorithm", nAlgo);
+        return nAlgo;
+    }
+
     /**************** <events> ****************/
 
     void ClientXML::SetEventSoundsEnabled(unsigned uSoundEvents)

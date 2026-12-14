@@ -21,7 +21,7 @@ jobs:
       uses: actions/cache@v4
       with:
         path: ${{runner.workspace}}/install-toolchain
-        key: windows-x64-toolchain-v1-${{ hashFiles('Library/TeamTalkLib/build/**/CMakeLists.txt', 'Library/TeamTalkLib/build/**/*.patch') }}
+        key: windows-x64-toolchain-webrtc21-v1-${{ hashFiles('Library/TeamTalkLib/build/**/CMakeLists.txt', 'Library/TeamTalkLib/build/**/*.patch') }}
 
     - name: Install Doxygen
       continue-on-error: true
@@ -48,6 +48,42 @@ jobs:
         7z x nasm.zip
         echo %CD%\nasm-3.01>> %GITHUB_PATH%
 
+    - name: Build WebRTC AudioProcessing 2.1 (AEC3)
+      if: steps.cache-toolchain.outputs.cache-hit != 'true'
+      working-directory: ${{runner.workspace}}
+      shell: cmd
+      run: |
+        python -m pip install -U meson ninja
+        curl -L -o webrtc-ap-2.1.tar.gz https://freedesktop.org/software/pulseaudio/webrtc-audio-processing/webrtc-audio-processing-2.1.tar.gz
+        tar -xzf webrtc-ap-2.1.tar.gz
+        for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do set VSDIR=%%i
+        call "%VSDIR%\VC\Auxiliary\Build\vcvars64.bat"
+        cd webrtc-audio-processing-2.1
+        meson setup build --default-library=static --buildtype=release -Db_vscrt=mt --force-fallback-for=absl -Dprefix="%CD%\stage"
+        ninja -C build
+        ninja -C build install
+        pwsh -NoProfile -Command ^
+          "$root = '${{runner.workspace}}/install-toolchain/webrtc/x64'; ^
+           $inc = Join-Path $root 'include'; ^
+           $libDir = Join-Path $root 'lib/release/obj/modules/audio_processing'; ^
+           New-Item -ItemType Directory -Force -Path $inc, (Join-Path $inc 'third_party/abseil-cpp'), $libDir | Out-Null; ^
+           Copy-Item -Recurse -Force 'stage/include/webrtc-audio-processing-2/*' $inc; ^
+           $abslDir = Get-ChildItem -Directory 'subprojects' -Filter 'abseil-cpp-*' | Select-Object -First 1; ^
+           if ($abslDir) { Copy-Item -Recurse -Force (Join-Path $abslDir.FullName 'absl') (Join-Path $inc 'third_party/abseil-cpp/absl') }; ^
+           $libs = Get-ChildItem -Recurse 'build' -Include '*.a','*.lib' | Where-Object { $_.Name -notmatch 'test' } | Select-Object -ExpandProperty FullName; ^
+           & lib.exe /NOLOGO /OUT:(Join-Path $libDir 'teamtalk.lib') @libs; ^
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; ^
+           if (-not (Select-String -Path (Join-Path $inc 'api/audio/audio_processing.h') -Pattern 'using rtc::scoped_refptr|class scoped_refptr' -Quiet)) { ^
+             Add-Content (Join-Path $inc 'api/audio/audio_processing.h') '`nnamespace webrtc { using rtc::scoped_refptr; }'; ^
+           }; ^
+           if (-not (Test-Path (Join-Path $inc 'api/environment/environment_factory.h'))) { ^
+             New-Item -ItemType Directory -Force -Path (Join-Path $inc 'api/environment') | Out-Null; ^
+             Set-Content (Join-Path $inc 'api/environment/environment_factory.h') '#pragma once`nnamespace webrtc { struct Environment {}; inline Environment CreateEnvironment() { return {}; } }'; ^
+           }; ^
+           if (-not (Test-Path (Join-Path $inc 'api/audio/builtin_audio_processing_builder.h'))) { ^
+             Set-Content (Join-Path $inc 'api/audio/builtin_audio_processing_builder.h') '#pragma once`n#include <api/audio/audio_processing.h>`n#include <api/environment/environment_factory.h>`nnamespace webrtc { using rtc::scoped_refptr; class BuiltinAudioProcessingBuilder { AudioProcessing::Config cfg_; bool has_cfg_ = false; public: BuiltinAudioProcessingBuilder() = default; explicit BuiltinAudioProcessingBuilder(const AudioProcessing::Config& cfg) : cfg_(cfg), has_cfg_(true) {} scoped_refptr<AudioProcessing> Build(const Environment&) { AudioProcessingBuilder b; if (has_cfg_) b.SetConfig(cfg_); return b.Create(); } }; }'; ^
+           }"
+
     - name: Configure CMake for Classic-only build
       working-directory: ${{runner.workspace}}
       run: >-
@@ -65,7 +101,7 @@ jobs:
         -DBUILD_TEAMTALK_CLIENT_TEAMTALKAPP_DOTNET=OFF
         -DBUILD_TEAMTALK_CLIENT_TTSERVERLOG=OFF
         -DBUILD_TEAMTALK_CLIENT_TTSERVERLOG_DOTNET=OFF
-        -DFEATURE_WEBRTC=OFF
+        -DFEATURE_WEBRTC=ON
         -DTOOLCHAIN_BUILD_EXTERNALPROJECTS=${{ steps.cache-toolchain.outputs.cache-hit == 'true' && 'OFF' || 'ON' }}
         -DTOOLCHAIN_INSTALL_PREFIX=${{runner.workspace}}/install-toolchain
         -DCMAKE_INSTALL_PREFIX=${{runner.workspace}}/install-teamtalk

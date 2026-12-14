@@ -4195,6 +4195,7 @@ void CTeamTalkDlg::OnFilePreferences()
     soundpage.m_szInputDeviceID = STR_UTF8(m_xmlSettings.GetSoundInputDevice());
     soundpage.m_bPositioning = m_xmlSettings.GetAutoPositioning();
     soundpage.m_bEchoCancel = m_xmlSettings.GetEchoCancel(DEFAULT_ECHO_ENABLE);
+    soundpage.m_nEchoCancelAlgo = m_xmlSettings.GetEchoCancelAlgorithm();
     soundpage.m_bCommunicationDevice = m_xmlSettings.GetDefaultCommunicationDevice();
     soundpage.m_bRestartOnDeviceRemoved = m_xmlSettings.GetRestartSoundOnDeviceRemoved();
     soundpage.m_bAGC = m_xmlSettings.GetAGC(DEFAULT_AGC_ENABLE);
@@ -4506,6 +4507,7 @@ void CTeamTalkDlg::OnFilePreferences()
         bRestartSound |= m_xmlSettings.GetSoundInputDevice(UNDEFINED) != soundpage.m_nInputDevice;
         bRestartSound |= m_xmlSettings.GetAGC(DEFAULT_AGC_ENABLE) != bool(soundpage.m_bAGC);
         bRestartSound |= m_xmlSettings.GetEchoCancel(DEFAULT_ECHO_ENABLE) != bool(soundpage.m_bEchoCancel);
+        bRestartSound |= m_xmlSettings.GetEchoCancelAlgorithm() != soundpage.m_nEchoCancelAlgo;
         bRestartSound |= m_xmlSettings.GetDenoise(DEFAULT_DENOISE_ENABLE) != bool(soundpage.m_bDenoise);
 
         m_xmlSettings.SetSoundOutputDevice(soundpage.m_nOutputDevice);
@@ -4514,6 +4516,7 @@ void CTeamTalkDlg::OnFilePreferences()
         m_xmlSettings.SetSoundInputDevice(STR_UTF8(soundpage.m_szInputDeviceID));
         m_xmlSettings.SetAutoPositioning(soundpage.m_bPositioning);
         m_xmlSettings.SetEchoCancel(soundpage.m_bEchoCancel);
+        m_xmlSettings.SetEchoCancelAlgorithm(soundpage.m_nEchoCancelAlgo);
         m_xmlSettings.SetDefaultCommunicationDevice(soundpage.m_bCommunicationDevice);
         m_xmlSettings.SetRestartSoundOnDeviceRemoved(soundpage.m_bRestartOnDeviceRemoved);
         m_xmlSettings.SetAGC(soundpage.m_bAGC);
@@ -7058,8 +7061,7 @@ void CTeamTalkDlg::UpdateGainLevel(int nGain)
         TT_SetSoundInputPreprocessEx(ttInst, &preprocessor);
         break;
     case SPEEXDSP_AUDIOPREPROCESSOR:
-        // Only no audio preprocessor or webrtc is currently supported.
-        ASSERT(preprocessor.nPreprocessor == WEBRTC_AUDIOPREPROCESSOR);
+        TT_SetSoundInputGainLevel(ttInst, RefGain(nGain));
         break;
     case WEBRTC_AUDIOPREPROCESSOR:
     {
@@ -7079,6 +7081,7 @@ void CTeamTalkDlg::UpdateAudioConfig()
     BOOL bDenoise = m_xmlSettings.GetDenoise(DEFAULT_DENOISE_ENABLE);
     BOOL bAGC = m_xmlSettings.GetAGC(DEFAULT_AGC_ENABLE);
     BOOL bEchoCancel = m_xmlSettings.GetEchoCancel(DEFAULT_ECHO_ENABLE);
+    int nEchoAlgo = m_xmlSettings.GetEchoCancelAlgorithm();
 
     BOOL bDuplex = GetSoundDuplexSampleRate(m_SoundDeviceIn, m_SoundDeviceOut) > 0;
 
@@ -7089,7 +7092,7 @@ void CTeamTalkDlg::UpdateAudioConfig()
         AudioPreprocessor preprocessor = InitDefaultAudioPreprocessor(WEBRTC_AUDIOPREPROCESSOR);
 
         preprocessor.webrtc.noisesuppression.bEnable = bDenoise;
-        preprocessor.webrtc.echocanceller.bEnable = bEchoCancel && bDuplex;
+        preprocessor.webrtc.echocanceller.bEnable = bEchoCancel && bDuplex && (nEchoAlgo == ECHOCANCEL_WEBRTC_AEC3);
 
         preprocessor.webrtc.gaincontroller2.bEnable = TRUE;
         float gainlevel = float(chan.audiocfg.nGainLevel) / CHANNEL_AUDIOCONFIG_MAX;
@@ -7103,11 +7106,18 @@ void CTeamTalkDlg::UpdateAudioConfig()
     {
         // use local settings
         AudioPreprocessor preprocessor = {};
-        if (bDenoise || bAGC || bEchoCancel)
+        if (bEchoCancel && nEchoAlgo == ECHOCANCEL_SPEEXDSP)
+        {
+            preprocessor = InitDefaultAudioPreprocessor(SPEEXDSP_AUDIOPREPROCESSOR);
+            preprocessor.speexdsp.bEnableDenoise = bDenoise;
+            preprocessor.speexdsp.bEnableEchoCancellation = bDuplex;
+            preprocessor.speexdsp.bEnableAGC = bAGC;
+        }
+        else if (bDenoise || bAGC || (bEchoCancel && nEchoAlgo == ECHOCANCEL_WEBRTC_AEC3))
         {
             preprocessor = InitDefaultAudioPreprocessor(WEBRTC_AUDIOPREPROCESSOR);
             preprocessor.webrtc.noisesuppression.bEnable = bDenoise;
-            preprocessor.webrtc.echocanceller.bEnable = bEchoCancel && bDuplex;
+            preprocessor.webrtc.echocanceller.bEnable = bEchoCancel && bDuplex && (nEchoAlgo == ECHOCANCEL_WEBRTC_AEC3);
             preprocessor.webrtc.gaincontroller2.bEnable = bAGC;
         }
         else

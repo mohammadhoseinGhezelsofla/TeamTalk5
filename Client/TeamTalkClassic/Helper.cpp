@@ -747,12 +747,16 @@ BOOL InitSoundSystem(teamtalk::ClientXML& xmlSettings, SoundDevice& indev, Sound
     int nOutputDevice = GetSoundOutputDevice(xmlSettings, &outdev);
 
     BOOL bEchoCancel = xmlSettings.GetEchoCancel(DEFAULT_ECHO_ENABLE);
+    int nEchoAlgo = xmlSettings.GetEchoCancelAlgorithm();
     BOOL bDuplex = GetSoundDuplexSampleRate(indev, outdev) > 0;
 
     SoundDeviceEffects effects = {};
 
-    if (!bDuplex && bEchoCancel && (indev.uSoundDeviceFeatures & SOUNDDEVICEFEATURE_AEC))
-        effects.bEnableEchoCancellation = bEchoCancel;
+    if (bEchoCancel && (indev.uSoundDeviceFeatures & SOUNDDEVICEFEATURE_AEC) &&
+        (nEchoAlgo == ECHOCANCEL_HARDWARE || !bDuplex))
+    {
+        effects.bEnableEchoCancellation = TRUE;
+    }
     TT_SetSoundDeviceEffects(ttInst, &effects);
 
     BOOL bSuccess = FALSE;
