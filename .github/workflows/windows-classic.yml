@@ -23,6 +23,13 @@ jobs:
         path: ${{runner.workspace}}/install-toolchain
         key: windows-x64-toolchain-webrtc21-v1-${{ hashFiles('Library/TeamTalkLib/build/**/CMakeLists.txt', 'Library/TeamTalkLib/build/**/*.patch') }}
 
+    - name: Cache WebRTC AudioProcessing 2.1
+      id: cache-webrtc
+      uses: actions/cache@v4
+      with:
+        path: ${{runner.workspace}}/install-toolchain/webrtc
+        key: windows-x64-webrtc21-v2
+
     - name: Install Doxygen
       continue-on-error: true
       uses: ssciwr/doxygen-install@v2
@@ -49,7 +56,7 @@ jobs:
         echo %CD%\nasm-3.01>> %GITHUB_PATH%
 
     - name: Build WebRTC AudioProcessing 2.1 (AEC3)
-      if: steps.cache-toolchain.outputs.cache-hit != 'true'
+      if: steps.cache-webrtc.outputs.cache-hit != 'true'
       working-directory: ${{runner.workspace}}
       shell: cmd
       run: |
@@ -64,7 +71,7 @@ jobs:
         ninja -C build install || exit /b 1
 
     - name: Stage WebRTC AudioProcessing 2.1 into toolchain
-      if: steps.cache-toolchain.outputs.cache-hit != 'true'
+      if: steps.cache-webrtc.outputs.cache-hit != 'true'
       working-directory: ${{runner.workspace}}/webrtc-audio-processing-2.1
       shell: pwsh
       run: |
@@ -74,13 +81,17 @@ jobs:
         $root = "${{runner.workspace}}\install-toolchain\webrtc\x64"
         $inc = Join-Path $root "include"
         $libDir = Join-Path $root "lib\release\obj\modules\audio_processing"
+        if (Test-Path $root) { Remove-Item -Recurse -Force $root }
         New-Item -ItemType Directory -Force -Path $inc, (Join-Path $inc "third_party\abseil-cpp"), $libDir | Out-Null
         Copy-Item -Recurse -Force "stage\include\webrtc-audio-processing-2\*" $inc
         $abslDir = Get-ChildItem -Directory "subprojects" -Filter "abseil-cpp-*" | Select-Object -First 1
         if ($abslDir) {
           Copy-Item -Recurse -Force (Join-Path $abslDir.FullName "absl") (Join-Path $inc "third_party\abseil-cpp\absl")
         }
-        $libs = Get-ChildItem -Recurse "build" -Include "*.a","*.lib" | Where-Object { $_.Name -notmatch 'test' } | Select-Object -ExpandProperty FullName
+        # Only merge true static archives (*.a); exclude .lib import libraries (like run-offline.lib)
+        $libs = Get-ChildItem -Recurse "build" -Filter "*.a" | Where-Object { $_.Name -notmatch 'test|offline|example|demo' } | Select-Object -ExpandProperty FullName
+        Write-Host "Merging static archives:"
+        $libs | ForEach-Object { Write-Host "  $_" }
         & $libExe /NOLOGO "/OUT:$(Join-Path $libDir 'teamtalk.lib')" @libs
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         $apHeader = Join-Path $inc "api\audio\audio_processing.h"
