@@ -158,6 +158,18 @@ END_MESSAGE_MAP()
 /////////////////////////////////////////////////////////////////////////////
 // CHostManagerDlg message handlers
 
+static bool SameHostConnection(const HostEntry& a, const HostEntry& b)
+{
+    return a.szAddress == b.szAddress &&
+           a.nTcpPort == b.nTcpPort &&
+           a.nUdpPort == b.nUdpPort &&
+           a.bEncrypted == b.bEncrypted &&
+           a.szUsername == b.szUsername &&
+           a.szPassword == b.szPassword &&
+           a.szChannel == b.szChannel &&
+           a.szChPasswd == b.szChPasswd;
+}
+
 BOOL CHostManagerDlg::OnInitDialog()
 {
     CDialog::OnInitDialog();
@@ -177,12 +189,39 @@ BOOL CHostManagerDlg::OnInitDialog()
     ShowLatestHosts();
     SortHostList();
 
-    // select most recently connected host first so pressing Enter reconnects to it
-    if (m_wndLatestHosts.GetCount())
+    // Always focus Saved Hosts, and select whichever list contains the most
+    // recently connected host (Saved Hosts if matched, otherwise Latest Hosts
+    // item 0 while leaving Saved Hosts unselected so Enter reconnects to it).
+    if (!m_latesthosts.empty())
     {
-        m_wndHosts.SetCurSel(-1);
-        m_wndLatestHosts.SetCurSel(0);
-        m_wndLatestHosts.SetFocus();
+        int nMatchedSaved = LB_ERR;
+        const HostEntry& lastHost = m_latesthosts[0];
+        for (int i = 0; i < m_wndHosts.GetCount(); ++i)
+        {
+            if (m_wndHosts.GetItemData(i) & PUBSERVER_ITEMDATA)
+                continue;
+            CString szName;
+            m_wndHosts.GetText(i, szName);
+            HostEntry saved;
+            if (m_pSettings->GetHostManagerEntry(STR_UTF8(szName), saved) &&
+                SameHostConnection(saved, lastHost))
+            {
+                nMatchedSaved = i;
+                break;
+            }
+        }
+
+        if (nMatchedSaved != LB_ERR)
+        {
+            m_wndLatestHosts.SetCurSel(-1);
+            m_wndHosts.SetCurSel(nMatchedSaved);
+        }
+        else
+        {
+            m_wndHosts.SetCurSel(-1);
+            m_wndLatestHosts.SetCurSel(0);
+        }
+        m_wndHosts.SetFocus();
     }
     else
     {
